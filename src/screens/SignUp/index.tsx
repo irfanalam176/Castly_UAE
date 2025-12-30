@@ -1,0 +1,283 @@
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useState } from 'react'
+import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import LogoHeader from '../../components/logoHeader/LogoHeader'
+import { styles } from './style'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
+import CustomInput from '../../components/textInput/CustomInput'
+import CustomText from '../../components/text/CustomText'
+import CustomButton from '../../components/button/CustomButton'
+import { stackRoutes } from '../../navigation/screenIds'
+
+export default function SignUp({ navigation }: any) {
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [mobileNumber, setMobileNumber] = useState('')
+    const [emailError, setEmailError] = useState('')
+    const [passwordError, setPasswordError] = useState('')
+    const [mobileNumberError, setMobileNumberError] = useState('')
+    const inputArrayData = [
+        {
+            id: 1,
+            label: 'Email',
+            value: email,
+            onChange: (val: any) => {
+                setEmail(val);
+                setEmailError('');
+            },
+            marginBottom: 19,
+            placeHolder: 'you@example.com',
+            errorMessage: emailError,
+            iconName: 'email',
+            iconFamily: 'MaterialIcons'
+        },
+        {
+            id: 2,
+            label: 'Password',
+            value: password,
+            onChange: (val: any) => {
+                setPassword(val);
+                setPasswordError('');
+            },
+            secureText: true,
+            marginBottom: 6,
+            placeHolder: 'Create a strong password',
+            errorMessage: passwordError,
+            iconName: 'lock',
+            iconFamily: 'FontAwesome'
+        },
+    ];
+
+    const handleNavigation = () => {
+        navigation.navigate(stackRoutes.Login)
+    }
+    return (
+        <ScreenWrapper>
+            <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
+                <View style={styles.body}>
+                    <LogoHeader />
+                    <CustomText
+                        label={'Create Your Account'}
+                        fontSize={36}
+                        color={colors.black}
+                        fontFamily={Fonts.InriaSerif_Bold}
+                        marginTop={55}
+                        lineHeight={40}
+                        marginBottom={12}
+                    />
+                    <CustomText
+                        label={'Join Castly and get discovered by top brands in the UAE. No agents, no fees— just direct opportunities.'}
+                        fontSize={16}
+                        color={colors.gray_1}
+                        fontFamily={Fonts.Inter_Regular}
+                        lineHeight={30}
+                        marginBottom={41}
+                    />
+                    {inputArrayData.map(item => {
+                        return (
+                            <CustomInput
+                                withLabel={item.label}
+                                leftIcon={true}
+                                iconName={item.iconName}
+                                iconFamily={item?.iconFamily}
+                                iconColor={colors.gray_2}
+                                iconSize={20}
+                                fontSize={14}
+                                color={colors.white}
+                                inputColor={colors.white}
+                                labelFontFamily={Fonts.Inter_Medium}
+                                labelMarginBottom={4}
+                                marginBottom={item.marginBottom}
+                                key={item.id}
+                                height={56}
+                                borderColor={colors?.gray}
+                                borderRadius={12}
+                                backgroundColor={colors.white}
+                                value={item.value}
+                                onChangeText={item.onChange}
+                                secureTextEntry={item.secureText}
+                                placeholder={item.placeHolder}
+                                errorMessage={item?.errorMessage}
+                                borderWidth={2}
+                                placeholderTextColor={colors?.gray_2}
+                                paddingHorizontal={16}
+                            />
+                        );
+                    })}
+                    <CustomText
+                        label={'Must be at least 8 characters with letters and numbers'}
+                        fontSize={12}
+                        fontFamily={Fonts.Inter_Regular}
+                        color={colors.gray_4}
+                        marginBottom={16}
+                        alignSelf={'center'}
+                    />
+                    <CustomButton
+                        title={'Continue with Email'}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        backgroundColor={colors.primary}
+                        borderRadius={12}
+                        textTransform={'none'}
+                    />
+                    <View style={styles.lineContainer}>
+                        <View style={styles.line} />
+                        <CustomText
+                            label={'OR'}
+                            alignSelf={'center'}
+                            fontSize={14}
+                            color={colors.gray_3}
+                            fontFamily={Fonts?.Inter_Medium}
+                            marginLeft={16}
+                            marginRight={16}
+                        />
+                        <View style={styles.line} />
+                    </View>
+                    <CustomButton
+                        title={'Continue with Mobile'}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        borderWidth={2}
+                        borderRadius={12}
+                        textTransform={'none'}
+                        marginBottom={16}
+                    />
+                    <CustomText
+                        label={'Mobile Number'}
+                        fontSize={14}
+                        color={colors.darkgray_1}
+                        fontFamily={Fonts?.Inter_Medium}
+                        marginBottom={7}
+                    />
+                    <View style={styles.numberContainer}>
+                    <View style={styles.numberFormat}>
+                    <CustomText
+                        label={'+971'}
+                        fontSize={14}
+                        color={colors.darkgray_1}
+                        fontFamily={Fonts?.Inter_Medium}
+                    />
+                    </View>
+                    <CustomInput
+                        leftIcon={true}
+                        iconName={'phone-iphone'}
+                        iconFamily={'MaterialIcons'}
+                        iconColor={colors.gray_3}
+                        iconSize={25}
+                        fontSize={14}
+                        color={colors.white}
+                        inputColor={colors.white}
+                        height={56}
+                        width={'75%'}
+                        borderColor={colors?.gray}
+                        borderRadius={12}
+                        backgroundColor={colors.white}
+                        value={mobileNumber}
+                        onChangeText={setMobileNumber}
+                        placeholder={'50 123 4567'}
+                        errorMessage={mobileNumberError}
+                        borderWidth={2}
+                        placeholderTextColor={colors?.gray_2}
+                        paddingHorizontal={16}
+                    />
+                    </View>
+                    <View style={styles.lineContainer}>
+                        <View style={styles.line} />
+                        <CustomText
+                            label={'OR SIGN UP WITH'}
+                            alignSelf={'center'}
+                            fontSize={14}
+                            color={colors.gray_3}
+                            fontFamily={Fonts?.Inter_Medium}
+                            marginLeft={16}
+                            marginRight={16}
+                        />
+                        <View style={styles.line} />
+                    </View>
+                    <CustomButton
+                        title={'Continue with Apple'}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        borderRadius={12}
+                        backgroundColor={colors.black}
+                        color={colors.white}
+                        textTransform={'none'}
+                        marginBottom={12}
+                        leftIcon={true}
+                        iconName={'apple'}
+                        iconColor={colors.white}
+                        iconFamily={"MaterialIcons"}
+                        iconSize={24}
+                    />
+                    <CustomButton
+                        title={'Continue with Google'}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        borderWidth={2}
+                        borderRadius={12}
+                        textTransform={'none'}
+                        marginBottom={12}
+                        leftIcon={true}
+                        iconName={'google'}
+                        iconColor={colors.black}
+                        iconFamily={"FontAwesome"}
+                        iconSize={20}
+                    />
+                    <CustomButton
+                        title={'Continue with Facebook'}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        borderRadius={12}
+                        backgroundColor={colors.blue}
+                        color={colors.white}
+                        textTransform={'none'}
+                        marginBottom={40}
+                        leftIcon={true}
+                        iconName={'logo-facebook'}
+                        iconColor={colors.white}
+                        iconFamily={"Ionicons"}
+                        iconSize={20}
+                    />
+                    <CustomText
+                        label={"By continuing, you agree to Castly's"}
+                        fontSize={12}
+                        fontFamily={Fonts.Inter_Regular}
+                        color={colors.gray_4}
+                        alignSelf={'center'}
+                        marginBottom={3}
+                    />
+                    <CustomText
+                        label={"Terms of Service and Privacy Policy"}
+                        fontSize={16}
+                        fontFamily={Fonts.Inter_Medium}
+                        color={colors.purple}
+                        alignSelf={'center'}
+                        marginBottom={8}
+                    />
+                </View>
+                <View style={styles.signUpContainer}>
+                    <CustomText
+                        label={"Already have an account?"}
+                        fontSize={14}
+                        fontFamily={Fonts.Inter_Regular}
+                        color={colors.gray_1}
+                        alignSelf={'center'}
+                    />
+                    <TouchableOpacity
+                        onPress={() => handleNavigation()}
+                    >
+                        <CustomText
+                            label={'Log In'}
+                            fontSize={16}
+                            fontFamily={Fonts.Inter_Medium}
+                            color={colors.purple}
+                            alignSelf={'center'}
+                            marginBottom={16}
+                        />
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
+        </ScreenWrapper>
+    )
+}

@@ -1,0 +1,213 @@
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useState } from 'react'
+import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import LogoHeader from '../../components/logoHeader/LogoHeader'
+import { styles } from './style'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
+import CustomInput from '../../components/textInput/CustomInput'
+import CustomText from '../../components/text/CustomText'
+import CustomButton from '../../components/button/CustomButton'
+import { stackRoutes } from '../../navigation/screenIds'
+
+export default function Login({ navigation }: any) {
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [emailError, setEmailError] = useState('')
+    const [passwordError, setPasswordError] = useState('')
+    const inputArrayData = [
+        {
+            id: 1,
+            label: 'Email',
+            value: email,
+            onChange: (val: any) => {
+                setEmail(val);
+                setEmailError('');
+            },
+            marginBottom: 19,
+            placeHolder: 'you@example.com',
+            errorMessage: emailError,
+            iconName: 'email',
+            iconFamily: 'MaterialIcons'
+        },
+        {
+            id: 2,
+            label: 'Password',
+            value: password,
+            onChange: (val: any) => {
+                setPassword(val);
+                setPasswordError('');
+            },
+            secureText: true,
+            marginBottom: 17,
+            placeHolder: '••••••••',
+            errorMessage: passwordError,
+            iconName: 'lock',
+            iconFamily: 'FontAwesome'
+        },
+    ];
+    const handleNavigation = () => {
+        navigation.navigate(stackRoutes.SignUp)
+    }
+    return (
+        <ScreenWrapper>
+            <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
+                <View style={styles.body}>
+                <LogoHeader />
+                <CustomText
+                    label={'Welcome back'}
+                    fontSize={36}
+                    color={colors.black}
+                    marginTop={48}
+                    marginBottom={4}
+                    fontFamily={Fonts.InriaSerif_Bold}
+                    lineHeight={40}
+                    textTransform={'capitalize'}
+                />
+                <CustomText
+                    label={'Log in to discover your next role.'}
+                    fontSize={16}
+                    color={colors.gray_1}
+                    fontFamily={Fonts.Inter_Regular}
+                    marginBottom={40}
+                />
+                {inputArrayData.map(item => {
+                    return (
+                        <CustomInput
+                            withLabel={item.label}
+                            leftIcon={true}
+                            iconName={item.iconName}
+                            iconFamily={item?.iconFamily}
+                            iconColor={colors.gray_2}
+                            iconSize={20}
+                            fontSize={14}
+                            color={colors.white}
+                            inputColor={colors.white}
+                            labelFontFamily={Fonts.Inter_Medium}
+                            labelMarginBottom={4}
+                            marginBottom={item.marginBottom}
+                            key={item.id}
+                            height={56}
+                            borderColor={colors?.gray}
+                            borderRadius={12}
+                            backgroundColor={colors.white}
+                            value={item.value}
+                            onChangeText={item.onChange}
+                            secureTextEntry={item.secureText}
+                            placeholder={item.placeHolder}
+                            errorMessage={item?.errorMessage}
+                            borderWidth={2}
+                            placeholderTextColor={colors?.gray_2}
+                            paddingHorizontal={16}
+                        />
+                    );
+                })}
+                <CustomText
+                    label={'Forgot Password?'}
+                    fontSize={14}
+                    color={colors.black_1}
+                    fontFamily={Fonts.Inter_Medium}
+                    alignSelf={'flex-end'}
+                    marginBottom={16}
+                />
+                <CustomButton
+                    title={'Login to Castly'}
+                    backgroundColor={colors.primary}
+                    borderRadius={12}
+                    textTransform={'none'}
+                    fontFamily={Fonts.Inter_Bold}
+                    fontSize={16}
+                />
+                <View style={styles.lineContainer}>
+                    <View style={styles.line} />
+                    <CustomText
+                        label={'OR'}
+                        alignSelf={'center'}
+                        fontSize={14}
+                        color={colors.gray_3}
+                        fontFamily={Fonts?.Inter_Medium}
+                        marginLeft={16}
+                        marginRight={16}
+                    />
+                    <View style={styles.line} />
+                </View>
+                <CustomButton
+                    title={'Continue with Mobile'}
+                    fontFamily={Fonts.Inter_SemiBold}
+                    fontSize={16}
+                    borderWidth={2}
+                    borderRadius={12}
+                    textTransform={'none'}
+                    marginBottom={17}
+                />
+                <CustomButton
+                    title={'Continue with Apple'}
+                    fontFamily={Fonts.Inter_SemiBold}
+                    fontSize={16}
+                    borderRadius={12}
+                    backgroundColor={colors.black}
+                    color={colors.white}
+                    textTransform={'none'}
+                    marginBottom={12}
+                    leftIcon={true}
+                    iconName={'apple'}
+                    iconColor={colors.white}
+                    iconFamily={"MaterialIcons"}
+                    iconSize={24}
+                />
+                <CustomButton
+                    title={'Continue with Google'}
+                    fontFamily={Fonts.Inter_SemiBold}
+                    fontSize={16}
+                    borderWidth={2}
+                    borderRadius={12}
+                    textTransform={'none'}
+                    marginBottom={12}
+                    leftIcon={true}
+                    iconName={'google'}
+                    iconColor={colors.black}
+                    iconFamily={"FontAwesome"}
+                    iconSize={20}
+                />
+                <CustomButton
+                    title={'Continue with Facebook'}
+                    fontFamily={Fonts.Inter_SemiBold}
+                    fontSize={16}
+                    borderRadius={12}
+                    backgroundColor={colors.blue}
+                    color={colors.white}
+                    textTransform={'none'}
+                    marginBottom={28}
+                    leftIcon={true}
+                    iconName={'logo-facebook'}
+                    iconColor={colors.white}
+                    iconFamily={"Ionicons"}
+                    iconSize={20}
+                />
+                <CustomText
+                    label={"Don't have an account?"}
+                    fontSize={14}
+                    color={colors.gray_1}
+                    alignSelf={'center'}
+                    fontFamily={Fonts.Inter_Regular}
+                />
+                </View>
+                <View style={styles.signUpContainer}>
+                <TouchableOpacity
+                    onPress={() => handleNavigation()}
+                >
+                    <CustomText
+                        label={'Sign up'}
+                        fontSize={16}
+                        color={colors.black_1}
+                        fontFamily={Fonts.Inter_Bold}
+                        alignSelf={'center'}
+                        marginTop={5}
+                        marginBottom={24}
+                    />
+                </TouchableOpacity>
+                </View>
+            </ScrollView>
+        </ScreenWrapper>
+    )
+}
