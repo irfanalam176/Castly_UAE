@@ -49,6 +49,10 @@ export default function Login({ navigation }: any) {
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.SignUp)
     }
+
+    const handleLogin = () => {
+        navigation.navigate(stackRoutes.Profile)
+    }
     return (
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
@@ -117,6 +121,7 @@ export default function Login({ navigation }: any) {
                     textTransform={'none'}
                     fontFamily={Fonts.Inter_Bold}
                     fontSize={16}
+                    onPress={handleLogin}
                 />
                 <View style={styles.lineContainer}>
                     <View style={styles.line} />

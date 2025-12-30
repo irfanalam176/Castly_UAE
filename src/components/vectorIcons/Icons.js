@@ -1,6 +1,7 @@
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
+import { FontAwesome6 } from '@react-native-vector-icons/fontawesome6';
 import { colors } from '../../utils/colors';
 
 const Icons = ({ family, name, color, size, ...props }) => {
@@ -24,9 +25,9 @@ const Icons = ({ family, name, color, size, ...props }) => {
     // case 'FontAwesome5':
     //   Family = FontAwesome5;
     //   break;
-    // case 'FontAwesome6':
-    //   Family = FontAwesome6;
-    //   break;
+    case 'FontAwesome6':
+      Family = FontAwesome6;
+      break;
     // case 'Fontisto':
     //   Family = Fontisto;
     //   break;
@@ -63,6 +64,7 @@ const Icons = ({ family, name, color, size, ...props }) => {
       name={name || 'help-outline'}
       color={color || colors.black}
       size={size || 14}
+      iconStyle="solid"
       {...props}
     />
   );

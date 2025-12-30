@@ -7,9 +7,21 @@ export const colors = {
   gray_2:'#ADAEBC',
   gray_3:'#9CA3AF',
   gray_4:'#6B7280',
+  gray_5:'#D1D5DB',
+  darkgray:'#374151',
   darkgray_1:'#111827',
   primary:'#F7FF36',
   blue:'#1877F2',
+  blue_1:'#3B82F6',
   lightBlue_1:'#EFF2FF',
-  purple:'#4F46E5'
+  lightBlue_2:'#EEF2FF',
+  lightBlue_3:'#E0E7FF',
+  lightBlue_4:'#FAF5FF',
+  lightBlue_5:'#F9FAFB',
+  purple:'#4F46E5',
+  purple_1:'#A855F7',
+  pink:'#EC4899',
+  green:'#16A34A',
+  green_1:'#F0FDF4',
+  red:'#EF4444'
 };

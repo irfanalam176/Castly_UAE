@@ -9,6 +9,7 @@ import CustomInput from '../../components/textInput/CustomInput'
 import CustomText from '../../components/text/CustomText'
 import CustomButton from '../../components/button/CustomButton'
 import { stackRoutes } from '../../navigation/screenIds'
+import { btmContainer } from '../../utils/layout'
 
 export default function SignUp({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -256,7 +257,7 @@ export default function SignUp({ navigation }: any) {
                         marginBottom={8}
                     />
                 </View>
-                <View style={styles.signUpContainer}>
+                <View style={btmContainer.bottomContainer}>
                     <CustomText
                         label={"Already have an account?"}
                         fontSize={14}

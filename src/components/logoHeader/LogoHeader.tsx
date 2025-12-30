@@ -1,9 +1,6 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import React from 'react'
 import { images } from '../../assets/images'
-import CustomText from '../text/CustomText'
-import { Fonts } from '../../assets/fonts'
-import { colors } from '../../utils/colors'
 
 export default function LogoHeader() {
   return (

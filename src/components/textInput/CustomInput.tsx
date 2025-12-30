@@ -49,7 +49,7 @@ const CustomInput = ({
     <View
       style={{
         width: width || '100%',
-        marginBottom: marginBottom || 20,
+        marginBottom: marginBottom || 0,
         alignSelf: alignSelf,
       }}>
       {withLabel && (

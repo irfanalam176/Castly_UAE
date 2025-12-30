@@ -2,7 +2,9 @@ const screenIds = {
   stack: {
     Login: 'Login',
     SignUp: 'SignUp',
-    Otp: 'Otp'
+    Otp: 'Otp',
+    Profile: 'Profile',
+    UploadPhoto: 'UploadPhoto'
   },
 };
 export default screenIds;

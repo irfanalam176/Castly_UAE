@@ -21,11 +21,6 @@ export const styles = StyleSheet.create({
     borderColor: colors.gray,
     flex: 1
   },
-  signUpContainer: {
-    paddingTop: 21,
-    borderTopWidth: 1,
-    borderColor: colors.gray
-  },
   numberContainer:{
     flexDirection:'row'
   },
