@@ -35,7 +35,8 @@ const CustomButton = ({
   iconColor,
   iconName,
   iconFamily,
-  iconSize
+  iconSize,
+  addOpacity = false
 }:any) => {
   return (
     <TouchableOpacity
@@ -43,11 +44,11 @@ const CustomButton = ({
       onPress={onPress}
       disabled={disabled || !onPress}
       style={{
-        backgroundColor: disabled
+        backgroundColor: (!addOpacity && disabled)
           ? colors?.gray
           : backgroundColor || colors.white,
         borderWidth: borderWidth || 0,
-        borderColor: disabled ? colors?.gray : borderColor || colors.black,
+        borderColor: (!addOpacity && disabled) ? colors?.gray : borderColor || colors.black,
         width: width || '100%',
         height: height || 55,
         alignSelf: alignSelf,
@@ -58,6 +59,7 @@ const CustomButton = ({
         borderRadius: borderRadius || 5,
         justifyContent: 'center',
         alignItems: 'center',
+        opacity: addOpacity && 0.3
       }}>
       <View
         style={{
@@ -65,7 +67,7 @@ const CustomButton = ({
           alignItems: 'center',
         }}>
         {loading ? (
-          <ActivityIndicator size={'small'} color={colors.white} />
+          <ActivityIndicator size={'small'} color={colors.black} />
         ) : (
             <>
             {leftIcon && (

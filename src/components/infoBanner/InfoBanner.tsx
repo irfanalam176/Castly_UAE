@@ -18,16 +18,22 @@ export default function InfoBanner({
     heading,
     headingFamily,
     headingSize,
+    headingColor,
     description,
     descriptionFamily,
     descriptionSize,
-    gradient
+    descriptionColor,
+    gradient,
+    gradientColor,
+    icon,
+    iconBg,
+    iconColor
 }: any) {
     const Wrapper: any = gradient ? LinearGradient : View
     return (
         <Wrapper
             {...(gradient && {
-                colors: [colors.lightBlue_2, colors.lightBlue_4],
+                colors: gradientColor ? gradientColor : [colors.lightBlue_2, colors.lightBlue_4],
                 start: { x: 0, y: 0 },
                 end: { x: 1, y: 1 },
             })}
@@ -37,7 +43,7 @@ export default function InfoBanner({
                 borderColor: containerborderColor,
                 marginBottom: containerMarginBottom || 0
             }]}>
-            <View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40 }]}>
+            <View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
                 {showIcon ?
                     <SVG.iframe
                         width={14}
@@ -46,8 +52,8 @@ export default function InfoBanner({
                     :
                     <Icons
                         family={'FontAwesome6'}
-                        name={'lightbulb'}
-                        color={colors.white}
+                        name={icon ? icon : 'lightbulb'}
+                        color={iconColor ? iconColor : colors.white}
                         size={20}
                     />
                 }
@@ -57,14 +63,15 @@ export default function InfoBanner({
                     <CustomText
                         label={heading}
                         fontSize={headingSize || 14}
-                        color={colors.darkgray_1}
+                        color={headingColor? headingColor : colors.darkgray_1}
                         fontFamily={headingFamily || Fonts.InriaSerif_Bold}
+                        marginBottom={4}
                     />
                 }
                 <CustomText
                     label={description}
                     fontSize={descriptionSize || 12}
-                    color={colors.gray_1}
+                    color={descriptionColor ?  descriptionColor : colors.gray_1}
                     fontFamily={descriptionFamily || Fonts.InriaSerif_Bold}
                 />
             </View>
@@ -79,7 +86,6 @@ const styles = StyleSheet.create({
         borderWidth: 1
     },
     leftSideContainer: {
-        backgroundColor: colors.gray_1,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 12,

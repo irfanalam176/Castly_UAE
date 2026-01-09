@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native'
+import { ScrollView, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
@@ -12,57 +12,222 @@ import { btmContainer } from '../../../utils/layout'
 import { styles } from './style'
 import Badge from '../../../components/badge/Badge'
 import Icons from '../../../components/vectorIcons/Icons'
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { guidelines } from '../../../utils/array'
+import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
+import { uploadToS3 } from '../../../utils/uploadToS3'
+type MediaType = {
+    uri: string;
+    fileName: string;
+    type: string;
+    fileSize?: number;
+};
 
 export default function UploadPhoto({ navigation }: any) {
-    const [fullName, setFullName] = useState('')
-    const [gender, setGender] = useState('')
-    const [dateOfBirth, setDateOfBirth] = useState('')
-    const [nationality, setNationality] = useState('')
-    const [fullNameError, setFullNameError] = useState('')
-    const [genderError, setGenderError] = useState('')
-    const [dateOfBirthError, setDateOfBirthError] = useState('')
-    const [nationalityError, setNationalityError] = useState('')
+    // const [selectedMedia, setSelectedMedia] = useState<MediaType | null>(null);
+    const [selectedMedia, setSelectedMedia] = useState<MediaType[]>([]);
     const [uploadedCount, setUploadedCount] = useState(0);
+    const [loading, setLoading] = useState(false)
+    const [uploadProgress, setUploadProgress] = useState(0);
+
     const TOTAL_PHOTOS = 3;
-    const guidelines = [
-        {
-            id: 1,
-            guide: 'Use natural lighting or studio setup',
-            iconName: 'checkmark'
-        },
-        {
-            id: 2,
-            guide: 'Keep background simple and clean',
-            iconName: 'checkmark'
-        },
-        {
-            id: 3,
-            guide: 'Face clearly visible, no sunglasses',
-            iconName: 'checkmark'
-        },
-        {
-            id: 4,
-            guide: 'Professional attire for headshot',
-            iconName: 'checkmark'
-        },
-        {
-            id: 5,
-            guide: 'No filters, heavy editing, or group photos',
-            iconName: 'close'
-        },
-        {
-            id: 6,
-            guide: 'Avoid blurry or low-quality images',
-            iconName: 'close'
-        },
-    ]
-    const handleNavigation = () => {
-        if (uploadedCount < TOTAL_PHOTOS) {
-            setUploadedCount(prev => prev + 1);
+
+    const pickImageOrVideo = async () => {
+        if (uploadedCount < 3) {
+            // Pick photos
+            const remaining = TOTAL_PHOTOS - selectedMedia.length;
+            if (remaining <= 0) return;
+
+            const result = await launchImageLibrary({
+                mediaType: 'photo',
+                selectionLimit: remaining,
+            });
+
+            if (result.didCancel) return;
+            if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+            const newPhotos: MediaType[] = [];
+            result.assets?.forEach(asset => {
+                if (!asset.uri) return;
+                if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) return; // 10MB limit
+                newPhotos.push({
+                    uri: asset.uri,
+                    fileName: asset.fileName || 'Unnamed',
+                    type: asset.type || 'image/jpeg',
+                    fileSize: asset.fileSize,
+                });
+            });
+
+            setSelectedMedia(prev => [...prev, ...newPhotos]);
         } else {
-            navigation.navigate(stackRoutes.SignUp);
+            // Pick video
+            const result = await launchImageLibrary({
+                mediaType: 'video',
+                selectionLimit: 1,
+            });
+
+            if (result.didCancel) return;
+            if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+            const asset = result.assets?.[0];
+            if (asset) {
+                // Check video size (50MB)
+                if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
+                    // Alert.alert('File too large', 'Video must be 50MB or less.');
+                    return;
+                }
+                const media: MediaType = {
+                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    fileName: asset.fileName || 'Unnamed',
+                    type: asset.type || 'image/png', // default type
+                    fileSize: asset.fileSize,
+                };
+
+                setSelectedMedia([media]);
+            }
         }
-    }
+    };
+
+    const takePhotoOrRecord = async () => {
+        if (uploadedCount < 3) {
+            const result = await launchCamera({ mediaType: 'photo', saveToPhotos: true });
+            if (result.didCancel) return;
+            if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+            const asset = result.assets?.[0];
+            if (asset) {
+                if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+                    // Alert.alert('File too large', 'Photo must be 10MB or less.');
+                    return;
+                }
+                const media: MediaType = {
+                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    fileName: asset.fileName || 'Unnamed',
+                    type: asset.type || 'image/jpeg', // default type
+                    fileSize: asset.fileSize,
+                };
+
+                setSelectedMedia(prev => [...prev, media]);
+                console.log('Captured photo:', asset);
+            }
+        } else {
+            const result = await launchCamera({ mediaType: 'video', saveToPhotos: true });
+            if (result.didCancel) return;
+            if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+            const asset = result.assets?.[0];
+            if (asset) {
+                if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
+                    // Alert.alert('File too large', 'Video must be 50MB or less.');
+                    return;
+                }
+                const media: MediaType = {
+                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    fileName: asset.fileName || 'Unnamed',
+                    type: asset.type || 'image/jpeg', // default type
+                    fileSize: asset.fileSize,
+                };
+
+                setSelectedMedia([media]);
+                console.log('Recorded video:', asset);
+            }
+        }
+    };
+
+    const removeMedia = (index: number) => {
+        setSelectedMedia(prev => prev.filter((_, i) => i !== index));
+    };
+    // Upload media sequentially
+    const handleMediaUpload = async () => {
+        if (uploadedCount < 3) {
+            if (selectedMedia.length === 0) return;
+            setLoading(true);
+            const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+
+            for (let i = 0; i < selectedMedia.length; i++) {
+                const media = selectedMedia[i];
+                if (media.type === 'image/jpg') return 'image/jpeg';
+                const payload = {
+                    fileName: media.fileName,
+                    contentType: media.type,
+                    size: media.fileSize,
+                    acl: 'public-read',
+                };
+
+                await new Promise<void>((resolve, reject) => {
+                    filesPresign({
+                        payload,
+                        resolve: async (res: any) => {
+                            const { uploadUrl, key } = res.data;
+                            await uploadToS3(uploadUrl, media, percent => {
+                                setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
+                            });
+                            const sendType =
+                                uploadedCount === 0 ? "HEADSHOT" :
+                                    uploadedCount === 1 ? "FULL_BODY" :
+                                        uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO";
+
+                            uploadedMedia.push({
+                                url: key, // use S3 key
+                                type: sendType,
+                                fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+                            });
+                            resolve();
+                        },
+                        reject: (err: any) => {
+                            console.log('Upload error:', err);
+                            reject(err);
+                        },
+                    });
+                });
+
+            }
+
+            await uploadMediaToServer(uploadedMedia);// Call API after all uploads
+            setUploadedCount(prev => prev + 1);
+            setLoading(false);
+            setSelectedMedia([])
+            setUploadProgress(0)
+        } else {
+            navigation.navigate(stackRoutes.SkillsScreen);
+        }
+    };
+
+    const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
+        uploadBulkMedia({
+            payload: { media: mediaArray },
+            resolve: (res: any) => {
+                console.log('Media saved on server:', res);
+                setLoading(false);
+            },
+            reject: (err: any) => {
+                console.log('Error saving media on server:', err);
+                setLoading(false);
+            },
+        });
+    };
+
+    // const uploadMediaToServer = () => {
+    //     const sendType = uploadedCount === 0 ? "HEADSHOT" : uploadedCount === 1 ? "FULL_BODY" : uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO"
+    //     const payload = {
+    //         media: selectedMedia.map(m => ({
+    //             url: m.fileName, // Replace with actual uploaded URL
+    //             type: sendType, // Or FULL_BODY | CASUAL | FULL_VIDEO
+    //             fileType: m.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+    //         })),
+    //     };
+    //     uploadBulkMedia({
+    //         payload,
+    //         resolve: async (res: any) => {
+
+    //         },
+    //         reject: (err: any) => {
+    //             console.log('error=======>>>>>', err);
+    //             setLoading(false);
+    //         },
+    //     });
+    // };
+
     return (
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
@@ -89,7 +254,7 @@ export default function UploadPhoto({ navigation }: any) {
                         gradient={true}
                         containerbgColor={colors.lightBlue_2}
                         containerborderColor={colors.lightBlue_3}
-                        headingFamily={Fonts.Inter_Medium}
+                        headingFamily={Fonts.InriaSerif_Bold}
                         descriptionFamily={Fonts.Inter_Regular}
                         iconPadding={10}
                         heading={'Photo Tips'}
@@ -104,9 +269,9 @@ export default function UploadPhoto({ navigation }: any) {
                             alignSelf={'center'}
                         />
                         <Badge
-                            bgColor={colors.lightBlue_2}
-                            title={'3 Required'}
-                            titleColor={colors.purple}
+                            bgColor={uploadedCount === 3 ? colors.white_1 : colors.lightBlue_2}
+                            title={uploadedCount === 3 ? 'optional' : '3 Required'}
+                            titleColor={uploadedCount === 3 ? colors.gray_4 : colors.purple}
                             titleFamily={Fonts.Inter_SemiBold}
                         />
                     </View>
@@ -174,7 +339,7 @@ export default function UploadPhoto({ navigation }: any) {
                                 />
                             </View>
                             <CustomText
-                                label={uploadedCount === 3 ? "Upload or record video" :"Drag & drop or tap to upload"}
+                                label={uploadedCount === 3 ? "Upload or record video" : "Drag & drop or tap to upload"}
                                 fontSize={14}
                                 fontFamily={Fonts.InriaSerif_Bold}
                                 color={colors.darkgray_1}
@@ -189,6 +354,23 @@ export default function UploadPhoto({ navigation }: any) {
                                 alignSelf={'center'}
                                 marginBottom={16}
                             />
+                            <View style={styles.selectedMediaContainer}>
+                                {selectedMedia.map((media, index) => (
+                                    <View key={index} style={styles.mediaInfo}>
+                                        <View style={{ width: '90%' }}>
+                                            <CustomText
+                                                label={media.fileName || 'Unnamed'}
+                                                fontSize={14}
+                                                fontFamily={Fonts.Inter_Regular}
+                                                color={colors.darkgray_1}
+                                            />
+                                        </View>
+                                        <TouchableOpacity onPress={() => removeMedia(index)} style={styles.iconContainer}>
+                                            <Icons family="FontAwesome" name="close" size={16} color={colors.red} />
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
                             <View style={styles.uploadBtnContainer}>
                                 <CustomButton
                                     title={'Browse'}
@@ -196,7 +378,7 @@ export default function UploadPhoto({ navigation }: any) {
                                     fontFamily={Fonts.Inter_SemiBold}
                                     backgroundColor={uploadedCount === 3 ? colors.white : colors.primary}
                                     borderRadius={12}
-                                     borderWidth={uploadedCount === 3 && 2}
+                                    borderWidth={uploadedCount === 3 && 2}
                                     borderColor={uploadedCount === 3 && colors.darkgray}
                                     textTransform={'none'}
                                     width={'48%'}
@@ -205,12 +387,13 @@ export default function UploadPhoto({ navigation }: any) {
                                     iconColor={colors.black}
                                     iconFamily={"FontAwesome6"}
                                     iconSize={16}
+                                    onPress={() => pickImageOrVideo()}
                                 />
                                 <CustomButton
-                                    title={uploadedCount === 3 ? 'Record':'Camera'}
+                                    title={uploadedCount === 3 ? 'Record' : 'Camera'}
                                     fontSize={14}
                                     fontFamily={Fonts.Inter_SemiBold}
-                                    backgroundColor={uploadedCount === 3 ?  colors.primary :colors.white}
+                                    backgroundColor={uploadedCount === 3 ? colors.primary : colors.white}
                                     borderWidth={uploadedCount === 3 ? 0 : 1}
                                     borderColor={colors.gray}
                                     borderRadius={12}
@@ -221,8 +404,11 @@ export default function UploadPhoto({ navigation }: any) {
                                     iconColor={colors.black}
                                     iconFamily={"FontAwesome6"}
                                     iconSize={16}
+                                    onPress={() => takePhotoOrRecord()}
                                 />
                             </View>
+                            <CustomText label={`Uploading: ${uploadProgress}%`} />
+
                         </View>
                     </View>
                     <View style={styles.guidelinesContainer}>
@@ -245,7 +431,7 @@ export default function UploadPhoto({ navigation }: any) {
                             />
                         </View>
                         {guidelines.map(item => (
-                            <View style={styles.guideLines}>
+                            <View style={styles.guideLines} key={item?.id}>
                                 <Icons
                                     family={'Ionicons'}
                                     name={item.iconName}
@@ -297,7 +483,9 @@ export default function UploadPhoto({ navigation }: any) {
                         backgroundColor={colors.primary}
                         borderRadius={12}
                         textTransform={'none'}
-                        onPress={handleNavigation}
+                        onPress={() => handleMediaUpload()}
+                        disabled={(selectedMedia?.length < 3 && uploadedCount < 3) || loading}
+                        addOpacity={(selectedMedia?.length < 3 && uploadedCount < 3) || loading}
                     />
                 </View>
             </ScrollView>
