@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import ScreenWrapper from '../../components/layout/ScreenWrapper'
 import LogoHeader from '../../components/logoHeader/LogoHeader'
@@ -10,6 +10,8 @@ import CustomText from '../../components/text/CustomText'
 import CustomButton from '../../components/button/CustomButton'
 import { stackRoutes } from '../../navigation/screenIds'
 import { btmContainer } from '../../utils/layout'
+import { Registration } from '../../api/AuthSection';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 export default function SignUp({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -18,6 +20,20 @@ export default function SignUp({ navigation }: any) {
     const [emailError, setEmailError] = useState('')
     const [passwordError, setPasswordError] = useState('')
     const [mobileNumberError, setMobileNumberError] = useState('')
+    const [loading, setLoading] = useState(false)
+    const ValidateEmail = (mail: any) => {
+        const regex =
+            /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
+        if (regex.test(mail)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+    const validatePassword = (pass: string) => {
+        const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+        return regex.test(pass);
+    };
     const inputArrayData = [
         {
             id: 1,
@@ -49,6 +65,65 @@ export default function SignUp({ navigation }: any) {
             iconFamily: 'FontAwesome'
         },
     ];
+
+
+    const handeleSignUp = async (provider: any) => {
+        const trimmedEmail = email.trim();
+        if (trimmedEmail.length === 0) {
+            return setEmailError('Please Enter Email*');
+        }
+        if (!password) {
+            return setPasswordError('Please Enter Password*');
+        }
+        if (!ValidateEmail(trimmedEmail)) {
+            return setEmailError('*Invalid email');
+        }
+        if (!validatePassword(password)) {
+            return setPasswordError('Password must be at least 8 characters with letters and numbers')
+        }
+
+        setLoading(true);
+        const payload = {
+            email: trimmedEmail.toLowerCase(),
+            password: password,
+            role: "TALENT",
+            provider: provider //"EMAIL"
+        };
+
+        Registration({
+            payload: payload,
+            resolve: async (res: any) => {
+                Alert.alert(res?.data?.message)
+                navigation.navigate(stackRoutes.Login)
+                setEmail('')
+                setPassword('')
+                setLoading(false);
+            },
+            reject: (err: any) => {
+                setEmail('')
+                setPassword('')
+                setLoading(false);
+                console.log('error=======>>>>>', err);
+            },
+        });
+    };
+
+    const handleGoogleSignIn = async () => {
+        try {
+            await GoogleSignin.hasPlayServices();
+            const userInfo = await GoogleSignin.signIn();
+
+            // const token = userInfo.idToken;
+
+            console.log("Google Token:", userInfo);
+
+            // handeleSignUpWithSocial(token, "GOOGLE");
+
+        } catch (error) {
+            console.log("Google Login Error:", error);
+        }
+    };
+
 
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.Login)
@@ -121,6 +196,8 @@ export default function SignUp({ navigation }: any) {
                         backgroundColor={colors.primary}
                         borderRadius={12}
                         textTransform={'none'}
+                        onPress={() => handeleSignUp('EMAIL')}
+                        loading={loading}
                     />
                     <View style={styles.lineContainer}>
                         <View style={styles.line} />
@@ -143,6 +220,7 @@ export default function SignUp({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         marginBottom={16}
+                        onPress={() => Alert.alert('This feature will implement later')}
                     />
                     <CustomText
                         label={'Mobile Number'}
@@ -152,36 +230,36 @@ export default function SignUp({ navigation }: any) {
                         marginBottom={7}
                     />
                     <View style={styles.numberContainer}>
-                    <View style={styles.numberFormat}>
-                    <CustomText
-                        label={'+971'}
-                        fontSize={14}
-                        color={colors.darkgray_1}
-                        fontFamily={Fonts?.Inter_Medium}
-                    />
-                    </View>
-                    <CustomInput
-                        leftIcon={true}
-                        iconName={'phone-iphone'}
-                        iconFamily={'MaterialIcons'}
-                        iconColor={colors.gray_3}
-                        iconSize={25}
-                        fontSize={14}
-                        color={colors.white}
-                        inputColor={colors.white}
-                        height={56}
-                        width={'75%'}
-                        borderColor={colors?.gray}
-                        borderRadius={12}
-                        backgroundColor={colors.white}
-                        value={mobileNumber}
-                        onChangeText={setMobileNumber}
-                        placeholder={'50 123 4567'}
-                        errorMessage={mobileNumberError}
-                        borderWidth={2}
-                        placeholderTextColor={colors?.gray_2}
-                        paddingHorizontal={16}
-                    />
+                        <View style={styles.numberFormat}>
+                            <CustomText
+                                label={'+971'}
+                                fontSize={14}
+                                color={colors.darkgray_1}
+                                fontFamily={Fonts?.Inter_Medium}
+                            />
+                        </View>
+                        <CustomInput
+                            leftIcon={true}
+                            iconName={'phone-iphone'}
+                            iconFamily={'MaterialIcons'}
+                            iconColor={colors.gray_3}
+                            iconSize={25}
+                            fontSize={14}
+                            color={colors.white}
+                            inputColor={colors.white}
+                            height={56}
+                            width={'75%'}
+                            borderColor={colors?.gray}
+                            borderRadius={12}
+                            backgroundColor={colors.white}
+                            value={mobileNumber}
+                            onChangeText={setMobileNumber}
+                            placeholder={'50 123 4567'}
+                            errorMessage={mobileNumberError}
+                            borderWidth={2}
+                            placeholderTextColor={colors?.gray_2}
+                            paddingHorizontal={16}
+                        />
                     </View>
                     <View style={styles.lineContainer}>
                         <View style={styles.line} />
@@ -210,6 +288,7 @@ export default function SignUp({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"MaterialIcons"}
                         iconSize={24}
+                        onPress={() => Alert.alert('This feature will implement later')}
                     />
                     <CustomButton
                         title={'Continue with Google'}
@@ -224,6 +303,7 @@ export default function SignUp({ navigation }: any) {
                         iconColor={colors.black}
                         iconFamily={"FontAwesome"}
                         iconSize={20}
+                        onPress={() => handleGoogleSignIn()}
                     />
                     <CustomButton
                         title={'Continue with Facebook'}
@@ -239,6 +319,7 @@ export default function SignUp({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"Ionicons"}
                         iconSize={20}
+                        onPress={() => Alert.alert('This feature will implement later')}
                     />
                     <CustomText
                         label={"By continuing, you agree to Castly's"}

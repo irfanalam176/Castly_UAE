@@ -24,5 +24,26 @@ export const styles = StyleSheet.create({
     },
   bottomContainer:{
     backgroundColor: colors.lightBlue_1
-  }
+  },
+   dropdown: {
+        height: 56,
+        borderColor: colors.gray,
+        borderWidth: 1,
+        borderRadius: 12,
+        paddingRight: 20,
+        paddingLeft: 12,
+        paddingVertical: 12,
+        backgroundColor: colors.white,
+        // shadowColor: colors.black,
+        // shadowOffset: {
+        //     width: 0,
+        //     height: 2,
+        // },
+        // shadowOpacity: 0.25,
+        // shadowRadius: 3.84,
+        // elevation: 5,
+    },
+    dateContainer:{
+      flexDirection:'row'
+    }
 })

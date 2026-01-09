@@ -1,9 +1,9 @@
 export const Fonts = {
-  Bold: 'SFUIText-Bold',
-  Light: 'SFUIText-Light',
-  Medium: 'SFUIText-Medium',
-  Regular: 'SFUIText-Regular',
-  SemiBold: 'SFUIText-Semibold',
+  // Bold: 'SFUIText-Bold',
+  // Light: 'SFUIText-Light',
+  // Medium: 'SFUIText-Medium',
+  // Regular: 'SFUIText-Regular',
+  // SemiBold: 'SFUIText-Semibold',
 
   Poppins_Bold: 'Poppins-Bold',
   Poppins_Light: 'Poppins-Light',
@@ -11,11 +11,11 @@ export const Fonts = {
   Poppins_Regular: 'Poppins-Regular',
   Poppins_SemiBold: 'Poppins-SemiBold',
 
-  SFUiText_Bold: 'Poppins-Bold',
-  SFUiText_Light: 'Poppins-Light',
-  SFUiText_Medium: 'Poppins-Medium',
-  SFUiText_Regular: 'Poppins-Regular',
-  SFUiText_SemiBold: 'Poppins-SemiBold',
+  // SFUiText_Bold: 'Poppins-Bold',
+  // SFUiText_Light: 'Poppins-Light',
+  // SFUiText_Medium: 'Poppins-Medium',
+  // SFUiText_Regular: 'Poppins-Regular',
+  // SFUiText_SemiBold: 'Poppins-SemiBold',
   
   Inter_Bold: 'Inter-Bold',
   Inter_Light: 'Inter-Light',

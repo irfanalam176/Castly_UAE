@@ -1,0 +1,161 @@
+import Icons from '../components/vectorIcons/Icons';
+import { colors } from './colors';
+export const skills = [
+  {
+    id: 1,
+    heading: 'Performance & Acting',
+    icon: <Icons name="masks-theater" family="FontAwesome6" size={18} color={colors.black} />,
+    subItem: [
+      { id: "1-1", title: 'Acting', icon: <Icons name="clapperboard" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "1-2", title: 'Voice Over', icon: <Icons name="microphone" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "1-3", title: 'Presenting', icon: <Icons name="user-tie" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "1-4", title: 'Comedy', icon: <Icons name="face-laugh" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "1-5", title: 'Improvisation', icon: <Icons name="wand-magic-sparkles" family="FontAwesome6" size={16} color={colors.black} /> }
+    ]
+  },
+  {
+    id: 2,
+    heading: 'Modeling',
+    icon: <Icons name="camera" family="FontAwesome6" size={18} color={colors.black} />,
+    subItem: [
+      { id: "2-1", title: 'Fashion Modeling', icon: <Icons name="shirt" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "2-2", title: 'Commercial', icon: <Icons name="bullhorn" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "2-3", title: 'Fitness Modeling', icon: <Icons name="dumbbell" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "2-4", title: 'Runway', icon: <Icons name="person-walking" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "2-5", title: 'Editorial', icon: <Icons name="book-open" family="FontAwesome6" size={16} color={colors.black} /> }
+    ]
+  },
+  {
+    id: 3,
+    heading: 'Digital & Influencer',
+    icon: <Icons name="instagram" family="FontAwesome" size={18} color={colors.black} />,
+    subItem: [
+      { id: "3-1", title: 'Influencer', icon: <Icons name="star" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "3-2", title: 'Content Creator', icon: <Icons name="video" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "3-3", title: 'UGC Creator', icon: <Icons name="mobile-screen-button" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "3-4", title: 'Brand Ambassador', icon: <Icons name="handshake" family="FontAwesome6" size={16} color={colors.black} /> },
+    ]
+  },
+  {
+    id: 4,
+    heading: 'Dance & Movement',
+    icon: <Icons name="music" family="FontAwesome6" size={18} color={colors.black} />,
+    subItem: [
+      { id: "4-1", title: 'Contemporary', icon: <Icons name="music" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "4-2", title: 'Hip Hop', icon: <Icons name="compact-disc" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "4-3", title: 'Ballet', icon: <Icons name="shoe-prints" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "4-4", title: 'Salsa', icon: <Icons name="fire" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "4-5", title: 'Choreography', icon: <Icons name="users" family="FontAwesome6" size={16} color={colors.black} /> }
+    ]
+  },
+  {
+    id: 5,
+    heading: 'Languages',
+    icon: <Icons name="language" family="FontAwesome6" size={18} color={colors.black} />,
+    subItem: [
+      { id: "5-1", title: 'English', icon: <Icons name="globe" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-2", title: 'Arabic', icon: <Icons name="book" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-3", title: 'French', icon: <Icons name="flag" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-4", title: 'Hindi', icon: <Icons name="om" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-5", title: 'Urdu', icon: <Icons name="moon" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-6", title: 'Tagalog', icon: <Icons name="earth-asia" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "5-7", title: 'Spanish', icon: <Icons name="guitar" family="FontAwesome6" size={16} color={colors.black} /> }
+    ]
+  },
+  {
+    id: 6,
+    heading: 'Special Skills',
+    icon: <Icons name="trophy" family="FontAwesome6" size={18} color={colors.black} />,
+    subItem: [
+      { id: "6-1", title: 'Stunts', icon: <Icons name="person-walking" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-2", title: 'Martial Arts', icon: <Icons name="hand-fist" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-3", title: 'Singing', icon: <Icons name="music" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-4", title: 'Horse Riding', icon: <Icons name="horse" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-5", title: 'Swimming', icon: <Icons name="person-swimming" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-6", title: 'Driving', icon: <Icons name="car" family="FontAwesome6" size={16} color={colors.black} /> },
+      { id: "6-7", title: 'Musical Instruments', icon: <Icons name="guitar" family="FontAwesome6" size={16} color={colors.black} /> }
+    ]
+  }
+];
+
+export const SHIRT_SIZES = [
+  { label: 'XS', value: 'XS' },
+  { label: 'S', value: 'S' },
+  { label: 'M', value: 'M' },
+  { label: 'L', value: 'L' },
+  { label: 'XL', value: 'XL' },
+  { label: 'XXL', value: 'XXL' },
+];
+
+export const PANTS_SIZES = [
+  { label: '28', value: '28' },
+  { label: '30', value: '30' },
+  { label: '32', value: '32' },
+  { label: '34', value: '34' },
+  { label: '36', value: '36' },
+  { label: '38', value: '38' },
+];
+
+export const countries = [
+  { label: "Pakistan", value: "pakistan" },
+  { label: "India", value: "india" },
+  { label: "USA", value: "usa" },
+  { label: "UK", value: "uk" },
+  { label: "Canada", value: "canada" },
+  { label: "Australia", value: "australia" },
+  { label: "Saudi Arabia", value: "saudi arabia" },
+  { label: "UAE", value: "uae" },
+];
+
+export const BANK_LIST = [
+  { label: 'Emirates NBD', value: 'Emirates NBD' },
+  { label: 'ADCB', value: 'ADCB' },
+  { label: 'Dubai Islamic Bank', value: 'Dubai Islamic Bank' },
+  { label: 'Mashreq Bank', value: 'Mashreq Bank' },
+  { label: 'Abu Dhabi Islamic Bank', value: 'Abu Dhabi Islamic Bank' },
+  { label: 'RAKBANK', value: 'RAKBANK' },
+  { label: 'HSBC UAE', value: 'HSBC UAE' },
+  { label: 'Standard Chartered UAE', value: 'Standard Chartered UAE' },
+];
+
+export const stepLabels = ['Headshot', 'Full Body', 'Casual Photo', 'Short Video'];
+export const stepDescriptions = [
+    'Face clearly visible',
+    'Head to toe visible',
+    'Natural, everyday look',
+    '30-60 seconds max',
+  ];
+
+export  const guidelines = [
+        {
+            id: 1,
+            guide: 'Use natural lighting or studio setup',
+            iconName: 'checkmark'
+        },
+        {
+            id: 2,
+            guide: 'Keep background simple and clean',
+            iconName: 'checkmark'
+        },
+        {
+            id: 3,
+            guide: 'Face clearly visible, no sunglasses',
+            iconName: 'checkmark'
+        },
+        {
+            id: 4,
+            guide: 'Professional attire for headshot',
+            iconName: 'checkmark'
+        },
+        {
+            id: 5,
+            guide: 'No filters, heavy editing, or group photos',
+            iconName: 'close'
+        },
+        {
+            id: 6,
+            guide: 'Avoid blurry or low-quality images',
+            iconName: 'close'
+        },
+    ]
+

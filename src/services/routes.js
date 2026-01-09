@@ -1,0 +1,16 @@
+const BASE_URL = 'https://castly-stagging-be.multisyn.tech/';
+const MEDIA_URL = 'https://quri-staging.s3.me-central-1.amazonaws.com/'
+
+export const ROUTES = {
+  BASE_URL, 
+  MEDIA_URL,
+  Sign_up:'auth/register',
+  Login:'auth/login',
+  add_user_data:'portfolio/create-profile',
+  create_skills_bundle:'portfolio/create-bulk-skill',
+  portfolio_create_or_update_measurement:'portfolio/create-or-update-measurement',
+  portfolio_bank_accounts:'portfolio/bank-accounts',
+  files_presign:'files/presign',
+  portfolio_create_bulk_media :'portfolio/create-bulk-media',
+  portfolio:'portfolio'
+};

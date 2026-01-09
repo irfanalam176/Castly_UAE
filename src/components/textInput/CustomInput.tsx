@@ -141,7 +141,7 @@ const CustomInput = ({
           label={errorMessage}
           fontSize={10}
           fontFamily={Fonts.Inter_Bold}
-        //   color={colors.red}
+          color={colors.red}
         />
       )}
     </View>
