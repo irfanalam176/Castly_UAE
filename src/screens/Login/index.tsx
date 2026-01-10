@@ -150,7 +150,7 @@ export default function Login({ navigation }: any) {
                     <CustomText
                         label={'Forgot Password?'}
                         fontSize={14}
-                        color={colors.black_1}
+                        color={colors.gray} //black_1
                         fontFamily={Fonts.Inter_Medium}
                         alignSelf={'flex-end'}
                         marginBottom={16}
@@ -192,8 +192,9 @@ export default function Login({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         marginBottom={17}
+                         disabled={true}
                     />
-                    <CustomButton
+                     {/* <CustomButton
                         title={'Continue with Apple'}
                         fontFamily={Fonts.Inter_SemiBold}
                         fontSize={16}
@@ -207,7 +208,7 @@ export default function Login({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"MaterialIcons"}
                         iconSize={24}
-                    />
+                    /> */}
                     <CustomButton
                         title={'Continue with Google'}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -221,6 +222,7 @@ export default function Login({ navigation }: any) {
                         iconColor={colors.black}
                         iconFamily={"FontAwesome"}
                         iconSize={20}
+                        disabled={true}
                     />
                     <CustomButton
                         title={'Continue with Facebook'}
@@ -236,6 +238,7 @@ export default function Login({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"Ionicons"}
                         iconSize={20}
+                         disabled={true}
                     />
                     <CustomText
                         label={"Don't have an account?"}

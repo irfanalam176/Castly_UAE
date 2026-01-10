@@ -84,7 +84,7 @@ const CustomButton = ({
             maxFontSizeMultiplier={1}
             style={{
               fontSize: fontSize || 17,
-              color: disabled ? colors?.black : (color || colors.black),
+              color: disabled ? colors?.gray_2 : (color || colors.black),
               // fontWeight: fontWeight,
               fontFamily: fontFamily ? fontFamily : Fonts.Inter_Bold,
               textTransform: textTransform ? textTransform : 'uppercase',

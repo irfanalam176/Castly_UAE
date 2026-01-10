@@ -220,6 +220,7 @@ export default function SignUp({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         marginBottom={16}
+                        disabled={true}
                         onPress={() => Alert.alert('This feature will implement later')}
                     />
                     <CustomText
@@ -274,7 +275,7 @@ export default function SignUp({ navigation }: any) {
                         />
                         <View style={styles.line} />
                     </View>
-                    <CustomButton
+                    {/* <CustomButton
                         title={'Continue with Apple'}
                         fontSize={16}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -289,7 +290,7 @@ export default function SignUp({ navigation }: any) {
                         iconFamily={"MaterialIcons"}
                         iconSize={24}
                         onPress={() => Alert.alert('This feature will implement later')}
-                    />
+                    /> */}
                     <CustomButton
                         title={'Continue with Google'}
                         fontSize={16}
@@ -303,7 +304,8 @@ export default function SignUp({ navigation }: any) {
                         iconColor={colors.black}
                         iconFamily={"FontAwesome"}
                         iconSize={20}
-                        onPress={() => handleGoogleSignIn()}
+                        disabled={true}
+                        // onPress={() => handleGoogleSignIn()}
                     />
                     <CustomButton
                         title={'Continue with Facebook'}
@@ -319,6 +321,7 @@ export default function SignUp({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"Ionicons"}
                         iconSize={20}
+                        disabled={true}
                         onPress={() => Alert.alert('This feature will implement later')}
                     />
                     <CustomText
@@ -333,7 +336,7 @@ export default function SignUp({ navigation }: any) {
                         label={"Terms of Service and Privacy Policy"}
                         fontSize={16}
                         fontFamily={Fonts.Inter_Medium}
-                        color={colors.purple}
+                        color={colors.gray} //purple
                         alignSelf={'center'}
                         marginBottom={8}
                     />
