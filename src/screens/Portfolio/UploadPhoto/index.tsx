@@ -1,4 +1,5 @@
 import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
+import { Image } from 'react-native'
 import React, { useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
@@ -50,7 +51,7 @@ export default function UploadPhoto({ navigation }: any) {
             result.assets?.forEach(asset => {
                 if (!asset.uri) return;
                 if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-                     Alert.alert('File too large', 'Photo must be 10MB or less.');
+                    Alert.alert('File too large', 'Photo must be 10MB or less.');
                     return; // 10MB limit
                 }
                 newPhotos.push({
@@ -360,7 +361,12 @@ export default function UploadPhoto({ navigation }: any) {
                             <View style={styles.selectedMediaContainer}>
                                 {selectedMedia.map((media, index) => (
                                     <View key={index} style={styles.mediaInfo}>
-                                        <View style={{ width: '90%' }}>
+                                        <Image
+                                            source={{ uri: media.uri }}
+                                            style={{ height: 40, width: 40, borderRadius: 8 }}
+                                            resizeMode="cover"
+                                        />
+                                        <View style={{ flex: 1, paddingHorizontal: 10, justifyContent: 'center' }}>
                                             <CustomText
                                                 label={media.fileName || 'Unnamed'}
                                                 fontSize={14}
@@ -487,8 +493,8 @@ export default function UploadPhoto({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         onPress={() => handleMediaUpload()}
-                        disabled={(selectedMedia?.length < 3 && uploadedCount < 3) || loading}
-                        addOpacity={(selectedMedia?.length < 3 && uploadedCount < 3) || loading}
+                        disabled={(selectedMedia?.length < 1 && uploadedCount < 1) || loading}
+                        addOpacity={(selectedMedia?.length < 1 && uploadedCount < 1) || loading}
                     />
                 </View>
             </ScrollView>

@@ -47,7 +47,7 @@ export default function SkillsScreen({ navigation }: any) {
 
     const sendSelectedSkills = async () => {
         setLoading(true);
-        const selectedSkillObjects:any = [];
+        const selectedSkillObjects: any = [];
 
         skills.forEach(category => {
             category.subItem.forEach(sub => {
@@ -128,15 +128,18 @@ export default function SkillsScreen({ navigation }: any) {
                                 />
                             </View>
                         </View>
-                        <TouchableOpacity onPress={() => clearSkills()}>
-                            <CustomText
-                                label={'Clear All'}
-                                fontSize={14}
-                                color={colors.red_1}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                alignSelf={'center'}
-                            />
-                        </TouchableOpacity>
+                        {
+                            selectedSkills?.length > 0 && (
+                                <TouchableOpacity onPress={() => clearSkills()}>
+                                    <CustomText
+                                        label={'Clear All'}
+                                        fontSize={14}
+                                        color={colors.red_1}
+                                        fontFamily={Fonts.Inter_SemiBold}
+                                        alignSelf={'center'}
+                                    />
+                                </TouchableOpacity>
+                            )}
                     </View>
                     {skills.map(item => (
                         <View style={styles.guideLines} key={item.id}>
