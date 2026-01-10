@@ -61,9 +61,8 @@ export const styles = StyleSheet.create({
     flexDirection:'row'
   },
   mediaItem: {
-    width: width / 3 - 20,
-    height: width / 3 - 20,
-    marginRight: 10,
+    width: width / 2 - 20,
+    height: width / 2 - 20,
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: colors.lightGray,
@@ -71,9 +70,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   mediaImage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
+    width: 157,
+    height: 157,
+    borderRadius:12,
+    resizeMode: 'contain',
   },
   videoContainer: {
     width: '100%',

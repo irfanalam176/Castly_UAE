@@ -1,4 +1,4 @@
-import { ScrollView, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
@@ -15,6 +15,8 @@ import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../../components/vectorIcons/Icons'
 import { BANK_LIST, SHIRT_SIZES } from '../../../utils/array'
 import { addUserBankDetails } from '../../../api/ReadSection'
+import { logout } from '../../../redux/reducers/userSlice'
+import { useDispatch } from 'react-redux'
 
 export default function PaymentInfoScreen({ navigation }: any) {
     const [accountHolderName, setAccountHolderName] = useState('')
@@ -23,6 +25,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
     const [swiftCode, setSwiftCode] = useState('')
     const [loading, setLoading] = useState(false)
     const [isConfirmed, setIsConfirmed] = useState(false);
+    const dispatch = useDispatch()
     // const [accountHolderNameError, setAccountHolderNameError] = useState('')
     // const [ibanError, setIbanError] = useState('')
     // const [bankNameError, setBankNameError] = useState('')
@@ -40,6 +43,8 @@ export default function PaymentInfoScreen({ navigation }: any) {
         addUserBankDetails({
             payload: payload,
             resolve: async (res: any) => {
+                 Alert.alert('coming soon')
+                 navigation.navigate(stackRoutes.Login)
                 setLoading(false);
             },
             reject: (err: any) => {

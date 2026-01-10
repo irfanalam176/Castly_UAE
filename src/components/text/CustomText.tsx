@@ -42,7 +42,7 @@ const CustomText = ({
                     alignSelf: alignSelf || 'flex-start',
                     fontFamily: fontFamily || Fonts.Inter_Regular,
                     fontStyle: fontStyle,
-                    lineHeight: lineHeight ? lineHeight : 22,
+                    // lineHeight: lineHeight ? lineHeight : 22,
                     textAlign: textAlign,
                     textTransform: textTransform,
                     bottom: bottom,

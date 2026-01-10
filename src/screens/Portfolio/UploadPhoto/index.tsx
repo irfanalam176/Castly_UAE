@@ -1,4 +1,4 @@
-import { ScrollView, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
@@ -49,7 +49,10 @@ export default function UploadPhoto({ navigation }: any) {
             const newPhotos: MediaType[] = [];
             result.assets?.forEach(asset => {
                 if (!asset.uri) return;
-                if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) return; // 10MB limit
+                if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+                     Alert.alert('File too large', 'Photo must be 10MB or less.');
+                    return; // 10MB limit
+                }
                 newPhotos.push({
                     uri: asset.uri,
                     fileName: asset.fileName || 'Unnamed',
@@ -73,7 +76,7 @@ export default function UploadPhoto({ navigation }: any) {
             if (asset) {
                 // Check video size (50MB)
                 if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
-                    // Alert.alert('File too large', 'Video must be 50MB or less.');
+                    Alert.alert('File too large', 'Video must be 50MB or less.');
                     return;
                 }
                 const media: MediaType = {
@@ -97,7 +100,7 @@ export default function UploadPhoto({ navigation }: any) {
             const asset = result.assets?.[0];
             if (asset) {
                 if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-                    // Alert.alert('File too large', 'Photo must be 10MB or less.');
+                    Alert.alert('File too large', 'Photo must be 10MB or less.');
                     return;
                 }
                 const media: MediaType = {
@@ -118,7 +121,7 @@ export default function UploadPhoto({ navigation }: any) {
             const asset = result.assets?.[0];
             if (asset) {
                 if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
-                    // Alert.alert('File too large', 'Video must be 50MB or less.');
+                    Alert.alert('File too large', 'Video must be 50MB or less.');
                     return;
                 }
                 const media: MediaType = {
