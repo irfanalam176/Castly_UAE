@@ -493,8 +493,8 @@ export default function UploadPhoto({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         onPress={() => handleMediaUpload()}
-                        disabled={(selectedMedia?.length < 1 && uploadedCount < 1) || loading}
-                        addOpacity={(selectedMedia?.length < 1 && uploadedCount < 1) || loading}
+                        disabled={(selectedMedia?.length < 1 && uploadedCount < 3) || loading}
+                        addOpacity={(selectedMedia?.length < 1 && uploadedCount < 3) || loading}
                     />
                 </View>
             </ScrollView>

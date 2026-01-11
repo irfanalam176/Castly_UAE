@@ -16,7 +16,8 @@ import { ROUTES } from '../../../services/routes'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
 import { uploadToS3 } from '../../../utils/uploadToS3'
-import {  launchImageLibrary } from 'react-native-image-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
+import Toast from 'react-native-toast-message'
 
 type MediaType = {
     uri: string;
@@ -31,7 +32,7 @@ export default function PortfolioScreen({ navigation }: any) {
     const [loading, setLoading] = useState(false)
     const [uploadProgress, setUploadProgress] = useState(0)
     const MAX_MEDIA = 20
-    
+
     useEffect(() => {
         getUserData()
     }, [])
@@ -55,8 +56,8 @@ export default function PortfolioScreen({ navigation }: any) {
         }
     };
 
-     const pickImageOrVideo = async () => {
-          const result = await launchImageLibrary({
+    const pickImageOrVideo = async () => {
+        const result = await launchImageLibrary({
             mediaType: 'mixed', // allow both images and videos
             selectionLimit: 1,
         });
@@ -87,70 +88,70 @@ export default function PortfolioScreen({ navigation }: any) {
         });
 
         setMedia(prev => [...prev, ...newMedia]);
-        };
-    
-        const removeMedia = (index: number) => {
-            setMedia(prev => prev.filter((_, i) => i !== index));
-        };
-        // Upload media sequentially
-        const handleMediaUpload = async () => {
-                if (media.length === 0) return;
-                setLoading(true);
-                const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
-    
-                for (let i = 0; i < media.length; i++) {
-                    const selectedMedia = media[i];
-                    if (selectedMedia.type === 'image/jpg') return 'image/jpeg';
-                    const payload = {
-                        fileName: selectedMedia.fileName,
-                        contentType: selectedMedia.type,
-                        size: selectedMedia.fileSize,
-                        acl: 'public-read',
-                    };
-    
-                    await new Promise<void>((resolve, reject) => {
-                        filesPresign({
-                            payload,
-                            resolve: async (res: any) => {
-                                const { uploadUrl, key } = res.data;
-                                await uploadToS3(uploadUrl, selectedMedia, percent => {
-                                    setUploadProgress(Math.round(((i + percent / 100) / MAX_MEDIA) * 100));
-                                });
-                                // uploadedMedia.push({
-                                //     url: key, // use S3 key
-                                //     type: 'HEADSHOT',
-                                //     fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-                                // });
-                                resolve();
-                            },
-                            reject: (err: any) => {
-                                console.log('Upload error:', err);
-                                reject(err);
-                            },
+    };
+
+    const removeMedia = (index: number) => {
+        setMedia(prev => prev.filter((_, i) => i !== index));
+    };
+    // Upload media sequentially
+    const handleMediaUpload = async () => {
+        if (media.length === 0) return;
+        setLoading(true);
+        const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+
+        for (let i = 0; i < media.length; i++) {
+            const selectedMedia = media[i];
+            if (selectedMedia.type === 'image/jpg') return 'image/jpeg';
+            const payload = {
+                fileName: selectedMedia.fileName,
+                contentType: selectedMedia.type,
+                size: selectedMedia.fileSize,
+                acl: 'public-read',
+            };
+
+            await new Promise<void>((resolve, reject) => {
+                filesPresign({
+                    payload,
+                    resolve: async (res: any) => {
+                        const { uploadUrl, key } = res.data;
+                        await uploadToS3(uploadUrl, selectedMedia, percent => {
+                            setUploadProgress(Math.round(((i + percent / 100) / MAX_MEDIA) * 100));
                         });
-                    });
-    
-                }
-    
-                await uploadMediaToServer(uploadedMedia);// Call API after all uploads
-                setLoading(false);
-                setMedia([])
-        };
-    
-        const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
-            uploadBulkMedia({
-                payload: { media: mediaArray },
-                resolve: (res: any) => {
-                    console.log('Media saved on server:', res);
-                    setLoading(false);
-                },
-                reject: (err: any) => {
-                    console.log('Error saving media on server:', err);
-                    setLoading(false);
-                },
+                        // uploadedMedia.push({
+                        //     url: key, // use S3 key
+                        //     type: 'HEADSHOT',
+                        //     fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+                        // });
+                        resolve();
+                    },
+                    reject: (err: any) => {
+                        console.log('Upload error:', err);
+                        reject(err);
+                    },
+                });
             });
-        };
-    
+
+        }
+
+        await uploadMediaToServer(uploadedMedia);// Call API after all uploads
+        setLoading(false);
+        setMedia([])
+    };
+
+    const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
+        uploadBulkMedia({
+            payload: { media: mediaArray },
+            resolve: (res: any) => {
+                console.log('Media saved on server:', res);
+                setLoading(false);
+            },
+            reject: (err: any) => {
+                console.log('Error saving media on server:', err);
+                setLoading(false);
+            },
+        });
+    };
+
 
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.PaymentInfoScreen)
@@ -161,7 +162,7 @@ export default function PortfolioScreen({ navigation }: any) {
         return (
             <View style={styles.mediaItem}>
                 {item.fileType === 'IMAGE' ? (
-                    <Image source={{ uri:image}} style={styles.mediaImage} />
+                    <Image source={{ uri: image }} style={styles.mediaImage} />
                 ) : (
                     <View style={styles.videoContainer}>
                         <Icons name="video" family="FontAwesome6" size={24} color={colors.white} />
@@ -172,12 +173,16 @@ export default function PortfolioScreen({ navigation }: any) {
     }
 
     const photoCount = media.filter(m => m.fileType === 'IMAGE').length;
-const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
-        console.log('item', media?.length)
+    const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
+    console.log('item', media?.length)
 
-        const handleAlert = () => {
-            Alert.alert('coming soon')
-        }
+    const handleAlert = () => {
+        Toast.show({
+            type: 'info',
+            text1: 'In progress',
+            position: 'top',
+        })
+    }
 
 
     return (
@@ -245,7 +250,7 @@ const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
                     </View>
                     <View style={styles.uploadBtnContainer}>
                         <CustomButton
-                            title={ `Photos (${photoCount})`}
+                            title={`Photos (${photoCount})`}
                             color={colors.white}
                             fontSize={14}
                             fontFamily={Fonts.Inter_SemiBold}
@@ -276,8 +281,8 @@ const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
                         />
                     </View>
                     <View style={styles.uploadContainer}>
-                        <TouchableOpacity style={styles.uploadIconContainer} 
-                        onPress={() => handleAlert()}
+                        <TouchableOpacity style={styles.uploadIconContainer}
+                            onPress={() => handleAlert()}
                         >
                             <Icons
                                 family={'FontAwesome6'}
@@ -336,7 +341,7 @@ const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
                             borderRadius={12}
                             textTransform={'none'}
                             disabled={true}
-                            // onPress={handleNavigation}
+                        // onPress={handleNavigation}
                         />
                         <CustomButton
                             title={'Continue'}

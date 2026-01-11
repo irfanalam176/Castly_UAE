@@ -11,8 +11,10 @@ import CustomButton from '../../components/button/CustomButton'
 import { stackRoutes } from '../../navigation/screenIds'
 import { LoginUser } from '../../api/AuthSection'
 import { useDispatch } from 'react-redux'
-import { setUserData } from '../../redux/reducers/userSlice'
+import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import Toast from 'react-native-toast-message'
+// import { ROUTES } from '../../services/routes'
 
 export default function Login({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -36,7 +38,9 @@ export default function Login({ navigation }: any) {
             placeHolder: 'you@example.com',
             errorMessage: emailError,
             iconName: 'email',
-            iconFamily: 'MaterialIcons'
+            iconFamily: 'MaterialIcons',
+            keyboardType: 'email-address',
+            autoCapitalize: 'none'
         },
         {
             id: 2,
@@ -52,9 +56,11 @@ export default function Login({ navigation }: any) {
             placeHolder: '••••••••',
             errorMessage: passwordError,
             iconName: 'lock',
-            iconFamily: 'FontAwesome'
+            iconFamily: 'FontAwesome',
+            keyboardType: 'default'
         },
     ];
+
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.SignUp)
     }
@@ -78,16 +84,21 @@ export default function Login({ navigation }: any) {
             payload: payload,
             resolve: async (res: any) => {
                 console.log('res', res?.data)
-                AsyncStorage.setItem('isAuth', res.data?.token);
-                dispatch(setUserData(res?.data))
-                navigation.navigate(stackRoutes.Profile)
+                await AsyncStorage.setItem('isAuth', res?.data?.token);
+                await dispatch(fetchUserProfile() as any);
                 setEmail('')
                 setPassword('')
                 setLoading(false);
             },
             reject: (err: any) => {
-                setEmail('')
-                setPassword('')
+                Toast.show({
+                    type: 'error',
+                    text1: 'Error',
+                    text2: err.message,
+                })
+                // setEmail('')
+                // setPassword('')
+                // dispatch(setLoggedIn(false));
                 setLoading(false);
                 setLoginError(err.message)
                 console.log('error=======>>>>>', err);
@@ -98,7 +109,7 @@ export default function Login({ navigation }: any) {
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
                 <View style={styles.body}>
-                    <LogoHeader />
+                    <LogoHeader showClose={false} />
                     <CustomText
                         label={'Welcome back'}
                         fontSize={36}
@@ -144,6 +155,8 @@ export default function Login({ navigation }: any) {
                                 borderWidth={2}
                                 placeholderTextColor={colors?.gray_2}
                                 paddingHorizontal={16}
+                                keyboardType={item.keyboardType}
+                                autoCapitalize={item.autoCapitalize}
                             />
                         );
                     })}
@@ -192,9 +205,9 @@ export default function Login({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         marginBottom={17}
-                         disabled={true}
+                        disabled={true}
                     />
-                     {/* <CustomButton
+                    {/* <CustomButton
                         title={'Continue with Apple'}
                         fontFamily={Fonts.Inter_SemiBold}
                         fontSize={16}
@@ -238,7 +251,7 @@ export default function Login({ navigation }: any) {
                         iconColor={colors.white}
                         iconFamily={"Ionicons"}
                         iconSize={20}
-                         disabled={true}
+                        disabled={true}
                     />
                     <CustomText
                         label={"Don't have an account?"}
@@ -246,22 +259,20 @@ export default function Login({ navigation }: any) {
                         color={colors.gray_1}
                         alignSelf={'center'}
                         fontFamily={Fonts.Inter_Regular}
+                        marginBottom={6}
                     />
-                </View>
-                <View style={styles.signUpContainer}>
-                    <TouchableOpacity
-                        onPress={() => handleNavigation()}
-                    >
-                        <CustomText
-                            label={'Sign up'}
-                            fontSize={16}
-                            color={colors.black_1}
-                            fontFamily={Fonts.Inter_Bold}
-                            alignSelf={'center'}
-                            marginTop={5}
-                            marginBottom={24}
-                        />
-                    </TouchableOpacity>
+                    <CustomButton
+                        title={'Sign up'}
+                        fontFamily={Fonts.Inter_SemiBold}
+                        fontSize={16}
+                        borderRadius={12}
+                        backgroundColor={colors.lightBlue_1}
+                        textTransform={'none'}
+                        marginBottom={28}
+                        color={colors.black_1}
+                        disabled={false}
+                        onPress={() => navigation.navigate(stackRoutes.SignUp)}
+                    />
                 </View>
             </ScrollView>
         </ScreenWrapper>

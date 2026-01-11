@@ -12,6 +12,8 @@ import { stackRoutes } from '../../navigation/screenIds'
 import { btmContainer } from '../../utils/layout'
 import { Registration } from '../../api/AuthSection';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import Toast from 'react-native-toast-message'
+import { font } from '../../utils/font'
 
 export default function SignUp({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -47,7 +49,9 @@ export default function SignUp({ navigation }: any) {
             placeHolder: 'you@example.com',
             errorMessage: emailError,
             iconName: 'email',
-            iconFamily: 'MaterialIcons'
+            iconFamily: 'MaterialIcons',
+            keyboardType: 'email-address',
+            autoCapitalize: 'none'
         },
         {
             id: 2,
@@ -62,7 +66,8 @@ export default function SignUp({ navigation }: any) {
             placeHolder: 'Create a strong password',
             errorMessage: passwordError,
             iconName: 'lock',
-            iconFamily: 'FontAwesome'
+            iconFamily: 'FontAwesome',
+            keyboardType: 'default'
         },
     ];
 
@@ -93,15 +98,25 @@ export default function SignUp({ navigation }: any) {
         Registration({
             payload: payload,
             resolve: async (res: any) => {
-                Alert.alert(res?.data?.message)
-                navigation.navigate(stackRoutes.Login)
-                setEmail('')
-                setPassword('')
-                setLoading(false);
+                Toast.show({
+                    type: 'success',
+                    text1: res?.data?.message || 'Please check your email',
+                });
+                setTimeout(() => {
+                    navigation.navigate(stackRoutes.Login)
+                    setEmail('')
+                    setPassword('')
+                    setLoading(false);
+                }, 200);
+
             },
             reject: (err: any) => {
-                setEmail('')
-                setPassword('')
+                Toast.show({
+                    type: 'error',
+                    text1: err?.message || 'Something went wrong',
+                });
+                // setEmail('')
+                // setPassword('')
                 setLoading(false);
                 console.log('error=======>>>>>', err);
             },
@@ -178,6 +193,9 @@ export default function SignUp({ navigation }: any) {
                                 borderWidth={2}
                                 placeholderTextColor={colors?.gray_2}
                                 paddingHorizontal={16}
+                                keyboardType={item?.keyboardType}
+                                autoCapitalize={item?.autoCapitalize}
+
                             />
                         );
                     })}
@@ -305,7 +323,7 @@ export default function SignUp({ navigation }: any) {
                         iconFamily={"FontAwesome"}
                         iconSize={20}
                         disabled={true}
-                        // onPress={() => handleGoogleSignIn()}
+                    // onPress={() => handleGoogleSignIn()}
                     />
                     <CustomButton
                         title={'Continue with Facebook'}
@@ -332,14 +350,12 @@ export default function SignUp({ navigation }: any) {
                         alignSelf={'center'}
                         marginBottom={3}
                     />
-                    <CustomText
-                        label={"Terms of Service and Privacy Policy"}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_Medium}
-                        color={colors.gray} //purple
-                        alignSelf={'center'}
-                        marginBottom={8}
-                    />
+                    <Text style={{
+                        color: colors.purple,
+                        textAlign: 'center',
+                        ...font(16, 500),
+                        marginVertical: 4
+                    }}>Terms of Service <Text style={{ color: colors.black_1 }}>and </Text>Privacy Policy</Text>
                 </View>
                 <View style={btmContainer.bottomContainer}>
                     <CustomText
@@ -359,6 +375,7 @@ export default function SignUp({ navigation }: any) {
                             color={colors.purple}
                             alignSelf={'center'}
                             marginBottom={16}
+                            marginTop={6}
                         />
                     </TouchableOpacity>
                 </View>

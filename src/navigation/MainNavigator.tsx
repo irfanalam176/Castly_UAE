@@ -1,56 +1,54 @@
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-const MainStack = createNativeStackNavigator();
+import { useSelector } from 'react-redux';
 import { stackRoutes } from './screenIds';
 import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
 import Otp from '../screens/Otp';
-import Profile from '../screens/Portfolio/Profile';
 import UploadPhoto from '../screens/Portfolio/UploadPhoto';
 import SkillsScreen from '../screens/Portfolio/Skills';
 import PersonalInfoScreen from '../screens/Portfolio/PersonalInfo/PersonalInfoScreen';
 import PortfolioScreen from '../screens/Portfolio/PortfolioScreen/PortfolioScreen';
 import PaymentInfoScreen from '../screens/Portfolio/PaymentInfoScreen/PaymentInfoScreen';
-import { useSelector } from 'react-redux';
-import { useEffect } from 'react';
+import TabNavigator from './TabNavigator';
+import Profile from '../screens/Portfolio/Profile';
 
-const InitalStack = ({ navigation }: any) => {
-  const { userData } = useSelector((state: any) => state.user)
-  const isLoggedIn = Object.keys(userData).length > 0;
-  useEffect(() => {
-    checkUser()
-  }, []);
-  const checkUser = () => {
-    if (isLoggedIn) {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: stackRoutes.Profile }],
-      });
-    } else {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: stackRoutes.Login }],
-      });
-    }
-  }
-  return null;
-}
+const Stack = createNativeStackNavigator();
+const AuthStack = createNativeStackNavigator();
+
+const AuthNavigator = () => {
+  return (
+    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+      <AuthStack.Screen name={stackRoutes.Login} component={Login} />
+      <AuthStack.Screen name={stackRoutes.SignUp} component={SignUp} />
+      <AuthStack.Screen name={stackRoutes.Otp} component={Otp} />
+    </AuthStack.Navigator>
+  );
+};
 
 const MainNavigator = () => {
+  const { isLoggedIn, hasCompleteProfile } = useSelector((state: any) => state.user);
+
   return (
-    <MainStack.Navigator
-      screenOptions={{ headerShown: false }}
-    >
-      <MainStack.Screen name={stackRoutes.initalStack} component={InitalStack} />
-      <MainStack.Screen name={stackRoutes.Login} component={Login} />
-      <MainStack.Screen name={stackRoutes.Profile} component={Profile} />
-      <MainStack.Screen name={stackRoutes.SignUp} component={SignUp} />
-      <MainStack.Screen name={stackRoutes.Otp} component={Otp} />
-      <MainStack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
-      <MainStack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
-      <MainStack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
-      <MainStack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
-      <MainStack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
-    </MainStack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {!isLoggedIn ? (
+        // Auth Stack
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+      ) : !hasCompleteProfile ? (
+        // Onboarding Flow
+        <Stack.Group>
+          <Stack.Screen name={stackRoutes.Profile} component={Profile} />
+          <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
+          <Stack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
+          <Stack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
+          <Stack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
+          <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
+        </Stack.Group>
+      ) : (
+        // Main App
+        <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+      )}
+    </Stack.Navigator>
   );
 };
 
