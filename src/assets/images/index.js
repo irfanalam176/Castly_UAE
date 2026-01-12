@@ -1,3 +1,4 @@
 export const images = {
-    logo:require('./logo.png'),
+    logo: require('./logo.png'),
+    matchingCard: require('./MatchingCArd2.png'),
 }

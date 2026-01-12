@@ -15,8 +15,9 @@ import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../../components/vectorIcons/Icons'
 import { BANK_LIST, SHIRT_SIZES } from '../../../utils/array'
 import { addUserBankDetails } from '../../../api/ReadSection'
-import { logout } from '../../../redux/reducers/userSlice'
+import { logout, fetchUserProfile } from '../../../redux/reducers/userSlice'
 import { useDispatch } from 'react-redux'
+import { formatIban } from '../../../utils/validateIBAN'
 
 export default function PaymentInfoScreen({ navigation }: any) {
     const [accountHolderName, setAccountHolderName] = useState('')
@@ -43,8 +44,8 @@ export default function PaymentInfoScreen({ navigation }: any) {
         addUserBankDetails({
             payload: payload,
             resolve: async (res: any) => {
-                 Alert.alert('coming soon')
-                 navigation.navigate(stackRoutes.Login)
+                // const token = await AsyncStorage.getItem('isAuth')
+                await dispatch(fetchUserProfile() as any)
                 setLoading(false);
             },
             reject: (err: any) => {
@@ -53,6 +54,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             },
         });
     };
+
 
     const toggleConfirm = () => {
         setIsConfirmed(prev => !prev);
@@ -148,7 +150,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
                         borderRadius={12}
                         backgroundColor={colors.white}
                         value={iban}
-                        onChangeText={setIban}
+                        onChangeText={(value: string) => setIban(formatIban(value))}
                         placeholder={'AE07 0331 2345 6789 0123 456'}
                         // errorMessage={ibanError}
                         borderWidth={2}
@@ -202,7 +204,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
                         borderRadius={12}
                         backgroundColor={colors.white}
                         value={swiftCode}
-                        onChangeText={setSwiftCode}
+                        onChangeText={(value: string) => { setSwiftCode(value.toUpperCase()) }}
                         placeholder={'e.g., EBILAEAD'}
                         // errorMessage={swiftCodeError}
                         borderWidth={2}

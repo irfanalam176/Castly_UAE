@@ -4,6 +4,9 @@ import RootNavigator from './src/navigation/RootNavigator';
 import { Provider } from 'react-redux';
 import { store, persistor } from './src/redux/stores/store';
 import { PersistGate } from 'redux-persist/integration/react';
+import { StatsCard } from './src/components/StatsCard';
+import Toast from 'react-native-toast-message';
+
 // import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // import { GOOGLE_CLIENT_ID } from '@env';
 
@@ -17,10 +20,12 @@ const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Provider store={store}>
+        <StatsCard />
         <PersistGate persistor={persistor}>
           <RootNavigator />
         </PersistGate>
       </Provider>
+      <Toast />
     </GestureHandlerRootView>
   );
 };

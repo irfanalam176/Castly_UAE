@@ -6,10 +6,16 @@ const screenIds = {
     Otp: 'Otp',
     Profile: 'Profile',
     UploadPhoto: 'UploadPhoto',
-    SkillsScreen:'SkillsScreen',
-    PersonalInfoScreen:'PersonalInfoScreen',
-    PortfolioScreen:'PortfolioScreen',
-    PaymentInfoScreen:'PaymentInfoScreen'
+    SkillsScreen: 'SkillsScreen',
+    PersonalInfoScreen: 'PersonalInfoScreen',
+    PortfolioScreen: 'PortfolioScreen',
+    PaymentInfoScreen: 'PaymentInfoScreen',
+    TabNavigator: 'TabNavigator',
+    Home: 'Home',
+    Search: 'Search',
+    Applications: 'Applications',
+    Messages: 'Messages',
+    UserProfile: 'UserProfile',
   },
 };
 export default screenIds;

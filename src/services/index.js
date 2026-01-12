@@ -22,10 +22,10 @@ export const requestGet = (url, params, extraHeaders = {}) => {
   });
 };
 
-export const requestPost = async(url, data, isFormData, addToken = false, extraHeaders = {}) => {
+export const requestPost = async (url, data, isFormData, addToken = false, extraHeaders = {}) => {
   const formData = isFormData ? new FormData() : data;
-  const token = await AsyncStorage.getItem('isAuth');
-  
+  const token = await AsyncStorage.getItem('isAuth'); // chaneg the key naem and also put in redux persist
+
   if (isFormData) {
     for (const key in data) {
       if (Object.hasOwnProperty.call(data, key)) {
@@ -38,7 +38,7 @@ export const requestPost = async(url, data, isFormData, addToken = false, extraH
       .post(ROUTES.BASE_URL + url, formData, {
         headers: {
           Accept: 'application/json',
-          ...(addToken && {Authorization: `Bearer ${token}`})
+          ...(addToken && { Authorization: `Bearer ${token}` })
         },
       })
       .then(response => {
@@ -72,7 +72,7 @@ export const requestDelete = (url, data = {}, extraHeaders = {}) => {
 };
 
 
-export const requestPatch = async(url, data, isFormData,addToken = false, extraHeaders = {}) => {
+export const requestPatch = async (url, data, isFormData, addToken = false, extraHeaders = {}) => {
   const formData = isFormData ? new FormData() : data;
   const token = await AsyncStorage.getItem('isAuth');
   if (isFormData) {
@@ -87,7 +87,7 @@ export const requestPatch = async(url, data, isFormData,addToken = false, extraH
       .put(ROUTES.BASE_URL + url, formData, {
         headers: {
           Accept: 'application/json',
-              ...(addToken && {Authorization: `Bearer ${token}`})
+          ...(addToken && { Authorization: `Bearer ${token}` })
           // ...extraHeaders,
         },
       })

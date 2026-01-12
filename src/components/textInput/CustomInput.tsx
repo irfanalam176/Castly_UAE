@@ -41,8 +41,10 @@ const CustomInput = ({
   iconColor,
   iconFamily,
   iconSize,
-  labelMarginBottom
-}:any) => {
+  labelMarginBottom,
+  autoCapitalize,
+  ...props
+}: any) => {
   const [hidePass, setHidePass] = useState(secureTextEntry);
 
   return (
@@ -73,11 +75,11 @@ const CustomInput = ({
           borderRadius: borderRadius || 10,
           height: height || 60,
           paddingHorizontal,
-          borderColor: 
-        //   errorMessage ? colors.red : 
-          borderColor || colors.black,
+          borderColor:
+            //   errorMessage ? colors.red : 
+            borderColor || colors.black,
         }}>
-            {leftIcon && (
+        {leftIcon && (
           <Icons
             style={{ marginRight: 5 }}
             family={iconFamily}
@@ -100,7 +102,7 @@ const CustomInput = ({
           style={{
             width: searchIcon || isLeftIcon ? '92%' : '100%',
             height: '100%',
-            color: 'black',
+            color: colors.black,
             padding: 0,
             margin: 0,
             paddingHorizontal: 10,
@@ -113,23 +115,24 @@ const CustomInput = ({
           keyboardType={keyboardType}
           multiline={multiline}
           secureTextEntry={hidePass}
-        //   marginRight={marginRight}
-        //   marginLeft={marginLeft}
+          //   marginRight={marginRight}
+          //   marginLeft={marginLeft}
           placeholderTextColor={placeholderTextColor || colors.black}
           value={value}
           readOnly={readOnly}
+          autoCapitalize={autoCapitalize}
         />
 
         {secureTextEntry && (
           <TouchableOpacity
             style={{ right: 30 }}
             onPress={() => setHidePass(!hidePass)}>
-            {/* <Icons
+            <Icons
               family="Ionicons"
               name={hidePass ? 'eye-off' : 'eye'}
-              color={colors.black}
+              color={iconColor}
               size={20}
-            /> */}
+            />
           </TouchableOpacity>
         )}
         {isLeftIcon && (
