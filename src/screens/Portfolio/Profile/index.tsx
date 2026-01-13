@@ -1,5 +1,5 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
 import LogoHeader from '../../../components/logoHeader/LogoHeader'
@@ -16,8 +16,10 @@ import { Dropdown } from 'react-native-element-dropdown'
 import { countries, PANTS_SIZES } from '../../../utils/array'
 import { addUserData } from '../../../api/ReadSection'
 import DatePicker from 'react-native-date-picker'
-import { useDispatch } from 'react-redux'
-import { setProfile } from '../../../redux/reducers/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchUserProfile, setProfile } from '../../../redux/reducers/userSlice'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { ROUTES } from '../../../services/routes'
 
 export default function Profile({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -27,6 +29,20 @@ export default function Profile({ navigation }: any) {
     const [nationality, setNationality] = useState('')
     const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
+    const {userData} = useSelector((state:any) => state.user)
+
+    useEffect(() => {
+        getUserData()
+    }, [])
+
+    const getUserData = async () => {
+            if(userData?.name){
+                 setFullName(userData?.name)
+                setGender(userData?.gender)
+                setDateOfBirth(new Date(userData?.dob))
+                setNationality(userData?.nationality)
+            }
+    };
 
     const handleUserData = async () => {
         const dob = dateOfBirth?.toISOString().split('T')[0]
@@ -35,12 +51,13 @@ export default function Profile({ navigation }: any) {
             name: fullName,
             gender: gender,
             dob: dob,
-            nationality:nationality
+            nationality: nationality
         };
 
         addUserData({
             payload: payload,
             resolve: async (res: any) => {
+                  await dispatch(fetchUserProfile() as any);
                 navigation.navigate(stackRoutes.UploadPhoto)
                 dispatch(setProfile(false))
                 setLoading(false);
@@ -199,11 +216,13 @@ export default function Profile({ navigation }: any) {
                         onPress={() => setShowDatePicker(true)}
                         style={[
                             styles.IconContainer,
-                            { justifyContent: 
-                                // !dateOfBirth ? 
-                                'space-between', 
+                            {
+                                justifyContent:
+                                    // !dateOfBirth ? 
+                                    'space-between',
                                 // : 'flex-start',
-                                 paddingHorizontal: 16, backgroundColor: colors.white },
+                                paddingHorizontal: 16, backgroundColor: colors.white
+                            },
                         ]}
                     >
                         <View style={styles.dateContainer}>
@@ -216,7 +235,7 @@ export default function Profile({ navigation }: any) {
                             />
                         </View>
                         {/* {!dateOfBirth && */}
-                            <Icons family={'FontAwesome'} name={'calendar-o'} color={colors.black} size={18} style={{ marginRight: 5 }} />
+                        <Icons family={'FontAwesome'} name={'calendar-o'} color={colors.black} size={18} style={{ marginRight: 5 }} />
                         {/* } */}
                     </TouchableOpacity>
                     {showDatePicker && (
@@ -285,7 +304,7 @@ export default function Profile({ navigation }: any) {
                         textTransform={'none'}
                         onPress={() => handleUserData()}
                         loading={loading}
-                        disabled={!fullName || !gender || !dateOfBirth || !nationality }
+                        disabled={!fullName || !gender || !dateOfBirth || !nationality}
                         addOpacity={!fullName || !gender || !dateOfBirth || !nationality}
                     />
                     <CustomText

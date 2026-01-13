@@ -83,7 +83,6 @@ export default function Login({ navigation }: any) {
         LoginUser({
             payload: payload,
             resolve: async (res: any) => {
-                console.log('res', res?.data)
                 await AsyncStorage.setItem('isAuth', res?.data?.token);
                 await dispatch(fetchUserProfile() as any);
                 setEmail('')

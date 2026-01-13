@@ -90,7 +90,7 @@ export const fetchUserProfile = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const token = await AsyncStorage.getItem('isAuth');
-      if (!token) return rejectWithValue('No token found');
+      // if (!token) return rejectWithValue('No token found');
 
       const response = await axios.get(`${ROUTES.BASE_URL}${ROUTES.portfolio}`, {
         headers: {
@@ -112,7 +112,8 @@ const userSlice = createSlice({
   reducers: {
     setUserData: (state, action: PayloadAction<User>) => {
       state.userData = action.payload;
-      state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
+      state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0
+      // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
     },
 
     setLoggedIn: (state, action: PayloadAction<boolean>) => {
@@ -140,8 +141,9 @@ const userSlice = createSlice({
       .addCase(fetchUserProfile.fulfilled, (state, action: PayloadAction<User>) => {
         state.loading = false;
         state.userData = action.payload;
-        state.isLoggedIn = true;
-        state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
+        state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0
+        // state.isLoggedIn = true;
+        // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
       })
       .addCase(fetchUserProfile.rejected, (state, action) => {
         state.loading = false;

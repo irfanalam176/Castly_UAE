@@ -12,6 +12,7 @@ import SkillsCard from '../../components/profile/SkillsCard';
 import ProfileOption from '../../components/profile/ProfileOption';
 import { ROUTES } from '../../services/routes';
 import { correctSize } from '../../utils';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const UserProfile = () => {
     const dispatch = useDispatch();
@@ -22,6 +23,11 @@ const UserProfile = () => {
         const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
         return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
     }, [userData]);
+
+    const handleLogin = async () => {
+        dispatch(logout())
+        await AsyncStorage.setItem('isAuth', '');
+    }
 
     return (
         <ScreenWrapper>
@@ -89,7 +95,7 @@ const UserProfile = () => {
                             iconFamily="Ionicons"
                             backgroundColor="#FEF2F2" // Light red bg for the whole card
                             danger={true}
-                            onPress={() => dispatch(logout())}
+                            onPress={() => handleLogin()}
                         />
                     </View>
                 </ScrollView>
