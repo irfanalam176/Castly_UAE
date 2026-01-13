@@ -1,5 +1,5 @@
 import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
 import LogoHeader from '../../../components/logoHeader/LogoHeader'
@@ -16,7 +16,7 @@ import Icons from '../../../components/vectorIcons/Icons'
 import { BANK_LIST, SHIRT_SIZES } from '../../../utils/array'
 import { addUserBankDetails } from '../../../api/ReadSection'
 import { logout, fetchUserProfile } from '../../../redux/reducers/userSlice'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { formatIban } from '../../../utils/validateIBAN'
 
 export default function PaymentInfoScreen({ navigation }: any) {
@@ -27,10 +27,21 @@ export default function PaymentInfoScreen({ navigation }: any) {
     const [loading, setLoading] = useState(false)
     const [isConfirmed, setIsConfirmed] = useState(false);
     const dispatch = useDispatch()
-    // const [accountHolderNameError, setAccountHolderNameError] = useState('')
-    // const [ibanError, setIbanError] = useState('')
-    // const [bankNameError, setBankNameError] = useState('')
-    // const [swiftCodeError, setSwiftCodeError] = useState('')
+     const {userData} = useSelector((state:any) => state.user)
+
+    useEffect(() => {
+        getUserData()
+    }, [])
+
+    const getUserData = async () => {
+            if(userData?.userBankAccounts[0]?.accountHolderName){
+                const data = userData?.userBankAccounts[0]
+                 setAccountHolderName(data?.accountHolderName)
+                setIban(data?.accountHolderName)
+                setBankName(data?.bankName)
+                setSwiftCode(data?.swiftCode)
+            }
+    };
 
     const addUserPaymentDetails = async () => {
         setLoading(true);

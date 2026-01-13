@@ -18,6 +18,7 @@ import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
 import { uploadToS3 } from '../../../utils/uploadToS3'
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message'
+import { useSelector } from 'react-redux'
 
 type MediaType = {
     uri: string;
@@ -32,27 +33,16 @@ export default function PortfolioScreen({ navigation }: any) {
     const [loading, setLoading] = useState(false)
     const [uploadProgress, setUploadProgress] = useState(0)
     const MAX_MEDIA = 20
+    const { userData } = useSelector((state: any) => state.user)
+    console.log('data', userData)
 
     useEffect(() => {
         getUserData()
     }, [])
 
     const getUserData = async () => {
-        try {
-            const token = await AsyncStorage.getItem('isAuth');
-            const response = await fetch(`${ROUTES.BASE_URL}${ROUTES.portfolio}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
-                },
-            });
-            const data = await response.json();
-            setData(data.data)
-            setMedia(data.data.media || [])
-        } catch (error) {
-            console.error('Error fetching API key:', error);
-            return null;
+        if (userData?.media) {
+            setMedia(userData?.media)
         }
     };
 
@@ -307,15 +297,15 @@ export default function PortfolioScreen({ navigation }: any) {
                             alignSelf={'center'}
                         />
                     </View>
-                    {/* <FlatList
+                    <FlatList
                         data={media}
                         keyExtractor={(item) => item.id}
                         scrollEnabled={false}
                         renderItem={renderMediaItem}
-                        style={{ marginBottom: 20}}
+                        style={{ marginBottom: 20 }}
                         numColumns={2}
-                        contentContainerStyle={{justifyContent:'space-between' }}
-                    /> */}
+                        contentContainerStyle={{ justifyContent: 'space-between' }}
+                    />
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
                         containerborderColor={colors.lightBlue_3}

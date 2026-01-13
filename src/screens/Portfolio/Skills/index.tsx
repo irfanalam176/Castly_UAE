@@ -1,5 +1,5 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
 import LogoHeader from '../../../components/logoHeader/LogoHeader'
@@ -14,6 +14,8 @@ import Badge from '../../../components/badge/Badge'
 import Icons from '../../../components/vectorIcons/Icons'
 import { skills } from '../../../utils/array'
 import { createBundleSkills } from '../../../api/ReadSection'
+import { fetchUserProfile } from '../../../redux/reducers/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
 
 export default function SkillsScreen({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -26,6 +28,28 @@ export default function SkillsScreen({ navigation }: any) {
     const [nationalityError, setNationalityError] = useState('')
     const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
     const [loading, setLoading] = useState(false)
+    const dispatch = useDispatch()
+    const { userData } = useSelector((state: any) => state.user)
+
+    useEffect(() => {
+        getUserData()
+    }, [])
+
+    const getUserData = async () => {
+        if (userData?.skills?.length > 0) {
+            const existingSkillIds: string[] = [];
+
+            skills.forEach(category => {
+                category.subItem.forEach(sub => {
+                    if (userData.skills.some((s: any) => s.skill === sub.title)) {
+                        existingSkillIds.push(sub.id);
+                    }
+                });
+            });
+
+            setSelectedSkills(existingSkillIds);
+        }
+    };
 
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.PersonalInfoScreen);
@@ -37,9 +61,9 @@ export default function SkillsScreen({ navigation }: any) {
             if (prev.includes(id)) {
                 return prev.filter(item => item !== id)
             }
-            if (prev?.length >= 3) {
-                return prev
-            }
+            // if (prev?.length >= 3) {
+            //     return prev
+            // }
             return [...prev, id]
 
         })
@@ -67,6 +91,7 @@ export default function SkillsScreen({ navigation }: any) {
         createBundleSkills({
             payload: payload,
             resolve: async (res: any) => {
+                await dispatch(fetchUserProfile() as any);
                 navigation.navigate(stackRoutes.PersonalInfoScreen)
                 setLoading(false);
             },
@@ -128,18 +153,17 @@ export default function SkillsScreen({ navigation }: any) {
                                 />
                             </View>
                         </View>
-                        {
-                            selectedSkills?.length > 0 && (
-                                <TouchableOpacity onPress={() => clearSkills()}>
-                                    <CustomText
-                                        label={'Clear All'}
-                                        fontSize={14}
-                                        color={colors.red_1}
-                                        fontFamily={Fonts.Inter_SemiBold}
-                                        alignSelf={'center'}
-                                    />
-                                </TouchableOpacity>
-                            )}
+                        {selectedSkills?.length > 0 && (
+                            <TouchableOpacity onPress={() => clearSkills()}>
+                                <CustomText
+                                    label={'Clear All'}
+                                    fontSize={14}
+                                    color={colors.red_1}
+                                    fontFamily={Fonts.Inter_SemiBold}
+                                    alignSelf={'center'}
+                                />
+                            </TouchableOpacity>
+                        )}
                     </View>
                     {skills.map(item => (
                         <View style={styles.guideLines} key={item.id}>

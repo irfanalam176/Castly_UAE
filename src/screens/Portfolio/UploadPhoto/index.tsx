@@ -1,6 +1,6 @@
 import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
 import { Image } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
 import LogoHeader from '../../../components/logoHeader/LogoHeader'
@@ -17,6 +17,8 @@ import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { guidelines } from '../../../utils/array'
 import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
 import { uploadToS3 } from '../../../utils/uploadToS3'
+import { fetchUserProfile } from '../../../redux/reducers/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
 type MediaType = {
     uri: string;
     fileName: string;
@@ -30,8 +32,35 @@ export default function UploadPhoto({ navigation }: any) {
     const [uploadedCount, setUploadedCount] = useState(0);
     const [loading, setLoading] = useState(false)
     const [uploadProgress, setUploadProgress] = useState(0);
-
+    const dispatch = useDispatch()
+    const { userData } = useSelector((state: any) => state.user)
     const TOTAL_PHOTOS = 3;
+
+    useEffect(() => {
+        getUserData()
+    }, [])
+
+    const getUserData = async () => {
+        if (userData?.media) {
+            const headshotCount = userData.media.filter(
+                (item: any) => item.type === 'HEADSHOT'
+            )
+             const fullBodyCount = userData.media.filter(
+                (item: any) => item.type === 'FULL_BODY'
+            )
+            const casualCount = userData.media.filter(
+                (item: any) => item.type === 'CASUAL'
+            )
+            if(casualCount.length > 0){
+                setUploadedCount(3)
+            } else if(fullBodyCount.length > 0){
+                setUploadedCount(2)
+            }
+             else if (headshotCount.length > 0) {
+                setUploadedCount(1)
+            }
+        }
+    };
 
     const pickImageOrVideo = async () => {
         if (uploadedCount < 3) {
@@ -141,6 +170,8 @@ export default function UploadPhoto({ navigation }: any) {
     const removeMedia = (index: number) => {
         setSelectedMedia(prev => prev.filter((_, i) => i !== index));
     };
+
+    console.log('selecyted Media', selectedMedia)
     // Upload media sequentially
     const handleMediaUpload = async () => {
         if (uploadedCount < 3) {
@@ -150,7 +181,6 @@ export default function UploadPhoto({ navigation }: any) {
 
             for (let i = 0; i < selectedMedia.length; i++) {
                 const media = selectedMedia[i];
-                if (media.type === 'image/jpg') return 'image/jpeg';
                 const payload = {
                     fileName: media.fileName,
                     contentType: media.type,
@@ -164,7 +194,7 @@ export default function UploadPhoto({ navigation }: any) {
                         resolve: async (res: any) => {
                             const { uploadUrl, key } = res.data;
                             await uploadToS3(uploadUrl, media, percent => {
-                                setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
+                                // setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
                             });
                             const sendType =
                                 uploadedCount === 0 ? "HEADSHOT" :
@@ -189,6 +219,7 @@ export default function UploadPhoto({ navigation }: any) {
 
             await uploadMediaToServer(uploadedMedia);// Call API after all uploads
             setUploadedCount(prev => prev + 1);
+            await dispatch(fetchUserProfile() as any);
             setLoading(false);
             setSelectedMedia([])
             setUploadProgress(0)
@@ -416,7 +447,7 @@ export default function UploadPhoto({ navigation }: any) {
                                     onPress={() => takePhotoOrRecord()}
                                 />
                             </View>
-                            <CustomText label={`Uploading: ${uploadProgress}%`} />
+                            {/* <CustomText label={`Uploading: ${uploadProgress}%`} /> */}
 
                         </View>
                     </View>

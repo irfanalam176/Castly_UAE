@@ -1,5 +1,5 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { stackRoutes } from '../../../navigation/screenIds'
 import ScreenWrapper from '../../../components/layout/ScreenWrapper'
 import LogoHeader from '../../../components/logoHeader/LogoHeader'
@@ -15,6 +15,8 @@ import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../../components/vectorIcons/Icons'
 import { PANTS_SIZES, SHIRT_SIZES } from '../../../utils/array'
 import { updateMeasurements } from '../../../api/ReadSection'
+import { fetchUserProfile } from '../../../redux/reducers/userSlice'
+import { useDispatch, useSelector } from 'react-redux'
 
 export default function PersonalInfoScreen({ navigation }: any) {
     const [height, setHeight] = useState(0)
@@ -24,6 +26,29 @@ export default function PersonalInfoScreen({ navigation }: any) {
     const [pantsSize, setPantsSize] = useState('')
     const [dressSize, setDressSize] = useState(0)
     const [loading, setLoading] = useState(false)
+    const dispatch = useDispatch()
+    const { userData } = useSelector((state: any) => state.user)
+
+    useEffect(() => {
+        getUserData()
+    }, [])
+
+    const getUserData = async () => {
+        if (userData?.measurements) {
+            setHeight(userData?.measurements?.height)
+            setWeight(userData?.measurements?.weight)
+            setShoeSize(userData?.measurements?.shoeSize)
+            const shirtOption = SHIRT_SIZES.find(item => item.label.toUpperCase() === (userData?.measurements?.shirtTopSize || '').toUpperCase());
+            setShirtSize(shirtOption ? shirtOption.label : '');
+
+            const pantsOption = PANTS_SIZES.find(item =>
+                item.label.toString().toUpperCase() === (userData?.measurements?.pantsSize?.toString() || '').toUpperCase()
+            );
+            setPantsSize(pantsOption ? pantsOption.label : '');
+
+            setDressSize(userData?.measurements?.dressSize)
+        }
+    };
 
     const updateUserInfo = async () => {
         setLoading(true);
@@ -45,6 +70,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
         updateMeasurements({
             payload: payload,
             resolve: async (res: any) => {
+                await dispatch(fetchUserProfile() as any);
                 navigation.navigate(stackRoutes.PortfolioScreen)
                 setLoading(false);
             },
@@ -98,7 +124,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
                             borderColor={colors?.gray}
                             borderRadius={12}
                             backgroundColor={colors.white}
-                            value={height}
+                            value={height ? height.toString() : ''}
                             onChangeText={setHeight}
                             placeholder={'170'}
                             borderWidth={2}
@@ -134,7 +160,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
                             borderColor={colors?.gray}
                             borderRadius={12}
                             backgroundColor={colors.white}
-                            value={weight}
+                            value={weight ? weight.toString() : ''}
                             onChangeText={setWeight}
                             placeholder={'65'}
                             borderWidth={2}
@@ -174,7 +200,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
                                 borderColor={colors?.gray}
                                 borderRadius={12}
                                 backgroundColor={colors.white}
-                                value={shoeSize}
+                                value={shoeSize ? shoeSize.toString() : ''}
                                 onChangeText={setShoeSize}
                                 placeholder={'42'}
                                 borderWidth={2}
@@ -260,7 +286,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
                         borderColor={colors?.gray}
                         borderRadius={12}
                         backgroundColor={colors.white}
-                        value={dressSize}
+                        value={dressSize ? dressSize.toString() : ''}
                         onChangeText={setDressSize}
                         placeholder={'38'}
                         borderWidth={2}
