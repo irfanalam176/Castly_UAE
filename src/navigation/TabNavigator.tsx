@@ -5,7 +5,7 @@ import Home from '../screens/Tabs/Home';
 import Search from '../screens/Tabs/Search';
 import Applications from '../screens/Tabs/Applications';
 import Messages from '../screens/Tabs/Messages';
-import UserProfile from '../screens/Tabs/UserProfile';
+import UserProfile from '../screens/Tabs/userProfile/UserProfile';
 import Icons from '../components/vectorIcons/Icons';
 import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';

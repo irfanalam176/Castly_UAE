@@ -16,6 +16,7 @@ const screenIds = {
     Applications: 'Applications',
     Messages: 'Messages',
     UserProfile: 'UserProfile',
+    Notifications: 'Notifications',
   },
 };
 export default screenIds;

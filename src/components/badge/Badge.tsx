@@ -4,12 +4,12 @@ import CustomText from '../text/CustomText'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
 
-export default function Badge({bgColor, title, titleColor, titleFamily}:any) {
+export default function Badge({bgColor, title, titleColor, titleFamily,titleSize}:any) {
     return (
         <View style={[styles.container,{backgroundColor: bgColor}]}>
             <CustomText
                 label={title}
-                fontSize={12}
+                fontSize={titleSize||12}
                 fontFamily={titleFamily || Fonts.Inter_Regular}
                 color={titleColor || colors.gray_4}
                 alignSelf={'center'}
@@ -21,6 +21,7 @@ export default function Badge({bgColor, title, titleColor, titleFamily}:any) {
 const styles = StyleSheet.create({
     container :{
         alignItems:'center',
+        justifyContent:"center",
         paddingHorizontal:10,
         paddingVertical:5,
         borderRadius:20

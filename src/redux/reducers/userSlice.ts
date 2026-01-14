@@ -141,6 +141,7 @@ const userSlice = createSlice({
       .addCase(fetchUserProfile.fulfilled, (state, action: PayloadAction<User>) => {
         state.loading = false;
         state.userData = action.payload;
+        state.isLoggedIn = true;
         state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0
         // state.isLoggedIn = true;
         // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);

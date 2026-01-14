@@ -26,7 +26,7 @@ const CustomText = ({
     opacity,
     textDecorationLine,
     lineHeight,
-}: any) => {
+}:any) => {
     return (
         <Text
             allowFontScaling={false}

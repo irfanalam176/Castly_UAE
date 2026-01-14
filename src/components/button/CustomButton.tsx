@@ -36,7 +36,11 @@ const CustomButton = ({
   iconName,
   iconFamily,
   iconSize,
-  addOpacity = false
+  addOpacity = false,
+  paddingHorizontal,
+  paddingVertical,
+  addHeight = true,
+  addWidth=true
 }:any) => {
   return (
     <TouchableOpacity
@@ -44,13 +48,15 @@ const CustomButton = ({
       onPress={onPress}
       disabled={disabled || !onPress}
       style={{
+        paddingHorizontal:paddingHorizontal||0,
+        paddingVertical:paddingVertical || 0,
         backgroundColor: (!addOpacity && disabled)
           ? colors?.gray
           : backgroundColor || colors.white,
         borderWidth: borderWidth || 0,
         borderColor: (!addOpacity && disabled) ? colors?.gray : borderColor || colors.black,
-        width: width || '100%',
-        height: height || 55,
+        width: addWidth&&(width || '100%'),
+        height: addHeight&&(height || 55),
         alignSelf: alignSelf,
         marginRight: marginRight,
         marginTop: marginTop,
@@ -59,7 +65,7 @@ const CustomButton = ({
         borderRadius: borderRadius || 5,
         justifyContent: 'center',
         alignItems: 'center',
-        opacity: addOpacity && 0.3
+        opacity: addOpacity && 0.3,
       }}>
       <View
         style={{

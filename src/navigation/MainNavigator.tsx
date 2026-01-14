@@ -12,6 +12,7 @@ import PortfolioScreen from '../screens/Portfolio/PortfolioScreen/PortfolioScree
 import PaymentInfoScreen from '../screens/Portfolio/PaymentInfoScreen/PaymentInfoScreen';
 import TabNavigator from './TabNavigator';
 import Profile from '../screens/Portfolio/Profile';
+import Notifications from '../screens/notifications';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -46,7 +47,11 @@ const MainNavigator = () => {
         </Stack.Group>
       ) : (
         // Main App
-        <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+        <Stack.Group>
+          <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+        <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
+        </Stack.Group>
+
       )}
     </Stack.Navigator>
   );
