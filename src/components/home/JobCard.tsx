@@ -1,12 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
 import { MotiView } from 'moti';
-import CustomText from '../text/CustomText';
 import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { AnimatedWrapper } from '../Animation';
-import CustomButton from '../button/CustomButton';
+import CustomButton from '../comman/CustomButton';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 
@@ -54,34 +53,12 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                     </View>
 
                     <View style={styles.titleContainer}>
-                        <CustomText
-                            label={item.title}
-                            fontFamily={Fonts.InriaSerif_Bold}
-                            fontSize={18}
-                            color={colors.black}
-                            numberOfLines={1}
-                        />
-                        <CustomText
-                            label={item.company}
-                            fontFamily={Fonts.Inter_Regular}
-                            fontSize={14}
-                            color={colors.gray_1}
-                            marginTop={5}
-                        />
+                        <Text style={styles.jobTitle} numberOfLines={1}>{item.title}</Text>
+                        <Text style={styles.companyName}>{item.company}</Text>
                         <View style={styles.ratingRow}>
                             <Icons family="FontAwesome" name="star" size={12} color={colors.yellow} />
-                            <CustomText
-                                label={` ${item.rating}`}
-                                fontFamily={Fonts.Inter_Bold}
-                                fontSize={12}
-                                color={colors.black}
-                            />
-                            <CustomText
-                                label={` (${item.reviews} reviews)`}
-                                fontFamily={Fonts.Inter_Regular}
-                                fontSize={12}
-                                color={colors.gray_3}
-                            />
+                            <Text style={styles.ratingText}> {item.rating}</Text>
+                            <Text style={styles.reviewsText}> ({item.reviews} reviews)</Text>
                         </View>
                     </View>
 
@@ -94,23 +71,13 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                 <View style={styles.tagsRow}>
                     {item.matchScore && (
                         <View style={[styles.tag, { backgroundColor: '#E0E7FF' }]}>
-                            <CustomText
-                                label={`${item.matchScore}% Match`}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                fontSize={12}
-                                color={'#4F46E5'}
-                            />
+                            <Text style={styles.matchScoreText}>{item.matchScore}% Match</Text>
                         </View>
                     )}
                     {item.isVerified && (
                         <View style={[styles.tag, { backgroundColor: '#DCFCE7' }]}>
                             <Icons family="MaterialIcons" name="verified" size={14} color={'#16A34A'} />
-                            <CustomText
-                                label=" Verified"
-                                fontFamily={Fonts.Inter_SemiBold}
-                                fontSize={12}
-                                color={'#16A34A'}
-                            />
+                            <Text style={styles.verifiedText}> Verified</Text>
                         </View>
                     )}
                     {item.tag && (
@@ -121,12 +88,7 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                                 size={14}
                                 color={item.tag === 'Premium' ? '#0284C7' : '#C2410C'}
                             />
-                            <CustomText
-                                label={` ${item.tag}`}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                fontSize={12}
-                                color={item.tag === 'Premium' ? '#0284C7' : '#C2410C'}
-                            />
+                            <Text style={item.tag === 'Premium' ? styles.premiumTagText : styles.urgentTagText}> {item.tag}</Text>
                         </View>
                     )}
                 </View>
@@ -135,37 +97,15 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                 <View style={styles.infoContainer}>
                     <View style={styles.infoRow}>
                         <Icons family="Ionicons" name="location-sharp" size={16} color={colors.gray_1} />
-                        <CustomText
-                            label={`  ${item.location}`}
-                            fontFamily={Fonts.Inter_Regular}
-                            fontSize={14}
-                            color={colors.gray_1}
-                        />
+                        <Text style={styles.infoText}>  {item.location}</Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Icons family="MaterialCommunityIcons" name="calendar-month" size={16} color={colors.gray_1} />
-                        <CustomText
-                            label={`  ${item.date}`}
-                            fontFamily={Fonts.Inter_Regular}
-                            fontSize={14}
-                            color={colors.gray_1}
-                        />
+                        <Text style={styles.infoText}>  {item.date}</Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Icons family="FontAwesome6" name="coins" size={14} color={colors.gray_1} />
-                        <CustomText
-                            label={`  ${item.price}`}
-                            fontFamily={Fonts.Inter_Bold}
-                            fontSize={16}
-                            color={colors.black}
-                        >
-                            <CustomText
-                                label={`${item.priceUnit}`}
-                                fontFamily={Fonts.Inter_Regular}
-                                fontSize={14}
-                                color={colors.gray_1}
-                            />
-                        </CustomText>
+                        <Text style={styles.priceText}>  {item.price}<Text style={styles.priceUnitText}>{item.priceUnit}</Text></Text>
                     </View>
                 </View>
 
@@ -222,14 +162,40 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         resizeMode: 'cover',
     },
+    logoInitial: {
+        ...font(18, 700),
+        color: colors.white,
+        textAlign: 'center',
+    },
     titleContainer: {
         flex: 1,
         justifyContent: 'center',
+    },
+    jobTitle: {
+        fontFamily: Fonts.InriaSerif_Bold,
+        fontSize: 18,
+        color: colors.black
+    },
+    companyName: {
+        fontFamily: Fonts.Inter_Regular,
+        fontSize: 14,
+        color: colors.gray_1,
+        marginTop: 5
     },
     ratingRow: {
         flexDirection: 'row',
         alignItems: 'center',
         marginTop: 4,
+    },
+    ratingText: {
+        fontFamily: Fonts.Inter_Bold,
+        fontSize: 12,
+        color: colors.black
+    },
+    reviewsText: {
+        fontFamily: Fonts.Inter_Regular,
+        fontSize: 12,
+        color: colors.gray_3
     },
     bookmarkButton: {
         padding: 4,
@@ -249,6 +215,26 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         borderRadius: 8,
     },
+    matchScoreText: {
+        fontFamily: Fonts.Inter_SemiBold,
+        fontSize: 12,
+        color: '#4F46E5'
+    },
+    verifiedText: {
+        fontFamily: Fonts.Inter_SemiBold,
+        fontSize: 12,
+        color: '#16A34A'
+    },
+    premiumTagText: {
+        fontFamily: Fonts.Inter_SemiBold,
+        fontSize: 12,
+        color: '#0284C7'
+    },
+    urgentTagText: {
+        fontFamily: Fonts.Inter_SemiBold,
+        fontSize: 12,
+        color: '#C2410C'
+    },
     infoContainer: {
         gap: correctSize(12),
         marginBottom: 20,
@@ -256,6 +242,21 @@ const styles = StyleSheet.create({
     infoRow: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    infoText: {
+        fontFamily: Fonts.Inter_Regular,
+        fontSize: 14,
+        color: colors.gray_1
+    },
+    priceText: {
+        fontFamily: Fonts.Inter_Bold,
+        fontSize: 16,
+        color: colors.black
+    },
+    priceUnitText: {
+        fontFamily: Fonts.Inter_Regular,
+        fontSize: 14,
+        color: colors.gray_1
     },
     footer: {
         flexDirection: 'row',
@@ -277,11 +278,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.gray_5,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    logoInitial: {
-        ...font(18, 700),
-        color: colors.white,
-        textAlign: 'center',
     },
 });
 

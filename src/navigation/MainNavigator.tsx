@@ -6,13 +6,13 @@ import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
 import Otp from '../screens/Otp';
 import UploadPhoto from '../screens/Portfolio/UploadPhoto';
-import SkillsScreen from '../screens/Portfolio/Skills';
-import PersonalInfoScreen from '../screens/Portfolio/PersonalInfo/PersonalInfoScreen';
-import PortfolioScreen from '../screens/Portfolio/PortfolioScreen/PortfolioScreen';
-import PaymentInfoScreen from '../screens/Portfolio/PaymentInfoScreen/PaymentInfoScreen';
+import SkillsScreen from '../screens/Portfolio/SkillsScreen';
+import PortfolioScreen from '../screens/Portfolio/PortfolioScreen';
+import PaymentInfoScreen from '../screens/Portfolio/PaymentInfoScreen';
 import TabNavigator from './TabNavigator';
 import Profile from '../screens/Portfolio/Profile';
-import Notifications from '../screens/notifications';
+import Notifications from '../screens/Notifications';
+import PersonalInfoScreen from '../screens/Portfolio/PersonalInfoScreen';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();

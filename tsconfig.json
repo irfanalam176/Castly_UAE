@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["jest"],
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", "src/components/vectorIcons/Icons.js"],
   "exclude": ["**/node_modules", "**/Pods"]
 }

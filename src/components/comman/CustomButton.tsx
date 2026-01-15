@@ -1,0 +1,155 @@
+import {
+  ActivityIndicator,
+  Text,
+  TouchableOpacity,
+  View,
+  DimensionValue,
+} from 'react-native';
+import React from 'react';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import Icons from '../vectorIcons/Icons';
+import { TextStyle, ViewStyle } from 'react-native';
+
+export interface CustomButtonProps {
+  onPress?: () => void;
+  title?: string;
+
+  /* Layout & Style */
+  backgroundColor?: string;
+  borderWidth?: number;
+  borderColor?: string;
+  width?: DimensionValue;  // Changed to DimensionValue
+  height?: number;
+  alignSelf?: ViewStyle['alignSelf'];
+  borderRadius?: number;
+
+  marginTop?: number;
+  marginBottom?: number;
+  marginLeft?: number;
+  marginRight?: number;
+
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+
+  addHeight?: boolean;
+  addWidth?: boolean;
+
+  /* Text */
+  fontSize?: number;
+  color?: string;
+  fontWeight?: TextStyle['fontWeight'];
+  fontFamily?: string;
+  textTransform?: TextStyle['textTransform'];
+
+  /* State */
+  loading?: boolean;
+  disabled?: boolean;
+  addOpacity?: boolean;
+
+  /* Icons */
+  ShowIcon?: boolean;
+  leftIcon?: boolean;
+  iconName?: string;
+  iconFamily?: string;
+  iconColor?: string;
+  iconSize?: number;
+}
+
+const CustomButton = ({
+  onPress,
+  title,
+  backgroundColor,
+  borderWidth,
+  borderColor,
+  width,
+  height,
+  alignSelf,
+  borderRadius,
+  marginTop,
+  marginBottom,
+  marginRight,
+  marginLeft,
+  fontSize,
+  color,
+  fontWeight,
+  ShowIcon,
+  fontFamily,
+  loading,
+  disabled,
+  textTransform,
+  leftIcon,
+  iconColor,
+  iconName,
+  iconFamily,
+  iconSize,
+  addOpacity = false,
+  paddingHorizontal,
+  paddingVertical,
+  addHeight = true,
+  addWidth = true
+}: CustomButtonProps) => {
+  
+  return (
+    <TouchableOpacity
+      activeOpacity={0.6}
+      onPress={onPress}
+      disabled={disabled || !onPress}
+      style={{
+        paddingHorizontal: paddingHorizontal ?? 0,
+        paddingVertical: paddingVertical ?? 0,
+        backgroundColor: (!addOpacity && disabled)
+          ? colors?.gray
+          : backgroundColor ?? colors.white,
+        borderWidth: borderWidth ?? 0,
+        borderColor: (!addOpacity && disabled) ? colors?.gray : borderColor ?? colors.black,
+        width: addWidth ? (width ?? '100%') : undefined,
+        height: addHeight ? (height ?? 55) : undefined,
+        alignSelf: alignSelf,
+        marginRight: marginRight,
+        marginTop: marginTop,
+        marginLeft: marginLeft,
+        marginBottom: marginBottom,
+        borderRadius: borderRadius ?? 5,
+        justifyContent: 'center',
+        alignItems: 'center',
+        opacity: (addOpacity && disabled) ? 0.3 : 1,
+      }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}>
+        {loading ? (
+          <ActivityIndicator size={'small'} color={colors.black} />
+        ) : (
+          <>
+            {leftIcon && iconName && (
+              <Icons
+                style={{ marginRight: 5 }}
+                family={iconFamily}
+                name={iconName}
+                color={iconColor}
+                size={iconSize}
+              />
+            )}
+            <Text
+              allowFontScaling={false}
+              maxFontSizeMultiplier={1}
+              style={{
+                fontSize: fontSize || 17,
+                color: disabled ? colors?.gray_2 : (color || colors.black),
+                fontFamily: fontFamily ? fontFamily : Fonts.Inter_Bold,
+                textTransform: textTransform ? textTransform : 'uppercase',
+                textAlign: 'center'
+              }}>
+              {title}
+            </Text>
+          </>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+export default CustomButton;

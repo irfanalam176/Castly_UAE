@@ -8,7 +8,7 @@ import JobCard, { Job } from '../../components/home/JobCard';
 import { useSelector } from 'react-redux';
 import { ROUTES } from '../../services/routes';
 import { DUMMY_JOBS } from '../../utils/dummyData';
-import CustomButton from '../../components/button/CustomButton';
+import CustomButton from '../../components/comman/CustomButton';
 import { Fonts } from '../../assets/fonts';
 import { font } from '../../utils/font';
 import { images } from '../../assets/images';

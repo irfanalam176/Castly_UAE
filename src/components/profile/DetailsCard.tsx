@@ -1,15 +1,39 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
 import { MotiView } from 'moti';
-import CustomText from '../text/CustomText';
 import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { AnimatedWrapper } from '../Animation';
-import CustomButton from '../button/CustomButton';
+import CustomButton from '../comman/CustomButton';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
-import Badge from '../badge/Badge';
+import Badge from '../comman/Badge';
+
+
+export interface DetailCardProps {
+  title?: string;
+  description?: string;
+
+  onPress?: () => void;
+
+  /* Icon */
+  icon?: string;
+  iconFamily?: string;
+  iconColor?: string;
+  logoColor?: string;
+
+  /* Badge */
+  badgeText?: string;
+  badgeTextColor?: string;
+  badgeColor?: string;
+
+  /* Layout */
+  bgColor?: string;
+
+  /* Content */
+  children?: React.ReactNode;
+}
 
 const DetailCard = ({
   title,
@@ -24,7 +48,7 @@ const DetailCard = ({
   badgeText,
   badgeTextColor,
   badgeColor,
-}: any) => {
+}: DetailCardProps) => {
   return (
     <AnimatedWrapper style={styles.container}>
       <View>
@@ -45,20 +69,8 @@ const DetailCard = ({
           </View>
 
           <View style={styles.titleContainer}>
-            <CustomText
-              label={title}
-              fontFamily={Fonts.InriaSerif_Bold}
-              fontSize={18}
-              color={colors.black}
-              numberOfLines={1}
-            />
-            <CustomText
-              label={description}
-              fontFamily={Fonts.Inter_Regular}
-              fontSize={14}
-              color={colors.gray_1}
-              marginTop={5}
-            />
+            <Text style={styles.titleText} numberOfLines={1}>{title}</Text>
+            <Text style={styles.descriptionText}>{description}</Text>
           </View>
 
           {badgeText ? (
@@ -69,12 +81,7 @@ const DetailCard = ({
             />
           ) : (
             <TouchableOpacity>
-              <CustomText
-                label="Edit"
-                fontSize={14}
-                color={colors.darkgray_1}
-                fontFamily={Fonts.Inter_Bold}
-              />
+              <Text style={styles.editText}>Edit</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -119,6 +126,21 @@ const styles = StyleSheet.create({
   titleContainer: {
     flex: 1,
     justifyContent: 'center',
+  },
+  titleText: {
+    fontFamily: Fonts.InriaSerif_Bold,
+    fontSize: 18,
+    color: colors.black
+  },
+  descriptionText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 14,
+    color: colors.gray_1,
+  },
+  editText: {
+    fontSize: 14,
+    color: colors.darkgray_1,
+    fontFamily: Fonts.Inter_Bold
   },
   ratingRow: {
     flexDirection: 'row',

@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../../utils/colors';
-import CustomButton from '../../components/button/CustomButton';
+import CustomButton from '../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
 import { logout } from '../../redux/reducers/userSlice';

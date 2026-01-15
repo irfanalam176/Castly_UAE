@@ -1,0 +1,228 @@
+import { View, TextInput, TouchableOpacity, Image, Text, StyleSheet, TextStyle, ViewStyle, ImageStyle } from 'react-native';
+import React, { useState } from 'react';
+import { colors } from '../../utils/colors';
+import Icons from '../vectorIcons/Icons';
+import { Fonts } from '../../assets/fonts';
+
+interface IconProps {
+  family?: string;
+  name?: string;
+  color?: string;
+  size?: number;
+  style?: ViewStyle;
+}
+
+interface CustomInputProps {
+  placeholder?: string;
+  onChangeText?: (text:any) => void;
+  value?: string;
+  keyboardType?: any;
+  secureTextEntry?: boolean;
+  multiline?: boolean;
+  readOnly?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  
+  // Label
+  label?: string;
+  
+  // Validation
+  errorMessage?: string;
+  
+  // Icons
+  leftIcon?: IconProps;
+  rightIcon?: IconProps;
+  leftImageSource?: any;
+  
+  // Styles
+  containerStyle?: ViewStyle;
+  inputContainerStyle?: any;
+  inputStyle?: TextStyle; // textAlign and textAlignVertical should be here
+  labelStyle?: TextStyle;
+  errorStyle?: TextStyle;
+  leftIconContainerStyle?: ViewStyle;
+  rightIconContainerStyle?: ViewStyle;
+  leftImageStyle?: ImageStyle;
+  
+  // Other
+  placeholderTextColor?: string;
+}
+
+const CustomInput: React.FC<CustomInputProps> = ({
+  placeholder,
+  onChangeText,
+  value,
+  keyboardType,
+  secureTextEntry = false,
+  multiline,
+  readOnly,
+  autoCapitalize = 'none',
+  
+  label,
+  errorMessage,
+  
+  leftIcon,
+  rightIcon,
+  leftImageSource,
+  
+  containerStyle,
+  inputContainerStyle,
+  inputStyle,
+  labelStyle,
+  errorStyle,
+  leftIconContainerStyle,
+  rightIconContainerStyle,
+  leftImageStyle,
+  
+  placeholderTextColor = colors.black,
+  ...props
+}) => {
+  const [hidePass, setHidePass] = useState(secureTextEntry);
+
+  // Handle password visibility icon
+  const renderRightIcon = () => {
+    if (secureTextEntry) {
+      return (
+        <TouchableOpacity
+          style={[styles.eyeIcon, rightIconContainerStyle]}
+          onPress={() => setHidePass(!hidePass)}>
+          <Icons
+            family="Ionicons"
+            name={hidePass ? 'eye-off' : 'eye'}
+            color={rightIcon?.color || colors.black}
+            size={rightIcon?.size || 20}
+          />
+        </TouchableOpacity>
+      );
+    }
+    
+    if (rightIcon) {
+      return (
+        <View style={[styles.rightIconContainer, rightIconContainerStyle]}>
+          <Icons
+            family={rightIcon.family}
+            name={rightIcon.name}
+            color={rightIcon.color}
+            size={rightIcon.size}
+          />
+        </View>
+      );
+    }
+    
+    return null;
+  };
+
+  return (
+    <View style={[styles.container, containerStyle]}>
+      {label && (
+        <Text style={[styles.label, labelStyle]}>
+          {label}
+        </Text>
+      )}
+      
+      <View style={[styles.inputContainer, inputContainerStyle]}>
+        {leftIcon && (
+          <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
+            <Icons
+              family={leftIcon.family}
+              name={leftIcon.name}
+              color={leftIcon.color}
+              size={leftIcon.size}
+            />
+          </View>
+        )}
+        
+        {leftImageSource && (
+          <Image 
+            source={leftImageSource} 
+            style={[styles.leftIconImage, leftImageStyle]} 
+          />
+        )}
+        
+        <TextInput
+          style={[
+            styles.textInput, 
+            leftIcon || leftImageSource ? styles.inputWithLeftIcon : {},
+            rightIcon || secureTextEntry ? styles.inputWithRightIcon : {},
+            inputStyle
+          ]}
+          placeholder={placeholder}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          multiline={multiline}
+          secureTextEntry={hidePass}
+          placeholderTextColor={placeholderTextColor}
+          value={value}
+          readOnly={readOnly}
+          autoCapitalize={autoCapitalize}
+          {...props}
+        />
+
+        {renderRightIcon()}
+      </View>
+      
+      {errorMessage && (
+        <Text style={[styles.errorText, errorStyle]}>{errorMessage}</Text>
+      )}
+    </View>
+  );
+};
+
+export default CustomInput;
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    // marginBottom: 10,
+  },
+  label: {
+    color: colors.black,
+    fontSize: 13,
+    fontFamily: Fonts.Inter_Regular,
+    marginBottom: 5,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 0.5,
+    backgroundColor: colors.white,
+    borderRadius: 10,
+    height: 60,
+    paddingHorizontal: 10,
+    borderColor: colors.black,
+  },
+  leftIconContainer: {
+    marginRight: 10,
+  },
+  rightIconContainer: {
+    marginLeft: 10,
+  },
+  textInput: {
+    flex: 1,
+    height: '100%',
+    color: colors.black,
+    padding: 0,
+    fontSize: 16,
+    textAlign: 'left',
+    textAlignVertical: 'center',
+  },
+  inputWithLeftIcon: {
+    marginLeft: 5,
+  },
+  inputWithRightIcon: {
+    marginRight: 5,
+  },
+  eyeIcon: {
+    padding: 5,
+  },
+  leftIconImage: {
+    height: 20,
+    width: 20,
+    marginRight: 10,
+  },
+  errorText: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.red,
+    marginTop: 2,
+  }
+});
