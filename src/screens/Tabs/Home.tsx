@@ -1,5 +1,12 @@
-import React, { useMemo, useRef } from 'react';
-import { View, StyleSheet, FlatList, Text, Image, ScrollView } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Text,
+  Image,
+  ScrollView,
+} from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import HomeHeader from '../../components/home/HomeHeader';
@@ -14,128 +21,152 @@ import { font } from '../../utils/font';
 import { images } from '../../assets/images';
 import { correctSize } from '../../utils';
 import { AnimatedWrapper } from '../../components/Animation';
-
+import Banner from '../../components/home/Banner';
+import { recomendedJobs } from '../../utils/array';
+import FilterBadge from '../../components/comman/FilterBadge';
+import { HorizontalFilterList } from '../../components/comman/HorizontalFilterList';
+import { GlobalStyles } from '../../utils/golbalStyles';
 
 const Home = () => {
-    // SELECTORS
-    const { userData } = useSelector((state: any) => state.user);
-    // REFS
-    const scrollRef = useRef<ScrollView>(null);
+  const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
+  // SELECTORS
+  const { userData } = useSelector((state: any) => state.user);
+  // REFS
+  const scrollRef = useRef<ScrollView>(null);
 
-    const userImage = useMemo(() => {
-        if (userData?.imageUrl) return userData.imageUrl;
-        const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
-        return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
-    }, [userData]);
+  const userImage = useMemo(() => {
+    if (userData?.imageUrl) return userData.imageUrl;
+    const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
+    return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
+  }, [userData]);
 
-    const handleSearch = (text: string) => {
-        console.log('Search:', text);
-    };
+  const handleSearch = (text: string) => {
+    console.log('Search:', text);
+  };
 
-    const renderHeader = () => (
-        <>
-            <HomeHeader
-                userName={userData?.name?.split(' ')[0] || 'User'}
-                userImage={userImage}
-                notificationCount={1}
-                onSearch={handleSearch}
-                onFilterPress={() => console.log('Filter Pressed')}
-                onNotificationPress={() => console.log('Notification Pressed')}
-                onProfilePress={() => console.log('Profile Pressed')}
-            />
-        </>
-    );
+  const renderHeader = () => (
+    <>
+      <HomeHeader
+        userName={userData?.name?.split(' ')[0] || 'User'}
+        userImage={userImage}
+        notificationCount={1}
+        onSearch={handleSearch}
+        onFilterPress={() => console.log('Filter Pressed')}
+        onNotificationPress={() => console.log('Notification Pressed')}
+        onProfilePress={() => console.log('Profile Pressed')}
+      />
+    </>
+  );
 
-    const renderListHeader = () => (
-        <View style={styles.listHeader}>
-            <Text style={styles.listHeaderText}>Recommended for You</Text>
-            <Text style={styles.listHeaderSubText}>See All</Text>
+  const renderListHeader = () => (
+    <View style={styles.listHeader}>
+      <Text style={styles.listHeaderText}>Recommended for You</Text>
+      <Text style={styles.listHeaderSubText}>See All</Text>
+    </View>
+  );
+
+  return (
+    <ScreenWrapper>
+      {renderHeader()}
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.container}
+      >
+        <QuickActions />
+        {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
+        <AnimatedWrapper style={styles.matchingCard}>
+          <Banner />
+
+        </AnimatedWrapper>
+
+        <View style={styles.filterBadgeContainer}>
+          <HorizontalFilterList
+            items={recomendedJobs}
+            selectedId={selectedId}
+            onSelectItem={setSelectedId}
+          />
         </View>
-    );
 
-    return (
-        <ScreenWrapper >
-            {renderHeader()}
-            <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={styles.container}>
-                <QuickActions />
-                {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
-                <AnimatedWrapper style={styles.matchingCard}>
-                    <Image resizeMode='contain' source={images.matchingCard} style={styles.matchingCardImage} />
-                </AnimatedWrapper>
-                <FlatList
-                    data={DUMMY_JOBS}
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({ item, index }) => (
-                        <View style={styles.cardWrapper}>
-                            <JobCard
-                                item={item}
-                                index={index}
-                                onBookmark={() => console.log('Bookmark', item.id)}
-                                onApply={() => console.log('Apply', item.id)}
-                                onShare={() => console.log('Share', item.id)}
-                            />
-                        </View>
-                    )}
-                    ListHeaderComponent={() => renderListHeader()}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.listContent}
-                    ListFooterComponent={() => (
-                        <View style={{ paddingHorizontal: 20 }}>
-                            <CustomButton
-                                title={'Load More Jobs'}
-                                backgroundColor={colors.white}
-                                borderRadius={12}
-                                borderWidth={1.5}
-                                borderColor={colors.gray}
-                                textTransform={'none'}
-                                fontFamily={Fonts.Inter_Bold}
-                                fontSize={16}
-                                onPress={() => console.log('Load More Jobs')}
 
-                            />
-                        </View>
-                    )}
-                />
-            </ScrollView>
-        </ScreenWrapper >
-    );
+        <FlatList
+          data={DUMMY_JOBS}
+          keyExtractor={item => item.id.toString()}
+          renderItem={({ item, index }) => (
+          
+              <JobCard
+                item={item}
+                index={index}
+                onBookmark={() => console.log('Bookmark', item.id)}
+                onApply={() => console.log('Apply', item.id)}
+                onShare={() => console.log('Share', item.id)}
+              />
+          
+          )}
+          ListHeaderComponent={() => renderListHeader()}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          ListFooterComponent={() => (
+            <View style={{ paddingHorizontal: 20 }}>
+              <CustomButton
+                title={'Load More Jobs'}
+                backgroundColor={colors.white}
+                borderRadius={12}
+                borderWidth={1.5}
+                borderColor={colors.gray}
+                textTransform={'none'}
+                fontFamily={Fonts.Inter_Bold}
+                fontSize={16}
+                onPress={() => console.log('Load More Jobs')}
+              />
+            </View>
+          )}
+        />
+      </ScrollView>
+    </ScreenWrapper>
+  );
 };
 
 const styles = StyleSheet.create({
-    listContent: {
-        paddingBottom: 20,
-    },
-    cardWrapper: {
-        paddingHorizontal: 20,
-    },
-    container: {
-        flexGrow: 1,
-    },
-    listHeader: {
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    listHeaderText: {
-        ...font(20, 700, 'InriaSerif'),
-        color: colors.black
-    },
-    listHeaderSubText: {
-        ...font(14, 600, 'Inter'),
-        color: colors.gray_1
-    },
-    matchingCard: {
-        // marginHorizontal: 20,
-        marginTop: correctSize(6),
-        backgroundColor: colors.lightBlue_5,
-        paddingHorizontal: correctSize(12),
-    },
-    matchingCardImage: {
-        // borderRadius: 12,
-        width: '100%',
-        // height: '100%',
+  listContent: {
+    paddingBottom: 20,
+  },
+//   cardWrapper: {
+//     paddingHorizontal: 24,
+//   },
+  container: {
+    flexGrow: 1,
+    paddingBottom:100,
+    // paddingHorizontal:24
+  },
+  listHeader: {
+    // paddingHorizontal: 24,
+    paddingVertical: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  listHeaderText: {
+    ...font(20, 700, 'InriaSerif'),
+    color: colors.black,
+  },
+  listHeaderSubText: {
+    ...font(14, 600, 'Inter'),
+    color: colors.gray_1,
+  },
+  matchingCard: {
+    // marginHorizontal: 20,
+    marginTop: correctSize(6),
+    backgroundColor: colors.lightBlue_5,
+    // paddingHorizontal: 24,
+  },
+  matchingCardImage: {
+    // borderRadius: 12,
+    width: '100%',
+    // height: '100%',
+  },
+    filterBadgeContainer: {
+        paddingTop:16,
+        // paddingHorizontal:24,
     }
 });
 

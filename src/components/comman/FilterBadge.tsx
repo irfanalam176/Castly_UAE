@@ -1,10 +1,18 @@
 import {Text, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
+import Icons from '../vectorIcons/Icons';
+import { View } from 'moti';
 
+
+type Items={
+  id?:number,
+  label?:string,
+  icon?:React.ReactNode
+}
 
 type FilterBadgeProps={
-  lable?:string,
+  item?:Items,
   onPress?:()=>void,
   bgColor?:string,
   lableColor?:string,
@@ -13,7 +21,7 @@ type FilterBadgeProps={
 }
 
 const FilterBadge = ({
-  lable,
+ item,
   onPress,
   bgColor,
   lableColor,
@@ -28,6 +36,8 @@ const FilterBadge = ({
         { backgroundColor: bgColor || 'transparent', borderColor: bgColor || colors.gray },
       ]}
     >
+      <View style={styles.badgeContainer}>
+        {item?.icon}
       <Text
         style={{
           fontSize: lableSize,
@@ -35,8 +45,9 @@ const FilterBadge = ({
           fontFamily: fontFamily,
         }}
       >
-        {lable}
+        {item?.label}
       </Text>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -50,5 +61,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 50,
     marginRight: 8,
+  },
+  badgeContainer:{
+    flexDirection:'row',
+    alignItems:'center',
+    justifyContent:'center',
+    gap:6
   }
 });

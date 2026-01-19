@@ -37,6 +37,9 @@ interface JobCardProps {
 }
 
 const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: JobCardProps) => {
+
+    const[ isBookmarked,setIsBookmarked]=React.useState(false);
+
     return (
         <AnimatedWrapper
             style={styles.container}
@@ -62,31 +65,35 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                         </View>
                     </View>
 
-                    <TouchableOpacity onPress={onBookmark} style={styles.bookmarkButton}>
-                        <Icons family="Ionicons" name="bookmark-outline" size={24} color={colors.gray_1} />
+                    <TouchableOpacity onPress={()=>{
+                        onBookmark && onBookmark();
+                        setIsBookmarked(!isBookmarked);
+
+                    }} style={[styles.bookmarkButton,{backgroundColor:isBookmarked?colors.lightBlue_2:colors.lightBlue_5}]}>
+                        <Icons family="Ionicons" name={isBookmarked ? "bookmark" : "bookmark-outline"} size={20} color={colors.gray_1} />
                     </TouchableOpacity>
                 </View>
 
                 {/* Tags Row */}
                 <View style={styles.tagsRow}>
                     {item.matchScore && (
-                        <View style={[styles.tag, { backgroundColor: '#E0E7FF' }]}>
+                        <View style={[styles.tag, { backgroundColor: colors.lightBlue_3 }]}>
                             <Text style={styles.matchScoreText}>{item.matchScore}% Match</Text>
                         </View>
                     )}
                     {item.isVerified && (
-                        <View style={[styles.tag, { backgroundColor: '#DCFCE7' }]}>
-                            <Icons family="MaterialIcons" name="verified" size={14} color={'#16A34A'} />
+                        <View style={[styles.tag, { backgroundColor: colors.lightGreen_1 }]}>
+                            <Icons family="MaterialIcons" name="verified" size={14} color={colors.green} />
                             <Text style={styles.verifiedText}> Verified</Text>
                         </View>
                     )}
                     {item.tag && (
-                        <View style={[styles.tag, { backgroundColor: item.tag === 'Premium' ? '#E0F2FE' : '#FFEDD5' }]}>
+                        <View style={[styles.tag, { backgroundColor: item.tag === 'Premium' ? colors.lightBlue_9 : colors.light_orange }]}>
                             <Icons
                                 family={item.tag === 'Premium' ? "MaterialCommunityIcons" : "MaterialIcons"}
                                 name={item.tag === 'Premium' ? "trophy" : "access-time"}
                                 size={14}
-                                color={item.tag === 'Premium' ? '#0284C7' : '#C2410C'}
+                                color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
                             />
                             <Text style={item.tag === 'Premium' ? styles.premiumTagText : styles.urgentTagText}> {item.tag}</Text>
                         </View>
@@ -105,13 +112,14 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                     </View>
                     <View style={styles.infoRow}>
                         <Icons family="FontAwesome6" name="coins" size={14} color={colors.gray_1} />
-                        <Text style={styles.priceText}>  {item.price}<Text style={styles.priceUnitText}>{item.priceUnit}</Text></Text>
+                        <Text style={styles.priceText}>  {item.price}{item.priceUnit}</Text>
                     </View>
                 </View>
 
                 {/* Footer Buttons */}
                 <View style={styles.footer}>
-                    <CustomButton
+                   <View style={styles.applyButton}>
+                     <CustomButton
                         title="Apply Now"
                         onPress={onApply}
                         backgroundColor={colors.primary}
@@ -119,11 +127,15 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                         textTransform={'none'}
                         fontFamily={Fonts.Inter_Bold}
                         fontSize={16}
-                        width={'85%'}
+                        // width={'80%'}
+                        addWidth={false}
+                        height={correctSize(44)}
+                        marginRight={8}
                     />
+                   </View>
 
                     <TouchableOpacity style={styles.shareButton} onPress={onShare}>
-                        <Icons family="Ionicons" name="share-social-outline" size={20} color={colors.black} />
+                        <Icons family="Ionicons" name="share-social" size={20} color={colors.black} />
                     </TouchableOpacity>
                 </View>
             </TouchableOpacity>
@@ -198,9 +210,12 @@ const styles = StyleSheet.create({
         color: colors.gray_3
     },
     bookmarkButton: {
-        padding: 4,
+        width: correctSize(40),
+        height: correctSize(40),
+        borderRadius: 50,
+        // padding: 4,
         alignItems: 'center',
-        justifyContent: 'flex-start',
+        justifyContent: 'center',
     },
     tagsRow: {
         flexDirection: 'row',
@@ -261,15 +276,11 @@ const styles = StyleSheet.create({
     footer: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: correctSize(12),
+        justifyContent: 'space-between',
+       
     },
     applyButton: {
-        flex: 1,
-        height: correctSize(44),
-        backgroundColor: colors.yellow || '#FDE047', // Fallback yellow
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
+        flex: 1
     },
     shareButton: {
         width: correctSize(44),
