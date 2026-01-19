@@ -20,7 +20,7 @@ const TabNavigator = () => {
         <Tab.Navigator
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: colors.orange,
+                tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.gray,
                 tabBarStyle: {
                     height: !isIOS ? correctSize(68) : correctSize(78),

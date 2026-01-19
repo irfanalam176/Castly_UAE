@@ -23,6 +23,6 @@ export default function ScreenWrapper({ children, pH }: any) {
 const styles = StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.white },
     container: {
-        flex: 1
+        flex: 1,
     }
 })

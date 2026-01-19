@@ -1,24 +1,22 @@
-import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
-import { Image } from 'react-native'
+import { Alert, ScrollView, TouchableOpacity, View, StyleSheet, Text, Image } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import { stackRoutes } from '../../../navigation/screenIds'
-import ScreenWrapper from '../../../components/layout/ScreenWrapper'
-import LogoHeader from '../../../components/logoHeader/LogoHeader'
-import CustomText from '../../../components/text/CustomText'
-import { colors } from '../../../utils/colors'
-import { Fonts } from '../../../assets/fonts'
-import InfoBanner from '../../../components/infoBanner/InfoBanner'
-import CustomButton from '../../../components/button/CustomButton'
-import { btmContainer } from '../../../utils/layout'
-import { styles } from './style'
-import Badge from '../../../components/badge/Badge'
-import Icons from '../../../components/vectorIcons/Icons'
+import { stackRoutes } from '../../navigation/screenIds'
+import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import LogoHeader from '../../components/comman/LogoHeader'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
+import InfoBanner from '../../components/comman/InfoBanner'
+import CustomButton from '../../components/comman/CustomButton'
+import { btmContainer } from '../../utils/layout'
+import Badge from '../../components/comman/Badge'
+import Icons from '../../components/vectorIcons/Icons'
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
-import { guidelines } from '../../../utils/array'
-import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
-import { uploadToS3 } from '../../../utils/uploadToS3'
-import { fetchUserProfile } from '../../../redux/reducers/userSlice'
+import { guidelines } from '../../utils/array'
+import { filesPresign, uploadBulkMedia } from '../../api/ReadSection'
+import { uploadToS3 } from '../../utils/uploadToS3'
+import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
+
 type MediaType = {
     uri: string;
     fileName: string;
@@ -27,7 +25,6 @@ type MediaType = {
 };
 
 export default function UploadPhoto({ navigation }: any) {
-    // const [selectedMedia, setSelectedMedia] = useState<MediaType | null>(null);
     const [selectedMedia, setSelectedMedia] = useState<MediaType[]>([]);
     const [uploadedCount, setUploadedCount] = useState(0);
     const [loading, setLoading] = useState(false)
@@ -45,18 +42,18 @@ export default function UploadPhoto({ navigation }: any) {
             const headshotCount = userData.media.filter(
                 (item: any) => item.type === 'HEADSHOT'
             )
-             const fullBodyCount = userData.media.filter(
+            const fullBodyCount = userData.media.filter(
                 (item: any) => item.type === 'FULL_BODY'
             )
             const casualCount = userData.media.filter(
                 (item: any) => item.type === 'CASUAL'
             )
-            if(casualCount.length > 0){
+            if (casualCount.length > 0) {
                 setUploadedCount(3)
-            } else if(fullBodyCount.length > 0){
+            } else if (fullBodyCount.length > 0) {
                 setUploadedCount(2)
             }
-             else if (headshotCount.length > 0) {
+            else if (headshotCount.length > 0) {
                 setUploadedCount(1)
             }
         }
@@ -110,9 +107,9 @@ export default function UploadPhoto({ navigation }: any) {
                     return;
                 }
                 const media: MediaType = {
-                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    uri: asset.uri || '',
                     fileName: asset.fileName || 'Unnamed',
-                    type: asset.type || 'image/png', // default type
+                    type: asset.type || 'image/png',
                     fileSize: asset.fileSize,
                 };
 
@@ -134,9 +131,9 @@ export default function UploadPhoto({ navigation }: any) {
                     return;
                 }
                 const media: MediaType = {
-                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    uri: asset.uri || '',
                     fileName: asset.fileName || 'Unnamed',
-                    type: asset.type || 'image/jpeg', // default type
+                    type: asset.type || 'image/jpeg',
                     fileSize: asset.fileSize,
                 };
 
@@ -155,9 +152,9 @@ export default function UploadPhoto({ navigation }: any) {
                     return;
                 }
                 const media: MediaType = {
-                    uri: asset.uri || '',           // fallback to empty string if undefined
+                    uri: asset.uri || '',
                     fileName: asset.fileName || 'Unnamed',
-                    type: asset.type || 'image/jpeg', // default type
+                    type: asset.type || 'image/jpeg',
                     fileSize: asset.fileSize,
                 };
 
@@ -172,7 +169,7 @@ export default function UploadPhoto({ navigation }: any) {
     };
 
     console.log('selecyted Media', selectedMedia)
-    // Upload media sequentially
+
     const handleMediaUpload = async () => {
         if (uploadedCount < 3) {
             if (selectedMedia.length === 0) return;
@@ -202,7 +199,7 @@ export default function UploadPhoto({ navigation }: any) {
                                         uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO";
 
                             uploadedMedia.push({
-                                url: key, // use S3 key
+                                url: key,
                                 type: sendType,
                                 fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
                             });
@@ -217,7 +214,7 @@ export default function UploadPhoto({ navigation }: any) {
 
             }
 
-            await uploadMediaToServer(uploadedMedia);// Call API after all uploads
+            await uploadMediaToServer(uploadedMedia);
             setUploadedCount(prev => prev + 1);
             await dispatch(fetchUserProfile() as any);
             setLoading(false);
@@ -242,49 +239,17 @@ export default function UploadPhoto({ navigation }: any) {
         });
     };
 
-    // const uploadMediaToServer = () => {
-    //     const sendType = uploadedCount === 0 ? "HEADSHOT" : uploadedCount === 1 ? "FULL_BODY" : uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO"
-    //     const payload = {
-    //         media: selectedMedia.map(m => ({
-    //             url: m.fileName, // Replace with actual uploaded URL
-    //             type: sendType, // Or FULL_BODY | CASUAL | FULL_VIDEO
-    //             fileType: m.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-    //         })),
-    //     };
-    //     uploadBulkMedia({
-    //         payload,
-    //         resolve: async (res: any) => {
-
-    //         },
-    //         reject: (err: any) => {
-    //             console.log('error=======>>>>>', err);
-    //             setLoading(false);
-    //         },
-    //     });
-    // };
-
     return (
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
                 <View style={styles.body}>
                     <LogoHeader />
-                    <CustomText
-                        label={'Upload Your Photos'}
-                        fontSize={30}
-                        color={colors.black}
-                        marginTop={48}
-                        marginBottom={4}
-                        fontFamily={Fonts.InriaSerif_Bold}
-                        lineHeight={40}
-                        textTransform={'capitalize'}
-                    />
-                    <CustomText
-                        label={'Add professional photos to help brands discover you. High-quality images increase your chances by 5x.'}
-                        fontSize={16}
-                        color={colors.gray_1}
-                        fontFamily={Fonts.Inter_Regular}
-                        marginBottom={32}
-                    />
+                    <Text style={styles.mainHeading}>
+                        Upload Your Photos
+                    </Text>
+                    <Text style={styles.subHeading}>
+                        Add professional photos to help brands discover you. High-quality images increase your chances by 5x.
+                    </Text>
                     <InfoBanner
                         gradient={true}
                         containerbgColor={colors.lightBlue_2}
@@ -296,13 +261,9 @@ export default function UploadPhoto({ navigation }: any) {
                         description={'Use good lighting, clear backgrounds, and professional attire. Avoid filters and heavy editing.'}
                     />
                     <View style={styles.requiredPhotoContainer}>
-                        <CustomText
-                            label={"Required Photos"}
-                            fontSize={18}
-                            fontFamily={Fonts.InriaSerif_Bold}
-                            color={colors.darkgray_1}
-                            alignSelf={'center'}
-                        />
+                        <Text style={styles.requiredPhotoText}>
+                            Required Photos
+                        </Text>
                         <Badge
                             bgColor={uploadedCount === 3 ? colors.white_1 : colors.lightBlue_2}
                             title={uploadedCount === 3 ? 'optional' : '3 Required'}
@@ -313,12 +274,13 @@ export default function UploadPhoto({ navigation }: any) {
                     <View style={styles.uploadPhotoContainer}>
                         <View style={styles.headerContainer}>
                             <View style={styles.headerIconContainer}>
-                                <View style={[styles.headerIcon, {
-                                    backgroundColor: uploadedCount === 1 ? colors.lightBlue_4 :
-                                        uploadedCount === 2 ? colors.gray :
-                                            uploadedCount === 3 ? colors.gray_1 :
-                                                colors.lightBlue_2
-                                }]}>
+                                <View style={[
+                                    styles.headerIcon,
+                                    uploadedCount === 1 && styles.headerIconFullBody,
+                                    uploadedCount === 2 && styles.headerIconCasual,
+                                    uploadedCount === 3 && styles.headerIconVideo,
+                                    uploadedCount === 0 && styles.headerIconHeadshot
+                                ]}>
                                     <Icons
                                         family={'FontAwesome6'}
                                         name={uploadedCount === 1 ? 'person' : uploadedCount === 2 ? 'shirt' : uploadedCount === 3 ? 'video' : 'user'}
@@ -327,18 +289,12 @@ export default function UploadPhoto({ navigation }: any) {
                                     />
                                 </View>
                                 <View style={styles.headerText}>
-                                    <CustomText
-                                        label={uploadedCount === 1 ? 'Full Body' : uploadedCount === 2 ? "Casual Photo" : uploadedCount === 3 ? "Short Video" : "Headshot"}
-                                        fontSize={14}
-                                        fontFamily={Fonts.InriaSerif_Bold}
-                                        color={colors.darkgray_1}
-                                    />
-                                    <CustomText
-                                        label={uploadedCount === 1 ? "Head to toe visible" : uploadedCount === 2 ? "Natural, everyday look" : uploadedCount === 3 ? "30-60 seconds max" : "Face clearly visible"}
-                                        fontSize={12}
-                                        fontFamily={Fonts.Inter_Regular}
-                                        color={colors.gray_4}
-                                    />
+                                    <Text style={styles.headerTitleText}>
+                                        {uploadedCount === 1 ? 'Full Body' : uploadedCount === 2 ? "Casual Photo" : uploadedCount === 3 ? "Short Video" : "Headshot"}
+                                    </Text>
+                                    <Text style={styles.headerDescText}>
+                                        {uploadedCount === 1 ? "Head to toe visible" : uploadedCount === 2 ? "Natural, everyday look" : uploadedCount === 3 ? "30-60 seconds max" : "Face clearly visible"}
+                                    </Text>
                                 </View>
                             </View>
                             <View style={styles.astericContainer}>
@@ -373,39 +329,26 @@ export default function UploadPhoto({ navigation }: any) {
                                     size={30}
                                 />
                             </View>
-                            <CustomText
-                                label={uploadedCount === 3 ? "Upload or record video" : "Drag & drop or tap to upload"}
-                                fontSize={14}
-                                fontFamily={Fonts.InriaSerif_Bold}
-                                color={colors.darkgray_1}
-                                alignSelf={'center'}
-                                marginBottom={3}
-                            />
-                            <CustomText
-                                label={uploadedCount === 3 ? "MP4, MOV up to 50MB" : "JPG, PNG up to 10MB"}
-                                fontSize={12}
-                                fontFamily={Fonts.Inter_Regular}
-                                color={colors.gray_4}
-                                alignSelf={'center'}
-                                marginBottom={16}
-                            />
+                            <Text style={styles.uploadMainText}>
+                                {uploadedCount === 3 ? "Upload or record video" : "Drag & drop or tap to upload"}
+                            </Text>
+                            <Text style={styles.uploadSubText}>
+                                {uploadedCount === 3 ? "MP4, MOV up to 50MB" : "JPG, PNG up to 10MB"}
+                            </Text>
                             <View style={styles.selectedMediaContainer}>
                                 {selectedMedia.map((media, index) => (
                                     <View key={index} style={styles.mediaInfo}>
                                         <Image
                                             source={{ uri: media.uri }}
-                                            style={{ height: 40, width: 40, borderRadius: 8 }}
+                                            style={styles.mediaImage}
                                             resizeMode="cover"
                                         />
-                                        <View style={{ flex: 1, paddingHorizontal: 10, justifyContent: 'center' }}>
-                                            <CustomText
-                                                label={media.fileName || 'Unnamed'}
-                                                fontSize={14}
-                                                fontFamily={Fonts.Inter_Regular}
-                                                color={colors.darkgray_1}
-                                            />
+                                        <View style={styles.mediaTextContainer}>
+                                            <Text style={styles.mediaFileName}>
+                                                {media.fileName || 'Unnamed'}
+                                            </Text>
                                         </View>
-                                        <TouchableOpacity onPress={() => removeMedia(index)} style={styles.iconContainer}>
+                                        <TouchableOpacity onPress={() => removeMedia(index)} style={styles.removeIconContainer}>
                                             <Icons family="FontAwesome" name="close" size={16} color={colors.red} />
                                         </TouchableOpacity>
                                     </View>
@@ -418,8 +361,8 @@ export default function UploadPhoto({ navigation }: any) {
                                     fontFamily={Fonts.Inter_SemiBold}
                                     backgroundColor={uploadedCount === 3 ? colors.white : colors.primary}
                                     borderRadius={12}
-                                    borderWidth={uploadedCount === 3 && 2}
-                                    borderColor={uploadedCount === 3 && colors.darkgray}
+                                    borderWidth={uploadedCount === 3 ? 2:undefined}
+                                    borderColor={uploadedCount === 3 ? colors.darkgray:""}
                                     textTransform={'none'}
                                     width={'48%'}
                                     leftIcon={true}
@@ -447,13 +390,11 @@ export default function UploadPhoto({ navigation }: any) {
                                     onPress={() => takePhotoOrRecord()}
                                 />
                             </View>
-                            {/* <CustomText label={`Uploading: ${uploadProgress}%`} /> */}
-
                         </View>
                     </View>
                     <View style={styles.guidelinesContainer}>
                         <View style={styles.guideLineHeader}>
-                            <View style={styles.iconContainer}>
+                            <View style={styles.guidelineIconContainer}>
                                 <Icons
                                     family={'FontAwesome6'}
                                     name={'circle-check'}
@@ -461,14 +402,9 @@ export default function UploadPhoto({ navigation }: any) {
                                     size={18}
                                 />
                             </View>
-                            <CustomText
-                                label={'Photo Guidelines'}
-                                fontSize={14}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                color={colors.darkgray}
-                                marginLeft={12}
-                                alignSelf={'center'}
-                            />
+                            <Text style={styles.guidelinesHeaderText}>
+                                Photo Guidelines
+                            </Text>
                         </View>
                         {guidelines.map(item => (
                             <View style={styles.guideLines} key={item?.id}>
@@ -478,13 +414,9 @@ export default function UploadPhoto({ navigation }: any) {
                                     color={item?.iconName === 'checkmark' ? colors.green : colors.red}
                                     size={16}
                                 />
-                                <CustomText
-                                    label={item.guide}
-                                    fontSize={14}
-                                    fontFamily={Fonts.Inter_Regular}
-                                    color={colors.darkgray}
-                                    marginLeft={12}
-                                />
+                                <Text style={styles.guidelineText}>
+                                    {item.guide}
+                                </Text>
                             </View>
                         ))}
                     </View>
@@ -492,20 +424,12 @@ export default function UploadPhoto({ navigation }: any) {
                 <View style={btmContainer.bottomContainer}>
                     <View style={styles.progress}>
                         <View style={styles.progressContainer}>
-                            <CustomText
-                                label={'Upload Progress'}
-                                fontSize={12}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                color={colors.darkgray}
-                                alignSelf={'center'}
-                            />
-                            <CustomText
-                                label={`${uploadedCount}/${TOTAL_PHOTOS}`}
-                                fontSize={12}
-                                fontFamily={Fonts.Inter_SemiBold}
-                                color={colors.darkgray}
-                                alignSelf={'center'}
-                            />
+                            <Text style={styles.progressText}>
+                                Upload Progress
+                            </Text>
+                            <Text style={styles.progressText}>
+                                {uploadedCount}/{TOTAL_PHOTOS}
+                            </Text>
                         </View>
                         <View style={styles.progressBarBackground}>
                             <View
@@ -532,3 +456,230 @@ export default function UploadPhoto({ navigation }: any) {
         </ScreenWrapper>
     )
 }
+
+const styles = StyleSheet.create({
+    body: {
+        paddingHorizontal: 24
+    },
+    logoHeaderContainer: {
+        marginTop: 20
+    },
+    mainHeading: {
+        fontSize: 30,
+        color: colors.black,
+        marginTop: 48,
+        marginBottom: 4,
+        fontFamily: Fonts.InriaSerif_Bold,
+        lineHeight: 40,
+        textTransform: 'capitalize'
+    },
+    subHeading: {
+        fontSize: 16,
+        color: colors.gray_1,
+        fontFamily: Fonts.Inter_Regular,
+        marginBottom: 32
+    },
+    bottomContainer: {
+        backgroundColor: colors.lightBlue_1
+    },
+    requiredPhotoContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 32,
+        marginBottom: 24
+    },
+    requiredPhotoText: {
+        fontSize: 18,
+        fontFamily: Fonts.InriaSerif_Bold,
+        color: colors.darkgray_1,
+        alignSelf: 'center'
+    },
+    uploadPhotoContainer: {
+        padding: 22,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.gray
+    },
+    headerContainer: {
+        marginBottom: 16,
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    headerIconContainer: {
+        flexDirection: 'row'
+    },
+    headerIcon: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 50,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    headerIconFullBody: {
+        backgroundColor: colors.lightBlue_4
+    },
+    headerIconCasual: {
+        backgroundColor: colors.gray
+    },
+    headerIconVideo: {
+        backgroundColor: colors.gray_1
+    },
+    headerIconHeadshot: {
+        backgroundColor: colors.lightBlue_2
+    },
+    headerText: {
+        marginStart: 12
+    },
+    headerTitleText: {
+        fontSize: 14,
+        fontFamily: Fonts.InriaSerif_Bold,
+        color: colors.darkgray_1
+    },
+    headerDescText: {
+        fontSize: 12,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4
+    },
+    astericContainer: {
+        height: 24,
+        width: 24,
+        backgroundColor: colors.red,
+        borderRadius: 50,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    uploadContainer: {
+        backgroundColor: colors.lightBlue_5,
+        borderWidth: 2,
+        borderStyle: 'dotted',
+        borderColor: colors.gray_5,
+        borderRadius: 12,
+        padding: 26,
+    },
+    uploadIconContainer: {
+        height: 56,
+        width: 56,
+        backgroundColor: colors.white,
+        borderWidth: 2,
+        borderRadius: 50,
+        borderColor: colors.gray,
+        marginBottom: 13,
+        alignItems: 'center',
+        justifyContent: 'center',
+        alignSelf: 'center'
+    },
+    uploadMainText: {
+        fontSize: 14,
+        fontFamily: Fonts.InriaSerif_Bold,
+        color: colors.darkgray_1,
+        alignSelf: 'center',
+        marginBottom: 3
+    },
+    uploadSubText: {
+        fontSize: 12,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4,
+        alignSelf: 'center',
+        marginBottom: 16
+    },
+    selectedMediaContainer: {
+        marginVertical: 10
+    },
+    mediaInfo: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        backgroundColor: colors.gray,
+        padding: 8,
+        borderRadius: 8,
+        marginBottom: 10,
+    },
+    mediaImage: {
+        height: 40,
+        width: 40,
+        borderRadius: 8
+    },
+    mediaTextContainer: {
+        flex: 1,
+        paddingHorizontal: 10,
+        justifyContent: 'center'
+    },
+    mediaFileName: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.darkgray_1
+    },
+    removeIconContainer: {
+        width: '10%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    uploadBtnContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    guidelinesContainer: {
+        padding: 22,
+        borderRadius: 16,
+        borderWidth: 2,
+        borderColor: colors.gray,
+        marginVertical: 24
+    },
+    guideLineHeader: {
+        marginBottom: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    guidelineIconContainer: {
+        height: 40,
+        width: 40,
+        borderRadius: 50,
+        backgroundColor: colors.green_1,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    guidelinesHeaderText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_SemiBold,
+        color: colors.darkgray,
+        marginLeft: 12,
+        alignSelf: 'center'
+    },
+    guideLines: {
+        flexDirection: 'row',
+        marginTop: 12,
+        alignItems: 'center',
+    },
+    guidelineText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.darkgray,
+        marginLeft: 12
+    },
+    progress: {
+        marginBottom: 12
+    },
+    progressContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between'
+    },
+    progressText: {
+        fontSize: 12,
+        fontFamily: Fonts.Inter_SemiBold,
+        color: colors.darkgray,
+        alignSelf: 'center'
+    },
+    progressBarBackground: {
+        height: 6,
+        width: '100%',
+        backgroundColor: colors.gray,
+        borderRadius: 10,
+        overflow: 'hidden',
+    },
+    progressBarFill: {
+        height: '100%',
+        backgroundColor: colors.green,
+        borderRadius: 10,
+    }
+})

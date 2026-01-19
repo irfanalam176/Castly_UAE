@@ -1,20 +1,18 @@
-import { ScrollView, TouchableOpacity, View } from 'react-native'
+import { ScrollView, TouchableOpacity, View, StyleSheet, Text } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import { stackRoutes } from '../../../navigation/screenIds'
-import ScreenWrapper from '../../../components/layout/ScreenWrapper'
-import LogoHeader from '../../../components/logoHeader/LogoHeader'
-import CustomText from '../../../components/text/CustomText'
-import { colors } from '../../../utils/colors'
-import { Fonts } from '../../../assets/fonts'
-import InfoBanner from '../../../components/infoBanner/InfoBanner'
-import CustomButton from '../../../components/button/CustomButton'
-import { btmContainer } from '../../../utils/layout'
-import { styles } from './style'
-import Badge from '../../../components/badge/Badge'
-import Icons from '../../../components/vectorIcons/Icons'
-import { skills } from '../../../utils/array'
-import { createBundleSkills } from '../../../api/ReadSection'
-import { fetchUserProfile } from '../../../redux/reducers/userSlice'
+import { stackRoutes } from '../../navigation/screenIds'
+import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import LogoHeader from '../../components/comman/LogoHeader'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
+import InfoBanner from '../../components/comman/InfoBanner'
+import CustomButton from '../../components/comman/CustomButton'
+import { btmContainer } from '../../utils/layout'
+import Badge from '../../components/comman/Badge'
+import Icons from '../../components/vectorIcons/Icons'
+import { skills } from '../../utils/array'
+import { createBundleSkills } from '../../api/ReadSection'
+import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
 
 export default function SkillsScreen({ navigation }: any) {
@@ -111,23 +109,12 @@ export default function SkillsScreen({ navigation }: any) {
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
                 <View style={styles.body}>
                     <LogoHeader />
-                    <CustomText
-                        label={'What Are Your Skills?'}
-                        fontSize={30}
-                        color={colors.black}
-                        marginTop={48}
-                        marginBottom={4}
-                        fontFamily={Fonts.InriaSerif_Bold}
-                        lineHeight={40}
-                        textTransform={'capitalize'}
-                    />
-                    <CustomText
-                        label={'Select all the skills and talents you have. This helps brands find you for the right opportunities.'}
-                        fontSize={16}
-                        color={colors.gray_1}
-                        fontFamily={Fonts.Inter_Regular}
-                        marginBottom={32}
-                    />
+                    <Text style={styles.mainHeading}>
+                        What Are Your Skills?
+                    </Text>
+                    <Text style={styles.subHeading}>
+                        Select all the skills and talents you have. This helps brands find you for the right opportunities.
+                    </Text>
                     <View style={styles.selectedSkillContainer}>
                         <View style={styles.skillsWrapper}>
                             <View style={styles.skillsIcon}>
@@ -139,29 +126,19 @@ export default function SkillsScreen({ navigation }: any) {
                                 />
                             </View>
                             <View style={styles.skillsTextContainer}>
-                                <CustomText
-                                    label={`${selectedSkills?.length} Skills Selected`}
-                                    fontSize={14}
-                                    color={colors.darkgray_1}
-                                    fontFamily={Fonts.InriaSerif_Bold}
-                                />
-                                <CustomText
-                                    label={'Select at least 3 skills'}
-                                    fontSize={12}
-                                    color={colors.gray_4}
-                                    fontFamily={Fonts.Inter_Regular}
-                                />
+                                <Text style={styles.skillsCountText}>
+                                    {selectedSkills?.length} Skills Selected
+                                </Text>
+                                <Text style={styles.skillsHelperText}>
+                                    Select at least 3 skills
+                                </Text>
                             </View>
                         </View>
                         {selectedSkills?.length > 0 && (
                             <TouchableOpacity onPress={() => clearSkills()}>
-                                <CustomText
-                                    label={'Clear All'}
-                                    fontSize={14}
-                                    color={colors.red_1}
-                                    fontFamily={Fonts.Inter_SemiBold}
-                                    alignSelf={'center'}
-                                />
+                                <Text style={styles.clearAllText}>
+                                    Clear All
+                                </Text>
                             </TouchableOpacity>
                         )}
                     </View>
@@ -171,33 +148,29 @@ export default function SkillsScreen({ navigation }: any) {
                                 <View style={styles.headerIconWrapper}>
                                     {item.icon}
                                 </View>
-                                <CustomText
-                                    label={item.heading}
-                                    fontSize={18}
-                                    fontFamily={Fonts.InriaSerif_Bold}
-                                    color={colors.darkgray}
-                                    marginLeft={12}
-                                    alignSelf={'center'}
-                                />
+                                <Text style={styles.categoryHeading}>
+                                    {item.heading}
+                                </Text>
                             </View>
                             <View style={styles.subItemRow}>
                                 {item.subItem.map(sub => {
                                     return (
-                                        <TouchableOpacity style={[styles.subItem, { backgroundColor: selectedSkills.includes(sub.id) ? colors.primary : 'transparent' }]} key={sub.id}
+                                        <TouchableOpacity 
+                                            style={[
+                                                styles.subItem,
+                                                selectedSkills.includes(sub.id) && styles.selectedSubItem
+                                            ]} 
+                                            key={sub.id}
                                             onPress={() => handleSkillsSelection(sub.id)}
                                         >
                                             {sub.icon && (
-                                                <View >
+                                                <View>
                                                     {sub.icon}
                                                 </View>
                                             )}
-                                            <CustomText
-                                                label={sub?.title}
-                                                fontSize={14}
-                                                fontFamily={Fonts.Inter_Medium}
-                                                color={colors.darkgray}
-                                                marginLeft={12}
-                                            />
+                                            <Text style={styles.subItemText}>
+                                                {sub?.title}
+                                            </Text>
                                         </TouchableOpacity>
                                     )
                                 })}
@@ -217,17 +190,131 @@ export default function SkillsScreen({ navigation }: any) {
                         disabled={selectedSkills?.length < 3}
                         loading={loading}
                     />
-                    <CustomText
-                        label={'Select at least 3 skills to continue'}
-                        fontSize={12}
-                        fontFamily={Fonts.Inter_Regular}
-                        color={colors.gray_4}
-                        marginLeft={12}
-                        alignSelf={'center'}
-                        marginTop={12}
-                    />
+                    <Text style={styles.bottomHelperText}>
+                        Select at least 3 skills to continue
+                    </Text>
                 </View>
             </ScrollView>
         </ScreenWrapper>
     )
 }
+
+const styles = StyleSheet.create({
+    body: {
+        paddingHorizontal: 24
+    },
+    logoHeaderContainer: {
+        marginTop: 20
+    },
+    mainHeading: {
+        fontSize: 30,
+        color: colors.black,
+        marginTop: 48,
+        marginBottom: 4,
+        fontFamily: Fonts.InriaSerif_Bold,
+        lineHeight: 40,
+        textTransform: 'capitalize'
+    },
+    subHeading: {
+        fontSize: 16,
+        color: colors.gray_1,
+        fontFamily: Fonts.Inter_Regular,
+        marginBottom: 32
+    },
+    selectedSkillContainer: {
+        padding: 18,
+        borderWidth: 1,
+        borderColor: colors.lightBlue_3,
+        borderRadius: 12,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    skillsWrapper: {
+        flexDirection: 'row'
+    },
+    skillsIcon: {
+        height: 40,
+        width: 40,
+        backgroundColor: colors.lightBlue_3,
+        borderRadius: 50,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    skillsTextContainer: {
+        marginStart: 12
+    },
+    skillsCountText: {
+        fontSize: 14,
+        color: colors.darkgray_1,
+        fontFamily: Fonts.InriaSerif_Bold
+    },
+    skillsHelperText: {
+        fontSize: 12,
+        color: colors.gray_4,
+        fontFamily: Fonts.Inter_Regular
+    },
+    clearAllText: {
+        fontSize: 14,
+        color: colors.red_1,
+        fontFamily: Fonts.Inter_SemiBold,
+        alignSelf: 'center'
+    },
+    guideLines: {
+        marginTop: 12,
+    },
+    headingContainer: {
+        flexDirection: 'row',
+        marginBottom: 16,
+        alignItems: 'center',
+    },
+    headerIconWrapper: {
+        width: 40,
+        height: 40,
+        backgroundColor: colors.gray_3rgb,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 12
+    },
+    categoryHeading: {
+        fontSize: 18,
+        fontFamily: Fonts.InriaSerif_Bold,
+        color: colors.darkgray,
+        marginLeft: 12,
+        alignSelf: 'center'
+    },
+    subItemRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+        marginBottom: 32,
+    },
+    subItem: {
+        paddingHorizontal: 22,
+        paddingVertical: 18,
+        borderWidth: 1,
+        borderColor: colors.gray,
+        borderRadius: 50,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    selectedSubItem: {
+        backgroundColor: colors.primary
+    },
+    subItemText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Medium,
+        color: colors.darkgray,
+        marginLeft: 12
+    },
+    bottomContainer: {
+        backgroundColor: colors.lightBlue_1
+    },
+    bottomHelperText: {
+        fontSize: 12,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4,
+        marginLeft: 12,
+        alignSelf: 'center',
+        marginTop: 12
+    }
+})

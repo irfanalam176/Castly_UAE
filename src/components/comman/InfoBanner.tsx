@@ -1,11 +1,49 @@
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, Text } from 'react-native'
 import React from 'react'
-import CustomText from '../text/CustomText'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import { SVG } from '../../assets/svg'
 import Icons from '../vectorIcons/Icons'
 import LinearGradient from 'react-native-linear-gradient';
+
+
+import {  DimensionValue } from 'react-native';
+
+export interface InfoBannerProps {
+  /* Icon container */
+  iconPadding?: number;
+  iconHeight?: DimensionValue;
+  iconWidth?: DimensionValue;
+  iconBg?: string;
+  iconColor?: string;
+  icon?: string;
+
+  /* Container */
+  containerPadding?: number;
+  containerbgColor?: string;
+  containerborderColor?: string;
+  containerMarginBottom?: number;
+
+  /* Content */
+  showIcon?: boolean;
+  heading?: string;
+  description?: string;
+
+  /* Heading text */
+  headingFamily?: string;
+  headingSize?: number;
+  headingColor?: string;
+
+  /* Description text */
+  descriptionFamily?: string;
+  descriptionSize?: number;
+  descriptionColor?: string;
+
+  /* Gradient */
+  gradient?: boolean;
+  gradientColor?: string[];
+}
+
 
 export default function InfoBanner({
     iconPadding,
@@ -28,7 +66,7 @@ export default function InfoBanner({
     icon,
     iconBg,
     iconColor
-}: any) {
+}: InfoBannerProps) {
     const Wrapper: any = gradient ? LinearGradient : View
     return (
         <Wrapper
@@ -60,20 +98,21 @@ export default function InfoBanner({
             </View>
             <View style={styles.rightSideContainer}>
                 {heading &&
-                    <CustomText
-                        label={heading}
-                        fontSize={headingSize || 14}
-                        color={headingColor? headingColor : colors.darkgray_1}
-                        fontFamily={headingFamily || Fonts.InriaSerif_Bold}
-                        marginBottom={4}
-                    />
+                    <Text style={[styles.headingText, {
+                        fontSize: headingSize || 14,
+                        color: headingColor || colors.darkgray_1,
+                        fontFamily: headingFamily || Fonts.InriaSerif_Bold
+                    }]}>
+                        {heading}
+                    </Text>
                 }
-                <CustomText
-                    label={description}
-                    fontSize={descriptionSize || 12}
-                    color={descriptionColor ?  descriptionColor : colors.gray_1}
-                    fontFamily={descriptionFamily || Fonts.InriaSerif_Bold}
-                />
+                <Text style={[styles.descriptionText, {
+                    fontSize: descriptionSize || 12,
+                    color: descriptionColor || colors.gray_1,
+                    fontFamily: descriptionFamily || Fonts.InriaSerif_Bold
+                }]}>
+                    {description}
+                </Text>
             </View>
         </Wrapper>
     )
@@ -93,5 +132,11 @@ const styles = StyleSheet.create({
     },
     rightSideContainer: {
         flex: 1,
+    },
+    headingText: {
+        marginBottom: 4
+    },
+    descriptionText: {
+        // Base styles - dynamic styles applied inline
     }
 })

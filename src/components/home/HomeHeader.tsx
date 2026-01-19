@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, Image, TouchableOpacity, TextInput, Platform } from 'react-native';
+import { View, StyleSheet, Image, TouchableOpacity, TextInput, Platform, Text } from 'react-native';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
-import CustomText from '../text/CustomText';
 import Icons from '../vectorIcons/Icons';
 import { images } from '../../assets/images';
 import { isIOS } from '../../utils';
@@ -64,19 +63,8 @@ const HomeHeader = ({
 
             {/* Greeting Section */}
             <View style={styles.greetingContainer}>
-                <CustomText
-                    label={`Hey, ${userName}! 👋`}
-                    fontFamily={Fonts.InriaSerif_Bold}
-                    fontSize={28}
-                    color={colors.black}
-                    marginBottom={8}
-                />
-                <CustomText
-                    label="Find your next opportunity"
-                    fontFamily={Fonts.Inter_Regular}
-                    fontSize={16}
-                    color={colors.gray_1}
-                />
+                <Text style={styles.greetingText}>{`Hey, ${userName}! 👋`}</Text>
+                <Text style={styles.subGreetingText}>Find your next opportunity</Text>
             </View>
 
             {/* Search Bar */}
@@ -162,6 +150,17 @@ const styles = StyleSheet.create({
     },
     greetingContainer: {
         marginBottom: 24,
+    },
+    greetingText: {
+        fontFamily: Fonts.InriaSerif_Bold,
+        fontSize: 28,
+        color: colors.black,
+        marginBottom: 8
+    },
+    subGreetingText: {
+        fontFamily: Fonts.Inter_Regular,
+        fontSize: 16,
+        color: colors.gray_1
     },
     searchContainer: {
         flexDirection: 'row',

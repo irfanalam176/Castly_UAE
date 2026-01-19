@@ -1,24 +1,22 @@
-import { Alert, FlatList, Image, ScrollView, TouchableOpacity, View } from 'react-native'
+import { Alert, FlatList, Image, ScrollView, TouchableOpacity, View, StyleSheet, Text, Dimensions } from 'react-native'
 import React, { useEffect, useState } from 'react'
-import { stackRoutes } from '../../../navigation/screenIds'
-import ScreenWrapper from '../../../components/layout/ScreenWrapper'
-import LogoHeader from '../../../components/logoHeader/LogoHeader'
-import CustomText from '../../../components/text/CustomText'
-import { colors } from '../../../utils/colors'
-import { Fonts } from '../../../assets/fonts'
-import CustomInput from '../../../components/textInput/CustomInput'
-import InfoBanner from '../../../components/infoBanner/InfoBanner'
-import CustomButton from '../../../components/button/CustomButton'
-import { btmContainer } from '../../../utils/layout'
-import { styles } from './style'
-import Icons from '../../../components/vectorIcons/Icons'
-import { ROUTES } from '../../../services/routes'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { filesPresign, uploadBulkMedia } from '../../../api/ReadSection'
-import { uploadToS3 } from '../../../utils/uploadToS3'
+import { stackRoutes } from '../../navigation/screenIds'
+import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import LogoHeader from '../../components/comman/LogoHeader'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
+import InfoBanner from '../../components/comman/InfoBanner'
+import CustomButton from '../../components/comman/CustomButton'
+import { btmContainer } from '../../utils/layout'
+import Icons from '../../components/vectorIcons/Icons'
+import { ROUTES } from '../../services/routes'
+import { filesPresign, uploadBulkMedia } from '../../api/ReadSection'
+import { uploadToS3 } from '../../utils/uploadToS3'
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message'
 import { useSelector } from 'react-redux'
+
+const { width } = Dimensions.get('window');
 
 type MediaType = {
     uri: string;
@@ -180,23 +178,12 @@ export default function PortfolioScreen({ navigation }: any) {
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
                 <View style={styles.body}>
                     <LogoHeader />
-                    <CustomText
-                        label={'Build Your Portfolio'}
-                        fontSize={30}
-                        color={colors.black}
-                        marginTop={48}
-                        marginBottom={4}
-                        fontFamily={Fonts.InriaSerif_Bold}
-                        lineHeight={40}
-                        textTransform={'capitalize'}
-                    />
-                    <CustomText
-                        label={'Showcase your best work. Upload up to 20 high-quality images and videos to attract top brands.'}
-                        fontSize={16}
-                        color={colors.gray_1}
-                        fontFamily={Fonts.Inter_Regular}
-                        marginBottom={40}
-                    />
+                    <Text style={styles.mainHeading}>
+                        Build Your Portfolio
+                    </Text>
+                    <Text style={styles.subHeading}>
+                        Showcase your best work. Upload up to 20 high-quality images and videos to attract top brands.
+                    </Text>
                     <View style={styles.mediaInfoContainer}>
                         <View style={styles.photoContainer}>
                             <View style={styles.photoIcon}>
@@ -208,35 +195,22 @@ export default function PortfolioScreen({ navigation }: any) {
                                 />
                             </View>
                             <View>
-                                <CustomText
-                                    label={"Media Uploaded"}
-                                    fontSize={14}
-                                    fontFamily={Fonts.Inter_Medium}
-                                    color={colors.gray_4}
-                                />
+                                <Text style={styles.mediaUploadedText}>
+                                    Media Uploaded
+                                </Text>
                                 <View style={styles.countContainer}>
-                                    <CustomText
-                                        label={media?.length}
-                                        fontSize={24}
-                                        fontFamily={Fonts.Inter_Bold}
-                                        color={colors.darkgray_1}
-                                    />
-                                    <CustomText
-                                        label={"/ 20"}
-                                        fontSize={16}
-                                        fontFamily={Fonts.Inter_Regular}
-                                        color={colors.gray_3}
-                                    />
+                                    <Text style={styles.countText}>
+                                        {media?.length}
+                                    </Text>
+                                    <Text style={styles.countMaxText}>
+                                        / 20
+                                    </Text>
                                 </View>
                             </View>
                         </View>
-                        <CustomText
-                            label={"100%"}
-                            fontSize={14}
-                            fontFamily={Fonts.Inter_Regular}
-                            color={colors.gray_4}
-                            alignSelf={'center'}
-                        />
+                        <Text style={styles.percentageText}>
+                            100%
+                        </Text>
                     </View>
                     <View style={styles.uploadBtnContainer}>
                         <CustomButton
@@ -281,30 +255,21 @@ export default function PortfolioScreen({ navigation }: any) {
                                 size={30}
                             />
                         </TouchableOpacity>
-                        <CustomText
-                            label={"Add Photos or Videos"}
-                            fontSize={16}
-                            fontFamily={Fonts.Inter_SemiBold}
-                            color={colors.darkgray_1}
-                            alignSelf={'center'}
-                            marginBottom={3}
-                        />
-                        <CustomText
-                            label={"JPG, PNG, MP4 up to 50MB"}
-                            fontSize={14}
-                            fontFamily={Fonts.Inter_Regular}
-                            color={colors.gray_4}
-                            alignSelf={'center'}
-                        />
+                        <Text style={styles.uploadMainText}>
+                            Add Photos or Videos
+                        </Text>
+                        <Text style={styles.uploadSubText}>
+                            JPG, PNG, MP4 up to 50MB
+                        </Text>
                     </View>
                     <FlatList
                         data={media}
                         keyExtractor={(item) => item.id}
                         scrollEnabled={false}
                         renderItem={renderMediaItem}
-                        style={{ marginBottom: 20 }}
+                        style={styles.flatListStyle}
                         numColumns={2}
-                        contentContainerStyle={{ justifyContent: 'space-between' }}
+                        contentContainerStyle={styles.flatListContent}
                     />
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
@@ -349,3 +314,140 @@ export default function PortfolioScreen({ navigation }: any) {
         </ScreenWrapper>
     )
 }
+
+const styles = StyleSheet.create({
+    body: {
+        paddingHorizontal: 24
+    },
+    logoHeaderContainer: {
+        marginTop: 20
+    },
+    mainHeading: {
+        fontSize: 30,
+        color: colors.black,
+        marginTop: 48,
+        marginBottom: 4,
+        fontFamily: Fonts.InriaSerif_Bold,
+        lineHeight: 40,
+        textTransform: 'capitalize'
+    },
+    subHeading: {
+        fontSize: 16,
+        color: colors.gray_1,
+        fontFamily: Fonts.Inter_Regular,
+        marginBottom: 40
+    },
+    mediaInfoContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: 22,
+        borderWidth: 1,
+        borderColor: colors.gray,
+        borderRadius: 12
+    },
+    uploadContainer: {
+        backgroundColor: colors.white,
+        borderWidth: 2,
+        borderStyle: 'dotted',
+        borderColor: colors.blue_4,
+        borderRadius: 12,
+        paddingVertical: 6,
+        marginBottom: 24
+    },
+    uploadBtnContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginVertical: 24
+    },
+    uploadIconContainer: {
+        height: 56,
+        width: 56,
+        backgroundColor: colors.gray_3rgb,
+        borderWidth: 2,
+        borderRadius: 50,
+        borderColor: colors.gray,
+        marginBottom: 13,
+        alignItems: 'center',
+        justifyContent: 'center',
+        alignSelf: 'center'
+    },
+    buttonContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between'
+    },
+    photoIcon: {
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        backgroundColor: colors.lightBlue_3,
+        borderRadius: 12,
+        marginEnd: 12
+    },
+    photoContainer: {
+        flexDirection: 'row'
+    },
+    countContainer: {
+        flexDirection: 'row'
+    },
+    mediaItem: {
+        width: width / 2 - 20,
+        height: width / 2 - 20,
+        borderRadius: 12,
+        overflow: 'hidden',
+        backgroundColor: colors.lightBlue_5,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    mediaImage: {
+        width: 157,
+        height: 157,
+        borderRadius: 12,
+        resizeMode: 'contain',
+    },
+    videoContainer: {
+        width: '100%',
+        height: '100%',
+        backgroundColor: colors.black,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    mediaUploadedText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Medium,
+        color: colors.gray_4
+    },
+    countText: {
+        fontSize: 24,
+        fontFamily: Fonts.Inter_Bold,
+        color: colors.darkgray_1
+    },
+    countMaxText: {
+        fontSize: 16,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_3
+    },
+    percentageText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4,
+        alignSelf: 'center'
+    },
+    uploadMainText: {
+        fontSize: 16,
+        fontFamily: Fonts.Inter_SemiBold,
+        color: colors.darkgray_1,
+        alignSelf: 'center',
+        marginBottom: 3
+    },
+    uploadSubText: {
+        fontSize: 14,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4,
+        alignSelf: 'center'
+    },
+    flatListStyle: {
+        marginBottom: 20
+    },
+    flatListContent: {
+        justifyContent: 'space-between'
+    }
+})

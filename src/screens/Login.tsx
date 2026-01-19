@@ -1,20 +1,18 @@
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
-import ScreenWrapper from '../../components/layout/ScreenWrapper'
-import LogoHeader from '../../components/logoHeader/LogoHeader'
-import { styles } from './style'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
-import CustomInput from '../../components/textInput/CustomInput'
-import CustomText from '../../components/text/CustomText'
-import CustomButton from '../../components/button/CustomButton'
-import { stackRoutes } from '../../navigation/screenIds'
-import { LoginUser } from '../../api/AuthSection'
+import ScreenWrapper from '../components/layout/ScreenWrapper'
+import LogoHeader from '../components/comman/LogoHeader'
+import { colors } from '../utils/colors'
+import { Fonts } from '../assets/fonts'
+import CustomInput from '../components/comman/CustomInput'
+import CustomButton from '../components/comman/CustomButton'
+import { stackRoutes } from '../navigation/screenIds'
+import { LoginUser } from '../api/AuthSection'
 import { useDispatch } from 'react-redux'
-import { fetchUserProfile } from '../../redux/reducers/userSlice'
+import { fetchUserProfile } from '../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Toast from 'react-native-toast-message'
-// import { ROUTES } from '../../services/routes'
+import { inputIcons } from '../utils/iconConfig'
 
 export default function Login({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -24,6 +22,7 @@ export default function Login({ navigation }: any) {
     const [loading, setLoading] = useState(false)
     const [loginError, setLoginError] = useState('')
     const dispatch = useDispatch()
+    
     const inputArrayData = [
         {
             id: 1,
@@ -34,7 +33,6 @@ export default function Login({ navigation }: any) {
                 setEmailError('');
                 setLoginError('')
             },
-            marginBottom: 19,
             placeHolder: 'you@example.com',
             errorMessage: emailError,
             iconName: 'email',
@@ -52,7 +50,6 @@ export default function Login({ navigation }: any) {
                 setLoginError('')
             },
             secureText: true,
-            marginBottom: 17,
             placeHolder: '••••••••',
             errorMessage: passwordError,
             iconName: 'lock',
@@ -83,6 +80,8 @@ export default function Login({ navigation }: any) {
         LoginUser({
             payload: payload,
             resolve: async (res: any) => {
+                console.log(res);
+                
                 await AsyncStorage.setItem('isAuth', res?.data?.token);
                 await dispatch(fetchUserProfile() as any);
                 setEmail('')
@@ -95,78 +94,68 @@ export default function Login({ navigation }: any) {
                     text1: 'Error',
                     text2: err.message,
                 })
-                // setEmail('')
-                // setPassword('')
-                // dispatch(setLoggedIn(false));
                 setLoading(false);
                 setLoginError(err.message)
                 console.log('error=======>>>>>', err);
             },
         });
     }
+    
     return (
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
                 <View style={styles.body}>
                     <LogoHeader showClose={false} />
-                    <CustomText
-                        label={'Welcome back'}
-                        fontSize={36}
-                        color={colors.black}
-                        marginTop={48}
-                        marginBottom={4}
-                        fontFamily={Fonts.InriaSerif_Bold}
-                        lineHeight={40}
-                        textTransform={'capitalize'}
+                    <Text style={styles.mainHeading}>Welcome back</Text>
+                    <Text style={styles.subHeading}>Log in to discover your next role.</Text>
+                    
+                    {/* Email Input */}
+                    <CustomInput
+                        label="Email"
+                        leftIcon={inputIcons.email}
+                        containerStyle={styles.inputContainer}
+                        labelStyle={styles.inputLabel}
+                        inputContainerStyle={styles.inputFieldContainer}
+                        inputStyle={styles.inputField}
+                        value={email}
+                        onChangeText={(val) => {
+                            setEmail(val);
+                            setEmailError('');
+                            setLoginError('')
+                        }}
+                        secureTextEntry={false}
+                        placeholder="you@example.com"
+                        errorMessage={emailError}
+                        errorStyle={styles.errorText}
+                        placeholderTextColor={colors.gray_2}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
                     />
-                    <CustomText
-                        label={'Log in to discover your next role.'}
-                        fontSize={16}
-                        color={colors.gray_1}
-                        fontFamily={Fonts.Inter_Regular}
-                        marginBottom={40}
+                    
+                    {/* Password Input */}
+                    <CustomInput
+                        label="Password"
+                        leftIcon={inputIcons.lock}
+                        containerStyle={styles.passwordInputContainer}
+                        labelStyle={styles.inputLabel}
+                        inputContainerStyle={styles.inputFieldContainer}
+                        inputStyle={styles.inputField}
+                        value={password}
+                        onChangeText={(val) => {
+                            setPassword(val);
+                            setPasswordError('');
+                            setLoginError('')
+                        }}
+                        secureTextEntry={true}
+                        placeholder="••••••••"
+                        errorMessage={passwordError}
+                        errorStyle={styles.errorText}
+                        placeholderTextColor={colors.gray_2}
+                        keyboardType="default"
                     />
-                    {inputArrayData.map(item => {
-                        return (
-                            <CustomInput
-                                withLabel={item.label}
-                                leftIcon={true}
-                                iconName={item.iconName}
-                                iconFamily={item?.iconFamily}
-                                iconColor={colors.gray_2}
-                                iconSize={20}
-                                fontSize={14}
-                                color={colors.white}
-                                inputColor={colors.white}
-                                labelFontFamily={Fonts.Inter_Medium}
-                                labelMarginBottom={4}
-                                marginBottom={item.marginBottom}
-                                key={item.id}
-                                height={56}
-                                borderColor={colors?.gray}
-                                borderRadius={12}
-                                backgroundColor={colors.white}
-                                value={item.value}
-                                onChangeText={item.onChange}
-                                secureTextEntry={item.secureText}
-                                placeholder={item.placeHolder}
-                                errorMessage={item?.errorMessage}
-                                borderWidth={2}
-                                placeholderTextColor={colors?.gray_2}
-                                paddingHorizontal={16}
-                                keyboardType={item.keyboardType}
-                                autoCapitalize={item.autoCapitalize}
-                            />
-                        );
-                    })}
-                    <CustomText
-                        label={'Forgot Password?'}
-                        fontSize={14}
-                        color={colors.gray} //black_1
-                        fontFamily={Fonts.Inter_Medium}
-                        alignSelf={'flex-end'}
-                        marginBottom={16}
-                    />
+                    
+                    <Text style={styles.forgotPassword}>Forgot Password?</Text>
+                    
                     <CustomButton
                         title={'Login to Castly'}
                         backgroundColor={colors.primary}
@@ -177,25 +166,15 @@ export default function Login({ navigation }: any) {
                         onPress={handleLogin}
                         loading={loading}
                     />
-                    <CustomText
-                        label={loginError}
-                        fontSize={10}
-                        fontFamily={Fonts.Inter_Bold}
-                        color={colors.red}
-                    />
+                    
+                    <Text style={styles.loginError}>{loginError}</Text>
+                    
                     <View style={styles.lineContainer}>
                         <View style={styles.line} />
-                        <CustomText
-                            label={'OR'}
-                            alignSelf={'center'}
-                            fontSize={14}
-                            color={colors.gray_3}
-                            fontFamily={Fonts?.Inter_Medium}
-                            marginLeft={16}
-                            marginRight={16}
-                        />
+                        <Text style={styles.orText}>OR</Text>
                         <View style={styles.line} />
                     </View>
+                    
                     <CustomButton
                         title={'Continue with Mobile'}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -206,21 +185,7 @@ export default function Login({ navigation }: any) {
                         marginBottom={17}
                         disabled={true}
                     />
-                    {/* <CustomButton
-                        title={'Continue with Apple'}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        fontSize={16}
-                        borderRadius={12}
-                        backgroundColor={colors.black}
-                        color={colors.white}
-                        textTransform={'none'}
-                        marginBottom={12}
-                        leftIcon={true}
-                        iconName={'apple'}
-                        iconColor={colors.white}
-                        iconFamily={"MaterialIcons"}
-                        iconSize={24}
-                    /> */}
+                    
                     <CustomButton
                         title={'Continue with Google'}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -236,6 +201,7 @@ export default function Login({ navigation }: any) {
                         iconSize={20}
                         disabled={true}
                     />
+                    
                     <CustomButton
                         title={'Continue with Facebook'}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -252,14 +218,9 @@ export default function Login({ navigation }: any) {
                         iconSize={20}
                         disabled={true}
                     />
-                    <CustomText
-                        label={"Don't have an account?"}
-                        fontSize={14}
-                        color={colors.gray_1}
-                        alignSelf={'center'}
-                        fontFamily={Fonts.Inter_Regular}
-                        marginBottom={6}
-                    />
+                    
+                    <Text style={styles.noAccountText}>Don't have an account?</Text>
+                    
                     <CustomButton
                         title={'Sign up'}
                         fontFamily={Fonts.Inter_SemiBold}
@@ -277,3 +238,101 @@ export default function Login({ navigation }: any) {
         </ScreenWrapper>
     )
 }
+
+const styles = StyleSheet.create({
+  body:{
+    paddingHorizontal:24
+  },
+  logoHeaderContainer:{
+    marginTop:20
+  },
+  mainHeading: {
+    fontSize: 36,
+    color: colors.black,
+    marginTop: 48,
+    marginBottom: 4,
+    fontFamily: Fonts.InriaSerif_Bold,
+    lineHeight: 40,
+    textTransform: 'capitalize'
+  },
+  subHeading: {
+    fontSize: 16,
+    color: colors.gray_1,
+    fontFamily: Fonts.Inter_Regular,
+    marginBottom: 40
+  },
+  inputContainer: {
+    marginBottom: 19
+  },
+  passwordInputContainer: {
+    marginBottom: 17
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Medium,
+    marginBottom: 4,
+    color: colors.black
+  },
+  inputFieldContainer: {
+    height: 56,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    paddingHorizontal: 16
+  },
+  inputField: {
+    fontSize: 16,
+    color: colors.black
+  },
+
+  errorText: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.red
+  },
+  forgotPassword: {
+    fontSize: 14,
+    color: colors.gray,
+    fontFamily: Fonts.Inter_Medium,
+    alignSelf: 'flex-end',
+    marginBottom: 16
+  },
+  loginError: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.red
+  },
+  lineContainer:{
+    flexDirection:'row',
+    alignItems:'center',
+    justifyContent:'center',
+    marginHorizontal:20,
+    marginTop:17,
+    marginBottom:16
+  },
+  line:{
+    height:1,
+    borderWidth:1,
+    borderColor: colors.gray,
+    flex:1
+  },
+  orText: {
+    alignSelf: 'center',
+    fontSize: 14,
+    color: colors.gray_3,
+    fontFamily: Fonts?.Inter_Medium,
+    marginLeft: 16,
+    marginRight: 16
+  },
+  noAccountText: {
+    fontSize: 14,
+    color: colors.gray_1,
+    alignSelf: 'center',
+    fontFamily: Fonts.Inter_Regular,
+    marginBottom: 6
+  },
+  signUpContainer:{
+    backgroundColor: colors.lightBlue_1
+  }
+})

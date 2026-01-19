@@ -4,6 +4,8 @@ import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { FontAwesome6 } from '@react-native-vector-icons/fontawesome6';
 import { colors } from '../../utils/colors';
 
+
+
 const Icons = ({ family, name, color, size, ...props }) => {
   let Family;
   switch (family) {
@@ -64,7 +66,7 @@ const Icons = ({ family, name, color, size, ...props }) => {
       name={name || 'help-outline'}
       color={color || colors.black}
       size={size || 14}
-      iconStyle="solid"
+      iconStyle={"solid"}
       {...props}
     />
   );
