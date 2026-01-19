@@ -45,7 +45,7 @@ const HomeHeader = ({
                         )}
                     </TouchableOpacity>
 
-                    {/* <TouchableOpacity
+                    <TouchableOpacity
                         onPress={onProfilePress}
                         activeOpacity={0.7}
                         style={styles.profileButton}
@@ -57,7 +57,7 @@ const HomeHeader = ({
                                 <Icons family="FontAwesome6" name="user" size={16} color={colors.white} />
                             </View>
                         )}
-                    </TouchableOpacity> */}
+                    </TouchableOpacity>
                 </View>
             </View>
 
@@ -90,9 +90,8 @@ const HomeHeader = ({
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: 20,
         paddingTop: isIOS ? 10 : 20,
-        paddingBottom: 20,
+        // paddingBottom: 20,
         backgroundColor: colors.white,
         borderBottomWidth: 1,
         borderBottomColor: colors.gray
@@ -116,14 +115,14 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: colors.lightBlue_5 || '#F5F7FA', // Fallback if lightBlue_5 isn't exact
+        backgroundColor: colors.lightBlue_5,
         justifyContent: 'center',
         alignItems: 'center',
     },
     badge: {
         position: 'absolute',
-        top: 8,
-        right: 10,
+        top: 5,
+        right: 5,
         width: 8,
         height: 8,
         borderRadius: 4,
@@ -132,7 +131,7 @@ const styles = StyleSheet.create({
         borderColor: colors.white,
     },
     profileButton: {
-        shadowColor: "#000",
+        shadowColor: colors.black,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -165,7 +164,7 @@ const styles = StyleSheet.create({
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.lightBlue_5 || '#F5F7FA',
+        backgroundColor: colors.lightBlue_5 ,
         borderRadius: 12,
         paddingHorizontal: 16,
         height: 56,
@@ -184,7 +183,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 10,
-        backgroundColor: colors.darkgray_1 || '#333', // Dark background
+        backgroundColor: colors.darkgray_1,
         justifyContent: 'center',
         alignItems: 'center',
         marginLeft: 8,

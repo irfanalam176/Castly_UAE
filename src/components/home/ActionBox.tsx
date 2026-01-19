@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MotiView } from 'moti';
+import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { font } from '../../utils/font';
@@ -8,8 +9,8 @@ import { font } from '../../utils/font';
 interface ActionBoxProps {
     label: string;
     icon: React.ReactNode;
-    iconColor: string;
-    backgroundColor: string;
+    backgroundColor?: string;
+    gradientColors?: string[];
     onPress?: () => void;
     badge?: number | string;
     index?: number;
@@ -20,6 +21,7 @@ const ActionBox = ({
     label,
     icon,
     backgroundColor,
+    gradientColors,
     onPress,
     badge,
     index = 0,
@@ -35,18 +37,29 @@ const ActionBox = ({
             }}
             style={styles.container}
         >
-            <TouchableOpacity
-                style={styles.touchable}
-                onPress={onPress}
-            >
-                <View style={[styles.iconContainer, { backgroundColor }]}>
-                    {icon}
-                    {badge ? (
-                        <View style={styles.badge}>
-                            <Text style={styles.badgeText}>{badge.toString()}</Text>
-                        </View>
-                    ) : null}
-                </View>
+            <TouchableOpacity style={styles.touchable} onPress={onPress}>
+                {gradientColors ? (
+                    <LinearGradient
+                        colors={gradientColors}
+                        style={styles.iconContainer}
+                    >
+                        {icon}
+                        {badge ? (
+                            <View style={styles.badge}>
+                                <Text style={styles.badgeText}>{badge.toString()}</Text>
+                            </View>
+                        ) : null}
+                    </LinearGradient>
+                ) : (
+                    <View style={[styles.iconContainer, { backgroundColor }]}>
+                        {icon}
+                        {badge ? (
+                            <View style={styles.badge}>
+                                <Text style={styles.badgeText}>{badge.toString()}</Text>
+                            </View>
+                        ) : null}
+                    </View>
+                )}
                 <Text style={styles.label}>{label}</Text>
             </TouchableOpacity>
         </MotiView>
@@ -87,11 +100,12 @@ const styles = StyleSheet.create({
     badgeText: {
         fontSize: 10,
         fontFamily: Fonts.Inter_Bold,
-        color: colors.white
+        color: colors.white,
     },
     label: {
-        ...font(13, 600, 'Inter'),
+        fontFamily:Fonts.InriaSerif_Regular,
         color: colors.black_1,
+        fontSize: 12,
         marginTop: 8,
         textAlign: 'center',
     },

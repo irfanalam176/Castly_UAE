@@ -11,6 +11,11 @@ import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import UIReview from '../screens/Tabs/UIReview';
+import HomeIcon from '../components/vectorIcons/HomeIcon';
+import WalletIcon from '../components/vectorIcons/WalletIcon';
+import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
+import ChatIcon from '../components/vectorIcons/ChatIcon';
+import UserIcon from '../components/vectorIcons/UserIcon';
 
 const Tab = createBottomTabNavigator();
 
@@ -42,7 +47,7 @@ const TabNavigator = () => {
                 options={{
                     tabBarLabel: 'Home',
                     tabBarIcon: ({ color, size }) => (
-                        <Icons family="FontAwesome6" name="house" size={size} color={color} />
+                        <HomeIcon fillColor={color} />
                     ),
                 }}
             />
@@ -50,9 +55,9 @@ const TabNavigator = () => {
                 name={stackRoutes.Search}
                 component={Search}
                 options={{
-                    tabBarLabel: 'Search',
+                    tabBarLabel: 'Wallet',
                     tabBarIcon: ({ color, size }) => (
-                        <Icons family="FontAwesome" name="search" size={size} color={color} />
+                        <WalletIcon fillColor={color} />
                     ),
                 }}
             />
@@ -62,7 +67,7 @@ const TabNavigator = () => {
                 options={{
                     tabBarLabel: 'Applications',
                     tabBarIcon: ({ color, size }) => (
-                        <Icons family="FontAwesome6" name="briefcase" size={size} color={color} />
+                        <BriefCaseIcon fillColor={color}/>
                     ),
                 }}
             />
@@ -72,7 +77,7 @@ const TabNavigator = () => {
                 options={{
                     tabBarLabel: 'Messages',
                     tabBarIcon: ({ color, size }) => (
-                        <Icons family="FontAwesome6" name="message" size={size} color={color} />
+                        <ChatIcon fillColor={color} />
                     ),
                 }}
             />
@@ -82,7 +87,7 @@ const TabNavigator = () => {
                 options={{
                     tabBarLabel: 'Profile',
                     tabBarIcon: ({ color, size }) => (
-                        <Icons family="FontAwesome6" name="user" size={size} color={color} />
+                        <UserIcon fillColor={color} />
                     ),
                 }}
             />

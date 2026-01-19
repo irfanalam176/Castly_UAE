@@ -631,3 +631,10 @@ export const notifacationsFilterList = [
     label: 'Payment',
   },
 ];
+
+
+export const recomendedJobs = [
+  { id: 1, label: 'All Jobs' },
+  { id: 2, label: 'Top Rated', icon:<Icons name="star" family="FontAwesome6" size={14} color={colors.orange} /> },
+  { id: 3, label: 'Urgent', icon:<Icons name="fire" family="FontAwesome6" size={14} color={colors.orange} /> },
+]

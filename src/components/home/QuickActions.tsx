@@ -14,32 +14,28 @@ const QuickActions = () => {
             id: 1,
             label: 'Applications',
             icon: <FileIcon />,
-            iconColor: '#535661',
-            backgroundColor: '#F0F0FF',
+            gradientColors: [colors.lightBlue_3, colors.purple_2], 
             onPress: () => console.log('Applications Pressed'),
         },
         {
             id: 2,
             label: 'Bookings',
             icon: <CalendarIcon />,
-            iconColor: '#535661',
-            backgroundColor: '#FFEFF7',
+            gradientColors: [colors.purple_2, colors.pink_1], // gradient
             onPress: () => console.log('Bookings Pressed'),
         },
         {
             id: 3,
             label: 'Wallet',
             icon: <WalletIcon />,
-            iconColor: '#535661',
-            backgroundColor: '#E2FCE9',
+            gradientColors: [colors.lightGreen_1, colors.lightGreen_2], 
             onPress: () => console.log('Wallet Pressed'),
         },
         {
             id: 4,
             label: 'Messages',
             icon: <MessageIcon fill={colors.black_1} />,
-            iconColor: '#E86C3E',
-            backgroundColor: '#FFF8DB',
+            gradientColors: [colors.light_orange, colors.yellow_2], 
             badge: 3,
             onPress: () => console.log('Messages Pressed'),
         },
@@ -53,8 +49,7 @@ const QuickActions = () => {
                     index={index}
                     label={action.label}
                     icon={action.icon}
-                    iconColor={action.iconColor}
-                    backgroundColor={action.backgroundColor}
+                    gradientColors={action.gradientColors}
                     onPress={action.onPress}
                     badge={action.badge}
                 />
@@ -63,11 +58,12 @@ const QuickActions = () => {
     );
 };
 
+
 const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        paddingHorizontal: correctSize(16),
+        // paddingHorizontal: 24,
         marginTop: 10,
         marginBottom: 20,
     },

@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   },
   content: {
     marginTop: 12,
-    paddingHorizontal: 20
+    paddingHorizontal: 24
   },
   optionsContainer: {
     marginTop: 16,
