@@ -1,4 +1,10 @@
 import { images } from '../assets/images';
+import CalendarIcon from '../assets/svg/applications/calendarIcon';
+import CalendarIcon2 from '../assets/svg/applications/CalendarIcon2';
+import CashIcon from '../assets/svg/applications/CashIcon';
+import ClockOutlineIcon from '../assets/svg/applications/ClockOutlineIcon';
+import PinIcon from '../assets/svg/applications/PinIcon';
+import PinIcon2 from '../assets/svg/applications/PinIcon2';
 import Icons from '../components/vectorIcons/Icons';
 import { colors } from './colors';
 export const skills = [
@@ -637,4 +643,60 @@ export const recomendedJobs = [
   { id: 1, label: 'All Jobs' },
   { id: 2, label: 'Top Rated', icon:<Icons name="star" family="FontAwesome6" size={14} color={colors.orange} /> },
   { id: 3, label: 'Urgent', icon:<Icons name="fire" family="FontAwesome6" size={14} color={colors.orange} /> },
+]
+
+export const requirementsList=[
+  { id: 1, label: 'Bring professional portfolio and comp card' },
+  { id: 2, label: 'Arrive 30 minutes early for wardrobe fitting' },
+  { id: 3, label: 'Emirates ID required for verification on-site' },
+]
+
+export const applicationsList = [
+  {
+    id: 1,
+    title: "Fashion Model",
+    company: "Luxury Fashion Brand",
+    location: "Dubai Marina",
+    date: "Dec 20, 2024",
+    fee: "AED 2,500",
+    appyTime: "2 days ago",
+    status: "pending",
+  },
+  {
+    id: 2,
+    title: "Brand Ambassador",
+    company: "Premium Beverage Co.",
+    location: "Business Bay",
+    date: "Dec 22, 2024",
+    fee: "AED 1,800",
+    appyTime: "3 days ago",
+    status: "pending",
+  },
+  {
+    id: 3,
+    title: "Event Host",
+    company: "Elite Events LLC",
+    location: "Abu Dhabi",
+    date: "Dec 25, 2024",
+    fee: "AED 2,200",
+    appyTime: "1 week ago",
+    status: "pending",
+  },
+  {
+    id: 4,
+    title: "Promotional Model",
+    company: "Tech Expo Group",
+    location: "Dubai World Trade Centre",
+    date: "Dec 28, 2024",
+    fee: "AED 1,500",
+    appyTime: "5 days ago",
+    status: "pending",
+  },
+];
+
+export const jobInfoList=[
+  {id:1,label:"Shoot Date", value:"March 25, 2024",icon:<CalendarIcon2/>},
+  {id:2,label:"Duration", value:"4 Hours", icon:<ClockOutlineIcon/>},
+  {id:3,label:"Location", value:"Dubai Marina",icon:<PinIcon2/>},
+  {id:4,label:"Payment", value:"AED 2,500", icon:<CashIcon/>},
 ]

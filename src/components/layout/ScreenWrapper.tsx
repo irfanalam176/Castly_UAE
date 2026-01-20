@@ -36,7 +36,7 @@ interface containerProps {
 
 const ScreenWrapper: React.FC<containerProps> = ({ children, style, scrollable = false }) => {
     return (
-        <SafeAreaView style={[styles.safeArea]}>
+        <SafeAreaView style={[styles.safeArea]} edges={["top"]}>
             <StatusBar backgroundColor={colors.white} barStyle={'dark-content'} />
             {scrollable ? (
                 <ScrollView contentContainerStyle={[styles.container, style]} showsVerticalScrollIndicator={false}>

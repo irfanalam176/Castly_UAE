@@ -1,0 +1,112 @@
+import { View, Text, StyleSheet } from 'react-native';
+import React from 'react';
+import { Fonts } from '../../assets/fonts';
+import { colors } from '../../utils/colors';
+import CashIcon from '../../assets/svg/Home/CashIcon';
+import LinearGradient from 'react-native-linear-gradient';
+import InfoBanner from '../comman/InfoBanner';
+
+const PaymentSummaryCard = () => {
+  return (
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[colors.green_1, colors.green_3]}
+        style={styles.gradient}
+      >
+        <View style={styles.row}>
+          <CashIcon />
+          <Text style={styles.title}>Payment Summary</Text>
+        </View>
+
+        <View style={styles.roleRow}>
+          <Text style={styles.lable}>Base Rate</Text>
+          <Text style={styles.value}>AED 1,200</Text>
+        </View>
+        <View style={styles.roleRow}>
+          <Text style={styles.lable}>Platform Fee</Text>
+          <Text style={styles.value}>AED 0</Text>
+        </View>
+
+        <View style={styles.divider} />
+
+        <View style={styles.roleRow}>
+          <Text style={styles.footerLable}>You'll Receive</Text>
+          <Text style={styles.footerValue}>AED 1,200</Text>
+        </View>
+
+        <InfoBanner
+          gradient={false}
+          containerbgColor={colors.white_4}
+          containerborderColor={'transparent'}
+          headingFamily={Fonts.Inter_Medium}
+          descriptionFamily={Fonts.Inter_Regular}
+          descriptionColor={colors.darkgray}
+          iconColor={colors.green}
+          icon="shield-halved"
+          showIcon={false}
+          iconBg={'transparent'}
+          iconHeight={20}
+          iconWidth={20}
+          description={'Payment is held securely in escrow and released after job completion'}
+          containerMarginTop={16}
+        />
+      </LinearGradient>
+    </View>
+  );
+};
+
+export default PaymentSummaryCard;
+
+const styles = StyleSheet.create({
+  gradient: {
+    borderRadius: 16,
+    padding: 21,
+  },
+  container: {
+    borderWidth: 2,
+    borderColor: colors.green_4,
+    borderRadius: 16,
+    marginTop: 16,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 14,
+    fontFamily: Fonts.InriaSerif_Bold,
+    color: colors.darkgray_1,
+  },
+  lable: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_1,
+  },
+  value: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 14,
+    color: colors.darkgray_1,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  divider: {
+    marginVertical: 12,
+    height: 1,
+    backgroundColor: colors.green_4,
+  },
+  footerLable: {
+    fontSize: 16,
+    fontFamily: Fonts.InriaSerif_Bold,
+    color: colors.darkgray_1,
+  },
+  footerValue: {
+    fontSize: 20,
+    fontFamily: Fonts.InriaSerif_Bold,
+    color: colors.green,
+  },
+});

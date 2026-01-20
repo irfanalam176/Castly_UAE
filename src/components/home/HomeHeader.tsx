@@ -91,7 +91,8 @@ const HomeHeader = ({
 const styles = StyleSheet.create({
     container: {
         paddingTop: isIOS ? 10 : 20,
-        // paddingBottom: 20,
+        paddingBottom: 20,
+        paddingHorizontal: 24,
         backgroundColor: colors.white,
         borderBottomWidth: 1,
         borderBottomColor: colors.gray

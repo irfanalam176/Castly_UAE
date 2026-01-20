@@ -17,12 +17,14 @@ export interface InfoBannerProps {
   iconBg?: string;
   iconColor?: string;
   icon?: string;
+  svgIcon?:React.ReactNode
 
   /* Container */
   containerPadding?: number;
   containerbgColor?: string;
   containerborderColor?: string;
   containerMarginBottom?: number;
+  containerMarginTop?: number;
 
   /* Content */
   showIcon?: boolean;
@@ -52,6 +54,7 @@ export default function InfoBanner({
     containerbgColor,
     containerborderColor,
     containerMarginBottom,
+    containerMarginTop,
     showIcon,
     heading,
     headingFamily,
@@ -65,7 +68,8 @@ export default function InfoBanner({
     gradientColor,
     icon,
     iconBg,
-    iconColor
+    iconColor,
+    svgIcon
 }: InfoBannerProps) {
     const Wrapper: any = gradient ? LinearGradient : View
     return (
@@ -79,14 +83,12 @@ export default function InfoBanner({
                 padding: containerPadding || 18,
                 backgroundColor: containerbgColor,
                 borderColor: containerborderColor,
-                marginBottom: containerMarginBottom || 0
+                marginBottom: containerMarginBottom || 0,
+                marginTop: containerMarginTop || 0,
             }]}>
             <View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
                 {showIcon ?
-                    <SVG.iframe
-                        width={14}
-                        height={14}
-                    />
+                    svgIcon
                     :
                     <Icons
                         family={'FontAwesome6'}
@@ -137,6 +139,6 @@ const styles = StyleSheet.create({
         marginBottom: 4
     },
     descriptionText: {
-        // Base styles - dynamic styles applied inline
+        lineHeight: 18
     }
 })
