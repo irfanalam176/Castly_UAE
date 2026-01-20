@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
-import NavBar from '../components/profile/NavBar';
+import NavBar from '../components/comman/NavBar';
 import { colors } from '../utils/colors';
 import FilterBadge from '../components/comman/FilterBadge';
 import { Fonts } from '../assets/fonts';

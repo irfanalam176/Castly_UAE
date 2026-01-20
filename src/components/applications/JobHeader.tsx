@@ -1,0 +1,64 @@
+import { View, Text, StyleSheet } from 'react-native'
+import React, { PropsWithChildren } from 'react'
+import { Fonts } from '../../assets/fonts'
+import { colors } from '../../utils/colors'
+import BriefCaseIcon from '../vectorIcons/BriefCaseIcon'
+
+interface JobHeaderProps{
+    title?:string,
+    brand?:string,
+    icon?:React.ReactNode
+}
+
+const JobHeader = ({title,brand,icon,children}:PropsWithChildren<JobHeaderProps>) => {
+  return (
+   <View style={styles.jobHeader}>
+            <View style={styles.jobIconContainer}>
+             {icon}
+            </View>
+            <View>
+              <Text style={styles.jobHeading}>
+                {title}
+              </Text>
+              <Text style={styles.industryText}>{brand}</Text>
+
+                {children}
+            </View>
+          </View>
+  )
+}
+
+export default JobHeader
+
+const styles = StyleSheet.create({
+     jobIconContainer: {
+    width: 64,
+    height: 64,
+    backgroundColor: colors.gray_1,
+    borderRadius: 12,
+    elevation: 5,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  jobHeader: {
+    flexDirection: 'row',
+  },
+  jobHeading: {
+    fontSize: 18,
+    fontFamily: Fonts.InriaSerif_Bold,
+    color: colors.darkgray_1,
+    lineHeight: 28,
+    width: '80%',
+  },
+  industryText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 14,
+    color: colors.gray_1,
+    marginTop: 5,
+  },
+})

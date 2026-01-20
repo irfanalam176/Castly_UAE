@@ -3,19 +3,18 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { stackRoutes } from './screenIds';
 import Home from '../screens/Tabs/Home';
 import Search from '../screens/Tabs/Search';
-import Applications from '../screens/Tabs/Applications';
+import Applications from '../screens/Tabs/applications/Applications';
 import Messages from '../screens/Tabs/Messages';
 import UserProfile from '../screens/Tabs/UserProfile';
-import Icons from '../components/vectorIcons/Icons';
 import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import UIReview from '../screens/Tabs/UIReview';
 import HomeIcon from '../components/vectorIcons/HomeIcon';
 import WalletIcon from '../components/vectorIcons/WalletIcon';
 import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
 import ChatIcon from '../components/vectorIcons/ChatIcon';
 import UserIcon from '../components/vectorIcons/UserIcon';
+import ApplicationStack from '../screens/Tabs/applications/ApplicationStack';
 
 const Tab = createBottomTabNavigator();
 
@@ -62,8 +61,8 @@ const TabNavigator = () => {
                 }}
             />
             <Tab.Screen
-                name={stackRoutes.Applications}
-                component={Applications}
+                name={stackRoutes.StackApplications}
+                component={ApplicationStack}
                 options={{
                     tabBarLabel: 'Applications',
                     tabBarIcon: ({ color, size }) => (

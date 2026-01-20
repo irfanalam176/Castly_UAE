@@ -1,0 +1,74 @@
+import { View, Text, StyleSheet } from 'react-native'
+import React from 'react'
+import BriefCaseIcon from '../../assets/svg/Home/BriefCaseIcon'
+import { Fonts } from '../../assets/fonts'
+import { colors } from '../../utils/colors'
+
+
+
+const RoleCard = () => {
+  return (
+    <View style={styles.container}>
+      <View style={styles.row}>
+        <BriefCaseIcon/>
+        <Text style={styles.title}>Role Details</Text>
+      </View>
+
+        <View style={styles.roleRow}>
+        <Text style={styles.lable}>Position</Text>
+        <Text style={styles.value}>Female Model</Text>
+        </View>
+        <View style={styles.roleRow}>
+        <Text style={styles.lable}>Category</Text>
+        <Text style={styles.value}>Fashion Photography</Text>
+        </View>
+        <View style={styles.roleRow}>
+        <Text style={styles.lable}>Duration</Text>
+        <Text style={styles.value}>Full Day (8 hours)</Text>
+        </View>
+        <View style={styles.roleRow}>
+        <Text style={styles.lable}>Experience</Text>
+        <Text style={styles.value}>2+ years required</Text>
+        </View>
+
+    </View>
+  )
+}
+
+export default RoleCard
+
+const styles = StyleSheet.create({
+    container:{
+        borderWidth:2,
+        borderColor:colors.gray,
+        borderRadius:16,
+        padding:21,
+        marginTop:16,
+    },
+    row:{
+        flexDirection:'row',   
+        alignItems:'center',
+        gap:8,
+        marginBottom:16
+    },
+    title:{
+        fontSize:14,
+        fontFamily:Fonts.InriaSerif_Bold,
+        color:colors.darkgray_1
+
+    },
+    lable:{
+        fontSize:14,
+        fontFamily:Fonts.Inter_Regular,
+        color:colors.gray_1,
+    },
+    value:{
+        fontFamily:Fonts.Inter_Bold,
+        fontSize:14,
+    },
+    roleRow:{
+        flexDirection:'row',   
+        justifyContent:'space-between',
+        marginTop:12,
+    }
+})

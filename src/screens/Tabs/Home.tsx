@@ -25,9 +25,12 @@ import Banner from '../../components/home/Banner';
 import { recomendedJobs } from '../../utils/array';
 import FilterBadge from '../../components/comman/FilterBadge';
 import { HorizontalFilterList } from '../../components/comman/HorizontalFilterList';
-import { GlobalStyles } from '../../utils/golbalStyles';
-
+import { GlobalStyles } from '../../utils/globalStyles';
+import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
+import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 const Home = () => {
+ const actionSheetRef = useRef<ActionSheetRef>(null);
+
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   // SELECTORS
   const { userData } = useSelector((state: any) => state.user);
@@ -67,9 +70,12 @@ const Home = () => {
 
   return (
     <ScreenWrapper>
+          <ApplyJobActionSheet ref={actionSheetRef} />
+    <View >
       {renderHeader()}
       <ScrollView
         ref={scrollRef}
+        // style={{ flex: 1 }}
         contentContainerStyle={styles.container}
       >
         <QuickActions />
@@ -97,7 +103,7 @@ const Home = () => {
                 item={item}
                 index={index}
                 onBookmark={() => console.log('Bookmark', item.id)}
-                onApply={() => console.log('Apply', item.id)}
+                onApply={() =>actionSheetRef.current?.show()}
                 onShare={() => console.log('Share', item.id)}
               />
           
@@ -121,14 +127,16 @@ const Home = () => {
             </View>
           )}
         />
+      
       </ScrollView>
-    </ScreenWrapper>
+    </View>
+  </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: 120,
   },
 //   cardWrapper: {
 //     paddingHorizontal: 24,
@@ -136,7 +144,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     paddingBottom:100,
-    // paddingHorizontal:24
+    paddingHorizontal:24
   },
   listHeader: {
     // paddingHorizontal: 24,

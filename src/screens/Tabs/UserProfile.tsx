@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
 import { logout } from '../../redux/reducers/userSlice';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import NavBar from '../../components/profile/NavBar';
+import NavBar from '../../components/comman/NavBar';
 import UserInfoCard from '../../components/profile/UserInfoCard';
 import SkillsCard from '../../components/profile/SkillsCard';
 import ProfileOption from '../../components/profile/ProfileOption';
