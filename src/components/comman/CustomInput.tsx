@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { Fonts } from '../../assets/fonts';
-import { GlobalStyles } from '../../utils/golbalStyles';
+import { GlobalStyles } from '../../utils/globalStyles';
+import { correctSize } from '../../utils';
 
 interface IconProps {
   family?: string;
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 10,
     height: 60,
-    paddingHorizontal: 10,
+    paddingHorizontal: correctSize(10),
     borderColor: colors.black,
   },
   leftIconContainer: {
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     color: colors.black,
-    padding: 0,
+    padding: correctSize(0),
     fontSize: 16,
     textAlign: 'left',
     textAlignVertical: 'center',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   eyeIcon: {
-    padding: 5,
+    padding: correctSize(5),
   },
   leftIconImage: {
     height: 20,

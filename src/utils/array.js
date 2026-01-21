@@ -1,5 +1,5 @@
 import { images } from '../assets/images';
-import CalendarIcon from '../assets/svg/applications/calendarIcon';
+import CalendarIcon from '../assets/svg/applications/CalendarIcon';
 import CalendarIcon2 from '../assets/svg/applications/CalendarIcon2';
 import CashIcon from '../assets/svg/applications/CashIcon';
 import ClockOutlineIcon from '../assets/svg/applications/ClockOutlineIcon';

@@ -6,6 +6,7 @@ import CustomButton from '../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
 import { logout } from '../../redux/reducers/userSlice';
+import { correctSize } from '../../utils';
 
 const UIReview = () => {
     const dispatch = useDispatch()
@@ -28,7 +29,7 @@ const styles = StyleSheet.create({
     button: {
         marginTop: 20,
         width: '100%',
-        padding: 10,
+        padding: correctSize(10),
         height: 50,
     },
     text: {

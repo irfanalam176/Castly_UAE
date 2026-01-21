@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   highlightCard: {
     borderRadius: 12,
-    padding: 17,
+    padding: correctSize(17),
     borderWidth: 1,
     marginBottom: 12
   },

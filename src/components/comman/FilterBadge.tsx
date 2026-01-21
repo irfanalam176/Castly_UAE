@@ -3,6 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { View } from 'moti';
+import { correctSize } from '../../utils';
 
 
 type Items={
@@ -57,8 +58,8 @@ export default FilterBadge;
 const styles = StyleSheet.create({
   badge: {
     borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(20),
     borderRadius: 50,
     marginRight: 8,
   },

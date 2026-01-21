@@ -11,6 +11,7 @@ import JobHeader from '../../../components/applications/JobHeader';
 import JobInfoBadge from '../../../components/applications/JobInfoBadge';
 import { jobInfoList } from '../../../utils/array';
 import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
+import { correctSize } from '../../../utils';
 
 const ApplicationsDetail = () => {
   return (
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5,
   },
   container: {
-    padding: 24,
+    padding: correctSize(24),
     backgroundColor: colors.white,
     marginBottom: 8,
   },
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
     justifyContent:"space-between",
     borderTopWidth:1,
     borderTopColor:colors.white_1,
-    paddingTop:17,
+    paddingTop:correctSize(17),
     marginVertical:24,
   },
   smText:{

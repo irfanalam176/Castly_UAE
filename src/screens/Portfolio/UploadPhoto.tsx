@@ -12,10 +12,11 @@ import Badge from '../../components/comman/Badge'
 import Icons from '../../components/vectorIcons/Icons'
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { guidelines } from '../../utils/array'
-import { filesPresign, uploadBulkMedia } from '../../api/ReadSection'
 import { uploadToS3 } from '../../utils/uploadToS3'
 import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
+import { useFilesPresignMutation, useUploadBulkMediaMutation } from '../../services/profileAPI'
+import { correctSize } from '../../utils'
 
 type MediaType = {
     uri: string;
@@ -32,6 +33,8 @@ export default function UploadPhoto({ navigation }: any) {
     const dispatch = useDispatch()
     const { userData } = useSelector((state: any) => state.user)
     const TOTAL_PHOTOS = 3;
+    const [filesPresign] = useFilesPresignMutation()
+    const [uploadBulkMedia] = useUploadBulkMediaMutation()
 
     useEffect(() => {
         getUserData()
@@ -120,6 +123,7 @@ export default function UploadPhoto({ navigation }: any) {
 
     const takePhotoOrRecord = async () => {
         if (uploadedCount < 3) {
+            if (selectedMedia.length === 3) return;
             const result = await launchCamera({ mediaType: 'photo', saveToPhotos: true });
             if (result.didCancel) return;
             if (result.errorCode) return console.error('Error:', result.errorMessage);
@@ -168,75 +172,104 @@ export default function UploadPhoto({ navigation }: any) {
         setSelectedMedia(prev => prev.filter((_, i) => i !== index));
     };
 
-    console.log('selecyted Media', selectedMedia)
-
     const handleMediaUpload = async () => {
         if (uploadedCount < 3) {
             if (selectedMedia.length === 0) return;
+
             setLoading(true);
             const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
 
-            for (let i = 0; i < selectedMedia.length; i++) {
-                const media = selectedMedia[i];
-                const payload = {
-                    fileName: media.fileName,
-                    contentType: media.type,
-                    size: media.fileSize,
-                    acl: 'public-read',
-                };
+            try {
+                for (let i = 0; i < selectedMedia.length; i++) {
+                    const media = selectedMedia[i];
+                    const payload = {
+                        fileName: media.fileName,
+                        contentType: media.type,
+                        size: media.fileSize,
+                        acl: 'public-read',
+                    };
 
-                await new Promise<void>((resolve, reject) => {
-                    filesPresign({
-                        payload,
-                        resolve: async (res: any) => {
-                            const { uploadUrl, key } = res.data;
-                            await uploadToS3(uploadUrl, media, percent => {
-                                // setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
-                            });
-                            const sendType =
-                                uploadedCount === 0 ? "HEADSHOT" :
-                                    uploadedCount === 1 ? "FULL_BODY" :
-                                        uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO";
+                    const presignRes: any = await filesPresign(payload).unwrap();
+                    const { uploadUrl, key } = presignRes.data;
 
-                            uploadedMedia.push({
-                                url: key,
-                                type: sendType,
-                                fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-                            });
-                            resolve();
-                        },
-                        reject: (err: any) => {
-                            console.log('Upload error:', err);
-                            reject(err);
-                        },
+                    await uploadToS3(uploadUrl, media, (percent) => {
+                        setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
                     });
-                });
 
+                    const sendType =
+                        uploadedCount === 0
+                            ? 'HEADSHOT'
+                            : uploadedCount === 1
+                                ? 'FULL_BODY'
+                                : uploadedCount === 2
+                                    ? 'CASUAL'
+                                    : 'FULL_VIDEO';
+
+                    uploadedMedia.push({
+                        url: key,
+                        type: sendType,
+                        fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+                    });
+                }
+
+                await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+                await dispatch(fetchUserProfile() as any);
+
+                setUploadedCount((prev) => prev + 1);
+                setSelectedMedia([]);
+                setUploadProgress(0);
+            } catch (err) {
+                console.error('Upload failed:', err);
+                Alert.alert('Upload failed', 'Something went wrong while uploading your media.');
+            } finally {
+                setLoading(false);
             }
-
-            await uploadMediaToServer(uploadedMedia);
-            setUploadedCount(prev => prev + 1);
-            await dispatch(fetchUserProfile() as any);
-            setLoading(false);
-            setSelectedMedia([])
-            setUploadProgress(0)
         } else {
+            if(selectedMedia?.length > 0){
+            setLoading(true);
+            const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+
+            try {
+                for (let i = 0; i < selectedMedia.length; i++) {
+                    const media = selectedMedia[i];
+                    const payload = {
+                        fileName: media.fileName,
+                        contentType: media.type,
+                        size: media.fileSize,
+                        acl: 'public-read',
+                    };
+
+                    const presignRes: any = await filesPresign(payload).unwrap();
+                    const { uploadUrl, key } = presignRes.data;
+
+                    await uploadToS3(uploadUrl, media, (percent) => {
+                        // setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
+                    });
+
+                    const sendType ='FULL_VIDEO';
+
+                    uploadedMedia.push({
+                        url: key,
+                        type: sendType,
+                        fileType: 'VIDEO'
+                    });
+                }
+
+                await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+                await dispatch(fetchUserProfile() as any);
+
+                setUploadedCount(0);
+                setSelectedMedia([]);
+                setUploadProgress(0);
+            navigation.navigate(stackRoutes.SkillsScreen);
+        }catch (err) {
+                console.error('Upload failed:', err);
+                Alert.alert('Upload failed', 'Something went wrong while uploading your media.');
+            }
+        }else{
             navigation.navigate(stackRoutes.SkillsScreen);
         }
-    };
-
-    const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
-        uploadBulkMedia({
-            payload: { media: mediaArray },
-            resolve: (res: any) => {
-                console.log('Media saved on server:', res);
-                setLoading(false);
-            },
-            reject: (err: any) => {
-                console.log('Error saving media on server:', err);
-                setLoading(false);
-            },
-        });
+        }
     };
 
     return (
@@ -298,15 +331,15 @@ export default function UploadPhoto({ navigation }: any) {
                                 </View>
                             </View>
                             {uploadedCount < 3 &&
-                            <View style={styles.astericContainer}>
-                                <Icons
-                                    family={'FontAwesome6'}
-                                    name={'asterisk'}
-                                    color={colors.white}
-                                    size={10}
-                                />
-                            </View>
-}
+                                <View style={styles.astericContainer}>
+                                    <Icons
+                                        family={'FontAwesome6'}
+                                        name={'asterisk'}
+                                        color={colors.white}
+                                        size={10}
+                                    />
+                                </View>
+                            }
                         </View>
                         {uploadedCount === 3 &&
                             <InfoBanner
@@ -363,8 +396,8 @@ export default function UploadPhoto({ navigation }: any) {
                                     fontFamily={Fonts.Inter_SemiBold}
                                     backgroundColor={uploadedCount === 3 ? colors.white : colors.primary}
                                     borderRadius={12}
-                                    borderWidth={uploadedCount === 3 ? 2:undefined}
-                                    borderColor={uploadedCount === 3 ? colors.darkgray:""}
+                                    borderWidth={uploadedCount === 3 ? 2 : undefined}
+                                    borderColor={uploadedCount === 3 ? colors.darkgray : ""}
                                     textTransform={'none'}
                                     width={'48%'}
                                     leftIcon={true}
@@ -450,6 +483,7 @@ export default function UploadPhoto({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         onPress={() => handleMediaUpload()}
+                        loading={loading}
                         disabled={(selectedMedia?.length < 1 && uploadedCount < 3) || loading}
                         addOpacity={(selectedMedia?.length < 1 && uploadedCount < 3) || loading}
                     />
@@ -461,7 +495,7 @@ export default function UploadPhoto({ navigation }: any) {
 
 const styles = StyleSheet.create({
     body: {
-        paddingHorizontal: 24
+        paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
         marginTop: 20
@@ -498,7 +532,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center'
     },
     uploadPhotoContainer: {
-        padding: 22,
+        padding: correctSize(22),
         borderRadius: 16,
         borderWidth: 1,
         borderColor: colors.gray
@@ -513,8 +547,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row'
     },
     headerIcon: {
-        paddingHorizontal: 12,
-        paddingVertical: 12,
+        paddingHorizontal: correctSize(12),
+        paddingVertical: correctSize(12),
         borderRadius: 50,
         alignItems: 'center',
         justifyContent: 'center'
@@ -558,7 +592,7 @@ const styles = StyleSheet.create({
         borderStyle: 'dotted',
         borderColor: colors.gray_5,
         borderRadius: 12,
-        padding: 26,
+        padding: correctSize(26),
     },
     uploadIconContainer: {
         height: 56,
@@ -593,7 +627,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         backgroundColor: colors.gray,
-        padding: 8,
+        padding: correctSize(8),
         borderRadius: 8,
         marginBottom: 10,
     },
@@ -604,7 +638,7 @@ const styles = StyleSheet.create({
     },
     mediaTextContainer: {
         flex: 1,
-        paddingHorizontal: 10,
+        paddingHorizontal: correctSize(10),
         justifyContent: 'center'
     },
     mediaFileName: {
@@ -622,7 +656,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     guidelinesContainer: {
-        padding: 22,
+        padding: correctSize(22),
         borderRadius: 16,
         borderWidth: 2,
         borderColor: colors.gray,
@@ -665,14 +699,14 @@ const styles = StyleSheet.create({
     progressContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom:4
+        marginBottom: 4
     },
     progressText: {
         fontSize: 12,
         fontFamily: Fonts.Inter_SemiBold,
         color: colors.darkgray,
         alignSelf: 'center',
-        lineHeight:16
+        lineHeight: 16
     },
     progressBarBackground: {
         height: 6,
@@ -687,3 +721,72 @@ const styles = StyleSheet.create({
         borderRadius: 10,
     }
 })
+
+    // const handleMediaUpload = async () => {
+    //     if (uploadedCount < 3) {
+    //         if (selectedMedia.length === 0) return;
+    //         setLoading(true);
+    //         const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+
+    //         for (let i = 0; i < selectedMedia.length; i++) {
+    //             const media = selectedMedia[i];
+    //             const payload = {
+    //                 fileName: media.fileName,
+    //                 contentType: media.type,
+    //                 size: media.fileSize,
+    //                 acl: 'public-read',
+    //             };
+
+    //             await new Promise<void>((resolve, reject) => {
+    //                 filesPresign({
+    //                     payload,
+    //                     resolve: async (res: any) => {
+    //                         const { uploadUrl, key } = res.data;
+    //                         await uploadToS3(uploadUrl, media, percent => {
+    //                             // setUploadProgress(Math.round(((i + percent / 100) / TOTAL_PHOTOS) * 100));
+    //                         });
+    //                         const sendType =
+    //                             uploadedCount === 0 ? "HEADSHOT" :
+    //                                 uploadedCount === 1 ? "FULL_BODY" :
+    //                                     uploadedCount === 2 ? "CASUAL" : "FULL_VIDEO";
+
+    //                         uploadedMedia.push({
+    //                             url: key,
+    //                             type: sendType,
+    //                             fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+    //                         });
+    //                         resolve();
+    //                     },
+    //                     reject: (err: any) => {
+    //                         console.log('Upload error:', err);
+    //                         reject(err);
+    //                     },
+    //                 });
+    //             });
+
+    //         }
+
+    //         await uploadMediaToServer(uploadedMedia);
+    //         setUploadedCount(prev => prev + 1);
+    //         await dispatch(fetchUserProfile() as any);
+    //         setLoading(false);
+    //         setSelectedMedia([])
+    //         setUploadProgress(0)
+    //     } else {
+    //         navigation.navigate(stackRoutes.SkillsScreen);
+    //     }
+    // };
+
+    //  const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
+    //     uploadBulkMedia({
+    //         payload: { media: mediaArray },
+    //         resolve: (res: any) => {
+    //             console.log('Media saved on server:', res);
+    //             setLoading(false);
+    //         },
+    //         reject: (err: any) => {
+    //             console.log('Error saving media on server:', err);
+    //             setLoading(false);
+    //         },
+    //     });
+    // };

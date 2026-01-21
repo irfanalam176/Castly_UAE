@@ -12,14 +12,16 @@ import { btmContainer } from '../../utils/layout'
 import Icons from '../../components/vectorIcons/Icons'
 import { Dropdown } from 'react-native-element-dropdown'
 import { countries, PANTS_SIZES } from '../../utils/array'
-import { addUserData } from '../../api/ReadSection'
 import DatePicker from 'react-native-date-picker'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchUserProfile, setProfile } from '../../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { ROUTES } from '../../services/routes'
 import { inputIcons } from '../../utils/iconConfig'
-import { GlobalStyles } from '../../utils/golbalStyles'
+import { GlobalStyles } from '../../utils/globalStyles'
+import { useAddUserDataMutation } from '../../services/profileAPI'
+import Toast from 'react-native-toast-message'
+import { correctSize } from '../../utils'
 
 export default function Profile({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -29,16 +31,15 @@ export default function Profile({ navigation }: any) {
     const [nationality, setNationality] = useState('')
     const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
-    const {userData} = useSelector((state:any) => state.user)
-
-    console.log('hfdv', userData)
+    const { userData } = useSelector((state: any) => state.user)
+    const [addUserData, { isLoading, error, data }] = useAddUserDataMutation()
 
     useEffect(() => {
         getUserData()
     }, [])
 
     const getUserData = async () => {
-        if(userData?.name){
+        if (userData?.name) {
             setFullName(userData?.name)
             setGender(userData?.gender)
             setDateOfBirth(new Date(userData?.dob))
@@ -48,27 +49,28 @@ export default function Profile({ navigation }: any) {
 
     const handleUserData = async () => {
         const dob = dateOfBirth?.toISOString().split('T')[0]
-        setLoading(true);
-        const payload = {
-            name: fullName,
-            gender: gender,
-            dob: dob,
-            nationality: nationality
-        };
-
-        addUserData({
-            payload: payload,
-            resolve: async (res: any) => {
+        try {
+            const payload = {
+                name: fullName,
+                gender: gender,
+                dob: dob,
+                nationality: nationality
+            };
+            const res: any = await addUserData(payload).unwrap();
+            // if (res) {
                 await dispatch(fetchUserProfile() as any);
                 navigation.navigate(stackRoutes.UploadPhoto)
                 dispatch(setProfile(false))
-                setLoading(false);
-            },
-            reject: (err: any) => {
-                setLoading(false);
-                console.log('error=======>>>>>', err);
-            },
-        });
+            // }
+
+        } catch (err: any) {
+            console.log('API Error:', err);
+            Toast.show({
+                type: 'error',
+                text1: 'Profile Creation Failed',
+                text2: err?.data?.message || err?.error || err.message,
+            });
+        }
     };
 
     const handleGenderSelection = (selectedItem: any) => {
@@ -78,7 +80,7 @@ export default function Profile({ navigation }: any) {
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.UploadPhoto)
     }
-    
+
     return (
         <ScreenWrapper>
             <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
@@ -90,7 +92,7 @@ export default function Profile({ navigation }: any) {
                     <Text style={styles.subHeading}>
                         Help brands find the perfect match. Your basic information helps us recommend the right opportunities.
                     </Text>
-                    
+
                     {/* Full Name Input */}
                     <CustomInput
                         label="Full Name *"
@@ -104,20 +106,20 @@ export default function Profile({ navigation }: any) {
                         placeholder="Enter your full name"
                         placeholderTextColor={colors.gray_2}
                     />
-                    
+
                     <Text style={styles.helperText}>
                         As it appears on your Emirates ID
                     </Text>
-                    
+
                     <Text style={styles.labelText}>
                         Gender{' '}
                         <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
-                    
+
                     <View style={styles.genderContainer}>
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             style={[
-                                styles.IconContainer, 
+                                styles.IconContainer,
                                 styles.genderOption,
                                 gender === 'male' && styles.selectedGender
                             ]}
@@ -134,12 +136,12 @@ export default function Profile({ navigation }: any) {
                                 Male
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             style={[
-                                styles.IconContainer, 
+                                styles.IconContainer,
                                 styles.genderOption,
                                 gender === 'female' && styles.selectedGender
-                            ]} 
+                            ]}
                             onPress={() => handleGenderSelection('female')}
                         >
                             <Icons
@@ -153,11 +155,11 @@ export default function Profile({ navigation }: any) {
                                 Female
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             style={[
                                 styles.IconContainer,
                                 gender === 'other' && styles.selectedGender
-                            ]} 
+                            ]}
                             onPress={() => handleGenderSelection('other')}
                         >
                             <Icons
@@ -172,12 +174,12 @@ export default function Profile({ navigation }: any) {
                             </Text>
                         </TouchableOpacity>
                     </View>
-                    
+
                     <Text style={styles.labelTextWithMargin}>
                         Date of Birth{' '}
                         <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
-                    
+
                     <TouchableOpacity
                         onPress={() => setShowDatePicker(true)}
                         style={[
@@ -186,12 +188,12 @@ export default function Profile({ navigation }: any) {
                         ]}
                     >
                         <View style={styles.dateContainer}>
-                            <Icons 
-                                family={'FontAwesome'} 
-                                name={'calendar-o'} 
-                                color={colors.gray_2} 
-                                size={18} 
-                                style={styles.dateIcon} 
+                            <Icons
+                                family={'FontAwesome'}
+                                name={'calendar-o'}
+                                color={colors.gray_2}
+                                size={18}
+                                style={styles.dateIcon}
                             />
                             <Text style={[
                                 styles.dateText,
@@ -200,15 +202,15 @@ export default function Profile({ navigation }: any) {
                                 {dateOfBirth ? dateOfBirth.toLocaleDateString() : 'mm/dd/yyyy'}
                             </Text>
                         </View>
-                        <Icons 
-                            family={'FontAwesome'} 
-                            name={'calendar-o'} 
-                            color={colors.black} 
-                            size={18} 
-                            style={styles.dateIcon} 
+                        <Icons
+                            family={'FontAwesome'}
+                            name={'calendar-o'}
+                            color={colors.black}
+                            size={18}
+                            style={styles.dateIcon}
                         />
                     </TouchableOpacity>
-                    
+
                     {showDatePicker && (
                         <DatePicker
                             modal
@@ -223,16 +225,16 @@ export default function Profile({ navigation }: any) {
                             onCancel={() => setShowDatePicker(false)}
                         />
                     )}
-                    
+
                     <Text style={styles.ageRequirementText}>
                         You must be 18 years or older to join
                     </Text>
-                    
+
                     <Text style={styles.labelTextWithMargin}>
                         Nationality{' '}
                         <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
-                    
+
                     <Dropdown
                         containerStyle={styles.dropdownContainer}
                         itemTextStyle={styles.dropdownItemText}
@@ -248,7 +250,7 @@ export default function Profile({ navigation }: any) {
                         iconColor={colors.black}
                         activeColor={colors.gray}
                     />
-                    
+
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
                         containerborderColor={colors.lightBlue_3}
@@ -261,7 +263,7 @@ export default function Profile({ navigation }: any) {
                         description={'Brands filter talent by age, gender, and nationality for role requirements. Accurate info increases your chances of being discovered.'}
                     />
                 </View>
-                
+
                 <View style={btmContainer.bottomContainer}>
                     <CustomButton
                         title={'Continue'}
@@ -271,11 +273,11 @@ export default function Profile({ navigation }: any) {
                         borderRadius={12}
                         textTransform={'none'}
                         onPress={() => handleUserData()}
-                        loading={loading}
+                        loading={isLoading}
                         disabled={!fullName || !gender || !dateOfBirth || !nationality}
                         addOpacity={!fullName || !gender || !dateOfBirth || !nationality}
                     />
-                    
+
                     <Text style={styles.requiredFieldsText}>
                         All fields marked with{' '}
                         <Text style={GlobalStyles.asteric}>*</Text>
@@ -289,7 +291,7 @@ export default function Profile({ navigation }: any) {
 
 const styles = StyleSheet.create({
     body: {
-        paddingHorizontal: 24
+        paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
         marginTop: 20
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         backgroundColor: colors.white,
         borderWidth: 2,
-        paddingHorizontal: 16
+        paddingHorizontal: correctSize(16)
     },
     inputField: {
         fontSize: 16,
@@ -338,7 +340,7 @@ const styles = StyleSheet.create({
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
         marginBottom: 25,
-        lineHeight:16
+        lineHeight: 16
     },
     labelText: {
         fontSize: 14,
@@ -361,8 +363,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 16,
+        paddingHorizontal: correctSize(20),
+        paddingVertical: correctSize(16),
         borderWidth: 2,
         borderColor: colors.gray,
         borderRadius: 12
@@ -383,7 +385,7 @@ const styles = StyleSheet.create({
     },
     datePickerContainer: {
         justifyContent: 'space-between',
-        paddingHorizontal: 16,
+        paddingHorizontal: correctSize(16),
         backgroundColor: colors.white
     },
     dateContainer: {
@@ -411,9 +413,9 @@ const styles = StyleSheet.create({
         borderColor: colors.gray,
         borderWidth: 1,
         borderRadius: 12,
-        paddingRight: 20,
-        paddingLeft: 12,
-        paddingVertical: 12,
+        paddingRight: correctSize(20),
+        paddingLeft: correctSize(12),
+        paddingVertical: correctSize(12),
         backgroundColor: colors.white,
         marginBottom: 20
     },

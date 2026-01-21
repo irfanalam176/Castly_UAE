@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   },
   content: {
     marginTop: 12,
-    paddingHorizontal: 24
+    paddingHorizontal: correctSize(24)
   },
   optionsContainer: {
     marginTop: 16,
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
   },
   description: {
     backgroundColor: colors.lightBlue_5,
-    padding: 16,
-    borderRadius: 12,
+    padding: correctSize(16),
+    borderRadius: correctSize(12),
   },
   bioText: {
     fontSize: 14,
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   measurmentBadge: {
     backgroundColor: colors.lightBlue_5,
     borderRadius: 12,
-    padding: 12,
+    padding: correctSize(12),
     marginRight: 12,
     flex: 1,
   },
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.lightBlue_5,
-    padding: 16,
-    borderRadius: 12,
+    padding: correctSize(16),
+    borderRadius: correctSize(12),
     marginBottom: 12,
   },
   iconContainer: {

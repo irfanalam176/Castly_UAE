@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import { correctSize } from '../../utils';
 
 
 interface JobInfoBadgeProps{
@@ -27,7 +28,7 @@ const styles = StyleSheet.create({
     jobInfoBadge:{
         backgroundColor:colors.lightBlue_5,
         borderRadius:12,
-        padding:16,
+        padding:correctSize(16),
         // flexGrow:1,
         width:"47%",
         alignSelf:"flex-start"

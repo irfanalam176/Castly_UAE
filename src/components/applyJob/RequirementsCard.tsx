@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import InfoIcon from '../../assets/svg/Home/InfoIcon';
 import CheckIcon from '../../assets/svg/Home/CheckIcon';
 import { requirementsList } from '../../utils/array';
+import { correctSize } from '../../utils';
 
 const RequirementsCard = () => {
   return (
@@ -31,7 +32,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.gray,
     borderRadius: 16,
-    padding: 21,
+    padding: correctSize(21),
     marginTop: 16,
   },
   row: {

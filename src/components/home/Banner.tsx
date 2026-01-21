@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkgray_1,
     borderRadius: 16,
-    padding: 20,
+    padding: correctSize(20),
     position: 'relative',
   },
   circleRight: {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     backgroundColor: colors.white_3,
-    padding: 11,
+    padding: correctSize(11),
     borderRadius: 12,
     width: 40,
     height: 40,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   badge: {
     borderRadius: 50,
     backgroundColor: colors.white_3,
-    padding: 13,
+    padding: correctSize(13),
   },
   badgeText: {
     fontFamily: Fonts.Inter_SemiBold,

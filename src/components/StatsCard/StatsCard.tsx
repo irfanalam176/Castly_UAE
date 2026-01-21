@@ -13,6 +13,7 @@ import NetworkLogger from 'react-native-network-logger';
 import Draggable from 'react-native-draggable'
 import { colors } from '../../utils/colors';
 import OverlayModal from './overlayModal';
+import { correctSize } from '../../utils';
 
 
 
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
   },
   container: {
     backgroundColor: colors.lightBlue_7,
-    padding: 10,
+    padding: correctSize(10),
     width: 130,
     borderRadius: 20,
     overflow: 'hidden',
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
     top: 40,
   },
   main: {
-    paddingTop: 50,
+    paddingTop:correctSize(50),
     flex: 1,
   },
   text: {
@@ -125,6 +126,6 @@ const styles = StyleSheet.create({
   headerContainer: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: correctSize(3),
   },
 });

@@ -5,6 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { font } from '../../utils/font';
+import { correctSize } from '../../utils';
 
 interface ActionBoxProps {
     label: string;
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderWidth: 1.5,
         borderColor: colors.white,
-        paddingHorizontal: 4,
+        paddingHorizontal: correctSize(4),
     },
     badgeText: {
         fontSize: 10,

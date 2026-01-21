@@ -3,6 +3,7 @@ import React from 'react';
 import Icons from '../vectorIcons/Icons';
 
 import { ViewStyle, TextStyle } from 'react-native';
+import { correctSize } from '../../utils';
 
 export interface AmountCardProps {
   lable1?: string;
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   amountCard: {
     borderWidth: 1,
     borderRadius: 8,
-    padding: 13,
+    padding: correctSize(13),
     marginBottom: 12
   },
   row: {

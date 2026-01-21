@@ -8,6 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 
 import {  DimensionValue } from 'react-native';
+import { correctSize } from '../../utils'
 
 export interface InfoBannerProps {
   /* Icon container */
@@ -80,13 +81,13 @@ export default function InfoBanner({
                 end: { x: 1, y: 1 },
             })}
             style={[styles.container, {
-                padding: containerPadding || 18,
+                padding: correctSize(containerPadding || 18),
                 backgroundColor: containerbgColor,
                 borderColor: containerborderColor,
                 marginBottom: containerMarginBottom || 0,
                 marginTop: containerMarginTop || 0,
             }]}>
-            <View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
+            <View style={[styles.leftSideContainer, { padding: correctSize(iconPadding || 0), height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
                 {showIcon ?
                     svgIcon
                     :

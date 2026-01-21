@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import CashIcon from '../../assets/svg/Home/CashIcon';
 import LinearGradient from 'react-native-linear-gradient';
 import InfoBanner from '../comman/InfoBanner';
+import { correctSize } from '../../utils';
 
 const PaymentSummaryCard = () => {
   return (
@@ -60,7 +61,7 @@ export default PaymentSummaryCard;
 const styles = StyleSheet.create({
   gradient: {
     borderRadius: 16,
-    padding: 21,
+    padding: correctSize(21),
   },
   container: {
     borderWidth: 2,
