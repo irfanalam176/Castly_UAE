@@ -7,6 +7,7 @@ import CalendarFillIcon from '../../assets/svg/Home/CalendarFillIcon'
 import ClockIcon from '../../assets/svg/Home/ClockIcon'
 import LocationPin from '../../assets/svg/Home/LocationPin'
 import LinearGradient from 'react-native-linear-gradient'
+import { correctSize } from '../../utils'
 
 const CompanyInfoCard = () => {
   return (
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     },
     gradient: {
         borderRadius: 16,
-        padding: 21,
+        padding: correctSize(21),
     },
     row:{
         flexDirection:'row',   

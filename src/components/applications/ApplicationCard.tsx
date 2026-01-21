@@ -7,13 +7,14 @@ import { Fonts } from '../../assets/fonts';
 import BuildingIcon from '../../assets/svg/applications/BuildingIcon';
 import CustomButton from '../comman/CustomButton';
 import PinIcon from '../../assets/svg/applications/PinIcon';
-import CalendarIcon from '../../assets/svg/applications/calendarIcon';
+import CalendarIcon from '../../assets/svg/applications/CalendarIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
 import { useNavigation } from '@react-navigation/native';
 import screenIds from '../../navigation/screenIds';
 import { ApplicationStack } from './types';
+import { correctSize } from '../../utils';
 
 interface ApplicationCardProps {
   id?: number;
@@ -109,7 +110,7 @@ export default ApplicationCard;
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
-    padding: 20,
+    padding: correctSize(20),
     borderWidth: 1,
     borderColor: colors.gray,
     backgroundColor: colors.white,

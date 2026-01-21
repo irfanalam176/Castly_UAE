@@ -4,7 +4,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import Icons from '../vectorIcons/Icons';
 import { images } from '../../assets/images';
-import { isIOS } from '../../utils';
+import { correctSize, isIOS } from '../../utils';
 
 interface HomeHeaderProps {
     userName: string;
@@ -90,9 +90,9 @@ const HomeHeader = ({
 
 const styles = StyleSheet.create({
     container: {
-        paddingTop: isIOS ? 10 : 20,
-        paddingBottom: 20,
-        paddingHorizontal: 24,
+        paddingTop: isIOS ? correctSize(10) : correctSize(20),
+        paddingBottom: correctSize(20),
+        paddingHorizontal: correctSize(24),
         backgroundColor: colors.white,
         borderBottomWidth: 1,
         borderBottomColor: colors.gray
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.lightBlue_5 ,
         borderRadius: 12,
-        paddingHorizontal: 16,
+        paddingHorizontal: correctSize(16),
         height: 56,
     },
     searchIcon: {

@@ -3,6 +3,7 @@ import React from 'react'
 import BriefCaseIcon from '../../assets/svg/Home/BriefCaseIcon'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
+import { correctSize } from '../../utils'
 
 
 
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
         borderWidth:2,
         borderColor:colors.gray,
         borderRadius:16,
-        padding:21,
+        padding:correctSize(21),
         marginTop:16,
     },
     row:{

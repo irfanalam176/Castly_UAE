@@ -61,6 +61,7 @@ export const colors = {
   yellow_3:'#FFF8DB',
   lightYellow:'#FFFBEB',
   orange:'#F59E0B',
+  orange_1:'#D97706',
   light_orange:'#FFEDD5',
   darkBrown:'#78350F',
   darkBrown_1:'#B45309'

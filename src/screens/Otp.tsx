@@ -5,6 +5,7 @@ import LogoHeader from '../components/comman/LogoHeader'
 import { colors } from '../utils/colors'
 import { Fonts } from '../assets/fonts'
 import CustomInput from '../components/comman/CustomInput'
+import { correctSize } from '../utils'
 
 export default function Otp() {
     const [email, setEmail] = useState('')
@@ -13,7 +14,7 @@ export default function Otp() {
     const [passwordError, setPasswordError] = useState('')
     
     return (
-        <ScreenWrapper pH={24}>
+        <ScreenWrapper>
             <View style={styles.logoHeaderContainer}>
                 <LogoHeader />
                 <Text style={styles.titleText}>Verify Your Number</Text>
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         backgroundColor: colors.white,
         borderWidth: 2,
-        paddingHorizontal: 16
+        paddingHorizontal: correctSize(16)
     },
     inputField: {
         fontSize: 16,

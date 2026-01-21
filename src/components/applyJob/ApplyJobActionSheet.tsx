@@ -17,6 +17,7 @@ import PaymentSummaryCard from './PaymentSummaryCard';
 import RequirementsCard from './RequirementsCard';
 import Icons from '../vectorIcons/Icons';
 import CustomButton from '../comman/CustomButton';
+import { correctSize } from '../../utils';
 
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const [isConfirmed, setIsConfirmed] = useState(false);
@@ -44,7 +45,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: correctSize(40) }}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
       >
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white
   },
   container: {
-    padding: 24,
+    padding: correctSize(24),
   },
   title: {
     fontSize: 18,
@@ -114,8 +115,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 24,
-    paddingBottom: 17,
+    padding: correctSize(24),
+    paddingBottom: correctSize(17),
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
   },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     backgroundColor:colors.lightBlue_5,
     borderRadius:16,
-    padding:20,
+    padding:correctSize(20),
     marginTop:24
   },
   rightContainer: {
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
   },
 
     bottomContainer: {
-        paddingTop: 21,
+        paddingTop: correctSize(21),
         borderTopWidth: 1,
         borderColor: colors.gray
     },

@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
+import { correctSize } from '../../utils';
 
 
 export interface BadgeProps {
@@ -33,8 +34,8 @@ const styles = StyleSheet.create({
     container: {
         alignItems: 'center',
         justifyContent: "center",
-        paddingHorizontal: 10,
-        paddingVertical: 5,
+        paddingHorizontal: correctSize(10),
+        paddingVertical: correctSize(5),
         borderRadius: 20
     }
 })

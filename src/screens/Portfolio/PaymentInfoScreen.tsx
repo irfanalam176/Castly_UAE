@@ -18,22 +18,23 @@ import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../components/vectorIcons/Icons';
 import { BANK_LIST, SHIRT_SIZES } from '../../utils/array';
-import { addUserBankDetails } from '../../api/ReadSection';
 import { logout, fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatIban } from '../../utils/validateIBAN';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import { useAddUserBankDetailsMutation } from '../../services/profileAPI';
+import { correctSize } from '../../utils';
 
 export default function PaymentInfoScreen({ navigation }: any) {
   const [accountHolderName, setAccountHolderName] = useState('');
   const [iban, setIban] = useState('');
   const [bankName, setBankName] = useState('');
   const [swiftCode, setSwiftCode] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
+  const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation()
 
   useEffect(() => {
     getUserData();
@@ -50,7 +51,6 @@ export default function PaymentInfoScreen({ navigation }: any) {
   };
 
   const addUserPaymentDetails = async () => {
-    setLoading(true);
     const payload = {
       accountHolderName: accountHolderName,
       iban: iban,
@@ -58,17 +58,13 @@ export default function PaymentInfoScreen({ navigation }: any) {
       swiftCode: swiftCode,
       isPrimary: true,
     };
-    addUserBankDetails({
-      payload: payload,
-      resolve: async (res: any) => {
-        await dispatch(fetchUserProfile() as any);
-        setLoading(false);
-      },
-      reject: (err: any) => {
-        setLoading(false);
-        console.log('error=======>>>>>', err);
-      },
-    });
+    try {
+      const res: any = await addUserBankDetails(payload).unwrap()
+      await dispatch(fetchUserProfile() as any);
+    } catch (err: any) {
+      console.log('API Error:', err)
+    }
+
   };
 
   const toggleConfirm = () => {
@@ -265,7 +261,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             borderRadius={12}
             textTransform={'none'}
             onPress={() => addUserPaymentDetails()}
-            loading={loading}
+            loading={isLoading}
             disabled={
               !accountHolderName ||
               !iban ||
@@ -292,7 +288,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   body: {
-    paddingHorizontal: 24,
+    paddingHorizontal: correctSize(24),
   },
   logoHeaderContainer: {
     marginTop: 20,
@@ -329,9 +325,9 @@ const styles = StyleSheet.create({
     borderColor: colors.gray,
     borderWidth: 1,
     borderRadius: 12,
-    paddingRight: 20,
-    paddingLeft: 12,
-    paddingVertical: 12,
+    paddingRight: correctSize(20),
+    paddingLeft: correctSize(12),
+    paddingVertical: correctSize(12),
     backgroundColor: colors.white,
     marginBottom: 24,
   },
@@ -359,45 +355,45 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 
-     // Input Styles
-    inputContainer: {
-        marginBottom: 8
-    },
-    inputLabel: {
-        fontSize: 14,
-        fontFamily: Fonts.InriaSerif_Bold,
-        marginBottom: 7,
-        color: colors.black
-    },
-    inputFieldContainer: {
-        height: 56,
-        borderColor: colors.gray,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 2,
-        paddingHorizontal: 16
-    },
-    inputField: {
-        fontSize: 16,
-        color: colors.black
-    },
-    
-    
-    // Dropdown Styles
-    dropdownContainer: {
-        backgroundColor: colors.white,
-        borderColor: colors.gray,
-        borderWidth: 1,
-        borderRadius: 12
-    },
-    dropdownItemText: {
-        color: colors.darkgray_1,
-        textTransform: 'capitalize'
-    },
-    dropdownSelectedText: {
-        color: colors.darkgray_1
-    },
-    dropdownPlaceholder: {
-        color: colors.darkgray_1
-    },
+  // Input Styles
+  inputContainer: {
+    marginBottom: 8
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.InriaSerif_Bold,
+    marginBottom: 7,
+    color: colors.black
+  },
+  inputFieldContainer: {
+    height: 56,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    paddingHorizontal: correctSize(16)
+  },
+  inputField: {
+    fontSize: 16,
+    color: colors.black
+  },
+
+
+  // Dropdown Styles
+  dropdownContainer: {
+    backgroundColor: colors.white,
+    borderColor: colors.gray,
+    borderWidth: 1,
+    borderRadius: 12
+  },
+  dropdownItemText: {
+    color: colors.darkgray_1,
+    textTransform: 'capitalize'
+  },
+  dropdownSelectedText: {
+    color: colors.darkgray_1
+  },
+  dropdownPlaceholder: {
+    color: colors.darkgray_1
+  },
 });
