@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
 import React from 'react';
 import NavBar from '../../../components/comman/NavBar';
 import { colors } from '../../../utils/colors';
@@ -9,10 +16,22 @@ import StarIcon from '../../../assets/svg/applications/StarIcon';
 import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
 import JobHeader from '../../../components/applications/JobHeader';
 import JobInfoBadge from '../../../components/applications/JobInfoBadge';
-import { jobInfoList } from '../../../utils/array';
+import { jobInfoList, timelineList } from '../../../utils/array';
 import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
+import ShieldIcon from '../../../assets/svg/applications/ShieldIcon';
+import ArrowRight from '../../../assets/svg/applications/ArrowRight';
+import AboutBrandCard from '../../../components/applications/AboutBrandCard';
+import TimelineCard from '../../../components/applications/TimelineCard';
+import TimelineRow from '../../../components/applications/TimelineRow';
+import CustomButton from '../../../components/comman/CustomButton';
+import ChatIcon from '../../../assets/svg/applications/ChatIcon';
+import CrossIcon from '../../../components/vectorIcons/CrossIcon';
+import { useNavigation } from '@react-navigation/native';
+import { correctSize } from '../../../utils';
 
 const ApplicationsDetail = () => {
+  const navigation = useNavigation();
+
   return (
     <ScreenWrapper>
       <NavBar
@@ -22,19 +41,21 @@ const ApplicationsDetail = () => {
         rightIconName="ellipsis-vertical"
         rightIconFamily="FontAwesome6"
         rightIconColor={colors.black}
-        rightButtonColor={''}
-        border={false}
+        rightButtonColor={colors.gray}
+        border={true}
         onRightPress={() => {}}
       />
 
       <View style={styles.wrapper}>
         <ScrollView>
           <View style={styles.container}>
+            <TimelineRow />
+
             <InfoBanner
               containerborderColor={colors.lightBlue_3}
               gradient={true}
               gradientColor={[colors.lightBlue_2, colors.lightBlue_4]}
-              containerMarginBottom={13}
+              containerMarginBottom={correctSize(13)}
               headingFamily={Fonts.InriaSerif_Bold}
               descriptionFamily={Fonts.Inter_Regular}
               showIcon
@@ -72,6 +93,7 @@ const ApplicationsDetail = () => {
                   label={item.label}
                   value={item.value}
                   icon={item.icon}
+                  withGradient={item.withGradient}
                   key={item.id}
                 />
               ))}
@@ -94,9 +116,7 @@ const ApplicationsDetail = () => {
 
             <View style={styles.requirements}>
               <CheckCircleIcon />
-              <Text style={styles.requirementsText}>
-                Height: 165cm - 180cm
-              </Text>
+              <Text style={styles.requirementsText}>Height: 165cm - 180cm</Text>
             </View>
 
             <View style={styles.requirements}>
@@ -106,11 +126,86 @@ const ApplicationsDetail = () => {
               </Text>
             </View>
 
-              <View style={styles.jobFooter}>
-                <Text style={styles.smText}>Applied on</Text>
-                <Text style={styles.dateTime}>March 15, 2024 at 2:30 PM</Text>
-              </View>
+            <View style={styles.jobFooter}>
+              <Text style={styles.smText}>Applied on</Text>
+              <Text style={styles.dateTime}>March 15, 2024 at 2:30 PM</Text>
+            </View>
+          </View>
 
+          <View style={styles.container}>
+            <InfoBanner
+              heading="Payment Protected"
+              description="Funds secured in escrow"
+              headingFamily={Fonts.Inter_SemiBold}
+              descriptionFamily={Fonts.Inter_Regular}
+              showIcon
+              svgIcon={<ShieldIcon />}
+              iconBg={colors.lightGreen_1}
+              containerborderColor="transparent"
+              containerPadding={0}
+            />
+
+            <InfoBanner
+              description="AED 2,500 has been secured by the brand. Payment will be released to you within 24 hours after job completion confirmation."
+              headingFamily={Fonts.Inter_SemiBold}
+              descriptionFamily={Fonts.Inter_Regular}
+              containerborderColor={colors.lightGreen_1}
+              containerbgColor={colors.green_1}
+              containerPadding={17}
+              withIcon={false}
+              containerMarginTop={correctSize(16)}
+            />
+          </View>
+
+          <View style={styles.container}>
+            <Text style={styles.mainHeading}>About the Brand</Text>
+
+            <AboutBrandCard
+              title="Luxury Fashion Brand LLC"
+              rating={4.8}
+              jobCount={89}
+            />
+          </View>
+
+          <View style={styles.container}>
+            <Text style={styles.mainHeading}>Application Timeline</Text>
+
+            {timelineList.map(item => (
+              <TimelineCard
+                title={item.title}
+                description={item.description}
+                time={item.time}
+                icon={item.icon}
+                isShortlisted={item.isShortlisted}
+                id={item.id}
+                key={item.id}
+              />
+            ))}
+          </View>
+          <View style={[styles.container, styles.footer]}>
+            <View style={styles.footerButton}>
+              <CustomButton
+                title="Message Brand"
+                textTransform="capitalize"
+                backgroundColor={colors.primary}
+                borderRadius={12}
+                height={56}
+                width={'100%'}
+                leftIcon={true}
+                svgIcon={<ChatIcon />}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={() => navigation.goBack()}
+            >
+              <CrossIcon
+                width={12.51}
+                height={12.51}
+                fillColor={colors.red_3}
+              />
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </View>
@@ -124,17 +219,26 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: colors.lightBlue_5,
+    paddingBottom: 50,
   },
   container: {
     padding: 24,
     backgroundColor: colors.white,
-    marginBottom: 8,
+    marginBottom: correctSize(8),
   },
-
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  footerButton: {
+    flex: 1,
+    marginRight: correctSize(12),
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: correctSize(12),
   },
   rating: {
     flexDirection: 'row',
@@ -146,7 +250,7 @@ const styles = StyleSheet.create({
     height: 9,
     borderRadius: 50,
     backgroundColor: colors.gray_5,
-    marginHorizontal: 8,
+    marginHorizontal: correctSize(8),
   },
   ratingText: {
     fontSize: 12,
@@ -162,13 +266,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 16,
-    marginVertical: 24,
+    marginVertical: correctSize(24),
   },
   roleText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
   roleDescription: {
     fontSize: 14,
@@ -180,30 +284,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
+    marginTop: correctSize(8),
   },
   requirementsText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Regular,
     color: colors.darkgray,
   },
-  jobFooter:{
-    flexDirection:"row",
-    alignItems:"center",
-    justifyContent:"space-between",
-    borderTopWidth:1,
-    borderTopColor:colors.white_1,
-    paddingTop:17,
-    marginVertical:24,
+  jobFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: colors.white_1,
+    paddingTop: 17,
+    marginVertical: correctSize(24),
   },
-  smText:{
-    fontSize:12,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.gray_4
+  smText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_4,
   },
-  dateTime:{
-    fontSize:12,
-    fontFamily:Fonts.Inter_Bold,
-    color:colors.darkgray_1
-  }
+  dateTime: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+  },
+  mainHeading: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray_1,
+    marginBottom: correctSize(16),
+  },
+  closeBtn: {
+    backgroundColor: colors.light_red,
+    borderWidth: 1,
+    borderColor: colors.pink_2,
+    borderRadius: 12,
+    width: 56,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

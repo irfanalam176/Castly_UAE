@@ -13,6 +13,7 @@ import { fetchUserProfile } from '../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Toast from 'react-native-toast-message'
 import { inputIcons } from '../utils/iconConfig'
+import { correctSize } from '../utils'
 
 export default function Login({ navigation }: any) {
     const [email, setEmail] = useState('')
@@ -182,7 +183,7 @@ export default function Login({ navigation }: any) {
                         borderWidth={2}
                         borderRadius={12}
                         textTransform={'none'}
-                        marginBottom={17}
+                        marginBottom={correctSize(17)}
                         disabled={true}
                     />
                     
@@ -193,7 +194,7 @@ export default function Login({ navigation }: any) {
                         borderWidth={2}
                         borderRadius={12}
                         textTransform={'none'}
-                        marginBottom={12}
+                        marginBottom={correctSize(12)}
                         leftIcon={true}
                         iconName={'google'}
                         iconColor={colors.black}
@@ -210,7 +211,7 @@ export default function Login({ navigation }: any) {
                         backgroundColor={colors.blue}
                         color={colors.white}
                         textTransform={'none'}
-                        marginBottom={28}
+                        marginBottom={correctSize(28)}
                         leftIcon={true}
                         iconName={'logo-facebook'}
                         iconColor={colors.white}
@@ -228,7 +229,7 @@ export default function Login({ navigation }: any) {
                         borderRadius={12}
                         backgroundColor={colors.lightBlue_1}
                         textTransform={'none'}
-                        marginBottom={28}
+                        marginBottom={correctSize(28)}
                         color={colors.black_1}
                         disabled={false}
                         onPress={() => navigation.navigate(stackRoutes.SignUp)}
@@ -241,16 +242,16 @@ export default function Login({ navigation }: any) {
 
 const styles = StyleSheet.create({
   body:{
-    paddingHorizontal:24
+    paddingHorizontal:correctSize(24)
   },
   logoHeaderContainer:{
-    marginTop:20
+    marginTop:correctSize(20)
   },
   mainHeading: {
     fontSize: 36,
     color: colors.black,
-    marginTop: 48,
-    marginBottom: 4,
+    marginTop: correctSize(48),
+    marginBottom: correctSize(4),
     fontFamily: Fonts.InriaSerif_Bold,
     lineHeight: 40,
     textTransform: 'capitalize'
@@ -259,18 +260,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40
+    marginBottom: correctSize(40)
   },
   inputContainer: {
-    marginBottom: 19
+    marginBottom: correctSize(19)
   },
   passwordInputContainer: {
-    marginBottom: 17
+    marginBottom: correctSize(17)
   },
   inputLabel: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,
-    marginBottom: 4,
+    marginBottom: correctSize(4),
     color: colors.black
   },
   inputFieldContainer: {
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     color: colors.gray,
     fontFamily: Fonts.Inter_Medium,
     alignSelf: 'flex-end',
-    marginBottom: 16
+    marginBottom: correctSize(16)
   },
   loginError: {
     fontSize: 10,
@@ -307,9 +308,9 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     alignItems:'center',
     justifyContent:'center',
-    marginHorizontal:20,
-    marginTop:17,
-    marginBottom:16
+    marginHorizontal:correctSize(20),
+    marginTop:correctSize(17),
+    marginBottom:correctSize(16)
   },
   line:{
     height:1,
@@ -322,15 +323,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
-    marginLeft: 16,
-    marginRight: 16
+    marginLeft: correctSize(16),
+    marginRight: correctSize(16)
   },
   noAccountText: {
     fontSize: 14,
     color: colors.gray_1,
     alignSelf: 'center',
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 6
+    marginBottom: correctSize(6)
   },
   signUpContainer:{
     backgroundColor: colors.lightBlue_1

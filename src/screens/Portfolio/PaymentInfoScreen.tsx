@@ -24,6 +24,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatIban } from '../../utils/validateIBAN';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import { correctSize } from '../../utils';
 
 export default function PaymentInfoScreen({ navigation }: any) {
   const [accountHolderName, setAccountHolderName] = useState('');
@@ -96,7 +97,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             containerborderColor={colors.green_2}
             gradient={true}
             gradientColor={[colors.green_3, colors.green_1]}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_Bold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -191,7 +192,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightBlue_7}
             containerborderColor={colors.lightBlue_6}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -207,7 +208,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightYellow}
             containerborderColor={colors.yellow}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -223,7 +224,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightBlue_5}
             containerborderColor={colors.gray_5}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -295,13 +296,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   logoHeaderContainer: {
-    marginTop: 20,
+    marginTop: correctSize(20),
   },
   titleText: {
     fontSize: 30,
     color: colors.black,
-    marginTop: 48,
-    marginBottom: 4,
+    marginTop: correctSize(48),
+    marginBottom: correctSize(4),
     fontFamily: Fonts.InriaSerif_Bold,
     lineHeight: 40,
     textTransform: 'capitalize',
@@ -310,19 +311,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40,
+    marginBottom: correctSize(40),
   },
   hintText: {
     fontSize: 12,
     color: colors.gray_4,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 24,
+    marginBottom: correctSize(24),
   },
   labelText: {
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginBottom: 11,
+    marginBottom: correctSize(11),
   },
   dropdown: {
     height: 56,
@@ -333,11 +334,11 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingVertical: 12,
     backgroundColor: colors.white,
-    marginBottom: 24,
+    marginBottom: correctSize(24),
   },
   termContainer: {
     flexDirection: 'row',
-    marginBottom: 10,
+    marginBottom: correctSize(10),
   },
   rightContainer: {
     width: '95%',
@@ -349,24 +350,24 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginLeft: 10,
+    marginLeft: correctSize(10),
   },
   footerText: {
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     alignSelf: 'center',
-    marginTop: 12,
+    marginTop: correctSize(12),
   },
 
      // Input Styles
     inputContainer: {
-        marginBottom: 8
+        marginBottom: correctSize(8)
     },
     inputLabel: {
         fontSize: 14,
         fontFamily: Fonts.InriaSerif_Bold,
-        marginBottom: 7,
+        marginBottom: correctSize(7),
         color: colors.black
     },
     inputFieldContainer: {

@@ -169,7 +169,7 @@ const UserProfile = ({navigation}:any) => {
               iconHeight={20}
               iconWidth={20}
               description={'Your banking details are encrypted and secure.'}
-              containerMarginBottom={16}
+              containerMarginBottom={correctSize(16)}
             />
           </DetailCard>
 
@@ -260,16 +260,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5 
   },
   content: {
-    marginTop: 12,
+    marginTop: correctSize(12),
     paddingHorizontal: 24
   },
   optionsContainer: {
-    marginTop: 16,
+    marginTop: correctSize(16),
     gap: 5,
   },
   logoutContainer: {
-    marginTop: 20,
-    marginBottom: 40,
+    marginTop: correctSize(20),
+    marginBottom: correctSize(40),
   },
   description: {
     backgroundColor: colors.lightBlue_5,
@@ -289,11 +289,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5,
     borderRadius: 12,
     padding: 12,
-    marginRight: 12,
+    marginRight: correctSize(12),
     flex: 1,
   },
   measurementRow: {
-    marginBottom: 12
+    marginBottom: correctSize(12)
   },
   measurementLabel: {
     color: colors.gray_4,
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5,
     padding: 16,
     borderRadius: 12,
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
   iconContainer: {
     width: 44,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     elevation: 2,
-    marginRight: 12,
+    marginRight: correctSize(12),
   },
   cardHeader: {
     flexDirection: 'row',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   photoItem: {
     flex: 1,
     aspectRatio: 1,
-    marginRight: 8,
+    marginRight: correctSize(8),
     borderRadius: 12,
     overflow: 'hidden',
   },
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.green_4,
     height: 1,
-    marginVertical: 12,
+    marginVertical: correctSize(12),
   },
   rowCenter: {
     flexDirection: 'row',

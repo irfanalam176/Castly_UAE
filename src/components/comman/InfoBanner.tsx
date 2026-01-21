@@ -8,6 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 
 import {  DimensionValue } from 'react-native';
+import { correctSize } from '../../utils'
 
 export interface InfoBannerProps {
   /* Icon container */
@@ -41,6 +42,8 @@ export interface InfoBannerProps {
   descriptionSize?: number;
   descriptionColor?: string;
 
+  withIcon?:boolean;
+
   /* Gradient */
   gradient?: boolean;
   gradientColor?: string[];
@@ -69,7 +72,8 @@ export default function InfoBanner({
     icon,
     iconBg,
     iconColor,
-    svgIcon
+    svgIcon,
+    withIcon=true
 }: InfoBannerProps) {
     const Wrapper: any = gradient ? LinearGradient : View
     return (
@@ -80,14 +84,16 @@ export default function InfoBanner({
                 end: { x: 1, y: 1 },
             })}
             style={[styles.container, {
-                padding: containerPadding || 18,
+                padding: containerPadding ?? 18,
                 backgroundColor: containerbgColor,
                 borderColor: containerborderColor,
                 marginBottom: containerMarginBottom || 0,
                 marginTop: containerMarginTop || 0,
             }]}>
-            <View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
-                {showIcon ?
+            {
+                withIcon&&<View style={[styles.leftSideContainer, { padding: iconPadding || 0, height: iconHeight || 40, width: iconWidth || 40, backgroundColor: iconBg ? iconBg : colors.gray_1, }]}>
+                {
+                showIcon ?
                     svgIcon
                     :
                     <Icons
@@ -98,6 +104,7 @@ export default function InfoBanner({
                     />
                 }
             </View>
+            }
             <View style={styles.rightSideContainer}>
                 {heading &&
                     <Text style={[styles.headingText, {
@@ -129,14 +136,14 @@ const styles = StyleSheet.create({
     leftSideContainer: {
         alignItems: 'center',
         justifyContent: 'center',
-        marginRight: 12,
+        marginRight: correctSize(12),
         borderRadius: 20
     },
     rightSideContainer: {
         flex: 1,
     },
     headingText: {
-        marginBottom: 4
+        marginBottom: correctSize(4)
     },
     descriptionText: {
         lineHeight: 18

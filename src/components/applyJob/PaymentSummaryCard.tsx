@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import CashIcon from '../../assets/svg/Home/CashIcon';
 import LinearGradient from 'react-native-linear-gradient';
 import InfoBanner from '../comman/InfoBanner';
+import { correctSize } from '../../utils';
 
 const PaymentSummaryCard = () => {
   return (
@@ -48,7 +49,7 @@ const PaymentSummaryCard = () => {
           iconHeight={20}
           iconWidth={20}
           description={'Payment is held securely in escrow and released after job completion'}
-          containerMarginTop={16}
+          containerMarginTop={correctSize(16)}
         />
       </LinearGradient>
     </View>
@@ -66,13 +67,14 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.green_4,
     borderRadius: 16,
-    marginTop: 16,
+    marginVertical: correctSize(16),
+
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
   title: {
     fontSize: 14,
@@ -92,10 +94,10 @@ const styles = StyleSheet.create({
   roleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: correctSize(12),
   },
   divider: {
-    marginVertical: 12,
+    marginVertical: correctSize(12),
     height: 1,
     backgroundColor: colors.green_4,
   },

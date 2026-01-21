@@ -10,6 +10,7 @@ import AmountCard from '../components/notification/AmountCard';
 import Icons from '../components/vectorIcons/Icons';
 import HighLightCard from '../components/comman/HighLightCard';
 import { HorizontalFilterList } from '../components/comman/HorizontalFilterList';
+import { correctSize } from '../utils';
 
 const Notifications = () => {
   const [selectedId, setSelectedId] = useState(notifacationsFilterList[0].id);
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
   filterContainer: {
     borderBottomWidth: 1,
@@ -283,6 +284,6 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     width: '100%',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
 });

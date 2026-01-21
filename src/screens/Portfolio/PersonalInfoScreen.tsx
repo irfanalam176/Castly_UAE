@@ -21,6 +21,7 @@ import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import LogoHeader from '../../components/comman/LogoHeader';
 import CustomInput from '../../components/comman/CustomInput';
+import { correctSize } from '../../utils';
 
 export default function PersonalInfoScreen({ navigation }: any) {
   const [height, setHeight] = useState<number>(0);
@@ -155,7 +156,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
 
           {/* Shoe Size Input */}
           <View style={styles.shoeSizeContainer}>
-            <View style={[styles.inputContainer, { marginBottom: 8 }]}>
+            <View style={[styles.inputContainer, { marginBottom: correctSize(8) }]}>
               <CustomInput
                 label="Shoe Size"
                 leftIcon={inputIcons.shoePrints}
@@ -200,7 +201,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
             containerStyle={styles.dropdownContainer}
             itemTextStyle={styles.dropdownItemText}
             selectedTextStyle={styles.dropdownSelectedText}
-            style={[styles.dropdown, { marginBottom: 20 }]}
+            style={[styles.dropdown, { marginBottom: correctSize(20) }]}
             data={PANTS_SIZES}
             labelField="label"
             valueField="label"
@@ -236,7 +237,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightBlue_2}
             containerborderColor={colors.lightBlue_3}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.InriaSerif_Bold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -291,13 +292,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   logoHeaderContainer: {
-    marginTop: 20,
+    marginTop: correctSize(20),
   },
   titleText: {
     fontSize: 30,
     color: colors.black,
-    marginTop: 48,
-    marginBottom: 4,
+    marginTop: correctSize(48),
+    marginBottom: correctSize(4),
     fontFamily: Fonts.InriaSerif_Bold,
     lineHeight: 40,
     textTransform: 'capitalize',
@@ -306,12 +307,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40,
+    marginBottom: correctSize(40),
   },
   // Input Styles
   inputContainer: {
     flexDirection: 'row',
-    marginBottom: 20,
+    marginBottom: correctSize(20),
   },
   inputWidth: {
     width: '80%',
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginBottom: 7,
+    marginBottom: correctSize(7),
     color: colors.black,
   },
   inputFieldContainer: {
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray,
     borderRadius: 12,
-    marginLeft: 10,
+    marginLeft: correctSize(10),
   },
   unitText: {
     fontSize: 16,
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
   },
   // Other Styles
   shoeSizeContainer: {
-    marginVertical: 20,
+    marginVertical: correctSize(20),
   },
   lineContainer: {
     paddingVertical: 10,
@@ -403,30 +404,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginBottom: 7,
+    marginBottom: correctSize(7),
   },
   labelTextWithMargin: {
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginTop: 20,
-    marginBottom: 7,
+    marginTop: correctSize(20),
+    marginBottom: correctSize(7),
   },
   dressSizeHint: {
     fontSize: 12,
     color: colors.gray_4,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 20,
+    marginBottom: correctSize(20),
   },
   skipText: {
     fontSize: 16,
     fontFamily: Fonts.Inter_Medium,
     color: colors.gray_1,
     alignSelf: 'center',
-    marginTop: 26,
+    marginTop: correctSize(26),
   },
       dressInputContainer: {
-        marginBottom: 8
+        marginBottom: correctSize(8)
     },
     fullWidthContainer: {
         width: '100%'

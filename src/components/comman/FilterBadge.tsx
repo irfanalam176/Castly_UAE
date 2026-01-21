@@ -3,6 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { View } from 'moti';
+import { correctSize } from '../../utils';
 
 
 type Items={
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 50,
-    marginRight: 8,
+    marginRight: correctSize(8),
   },
   badgeContainer:{
     flexDirection:'row',

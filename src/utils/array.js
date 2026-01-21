@@ -1,12 +1,18 @@
 import { images } from '../assets/images';
-import CalendarIcon from '../assets/svg/applications/calendarIcon';
 import CalendarIcon2 from '../assets/svg/applications/CalendarIcon2';
 import CashIcon from '../assets/svg/applications/CashIcon';
+import CheckIcon from '../assets/svg/applications/CheckIcon';
 import ClockOutlineIcon from '../assets/svg/applications/ClockOutlineIcon';
+import EyeIcon from '../assets/svg/applications/EyeIcon';
 import PinIcon from '../assets/svg/applications/PinIcon';
 import PinIcon2 from '../assets/svg/applications/PinIcon2';
+import SendIcon from '../assets/svg/applications/SendIcon';
 import Icons from '../components/vectorIcons/Icons';
+
 import { colors } from './colors';
+import DotIcon from '../assets/svg/applications/DotIcon';
+import CalendarCheckIcon from '../components/vectorIcons/CalendarCheckIcon';
+import CheckCircleIcon from '../assets/svg/applications/CheckCircleIcon';
 export const skills = [
   {
     id: 1,
@@ -638,65 +644,190 @@ export const notifacationsFilterList = [
   },
 ];
 
-
 export const recomendedJobs = [
   { id: 1, label: 'All Jobs' },
-  { id: 2, label: 'Top Rated', icon:<Icons name="star" family="FontAwesome6" size={14} color={colors.orange} /> },
-  { id: 3, label: 'Urgent', icon:<Icons name="fire" family="FontAwesome6" size={14} color={colors.orange} /> },
-]
+  {
+    id: 2,
+    label: 'Top Rated',
+    icon: (
+      <Icons
+        name="star"
+        family="FontAwesome6"
+        size={14}
+        color={colors.orange}
+      />
+    ),
+  },
+  {
+    id: 3,
+    label: 'Urgent',
+    icon: (
+      <Icons
+        name="fire"
+        family="FontAwesome6"
+        size={14}
+        color={colors.orange}
+      />
+    ),
+  },
+];
 
-export const requirementsList=[
+export const requirementsList = [
   { id: 1, label: 'Bring professional portfolio and comp card' },
   { id: 2, label: 'Arrive 30 minutes early for wardrobe fitting' },
   { id: 3, label: 'Emirates ID required for verification on-site' },
-]
+];
+export const whatsRequired = [
+  { id: 1, label:'Attend 2-hour fitting session on March 14' },
+  { id: 2, label:'Bring Emirates ID for verification' },
+  { id: 3, label:'Professional hair and makeup provided' },
+  { id: 4, label:'Sign NDA and usage rights agreement' },
+];
 
 export const applicationsList = [
   {
     id: 1,
-    title: "Fashion Model",
-    company: "Luxury Fashion Brand",
-    location: "Dubai Marina",
-    date: "Dec 20, 2024",
-    fee: "AED 2,500",
-    appyTime: "2 days ago",
-    status: "pending",
+    title: 'Fashion Model',
+    company: 'Luxury Fashion Brand',
+    location: 'Dubai Marina',
+    date: 'Dec 20, 2024',
+    fee: 'AED 2,500',
+    appyTime: '2 days ago',
+    status: 'pending',
   },
   {
     id: 2,
-    title: "Brand Ambassador",
-    company: "Premium Beverage Co.",
-    location: "Business Bay",
-    date: "Dec 22, 2024",
-    fee: "AED 1,800",
-    appyTime: "3 days ago",
-    status: "pending",
+    title: 'Brand Ambassador',
+    company: 'Premium Beverage Co.',
+    location: 'Business Bay',
+    date: 'Dec 22, 2024',
+    fee: 'AED 1,800',
+    appyTime: '3 days ago',
+    status: 'pending',
   },
   {
     id: 3,
-    title: "Event Host",
-    company: "Elite Events LLC",
-    location: "Abu Dhabi",
-    date: "Dec 25, 2024",
-    fee: "AED 2,200",
-    appyTime: "1 week ago",
-    status: "pending",
+    title: 'Event Host',
+    company: 'Elite Events LLC',
+    location: 'Abu Dhabi',
+    date: 'Dec 25, 2024',
+    fee: 'AED 2,200',
+    appyTime: '1 week ago',
+    status: 'pending',
   },
   {
     id: 4,
-    title: "Promotional Model",
-    company: "Tech Expo Group",
-    location: "Dubai World Trade Centre",
-    date: "Dec 28, 2024",
-    fee: "AED 1,500",
-    appyTime: "5 days ago",
-    status: "pending",
+    title: 'Promotional Model',
+    company: 'Tech Expo Group',
+    location: 'Dubai World Trade Centre',
+    date: 'Dec 28, 2024',
+    fee: 'AED 1,500',
+    appyTime: '5 days ago',
+    status: 'pending',
   },
 ];
 
-export const jobInfoList=[
-  {id:1,label:"Shoot Date", value:"March 25, 2024",icon:<CalendarIcon2/>},
-  {id:2,label:"Duration", value:"4 Hours", icon:<ClockOutlineIcon/>},
-  {id:3,label:"Location", value:"Dubai Marina",icon:<PinIcon2/>},
-  {id:4,label:"Payment", value:"AED 2,500", icon:<CashIcon/>},
-]
+export const jobInfoList = [
+  {
+    id: 1,
+    label: 'Shoot Date',
+    value: 'March 25, 2024',
+    icon: <CalendarIcon2 />,
+  },
+  { id: 2, label: 'Duration', value: '4 Hours', icon: <ClockOutlineIcon /> },
+  { id: 3, label: 'Location', value: 'Dubai Marina', icon: <PinIcon2 /> },
+  {
+    id: 4,
+    label: 'Payment',
+    value: 'AED 2,500',
+    icon: <CashIcon />,
+    withGradient: true,
+  },
+];
+
+export const timelineList = [
+  {
+    id: 1,
+    title: 'Shortlisted by Brand',
+    description: 'Your profile matched their requirements perfectly ',
+    time: 'Today at 10:45 AM',
+    icon: <CheckIcon />,
+    isShortlisted: true,
+  },
+  {
+    id: 2,
+    title: 'Profile Reviewed',
+    description: 'The brand viewed your portfolio',
+    time: 'Mar 15 at 2:30 PM',
+    icon: <EyeIcon />,
+    isShortlisted: false,
+  },
+  {
+    id: 3,
+    title: 'Application Submitted',
+    description: 'You applied for this role',
+    time: 'Mar 15 at 2:30 PM',
+    icon: <SendIcon />,
+    isShortlisted: false,
+  },
+];
+
+export const timelineRowList = [
+  {
+    id: 1,
+    title: 'Applied',
+    date: 'Mar 15',
+    bgColor: colors.primary,
+    icon: <CheckIcon width={12.25} height={14} color={colors.gray_1} />,
+  },
+  {
+    id: 2,
+    title: 'Shortlisted',
+    date: 'Today',
+    bgColor: colors.primary_3,
+    icon: <DotIcon />,
+  },
+  {
+    id: 3,
+    title: 'Booked',
+    date: 'Pending',
+    bgColor: colors.gray,
+    icon: (
+      <CalendarCheckIcon width={12.25} height={14} fillColor={colors.gray_4} />
+    ),
+  },
+  {
+    id: 4,
+    title: 'Completed',
+    date: 'Pending',
+    bgColor: colors.gray,
+    icon: <CheckCircleIcon width={18} height={14} color={colors.gray_4} />,
+  },
+];
+
+export const eventDetailList = [
+  {
+    id: 1,
+    label: 'Event Dates',
+    detail: 'March 15-17, 2024',
+    time: '3 days • 6 hours per day',
+  },
+  {
+    id: 2,
+    label: 'Location',
+    detail: 'Dubai Mall Fashion Arena',
+    time: 'Downtown Dubai, UAE',
+  },
+  {
+    id: 3,
+    label: 'Payment',
+    detail: 'AED 4,500',
+    time: 'Paid via secure escrow • Released after completion',
+  },
+  {
+    id: 4,
+    label: 'Response Deadline',
+    detail: 'Within 24 hours',
+    time: 'Confirm by Feb 28, 2024 at 6:00 PM',
+  },
+];

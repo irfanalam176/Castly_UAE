@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import React, { PropsWithChildren } from 'react'
 import { Fonts } from '../../assets/fonts'
 import { SvgProps } from 'react-native-svg'
+import { correctSize } from '../../utils'
 
 
 type Items={
@@ -39,6 +40,6 @@ const styles = StyleSheet.create({
     tagText:{
         fontSize:12,
         fontFamily:Fonts.Inter_SemiBold,
-        marginLeft:6
+        marginLeft:correctSize(6)
     }
 })

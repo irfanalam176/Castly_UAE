@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: correctSize(16),
   },
   logoContainer: {
     width: correctSize(48),
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: correctSize(12),
   },
   logo: {
     width: '100%',
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: correctSize(4),
   },
   bookmarkButton: {
     padding: 4,
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: correctSize(16),
   },
   tag: {
     flexDirection: 'row',
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     gap: correctSize(12),
-    marginBottom: 20,
+    marginBottom: correctSize(20),
   },
   infoRow: {
     flexDirection: 'row',

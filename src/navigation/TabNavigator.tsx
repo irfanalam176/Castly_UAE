@@ -14,7 +14,6 @@ import WalletIcon from '../components/vectorIcons/WalletIcon';
 import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
 import ChatIcon from '../components/vectorIcons/ChatIcon';
 import UserIcon from '../components/vectorIcons/UserIcon';
-import ApplicationStack from '../screens/Tabs/applications/ApplicationStack';
 
 const Tab = createBottomTabNavigator();
 
@@ -36,7 +35,7 @@ const TabNavigator = () => {
                 tabBarLabelStyle: {
                     fontSize: 12,
                     fontFamily: 'Inter-Medium',
-                    marginBottom: 5,
+                    marginBottom: correctSize(5),
                 }
             }}
         >
@@ -62,7 +61,7 @@ const TabNavigator = () => {
             />
             <Tab.Screen
                 name={stackRoutes.StackApplications}
-                component={ApplicationStack}
+                component={Applications}
                 options={{
                     tabBarLabel: 'Applications',
                     tabBarIcon: ({ color, size }) => (

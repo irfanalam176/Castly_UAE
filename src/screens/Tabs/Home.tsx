@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
 //   },
   container: {
     flexGrow: 1,
-    paddingBottom:100,
+    paddingBottom:150,
     paddingHorizontal:24
   },
   listHeader: {

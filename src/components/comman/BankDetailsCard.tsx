@@ -3,6 +3,7 @@ import React from 'react'
 import Icons from '../vectorIcons/Icons'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
+import { correctSize } from '../../utils'
 
 type BankDetailsCardProps={
   title?:string,
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.lightBlue_5,
         padding: 16,
         borderRadius: 12,
-        marginBottom: 12,
+        marginBottom: correctSize(12),
       },
       bankName: {
         color: colors.darkgray_1,
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.white,
         elevation: 2,
-        marginRight: 12,
+        marginRight: correctSize(12),
       },
       rowCenter: {
         flexDirection: 'row',

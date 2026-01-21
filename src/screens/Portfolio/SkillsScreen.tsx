@@ -14,6 +14,7 @@ import { skills } from '../../utils/array'
 import { createBundleSkills } from '../../api/ReadSection'
 import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
+import { correctSize } from '../../utils'
 
 export default function SkillsScreen({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -204,13 +205,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24
     },
     logoHeaderContainer: {
-        marginTop: 20
+        marginTop: correctSize(20)
     },
     mainHeading: {
         fontSize: 30,
         color: colors.black,
-        marginTop: 48,
-        marginBottom: 4,
+        marginTop: correctSize(48),
+        marginBottom: correctSize(4),
         fontFamily: Fonts.InriaSerif_Bold,
         lineHeight: 40,
         textTransform: 'capitalize'
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: colors.gray_1,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 32
+        marginBottom: correctSize(32)
     },
     selectedSkillContainer: {
         padding: 18,
@@ -241,7 +242,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center'
     },
     skillsTextContainer: {
-        marginStart: 12
+        marginStart: correctSize(12)
     },
     skillsCountText: {
         fontSize: 14,
@@ -260,11 +261,11 @@ const styles = StyleSheet.create({
         alignSelf: 'center'
     },
     guideLines: {
-        marginTop: 12,
+        marginTop: correctSize(12),
     },
     headingContainer: {
         flexDirection: 'row',
-        marginBottom: 16,
+        marginBottom: correctSize(16),
         alignItems: 'center',
     },
     headerIconWrapper: {
@@ -279,14 +280,14 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontFamily: Fonts.InriaSerif_Bold,
         color: colors.darkgray,
-        marginLeft: 12,
+        marginLeft: correctSize(12),
         alignSelf: 'center'
     },
     subItemRow: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 12,
-        marginBottom: 32,
+        marginBottom: correctSize(32),
     },
     subItem: {
         paddingHorizontal: 22,
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontFamily: Fonts.Inter_Medium,
         color: colors.darkgray,
-        marginLeft: 12
+        marginLeft: correctSize(12)
     },
     bottomContainer: {
         backgroundColor: colors.lightBlue_1
@@ -313,8 +314,8 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_4,
-        marginLeft: 12,
+        marginLeft: correctSize(12),
         alignSelf: 'center',
-        marginTop: 12
+        marginTop: correctSize(12)
     }
 })

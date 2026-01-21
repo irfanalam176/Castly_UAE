@@ -80,14 +80,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 18,
     color: colors.primary,
-    marginTop:12,
-    marginBottom:4
+    marginTop:correctSize(12),
+    marginBottom:correctSize(4)
   },
   descripton: {
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
     color: colors.primary_1,
-    marginBottom: 21,
+    marginBottom: correctSize(21),
   },
   iconContainer: {
     backgroundColor: colors.white_3,

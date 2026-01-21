@@ -3,6 +3,7 @@ import React from 'react';
 import Icons from '../vectorIcons/Icons';
 
 import { ViewStyle, TextStyle } from 'react-native';
+import { correctSize } from '../../utils';
 
 export interface AmountCardProps {
   lable1?: string;
@@ -59,7 +60,7 @@ const AmountCard = ({
         { backgroundColor: bgColor, borderColor: borderColor },
       ]}
     >
-      <View style={[styles.row, { marginBottom: 8 }]}>
+      <View style={[styles.row, { marginBottom: correctSize(8) }]}>
         <Text
           style={{
             color: contentColor,
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     padding: 13,
-    marginBottom: 12
+    marginBottom: correctSize(12)
   },
   row: {
     flexDirection: "row",
@@ -129,6 +130,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   status: {
-    marginRight: 5
+    marginRight: correctSize(5)
   }
 });
