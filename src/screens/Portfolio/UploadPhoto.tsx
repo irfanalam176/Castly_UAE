@@ -262,7 +262,7 @@ export default function UploadPhoto({ navigation }: any) {
                     />
                     <View style={styles.requiredPhotoContainer}>
                         <Text style={styles.requiredPhotoText}>
-                            Required Photos
+                            {uploadedCount === 3 ? 'Video Introduction' : 'Required Photos'}
                         </Text>
                         <Badge
                             bgColor={uploadedCount === 3 ? colors.white_1 : colors.lightBlue_2}
@@ -297,14 +297,16 @@ export default function UploadPhoto({ navigation }: any) {
                                     </Text>
                                 </View>
                             </View>
+                            {uploadedCount < 3 &&
                             <View style={styles.astericContainer}>
                                 <Icons
                                     family={'FontAwesome6'}
                                     name={'asterisk'}
                                     color={colors.white}
-                                    size={12}
+                                    size={10}
                                 />
                             </View>
+}
                         </View>
                         {uploadedCount === 3 &&
                             <InfoBanner
@@ -330,7 +332,7 @@ export default function UploadPhoto({ navigation }: any) {
                                 />
                             </View>
                             <Text style={styles.uploadMainText}>
-                                {uploadedCount === 3 ? "Upload or record video" : "Drag & drop or tap to upload"}
+                                {uploadedCount === 3 ? "Upload or record video" : "Tap to upload"}
                             </Text>
                             <Text style={styles.uploadSubText}>
                                 {uploadedCount === 3 ? "MP4, MOV up to 50MB" : "JPG, PNG up to 10MB"}
@@ -512,7 +514,7 @@ const styles = StyleSheet.create({
     },
     headerIcon: {
         paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingVertical: 12,
         borderRadius: 50,
         alignItems: 'center',
         justifyContent: 'center'
@@ -662,13 +664,15 @@ const styles = StyleSheet.create({
     },
     progressContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        marginBottom:4
     },
     progressText: {
         fontSize: 12,
         fontFamily: Fonts.Inter_SemiBold,
         color: colors.darkgray,
-        alignSelf: 'center'
+        alignSelf: 'center',
+        lineHeight:16
     },
     progressBarBackground: {
         height: 6,

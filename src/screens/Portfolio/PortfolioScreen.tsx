@@ -162,7 +162,8 @@ export default function PortfolioScreen({ navigation }: any) {
 
     const photoCount = media.filter(m => m.fileType === 'IMAGE').length;
     const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
-    console.log('item', media?.length)
+    const uploadedCountPercentage = media?.length / 20 * 100
+    console.log('item', uploadedCountPercentage)
 
     const handleAlert = () => {
         Toast.show({
@@ -208,9 +209,11 @@ export default function PortfolioScreen({ navigation }: any) {
                                 </View>
                             </View>
                         </View>
-                        <Text style={styles.percentageText}>
-                            100%
-                        </Text>
+                        <View style={styles.percentageTextContainer}>
+                            <Text style={styles.percentageText}>
+                                {uploadedCountPercentage}%
+                            </Text>
+                        </View>
                     </View>
                     <View style={styles.uploadBtnContainer}>
                         <CustomButton
@@ -425,11 +428,18 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_3
     },
+    percentageTextContainer: {
+        borderWidth: 5,
+        height: 64,
+        width: 64,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 50
+    },
     percentageText: {
         fontSize: 14,
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_4,
-        alignSelf: 'center'
     },
     uploadMainText: {
         fontSize: 16,

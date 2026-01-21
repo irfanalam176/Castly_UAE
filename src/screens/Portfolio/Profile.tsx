@@ -19,6 +19,7 @@ import { fetchUserProfile, setProfile } from '../../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { ROUTES } from '../../services/routes'
 import { inputIcons } from '../../utils/iconConfig'
+import { GlobalStyles } from '../../utils/golbalStyles'
 
 export default function Profile({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -29,6 +30,8 @@ export default function Profile({ navigation }: any) {
     const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
     const {userData} = useSelector((state:any) => state.user)
+
+    console.log('hfdv', userData)
 
     useEffect(() => {
         getUserData()
@@ -107,7 +110,8 @@ export default function Profile({ navigation }: any) {
                     </Text>
                     
                     <Text style={styles.labelText}>
-                        Gender *
+                        Gender{' '}
+                        <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
                     
                     <View style={styles.genderContainer}>
@@ -170,7 +174,8 @@ export default function Profile({ navigation }: any) {
                     </View>
                     
                     <Text style={styles.labelTextWithMargin}>
-                        Date of Birth *
+                        Date of Birth{' '}
+                        <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
                     
                     <TouchableOpacity
@@ -224,7 +229,8 @@ export default function Profile({ navigation }: any) {
                     </Text>
                     
                     <Text style={styles.labelTextWithMargin}>
-                        Nationality *
+                        Nationality{' '}
+                        <Text style={GlobalStyles.asteric}>*</Text>
                     </Text>
                     
                     <Dropdown
@@ -271,7 +277,9 @@ export default function Profile({ navigation }: any) {
                     />
                     
                     <Text style={styles.requiredFieldsText}>
-                        All fields marked with* are required
+                        All fields marked with{' '}
+                        <Text style={GlobalStyles.asteric}>*</Text>
+                        {' '}are required
                     </Text>
                 </View>
             </ScrollView>
@@ -329,7 +337,8 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 25
+        marginBottom: 25,
+        lineHeight:16
     },
     labelText: {
         fontSize: 14,

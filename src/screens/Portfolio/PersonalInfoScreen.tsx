@@ -21,6 +21,8 @@ import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import LogoHeader from '../../components/comman/LogoHeader';
 import CustomInput from '../../components/comman/CustomInput';
+import Icons from '../../components/vectorIcons/Icons';
+import FrameIcon from '../../assets/svg/Profile/FrameIcon';
 
 export default function PersonalInfoScreen({ navigation }: any) {
   const [height, setHeight] = useState<number>(0);
@@ -108,6 +110,14 @@ export default function PersonalInfoScreen({ navigation }: any) {
             Help brands find the perfect fit. These details increase your
             chances of getting booked.
           </Text>
+          <View style={styles.recommendedTextContainer}>
+            <View style={styles.recommendedIconContainer}>
+            <FrameIcon height={14} width={14}/>
+            </View>
+            <Text style={styles.recommendedText}>
+            Optional but recommended
+          </Text>
+          </View>
 
           {/* Height Input */}
           <View style={styles.inputContainer}>
@@ -306,7 +316,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40,
+  },
+  recommendedText:{
+    fontSize: 16,
+    color: colors.darkBrown_1,
+    fontFamily: Fonts.Inter_Regular,
+    marginLeft:8,
+    lineHeight:20
   },
   // Input Styles
   inputContainer: {
@@ -431,4 +447,25 @@ const styles = StyleSheet.create({
     fullWidthContainer: {
         width: '100%'
     },
+    recommendedTextContainer:{
+      backgroundColor: colors.lightYellow,
+      alignItems:'center',
+      flexDirection:'row',
+      height:38,
+      borderWidth:1,
+      borderColor: colors.yellow,
+      borderRadius:50,
+      paddingHorizontal:17,
+      paddingVertical:9,
+      marginTop:16,
+      marginBottom:33
+    },
+    recommendedIconContainer:{
+      height:20,
+      width:20,
+      borderRadius:50,
+      backgroundColor:colors.orange_1,
+      alignItems:'center',
+      justifyContent:'center'
+    }
 });
