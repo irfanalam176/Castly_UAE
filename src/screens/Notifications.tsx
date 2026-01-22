@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
   filterContainer: {
     borderBottomWidth: 1,
@@ -284,6 +284,6 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     width: '100%',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: correctSize(12),
   },
 });

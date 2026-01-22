@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: correctSize(17),
     borderWidth: 1,
-    marginBottom: 12
+    marginBottom: correctSize(12)
   },
   iconContainer: {
     width: correctSize(44), // Slightly smaller than nav button
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     elevation: 2,
-    marginRight: 12,
+    marginRight: correctSize(12),
   },
   titleText: {
     fontFamily: Fonts.InriaSerif_Bold,
@@ -160,8 +160,8 @@ const styles = StyleSheet.create({
   },
   descriptionContainer: {
     width: '80%',
-    marginTop: 4,
-    marginBottom: 8
+    marginTop: correctSize(4),
+    marginBottom: correctSize(8)
   },
   descriptionText: {
     color: colors.gray_1
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   status: {
-    marginRight: 5
+    marginRight: correctSize(5)
   },
   verifiedText: {
     color: colors.green,

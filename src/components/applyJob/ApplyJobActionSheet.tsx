@@ -14,11 +14,11 @@ import { Fonts } from '../../assets/fonts';
 import CompanyInfoCard from './CompanyInfoCard';
 import RoleCard from './RoleCard';
 import PaymentSummaryCard from './PaymentSummaryCard';
-import RequirementsCard from './RequirementsCard';
 import Icons from '../vectorIcons/Icons';
 import CustomButton from '../comman/CustomButton';
 import { correctSize } from '../../utils';
-
+import { requirementsList } from '../../utils/array';
+import RequirementsCard from '../comman/RequirementsCard';
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const [isConfirmed, setIsConfirmed] = useState(false);
   const handleClose = () => {
@@ -32,7 +32,11 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
   };
 
   return (
-    <ActionSheet ref={ref} gestureEnabled={false} containerStyle={styles.sheetStyle}>
+    <ActionSheet
+      ref={ref}
+      gestureEnabled={false}
+      containerStyle={styles.sheetStyle}
+    >
       <View style={styles.header}>
         <Text style={styles.headerText}>Confirm Application</Text>
 
@@ -51,8 +55,15 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
       >
         <CompanyInfoCard />
         <RoleCard />
+
         <PaymentSummaryCard />
-        <RequirementsCard />
+
+        <RequirementsCard
+          data={requirementsList}
+          title="Important Requirementss"
+          bgColor={colors.lightYellow}
+          borderColor={colors.yellow}
+        />
 
         <View style={styles.termContainer}>
           <TouchableOpacity
@@ -68,31 +79,27 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
           </TouchableOpacity>
           <View style={styles.rightContainer}>
             <Text style={styles.confirmationText}>
-              I confirm that I'm available for this job and agree to the {" "}
-          
-              <Text style={styles.termsText}>terms
-              and conditions</Text>
-    
-               . I understand that cancellations may affect my
-              rating.
+              I confirm that I'm available for this job and agree to the{' '}
+              <Text style={styles.termsText}>terms and conditions</Text>. I
+              understand that cancellations may affect my rating.
             </Text>
           </View>
         </View>
 
-               <View style={styles.bottomContainer}>
-                    <CustomButton
-                        title={'Confirm Application'}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        backgroundColor={colors.primary}
-                        borderRadius={12}
-                        textTransform={'none'}
-                      disabled={!isConfirmed}
-                    />
-                    <Text style={styles.bottomHelperText}>
-                       You can cancel up to 24 hours before the job
-                    </Text>
-                </View>
+        <View style={styles.bottomContainer}>
+          <CustomButton
+            title={'Confirm Application'}
+            fontSize={16}
+            fontFamily={Fonts.Inter_SemiBold}
+            backgroundColor={colors.primary}
+            borderRadius={12}
+            textTransform={'none'}
+            disabled={!isConfirmed}
+          />
+          <Text style={styles.bottomHelperText}>
+            You can cancel up to 24 hours before the job
+          </Text>
+        </View>
       </ScrollView>
     </ActionSheet>
   );
@@ -101,8 +108,8 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
 export default ApplyJobActionSheet;
 
 const styles = StyleSheet.create({
-  sheetStyle:{
-    backgroundColor: colors.white
+  sheetStyle: {
+    backgroundColor: colors.white,
   },
   container: {
     padding: correctSize(24),
@@ -135,11 +142,11 @@ const styles = StyleSheet.create({
   },
   termContainer: {
     flexDirection: 'row',
-    marginBottom: 24,
-    backgroundColor:colors.lightBlue_5,
-    borderRadius:16,
-    padding:correctSize(20),
-    marginTop:24
+    marginBottom: correctSize(24),
+    backgroundColor: colors.lightBlue_5,
+    borderRadius: 16,
+    padding: 20,
+    marginTop: correctSize(24),
   },
   rightContainer: {
     width: '95%',
@@ -151,13 +158,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginLeft: 10,
+    marginLeft: correctSize(10),
     lineHeight: 23,
   },
-  termsText:{
-    color:colors.purple,
-    fontFamily:Fonts.Inter_Bold,
-    fontSize:14
+  termsText: {
+    color: colors.purple,
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 14,
   },
 
     bottomContainer: {

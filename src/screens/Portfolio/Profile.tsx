@@ -254,7 +254,7 @@ export default function Profile({ navigation }: any) {
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
                         containerborderColor={colors.lightBlue_3}
-                        containerMarginBottom={13}
+                        containerMarginBottom={correctSize(13)}
                         headingFamily={Fonts.Inter_Medium}
                         descriptionFamily={Fonts.Inter_Regular}
                         showIcon={true}
@@ -294,13 +294,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
-        marginTop: 20
+        marginTop: correctSize(20)
     },
     mainHeading: {
         fontSize: 30,
         color: colors.black,
-        marginTop: 48,
-        marginBottom: 4,
+        marginTop: correctSize(48),
+        marginBottom: correctSize(4),
         fontFamily: Fonts.InriaSerif_Bold,
         lineHeight: 40,
         textTransform: 'capitalize'
@@ -309,16 +309,16 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: colors.gray_1,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 40
+        marginBottom: correctSize(40)
     },
     // Input Styles
     inputContainer: {
-        marginBottom: 8
+        marginBottom: correctSize(8)
     },
     inputLabel: {
         fontSize: 14,
         fontFamily: Fonts.Inter_Medium,
-        marginBottom: 4,
+        marginBottom: correctSize(4),
         color: colors.black
     },
     inputFieldContainer: {
@@ -339,21 +339,21 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 25,
+        marginBottom: correctSize(25),
         lineHeight: 16
     },
     labelText: {
         fontSize: 14,
         color: colors.darkgray_1,
         fontFamily: Fonts.InriaSerif_Bold,
-        marginBottom: 11
+        marginBottom: correctSize(11)
     },
     labelTextWithMargin: {
         fontSize: 14,
         color: colors.darkgray_1,
         fontFamily: Fonts.InriaSerif_Bold,
-        marginTop: 25,
-        marginBottom: 7
+        marginTop: correctSize(25),
+        marginBottom: correctSize(7)
     },
     genderContainer: {
         flexDirection: 'row'
@@ -370,13 +370,13 @@ const styles = StyleSheet.create({
         borderRadius: 12
     },
     genderOption: {
-        marginEnd: 12
+        marginEnd: correctSize(12)
     },
     selectedGender: {
         backgroundColor: colors.primary
     },
     genderIcon: {
-        marginRight: 5
+        marginRight: correctSize(5)
     },
     genderText: {
         fontSize: 16,
@@ -392,12 +392,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row'
     },
     dateIcon: {
-        marginRight: 5
+        marginRight: correctSize(5)
     },
     dateText: {
         fontSize: 14,
         color: colors.darkgray_1,
-        marginLeft: 20
+        marginLeft: correctSize(20)
     },
     datePlaceholder: {
         color: colors.gray_2
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
-        marginTop: 8
+        marginTop: correctSize(8)
     },
     dropdown: {
         height: 56,
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
         paddingLeft: correctSize(12),
         paddingVertical: correctSize(12),
         backgroundColor: colors.white,
-        marginBottom: 20
+        marginBottom: correctSize(20)
     },
     dropdownContainer: {
         backgroundColor: colors.white,
@@ -443,6 +443,6 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_4,
         alignSelf: 'center',
-        marginTop: 12
+        marginTop: correctSize(12)
     }
 })

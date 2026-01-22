@@ -13,6 +13,9 @@ import TabNavigator from './TabNavigator';
 import Profile from '../screens/Portfolio/Profile';
 import Notifications from '../screens/Notifications';
 import PersonalInfoScreen from '../screens/Portfolio/PersonalInfoScreen';
+import ApplicationsDetail from '../screens/Tabs/applications/ApplicationsDetail';
+import ApplicationStatus from '../screens/Tabs/applications/ApplicationStatus';
+import JobStart from '../screens/Tabs/applications/JobStart';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -50,6 +53,9 @@ const MainNavigator = () => {
         <Stack.Group>
           <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
         <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
+        <Stack.Screen name={stackRoutes.ApplicationsDetail} component={ApplicationsDetail} />
+        <Stack.Screen name={stackRoutes.ApplicationStatus} component={ApplicationStatus} />
+        <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
         </Stack.Group>
 
       )}

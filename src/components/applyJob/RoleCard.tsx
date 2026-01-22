@@ -44,13 +44,13 @@ const styles = StyleSheet.create({
         borderColor:colors.gray,
         borderRadius:16,
         padding:correctSize(21),
-        marginTop:16,
+        marginTop:correctSize(16),
     },
     row:{
         flexDirection:'row',   
         alignItems:'center',
         gap:8,
-        marginBottom:16
+        marginBottom:correctSize(16)
     },
     title:{
         fontSize:14,
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     roleRow:{
         flexDirection:'row',   
         justifyContent:'space-between',
-        marginTop:12,
+        marginTop:correctSize(12),
     }
 })

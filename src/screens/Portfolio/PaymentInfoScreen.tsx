@@ -92,7 +92,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             containerborderColor={colors.green_2}
             gradient={true}
             gradientColor={[colors.green_3, colors.green_1]}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_Bold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -187,7 +187,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightBlue_7}
             containerborderColor={colors.lightBlue_6}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -203,7 +203,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightYellow}
             containerborderColor={colors.yellow}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -219,7 +219,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <InfoBanner
             containerbgColor={colors.lightBlue_5}
             containerborderColor={colors.gray_5}
-            containerMarginBottom={13}
+            containerMarginBottom={correctSize(13)}
             headingFamily={Fonts.Inter_SemiBold}
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
@@ -291,13 +291,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(24),
   },
   logoHeaderContainer: {
-    marginTop: 20,
+    marginTop: correctSize(20),
   },
   titleText: {
     fontSize: 30,
     color: colors.black,
-    marginTop: 48,
-    marginBottom: 4,
+    marginTop: correctSize(48),
+    marginBottom: correctSize(4),
     fontFamily: Fonts.InriaSerif_Bold,
     lineHeight: 40,
     textTransform: 'capitalize',
@@ -306,19 +306,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40,
+    marginBottom: correctSize(40),
   },
   hintText: {
     fontSize: 12,
     color: colors.gray_4,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 24,
+    marginBottom: correctSize(24),
   },
   labelText: {
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginBottom: 11,
+    marginBottom: correctSize(11),
   },
   dropdown: {
     height: 56,
@@ -329,11 +329,11 @@ const styles = StyleSheet.create({
     paddingLeft: correctSize(12),
     paddingVertical: correctSize(12),
     backgroundColor: colors.white,
-    marginBottom: 24,
+    marginBottom: correctSize(24),
   },
   termContainer: {
     flexDirection: 'row',
-    marginBottom: 10,
+    marginBottom: correctSize(10),
   },
   rightContainer: {
     width: '95%',
@@ -345,55 +345,55 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginLeft: 10,
+    marginLeft: correctSize(10),
   },
   footerText: {
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     alignSelf: 'center',
-    marginTop: 12,
+    marginTop: correctSize(12),
   },
 
-  // Input Styles
-  inputContainer: {
-    marginBottom: 8
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontFamily: Fonts.InriaSerif_Bold,
-    marginBottom: 7,
-    color: colors.black
-  },
-  inputFieldContainer: {
-    height: 56,
-    borderColor: colors.gray,
-    borderRadius: 12,
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    paddingHorizontal: correctSize(16)
-  },
-  inputField: {
-    fontSize: 16,
-    color: colors.black
-  },
-
-
-  // Dropdown Styles
-  dropdownContainer: {
-    backgroundColor: colors.white,
-    borderColor: colors.gray,
-    borderWidth: 1,
-    borderRadius: 12
-  },
-  dropdownItemText: {
-    color: colors.darkgray_1,
-    textTransform: 'capitalize'
-  },
-  dropdownSelectedText: {
-    color: colors.darkgray_1
-  },
-  dropdownPlaceholder: {
-    color: colors.darkgray_1
-  },
+     // Input Styles
+    inputContainer: {
+        marginBottom: correctSize(8)
+    },
+    inputLabel: {
+        fontSize: 14,
+        fontFamily: Fonts.InriaSerif_Bold,
+        marginBottom: correctSize(7),
+        color: colors.black
+    },
+    inputFieldContainer: {
+        height: 56,
+        borderColor: colors.gray,
+        borderRadius: 12,
+        backgroundColor: colors.white,
+        borderWidth: 2,
+        paddingHorizontal: 16
+    },
+    inputField: {
+        fontSize: 16,
+        color: colors.black
+    },
+    
+    
+    // Dropdown Styles
+    dropdownContainer: {
+        backgroundColor: colors.white,
+        borderColor: colors.gray,
+        borderWidth: 1,
+        borderRadius: 12
+    },
+    dropdownItemText: {
+        color: colors.darkgray_1,
+        textTransform: 'capitalize'
+    },
+    dropdownSelectedText: {
+        color: colors.darkgray_1
+    },
+    dropdownPlaceholder: {
+        color: colors.darkgray_1
+    },
 });

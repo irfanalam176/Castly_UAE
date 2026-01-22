@@ -277,7 +277,7 @@ export default function PortfolioScreen({ navigation }: any) {
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
                         containerborderColor={colors.lightBlue_3}
-                        containerMarginBottom={13}
+                        containerMarginBottom={correctSize(13)}
                         headingFamily={Fonts.Inter_Bold}
                         descriptionFamily={Fonts.Inter_Regular}
                         iconPadding={10}
@@ -323,13 +323,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
-        marginTop: 20
+        marginTop: correctSize(20)
     },
     mainHeading: {
         fontSize: 30,
         color: colors.black,
-        marginTop: 48,
-        marginBottom: 4,
+        marginTop: correctSize(48),
+        marginBottom: correctSize(4),
         fontFamily: Fonts.InriaSerif_Bold,
         lineHeight: 40,
         textTransform: 'capitalize'
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: colors.gray_1,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 40
+        marginBottom: correctSize(40)
     },
     mediaInfoContainer: {
         flexDirection: 'row',
@@ -355,12 +355,12 @@ const styles = StyleSheet.create({
         borderColor: colors.blue_4,
         borderRadius: 12,
         paddingVertical: correctSize(6),
-        marginBottom: 24
+        marginBottom: correctSize(24)
     },
     uploadBtnContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginVertical: 24
+        marginVertical: correctSize(24)
     },
     uploadIconContainer: {
         height: 56,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
         borderWidth: 2,
         borderRadius: 50,
         borderColor: colors.gray,
-        marginBottom: 13,
+        marginBottom: correctSize(13),
         alignItems: 'center',
         justifyContent: 'center',
         alignSelf: 'center'
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
         paddingVertical: correctSize(10),
         backgroundColor: colors.lightBlue_3,
         borderRadius: 12,
-        marginEnd: 12
+        marginEnd: correctSize(12)
     },
     photoContainer: {
         flexDirection: 'row'
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.Inter_SemiBold,
         color: colors.darkgray_1,
         alignSelf: 'center',
-        marginBottom: 3
+        marginBottom: correctSize(3)
     },
     uploadSubText: {
         fontSize: 14,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center'
     },
     flatListStyle: {
-        marginBottom: 20
+        marginBottom: correctSize(20)
     },
     flatListContent: {
         justifyContent: 'space-between'

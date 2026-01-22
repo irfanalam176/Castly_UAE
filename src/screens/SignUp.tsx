@@ -258,33 +258,38 @@ export default function SignUp({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+    signUpError: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.red
+  },
   body: {
     paddingHorizontal: correctSize(24)
   },
   logoHeaderContainer: {
-    marginTop: 20
+    marginTop: correctSize(20)
   },
   mainHeading: {
     fontSize: 36,
     color: colors.black,
     fontFamily: Fonts.InriaSerif_Bold,
-    marginTop: 55,
+    marginTop: correctSize(55),
     lineHeight: 40,
-    marginBottom: 12
+    marginBottom: correctSize(12)
   },
   subHeading: {
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
     lineHeight: 30,
-    marginBottom: 41
+    marginBottom: correctSize(41)
   },
   // Input Styles
   emailInputContainer: {
-    marginBottom: 19
+    marginBottom: correctSize(19)
   },
   passwordInputContainer: {
-    marginBottom: 6
+    marginBottom: correctSize(6)
   },
   mobileInputContainer: {
     width: '75%'
@@ -292,7 +297,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,
-    marginBottom: 4,
+    marginBottom: correctSize(4),
     color: colors.black
   },
   inputFieldContainer: {
@@ -322,15 +327,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
-    marginBottom: 16,
+    marginBottom: correctSize(20),
     alignSelf: 'center'
   },
   lineContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 20,
-    marginVertical: 24,
+    marginHorizontal: correctSize(20),
+    marginVertical: correctSize(24),
   },
   line: {
     height: 1,
@@ -343,14 +348,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
-    marginLeft: 16,
-    marginRight: 16
+    marginLeft: correctSize(16),
+    marginRight: correctSize(16)
   },
   mobileLabel: {
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts?.Inter_Medium,
-    marginBottom: 7
+    marginBottom: correctSize(7)
   },
   numberContainer: {
     flexDirection: 'row'
@@ -362,8 +367,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     borderWidth: 2,
     borderColor: colors.gray,
-    borderRadius: 12,
-    marginEnd: 10
+    borderRadius:12,
+    marginEnd:correctSize(10)
   },
   countryCode: {
     fontSize: 14,
@@ -375,21 +380,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
-    marginLeft: 16,
-    marginRight: 16
+    marginLeft: correctSize(16),
+    marginRight: correctSize(16)
   },
   agreementText: {
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     alignSelf: 'center',
-    marginBottom: 3
+    marginBottom: correctSize(3)
   },
   termsText: {
     color: colors.purple,
     textAlign: 'center',
     ...font(16, 500),
-    marginVertical: 4
+    marginVertical: correctSize(4)
   },
   andText: {
     color: colors.black_1
@@ -405,12 +410,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Medium,
     color: colors.purple,
     alignSelf: 'center',
-    marginBottom: 16,
-    marginTop: 6
-  },
-  signUpError: {
-    fontSize: 10,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.red
-  },
+    marginBottom: correctSize(16),
+    marginTop: correctSize(6)
+  }
 })

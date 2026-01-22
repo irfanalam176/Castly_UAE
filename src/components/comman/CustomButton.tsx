@@ -10,6 +10,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import Icons from '../vectorIcons/Icons';
 import { TextStyle, ViewStyle } from 'react-native';
+import { correctSize } from '../../utils';
 
 export interface CustomButtonProps {
   onPress?: () => void;
@@ -53,6 +54,7 @@ export interface CustomButtonProps {
   iconName?: string;
   iconFamily?: string;
   iconColor?: string;
+  svgIcon?:React.ReactNode;
   iconSize?: number;
 }
 
@@ -87,7 +89,8 @@ const CustomButton = ({
   paddingHorizontal,
   paddingVertical,
   addHeight = true,
-  addWidth = true
+  addWidth = true,
+  svgIcon
 }: CustomButtonProps) => {
   
   return (
@@ -126,13 +129,21 @@ const CustomButton = ({
           <>
             {leftIcon && iconName && (
               <Icons
-                style={{ marginRight: 5 }}
+                style={{ marginRight: correctSize(5) }}
                 family={iconFamily}
                 name={iconName}
                 color={iconColor}
                 size={iconSize}
               />
             )}
+
+            {
+              leftIcon&&svgIcon&&(
+              <View style={{ marginRight: correctSize(5) }}>
+                {svgIcon}
+              </View>
+              )
+            }
             <Text
               allowFontScaling={false}
               maxFontSizeMultiplier={1}

@@ -1,37 +1,55 @@
-import { View, Text, StyleSheet } from 'react-native'
-import React, { PropsWithChildren } from 'react'
-import { Fonts } from '../../assets/fonts'
-import { colors } from '../../utils/colors'
-import BriefCaseIcon from '../vectorIcons/BriefCaseIcon'
+import { View, Text, StyleSheet } from 'react-native';
+import React, { PropsWithChildren } from 'react';
+import { Fonts } from '../../assets/fonts';
+import { colors } from '../../utils/colors';
+import BriefCaseIcon from '../vectorIcons/BriefCaseIcon';
+import LinearGradient from 'react-native-linear-gradient';
+import { correctSize } from '../../utils';
 
-interface JobHeaderProps{
-    title?:string,
-    brand?:string,
-    icon?:React.ReactNode
+interface JobHeaderProps {
+  title?: string;
+  brand?: string;
+  withGradient?: boolean;
+  gradientColors?: [string,string];
+  icon?: React.ReactNode;
 }
 
-const JobHeader = ({title,brand,icon,children}:PropsWithChildren<JobHeaderProps>) => {
+const JobHeader = ({
+  title,
+  brand,
+  icon,
+  children,
+  withGradient = false,
+  gradientColors = ['#6A11CB', '#2575FC'],
+}: PropsWithChildren<JobHeaderProps>) => {
   return (
-   <View style={styles.jobHeader}>
-            <View style={styles.jobIconContainer}>
-             {icon}
-            </View>
-            <View>
-              <Text style={styles.jobHeading}>
-                {title}
-              </Text>
-              <Text style={styles.industryText}>{brand}</Text>
+    <View style={styles.jobHeader}>
+      {withGradient ? (
+        <LinearGradient
+          colors={gradientColors}
+          style={styles.jobIconContainer}
+        >
+          {icon}
+        </LinearGradient>
+      ) : (
+        <View style={styles.jobIconContainer}>
+          {icon}
+        </View>
+      )}
 
-                {children}
-            </View>
-          </View>
-  )
-}
+      <View>
+        <Text style={styles.jobHeading}>{title}</Text>
+        <Text style={styles.industryText}>{brand}</Text>
+        {children}
+      </View>
+    </View>
+  );
+};
 
 export default JobHeader
 
 const styles = StyleSheet.create({
-     jobIconContainer: {
+  jobIconContainer: {
     width: 64,
     height: 64,
     backgroundColor: colors.gray_1,
@@ -43,7 +61,7 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 16,
+    marginRight: correctSize(16),
   },
   jobHeader: {
     flexDirection: 'row',
@@ -59,6 +77,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
     color: colors.gray_1,
-    marginTop: 5,
+    marginTop: correctSize(5),
   },
-})
+});

@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     paddingVertical: correctSize(10),
     paddingHorizontal: correctSize(20),
     borderRadius: 50,
-    marginRight: 8,
+    marginRight: correctSize(8),
   },
   badgeContainer:{
     flexDirection:'row',

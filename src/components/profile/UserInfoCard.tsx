@@ -97,12 +97,12 @@ const styles = StyleSheet.create({
     name: {
         ...font(22, 700, 'InriaSerif'),
         color: colors.black,
-        marginBottom: 4,
+        marginBottom: correctSize(4),
     },
     role: {
         ...font(16, 500, 'Inter'),
         color: colors.gray_1, // Using gray_1 for role based on image look (lighter than name)
-        marginBottom: 8,
+        marginBottom: correctSize(8),
     },
     ratingRow: {
         flexDirection: 'row',
@@ -111,14 +111,14 @@ const styles = StyleSheet.create({
     rating: {
         ...font(16, 700, 'Inter'),
         color: colors.black,
-        marginLeft: 6,
+        marginLeft: correctSize(6),
     },
     dot: {
         width: 4,
         height: 4,
         borderRadius: 2,
         backgroundColor: colors.gray_2,
-        marginHorizontal: 8,
+        marginHorizontal: correctSize(8),
     },
     reviews: {
         ...font(14, 400, 'Inter'),

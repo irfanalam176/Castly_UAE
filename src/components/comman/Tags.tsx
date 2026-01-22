@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
     tagText:{
         fontSize:12,
         fontFamily:Fonts.Inter_SemiBold,
-        marginLeft:6
+        marginLeft:correctSize(6)
     }
 })

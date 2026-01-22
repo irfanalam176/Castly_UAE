@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         // paddingHorizontal: 24,
-        marginTop: 10,
-        marginBottom: 20,
+        marginTop: correctSize(10),
+        marginBottom: correctSize(20),
     },
 });
 

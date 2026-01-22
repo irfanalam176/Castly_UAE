@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: correctSize(24),
     },
     logo: {
         width: 120,
@@ -149,13 +149,13 @@ const styles = StyleSheet.create({
         borderColor: colors.white, // Or a light ring color
     },
     greetingContainer: {
-        marginBottom: 24,
+        marginBottom: correctSize(24),
     },
     greetingText: {
         fontFamily: Fonts.InriaSerif_Bold,
         fontSize: 28,
         color: colors.black,
-        marginBottom: 8
+        marginBottom: correctSize(8)
     },
     subGreetingText: {
         fontFamily: Fonts.Inter_Regular,
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
         height: 56,
     },
     searchIcon: {
-        marginRight: 12,
+        marginRight: correctSize(12),
     },
     searchInput: {
         flex: 1,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.darkgray_1,
         justifyContent: 'center',
         alignItems: 'center',
-        marginLeft: 8,
+        marginLeft: correctSize(8),
     },
 });
 

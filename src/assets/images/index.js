@@ -2,4 +2,5 @@ export const images = {
     logo: require('./logo.png'),
     matchingCard: require('./MatchingCArd2.png'),
     gallery: require('./gallery.png'),
+    map: require('./map.png'),
 }

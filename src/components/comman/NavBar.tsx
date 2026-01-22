@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     ...font(20, 700, 'InriaSerif'),
     color: colors.black,
     textAlign: 'center',
-    marginHorizontal: 16,
+    marginHorizontal: correctSize(16),
   },
   iconButton: {
     width: correctSize(48),

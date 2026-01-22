@@ -11,29 +11,27 @@ import CalendarIcon from '../../assets/svg/applications/CalendarIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
-import { useNavigation } from '@react-navigation/native';
-import screenIds from '../../navigation/screenIds';
-import { ApplicationStack } from './types';
+import { useNavigation } from '@react-navigation/native';import screenIds from '../../navigation/screenIds';
 import { correctSize } from '../../utils';
 
+
 interface ApplicationCardProps {
-  id?: number;
-  status?: string;
-  title?: string;
-  company?: string;
-  location?: string;
-  date?: string;
-  fee?: string;
-  applyTime?: string;
+  item: {
+    id?: number;
+    status?: string;
+    title?: string;
+    company?: string;
+    location?: string;
+    date?: string;
+    fee?: string;
+    applyTime?: string;
+  };
+  onPress?: () => void; // separate prop
 }
 
-interface Item {
-  item: ApplicationCardProps;
-}
+const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
 
-const ApplicationCard = ({ item }: Item) => {
-
-   const navigation = useNavigation<ApplicationStack>() 
+   const navigation = useNavigation() 
   const [isBookmark, setIsBookmark] = useState(false);
 
   let tagData = {};
@@ -99,7 +97,7 @@ const ApplicationCard = ({ item }: Item) => {
         borderRadius={12}
         height={48}
         textTransform={'capitalize'}
-        onPress={()=>navigation.navigate(screenIds.stack.ApplicationsDetail)}
+        onPress={onPress}
       />
     </View>
   );
@@ -114,7 +112,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray,
     backgroundColor: colors.white,
-    marginBottom: 16,
+    marginBottom: correctSize(16),
   },
   bookmarkButton: {
     width: 40,
@@ -133,7 +131,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
-    marginBottom:8,
+    marginBottom:correctSize(8),
   },
   infoContainer: {
     flexDirection: 'row',
@@ -143,7 +141,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: correctSize(16),
     minWidth:"45%",
     alignSelf:"flex-start"
   },
@@ -151,19 +149,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
     color: colors.gray_1,
-    marginLeft: 8,
+    marginLeft: correctSize(8),
     flex:1
   },
   divider: {
     height: 1,
     backgroundColor: colors.white_1,
-    marginBottom: 16,
+    marginBottom: correctSize(16),
   },
   table: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: correctSize(20),
   },
   label: {
     fontSize: 12,

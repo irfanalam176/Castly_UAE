@@ -198,8 +198,8 @@ export default function Login({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  body: {
-    paddingHorizontal: correctSize(24)
+  body:{
+    paddingHorizontal:correctSize(24)
   },
   logoHeaderContainer: {
     marginTop: 20
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
   mainHeading: {
     fontSize: 36,
     color: colors.black,
-    marginTop: 48,
-    marginBottom: 4,
+    marginTop: correctSize(48),
+    marginBottom: correctSize(4),
     fontFamily: Fonts.InriaSerif_Bold,
     lineHeight: 40,
     textTransform: 'capitalize'
@@ -217,18 +217,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 40
+    marginBottom: correctSize(40)
   },
   inputContainer: {
-    marginBottom: 19
+    marginBottom: correctSize(19)
   },
   passwordInputContainer: {
-    marginBottom: 17
+    marginBottom: correctSize(17)
   },
   inputLabel: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,
-    marginBottom: 4,
+    marginBottom: correctSize(4),
     color: colors.black
   },
   inputFieldContainer: {
@@ -254,20 +254,20 @@ const styles = StyleSheet.create({
     color: colors.gray,
     fontFamily: Fonts.Inter_Medium,
     alignSelf: 'flex-end',
-    marginBottom: 16
+    marginBottom: correctSize(16)
   },
   loginError: {
     fontSize: 10,
     fontFamily: Fonts.Inter_Bold,
     color: colors.red
   },
-  lineContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 20,
-    marginTop: 17,
-    marginBottom: 16
+  lineContainer:{
+    flexDirection:'row',
+    alignItems:'center',
+    justifyContent:'center',
+    marginHorizontal:correctSize(20),
+    marginTop:correctSize(17),
+    marginBottom:correctSize(16)
   },
   line: {
     height: 1,
@@ -280,15 +280,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
-    marginLeft: 16,
-    marginRight: 16
+    marginLeft: correctSize(16),
+    marginRight: correctSize(16)
   },
   noAccountText: {
     fontSize: 14,
     color: colors.gray_1,
     alignSelf: 'center',
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 6
+    marginBottom: correctSize(6)
   },
   signUpContainer: {
     backgroundColor: colors.lightBlue_1

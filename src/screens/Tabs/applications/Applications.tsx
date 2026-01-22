@@ -6,6 +6,7 @@ import ApplicationHeader from '../../../components/applications/ApplicationHeade
 import Pending from './Pending';
 
 import { colors } from '../../../utils/colors';
+import Shortlisted from './Shortlisted';
 import { correctSize } from '../../../utils';
 
 const PendingRoute = () => (
@@ -16,7 +17,7 @@ const PendingRoute = () => (
 
 const ShortlistedRoute = () => (
   <View style={styles.tabContainer}>
-    <Text>Shortlisted Applications</Text>
+    <Shortlisted/>
   </View>
 );
 

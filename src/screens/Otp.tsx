@@ -64,7 +64,7 @@ export default function Otp() {
 
 const styles = StyleSheet.create({
     logoHeaderContainer: {
-        marginTop: 20
+        marginTop: correctSize(20)
     },
     titleText: {
         fontSize: 36,
@@ -77,19 +77,19 @@ const styles = StyleSheet.create({
         color: colors.gray_1,
         lineHeight: 30,
         fontFamily: Fonts.Poppins_Regular,
-        marginBottom: 40
+        marginBottom: correctSize(40)
     },
     // Input Styles
     emailInputContainer: {
-        marginBottom: 19
+        marginBottom: correctSize(19)
     },
     passwordInputContainer: {
-        marginBottom: 17
+        marginBottom: correctSize(17)
     },
     inputLabel: {
         fontSize: 14,
         fontFamily: Fonts.Poppins_Bold,
-        marginBottom: 4,
+        marginBottom: correctSize(4),
         color: colors.black
     },
     inputFieldContainer: {

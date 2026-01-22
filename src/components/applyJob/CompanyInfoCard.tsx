@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
         justifyContent:'space-between',
     },
     divider:{
-        marginVertical:16,
+        marginVertical:correctSize(16),
         height:1,
         backgroundColor:colors.lightBlue_3,
     }

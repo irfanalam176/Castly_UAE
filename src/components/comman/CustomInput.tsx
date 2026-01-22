@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     color: colors.black,
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: 5,
+    marginBottom: correctSize(5),
   },
   inputContainer: {
     flexDirection: 'row',
@@ -196,10 +196,10 @@ const styles = StyleSheet.create({
     borderColor: colors.black,
   },
   leftIconContainer: {
-    marginRight: 10,
+    marginRight: correctSize(10),
   },
   rightIconContainer: {
-    marginLeft: 10,
+    marginLeft: correctSize(10),
   },
   textInput: {
     flex: 1,
@@ -211,10 +211,10 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   inputWithLeftIcon: {
-    marginLeft: 5,
+    marginLeft: correctSize(5),
   },
   inputWithRightIcon: {
-    marginRight: 5,
+    marginRight: correctSize(5),
   },
   eyeIcon: {
     padding: correctSize(5),
@@ -222,12 +222,12 @@ const styles = StyleSheet.create({
   leftIconImage: {
     height: 20,
     width: 20,
-    marginRight: 10,
+    marginRight: correctSize(10),
   },
   errorText: {
     fontSize: 10,
     fontFamily: Fonts.Inter_Bold,
     color: colors.red,
-    marginTop: 2,
-  },
+    marginTop: correctSize(2),
+  }
 });

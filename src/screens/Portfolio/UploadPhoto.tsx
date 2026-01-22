@@ -352,7 +352,7 @@ export default function UploadPhoto({ navigation }: any) {
                                 iconHeight={20}
                                 iconWidth={20}
                                 description={'Introduce yourself, mention your skills, and why brands should hire you. Stand out with personality!'}
-                                containerMarginBottom={16}
+                                containerMarginBottom={correctSize(16)}
                             />
                         }
                         <View style={styles.uploadContainer}>
@@ -498,13 +498,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
-        marginTop: 20
+        marginTop: correctSize(20)
     },
     mainHeading: {
         fontSize: 30,
         color: colors.black,
-        marginTop: 48,
-        marginBottom: 4,
+        marginTop: correctSize(48),
+        marginBottom: correctSize(4),
         fontFamily: Fonts.InriaSerif_Bold,
         lineHeight: 40,
         textTransform: 'capitalize'
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: colors.gray_1,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: 32
+        marginBottom: correctSize(32)
     },
     bottomContainer: {
         backgroundColor: colors.lightBlue_1
@@ -522,8 +522,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginTop: 32,
-        marginBottom: 24
+        marginTop: correctSize(32),
+        marginBottom: correctSize(24)
     },
     requiredPhotoText: {
         fontSize: 18,
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
         borderColor: colors.gray
     },
     headerContainer: {
-        marginBottom: 16,
+        marginBottom: correctSize(16),
         justifyContent: 'space-between',
         flexDirection: 'row',
         alignItems: 'center',
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.lightBlue_2
     },
     headerText: {
-        marginStart: 12
+        marginStart: correctSize(12)
     },
     headerTitleText: {
         fontSize: 14,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
         borderWidth: 2,
         borderRadius: 50,
         borderColor: colors.gray,
-        marginBottom: 13,
+        marginBottom: correctSize(13),
         alignItems: 'center',
         justifyContent: 'center',
         alignSelf: 'center'
@@ -611,17 +611,17 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.InriaSerif_Bold,
         color: colors.darkgray_1,
         alignSelf: 'center',
-        marginBottom: 3
+        marginBottom: correctSize(3)
     },
     uploadSubText: {
         fontSize: 12,
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_4,
         alignSelf: 'center',
-        marginBottom: 16
+        marginBottom: correctSize(16)
     },
     selectedMediaContainer: {
-        marginVertical: 10
+        marginVertical: correctSize(10)
     },
     mediaInfo: {
         flexDirection: 'row',
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.gray,
         padding: correctSize(8),
         borderRadius: 8,
-        marginBottom: 10,
+        marginBottom: correctSize(10),
     },
     mediaImage: {
         height: 40,
@@ -660,10 +660,10 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 2,
         borderColor: colors.gray,
-        marginVertical: 24
+        marginVertical: correctSize(24)
     },
     guideLineHeader: {
-        marginBottom: 16,
+        marginBottom: correctSize(16),
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -679,22 +679,22 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontFamily: Fonts.Inter_SemiBold,
         color: colors.darkgray,
-        marginLeft: 12,
+        marginLeft: correctSize(12),
         alignSelf: 'center'
     },
     guideLines: {
         flexDirection: 'row',
-        marginTop: 12,
+        marginTop: correctSize(12),
         alignItems: 'center',
     },
     guidelineText: {
         fontSize: 14,
         fontFamily: Fonts.Inter_Regular,
         color: colors.darkgray,
-        marginLeft: 12
+        marginLeft: correctSize(12)
     },
     progress: {
-        marginBottom: 12
+        marginBottom: correctSize(12)
     },
     progressContainer: {
         flexDirection: 'row',

@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
         gap: 20,
     },
     button: {
-        marginTop: 20,
+        marginTop: correctSize(20),
         width: '100%',
         padding: correctSize(10),
         height: 50,
