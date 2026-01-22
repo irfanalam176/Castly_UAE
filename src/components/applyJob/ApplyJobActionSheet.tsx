@@ -16,6 +16,9 @@ import RoleCard from './RoleCard';
 import PaymentSummaryCard from './PaymentSummaryCard';
 import Icons from '../vectorIcons/Icons';
 import CustomButton from '../comman/CustomButton';
+import { correctSize } from '../../utils';
+import { requirementsList } from '../../utils/array';
+import RequirementsCard from '../comman/RequirementsCard';
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const [isConfirmed, setIsConfirmed] = useState(false);
   const handleClose = () => {

@@ -12,7 +12,8 @@ import ClockFill from '../../assets/svg/applications/ClockFill';
 import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
 import { useNavigation } from '@react-navigation/native';import screenIds from '../../navigation/screenIds';
-import { ApplicationStack } from './types';
+import { correctSize } from '../../utils';
+
 
 interface ApplicationCardProps {
   item: {

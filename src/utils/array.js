@@ -1,4 +1,5 @@
-import { images } from '../assets/images';import CalendarIcon from '../assets/svg/applications/calendarIcon';
+import { images } from '../assets/images';
+import CalendarIcon from '../assets/svg/applications/CalendarIcon';
 import CalendarIcon2 from '../assets/svg/applications/CalendarIcon2';
 import CashIcon from '../assets/svg/applications/CashIcon';
 import CheckIcon from '../assets/svg/applications/CheckIcon';
@@ -13,6 +14,11 @@ import { colors } from './colors';
 import DotIcon from '../assets/svg/applications/DotIcon';
 import CalendarCheckIcon from '../components/vectorIcons/CalendarCheckIcon';
 import CheckCircleIcon from '../assets/svg/applications/CheckCircleIcon';
+import CameraIcon from '../assets/svg/applications/CameraIcon';
+import UserIcon from '../assets/svg/applications/UserIcon';
+import DressIcon from '../assets/svg/applications/DressIcon';
+import ClipBoardIcon from '../assets/svg/applications/ClipBoardIcon';
+import MealIcon from '../assets/svg/applications/MealIcon';
 export const skills = [
   {
     id: 1,
@@ -678,10 +684,10 @@ export const requirementsList = [
   { id: 3, label: 'Emirates ID required for verification on-site' },
 ];
 export const whatsRequired = [
-  { id: 1, label:'Attend 2-hour fitting session on March 14' },
-  { id: 2, label:'Bring Emirates ID for verification' },
-  { id: 3, label:'Professional hair and makeup provided' },
-  { id: 4, label:'Sign NDA and usage rights agreement' },
+  { id: 1, label: 'Attend 2-hour fitting session on March 14' },
+  { id: 2, label: 'Bring Emirates ID for verification' },
+  { id: 3, label: 'Professional hair and makeup provided' },
+  { id: 4, label: 'Sign NDA and usage rights agreement' },
 ];
 
 export const applicationsList = [
@@ -831,3 +837,80 @@ export const eventDetailList = [
     time: 'Confirm by Feb 28, 2024 at 6:00 PM',
   },
 ];
+
+export const stepsList = [
+  {
+    id: 1,
+    title: 'Confirm Your Availability',
+    description: "Let the brand know you're available for all event dates",
+  },
+  {
+    id: 2,
+    title: 'Brand Confirms Booking',
+    description: "They'll finalize and send you booking details",
+  },
+  {
+    id: 3,
+    title: 'Payment Secured in Escrow',
+    description: 'Full amount held safely until job completion',
+  },
+  {
+    id: 4,
+    title: 'Complete Job & Get Paid',
+    description: 'Funds released to your account after confirmation',
+  },
+];
+
+export const verificationsInfoList = [
+  {
+    id: 1,
+    title: 'GPS Verification',
+    description: "We'll verify you're at the correct location",
+    icon: <CheckIcon color={colors.green} width={12.25} height={14} />,
+    iconBg: colors.lightGreen_1,
+  },
+  {
+    id: 2,
+    title: 'Photo Confirmation',
+    description: 'Take a quick selfie to confirm attendance',
+    icon: <CameraIcon />,
+    iconBg: colors.lightBlue_8,
+  },
+];
+
+export const eventInfoList=[
+  {
+    id: 1,
+    title: 'Dress Code',
+    description: 'Casual Chic - Bring 3 outfit options',
+    icon: <DressIcon/>,
+    iconBg: colors.lightBlue_4,
+  },
+  {
+    id: 2,
+    title: 'Contact Person',
+    description: 'Sarah Ahmed - Event Coordinator',
+    icon: <UserIcon color={colors.pink}/>,
+    iconBg: colors.light_red1,
+  },
+  {
+    id: 3,
+    title: 'Requirements',
+    description: 'Emirates ID, Portfolio, Comfortable shoes',
+    icon: <ClipBoardIcon/>,
+    iconBg: colors.lightBlue_7,
+  },
+  {
+    id: 4,
+    title: 'Refreshments',
+    description: 'Lunch & beverages provided',
+    icon: <MealIcon/>,
+    iconBg: colors.green_1,
+  },
+]
+
+export const timeList=[
+  {id:1,label:"1", unit:"Hours"},
+  {id:2,label:"24", unit:"Minutes"},
+  {id:3,label:"36", unit:"Seconds"},
+]

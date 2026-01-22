@@ -9,13 +9,23 @@ import MessageCard from '../../../components/applications/MessageCard';
 import JobHeader from '../../../components/applications/JobHeader';
 import UserIcon from '../../../assets/svg/applications/UserIcon';
 import Tags from '../../../components/comman/Tags';
-import { eventDetailList, whatsRequired } from '../../../utils/array';
+import { eventDetailList, stepsList, whatsRequired } from '../../../utils/array';
 import EventDetail from '../../../components/applications/EventDetail';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import RequirementsCard from '../../../components/comman/RequirementsCard';
+import StepsCard from '../../../components/applications/StepsCard';
+import QuestionCard from '../../../components/applications/QuestionCard';
+import CustomButton from '../../../components/comman/CustomButton';
+import CheckIcon from '../../../assets/svg/applications/CheckIcon';
+import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
+import { useNavigation } from '@react-navigation/native';
+import screenIds from '../../../navigation/screenIds';
 
 const ApplicationStatus = () => {
+
+  const navigation = useNavigation()
+
   return (
     <ScreenWrapper>
       <NavBar
@@ -31,12 +41,14 @@ const ApplicationStatus = () => {
       />
       <LinearGradient
         colors={[colors.green_1, colors.white]}
-        style={styles.wrapper}
+       
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       >
-        <ScrollView >
-          <ApplicationStatusBanner />
+        <ScrollView contentContainerStyle={styles.scrollContainer}>
+
+         <View  style={styles.wrapper}>
+           <ApplicationStatusBanner />
 
           <View style={styles.container}>
             <MessageCard
@@ -106,6 +118,41 @@ const ApplicationStatus = () => {
         />
 
         <Text style={styles.mainHeading}>Next Steps</Text>
+
+          <StepsCard
+            data={stepsList}
+          />
+
+          <View style={[styles.container,styles.questionContainer]}>
+            <QuestionCard/>
+          </View>
+         </View>
+
+            <View style={styles.footer}>
+                <CustomButton
+                title='Confirm Availability'
+                leftIcon={true}
+                svgIcon={<CheckCircleIcon width={23} height={20} color={colors.black}/>}
+                backgroundColor={colors.primary}
+                borderRadius={12}
+                borderWidth={2}
+                borderColor={colors.primary}
+                textTransform='capitalize'
+                marginBottom={correctSize(12)}
+                onPress={()=>navigation.navigate(screenIds.stack.JobStart)}
+                />
+                <CustomButton
+                title='Not Available'
+                borderRadius={12}
+                borderWidth={2}
+                borderColor={colors.gray}
+                textTransform='capitalize'
+                />
+
+                <Text style={styles.footerText}>
+                  By confirming, you commit to being available for all event dates
+                </Text>
+            </View>
         </ScrollView>
       </LinearGradient>
     </ScreenWrapper>
@@ -117,8 +164,11 @@ export default ApplicationStatus;
 const styles = StyleSheet.create({
   wrapper: {
     padding: correctSize(24),
-    paddingBottom:correctSize(50),
+    paddingBottom:0,
     flex: 1,
+  },
+  scrollContainer:{
+    paddingBottom:correctSize(150)
   },
   container: {
     padding: correctSize(21),
@@ -133,6 +183,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
+  },
+  questionContainer:{
+    marginTop:24,
+    marginBottom:34
   },
   jobHeader:{padding:correctSize(21)},
   jobDetailContainer:{padding:0},
@@ -151,5 +205,18 @@ const styles = StyleSheet.create({
     color:colors.darkgray_1,
     marginTop:correctSize(24),
     marginBottom:correctSize(16)
+  },
+  footer:{
+    borderTopWidth:1,
+    borderTopColor:colors.gray,
+    padding:correctSize(24),
+
+  },
+  footerText:{
+    fontSize:12,
+    fontFamily:Fonts.Inter_Regular,
+    color:colors.gray_4,
+    textAlign:"center",
+    marginTop:correctSize(12),
   }
 });

@@ -17,6 +17,7 @@ const screenIds = {
     Applications: 'Applications',
     ApplicationsDetail: 'ApplicationsDetail',
     ApplicationStatus: 'ApplicationStatus',
+    JobStart: 'JobStart',
     Messages: 'Messages',
     UserProfile: 'UserProfile',
     Notifications: 'Notifications',

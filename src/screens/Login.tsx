@@ -198,8 +198,6 @@ export default function Login({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  body: {
-    paddingHorizontal: correctSize(24)
   body:{
     paddingHorizontal:correctSize(24)
   },

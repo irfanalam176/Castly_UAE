@@ -28,7 +28,6 @@ import ChatIcon from '../../../assets/svg/applications/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { useNavigation } from '@react-navigation/native';
 import { correctSize } from '../../../utils';
-import { correctSize } from '../../../utils';
 
 const ApplicationsDetail = () => {
   const navigation = useNavigation();

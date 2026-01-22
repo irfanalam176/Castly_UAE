@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
-        marginBottom: correctSize(25)
+        marginBottom: correctSize(25),
         lineHeight: 16
     },
     labelText: {

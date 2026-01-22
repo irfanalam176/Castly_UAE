@@ -258,6 +258,11 @@ export default function SignUp({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+    signUpError: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.red
+  },
   body: {
     paddingHorizontal: correctSize(24)
   },

@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily:Fonts.InriaSerif_Bold,
     color:colors.darkgray_1,
-    marginBottom:4
+    marginBottom:correctSize(4)
   },
   description: {
     fontSize: 14,

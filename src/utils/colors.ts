@@ -60,6 +60,7 @@ export const colors = {
   red_2:'#C2410C',
   red_3:'#DC2626',
   light_red:'#FEF2F2',
+  light_red1:'#FDF2F8',
   yellow:'#FDE68A',
   yellow_2:'#FEF3C7',
   yellow_3:'#FFF8DB',
