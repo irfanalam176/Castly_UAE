@@ -1,4 +1,4 @@
-import { images } from '../assets/images';
+import { images } from '../assets/images';import CalendarIcon from '../assets/svg/applications/calendarIcon';
 import CalendarIcon2 from '../assets/svg/applications/CalendarIcon2';
 import CashIcon from '../assets/svg/applications/CashIcon';
 import CheckIcon from '../assets/svg/applications/CheckIcon';

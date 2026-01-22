@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
         tag: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
+        paddingHorizontal: correctSize(8),
+        paddingVertical: correctSize(4),
         borderRadius: 10,
     },
     tagText:{

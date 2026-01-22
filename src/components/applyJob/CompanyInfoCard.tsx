@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     },
     gradient: {
         borderRadius: 16,
-        padding: 21,
+        padding: correctSize(21),
     },
     row:{
         flexDirection:'row',   

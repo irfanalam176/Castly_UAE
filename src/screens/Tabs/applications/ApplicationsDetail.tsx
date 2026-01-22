@@ -28,6 +28,7 @@ import ChatIcon from '../../../assets/svg/applications/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { useNavigation } from '@react-navigation/native';
 import { correctSize } from '../../../utils';
+import { correctSize } from '../../../utils';
 
 const ApplicationsDetail = () => {
   const navigation = useNavigation();
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
   },
   container: {
-    padding: 24,
+    padding: correctSize(24),
     backgroundColor: colors.white,
     marginBottom: correctSize(8),
   },
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: colors.white_1,
-    paddingTop: 17,
+    paddingTop: correctSize(17),
     marginVertical: correctSize(24),
   },
   smText: {

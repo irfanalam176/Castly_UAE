@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   amountCard: {
     borderWidth: 1,
     borderRadius: 8,
-    padding: 13,
+    padding: correctSize(13),
     marginBottom: correctSize(12)
   },
   row: {

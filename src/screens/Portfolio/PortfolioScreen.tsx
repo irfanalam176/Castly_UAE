@@ -10,7 +10,6 @@ import CustomButton from '../../components/comman/CustomButton'
 import { btmContainer } from '../../utils/layout'
 import Icons from '../../components/vectorIcons/Icons'
 import { ROUTES } from '../../services/routes'
-import { filesPresign, uploadBulkMedia } from '../../api/ReadSection'
 import { uploadToS3 } from '../../utils/uploadToS3'
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message'
@@ -98,48 +97,48 @@ export default function PortfolioScreen({ navigation }: any) {
                 acl: 'public-read',
             };
 
-            await new Promise<void>((resolve, reject) => {
-                filesPresign({
-                    payload,
-                    resolve: async (res: any) => {
-                        const { uploadUrl, key } = res.data;
-                        await uploadToS3(uploadUrl, selectedMedia, percent => {
-                            setUploadProgress(Math.round(((i + percent / 100) / MAX_MEDIA) * 100));
-                        });
-                        // uploadedMedia.push({
-                        //     url: key, // use S3 key
-                        //     type: 'HEADSHOT',
-                        //     fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-                        // });
-                        resolve();
-                    },
-                    reject: (err: any) => {
-                        console.log('Upload error:', err);
-                        reject(err);
-                    },
-                });
-            });
+            // await new Promise<void>((resolve, reject) => {
+            //     filesPresign({
+            //         payload,
+            //         resolve: async (res: any) => {
+            //             const { uploadUrl, key } = res.data;
+            //             await uploadToS3(uploadUrl, selectedMedia, percent => {
+            //                 setUploadProgress(Math.round(((i + percent / 100) / MAX_MEDIA) * 100));
+            //             });
+            //             // uploadedMedia.push({
+            //             //     url: key, // use S3 key
+            //             //     type: 'HEADSHOT',
+            //             //     fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+            //             // });
+            //             resolve();
+            //         },
+            //         reject: (err: any) => {
+            //             console.log('Upload error:', err);
+            //             reject(err);
+            //         },
+            //     });
+            // });
 
         }
 
-        await uploadMediaToServer(uploadedMedia);// Call API after all uploads
+        // await uploadMediaToServer(uploadedMedia);// Call API after all uploads
         setLoading(false);
         setMedia([])
     };
 
-    const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
-        uploadBulkMedia({
-            payload: { media: mediaArray },
-            resolve: (res: any) => {
-                console.log('Media saved on server:', res);
-                setLoading(false);
-            },
-            reject: (err: any) => {
-                console.log('Error saving media on server:', err);
-                setLoading(false);
-            },
-        });
-    };
+    // const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
+    //     uploadBulkMedia({
+    //         payload: { media: mediaArray },
+    //         resolve: (res: any) => {
+    //             console.log('Media saved on server:', res);
+    //             setLoading(false);
+    //         },
+    //         reject: (err: any) => {
+    //             console.log('Error saving media on server:', err);
+    //             setLoading(false);
+    //         },
+    //     });
+    // };
 
 
     const handleNavigation = () => {
@@ -163,7 +162,8 @@ export default function PortfolioScreen({ navigation }: any) {
 
     const photoCount = media.filter(m => m.fileType === 'IMAGE').length;
     const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
-    console.log('item', media?.length)
+    const uploadedCountPercentage = media?.length / 20 * 100
+    console.log('item', uploadedCountPercentage)
 
     const handleAlert = () => {
         Toast.show({
@@ -209,9 +209,11 @@ export default function PortfolioScreen({ navigation }: any) {
                                 </View>
                             </View>
                         </View>
-                        <Text style={styles.percentageText}>
-                            100%
-                        </Text>
+                        <View style={styles.percentageTextContainer}>
+                            <Text style={styles.percentageText}>
+                                {uploadedCountPercentage}%
+                            </Text>
+                        </View>
                     </View>
                     <View style={styles.uploadBtnContainer}>
                         <CustomButton
@@ -318,7 +320,7 @@ export default function PortfolioScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
     body: {
-        paddingHorizontal: 24
+        paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
         marginTop: correctSize(20)
@@ -341,7 +343,7 @@ const styles = StyleSheet.create({
     mediaInfoContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        padding: 22,
+        padding: correctSize(22),
         borderWidth: 1,
         borderColor: colors.gray,
         borderRadius: 12
@@ -352,7 +354,7 @@ const styles = StyleSheet.create({
         borderStyle: 'dotted',
         borderColor: colors.blue_4,
         borderRadius: 12,
-        paddingVertical: 6,
+        paddingVertical: correctSize(6),
         marginBottom: correctSize(24)
     },
     uploadBtnContainer: {
@@ -377,8 +379,8 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between'
     },
     photoIcon: {
-        paddingHorizontal: 12,
-        paddingVertical: 10,
+        paddingHorizontal: correctSize(12),
+        paddingVertical: correctSize(10),
         backgroundColor: colors.lightBlue_3,
         borderRadius: 12,
         marginEnd: correctSize(12)
@@ -426,11 +428,18 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_3
     },
+    percentageTextContainer: {
+        borderWidth: 5,
+        height: 64,
+        width: 64,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 50
+    },
     percentageText: {
         fontSize: 14,
         fontFamily: Fonts.Inter_Regular,
         color: colors.gray_4,
-        alignSelf: 'center'
     },
     uploadMainText: {
         fontSize: 16,

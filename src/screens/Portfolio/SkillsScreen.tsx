@@ -11,24 +11,17 @@ import { btmContainer } from '../../utils/layout'
 import Badge from '../../components/comman/Badge'
 import Icons from '../../components/vectorIcons/Icons'
 import { skills } from '../../utils/array'
-import { createBundleSkills } from '../../api/ReadSection'
 import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
+import { useCreateBundleSkillsMutation } from '../../services/profileAPI'
+import Toast from 'react-native-toast-message'
 import { correctSize } from '../../utils'
 
 export default function SkillsScreen({ navigation }: any) {
-    const [fullName, setFullName] = useState('')
-    const [gender, setGender] = useState('')
-    const [dateOfBirth, setDateOfBirth] = useState('')
-    const [nationality, setNationality] = useState('')
-    const [fullNameError, setFullNameError] = useState('')
-    const [genderError, setGenderError] = useState('')
-    const [dateOfBirthError, setDateOfBirthError] = useState('')
-    const [nationalityError, setNationalityError] = useState('')
     const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-    const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
     const { userData } = useSelector((state: any) => state.user)
+    const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation()
 
     useEffect(() => {
         getUserData()
@@ -50,11 +43,6 @@ export default function SkillsScreen({ navigation }: any) {
         }
     };
 
-    const handleNavigation = () => {
-        navigation.navigate(stackRoutes.PersonalInfoScreen);
-    }
-
-
     const handleSkillsSelection = (id: string) => {
         setSelectedSkills(prev => {
             if (prev.includes(id)) {
@@ -69,7 +57,6 @@ export default function SkillsScreen({ navigation }: any) {
     }
 
     const sendSelectedSkills = async () => {
-        setLoading(true);
         const selectedSkillObjects: any = [];
 
         skills.forEach(category => {
@@ -86,19 +73,17 @@ export default function SkillsScreen({ navigation }: any) {
         const payload = {
             skills: selectedSkillObjects
         };
-
-        createBundleSkills({
-            payload: payload,
-            resolve: async (res: any) => {
-                await dispatch(fetchUserProfile() as any);
-                navigation.navigate(stackRoutes.PersonalInfoScreen)
-                setLoading(false);
-            },
-            reject: (err: any) => {
-                setLoading(false);
-                console.log('error=======>>>>>', err);
-            },
-        });
+        try {
+            const res: any = await createBundleSkills(payload).unwrap();
+            await dispatch(fetchUserProfile() as any);
+            navigation.navigate(stackRoutes.PersonalInfoScreen)
+        } catch (err: any) {
+            Toast.show({
+                type: 'error',
+                text1: 'Skills Bundle Creation Failed',
+                text2: err?.data?.message || err?.error || err.message,
+            });
+        }
     };
 
     const clearSkills = () => {
@@ -156,11 +141,11 @@ export default function SkillsScreen({ navigation }: any) {
                             <View style={styles.subItemRow}>
                                 {item.subItem.map(sub => {
                                     return (
-                                        <TouchableOpacity 
+                                        <TouchableOpacity
                                             style={[
                                                 styles.subItem,
                                                 selectedSkills.includes(sub.id) && styles.selectedSubItem
-                                            ]} 
+                                            ]}
                                             key={sub.id}
                                             onPress={() => handleSkillsSelection(sub.id)}
                                         >
@@ -189,7 +174,7 @@ export default function SkillsScreen({ navigation }: any) {
                         textTransform={'none'}
                         onPress={() => sendSelectedSkills()}
                         disabled={selectedSkills?.length < 3}
-                        loading={loading}
+                        loading={isLoading}
                     />
                     <Text style={styles.bottomHelperText}>
                         Select at least 3 skills to continue
@@ -202,7 +187,7 @@ export default function SkillsScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
     body: {
-        paddingHorizontal: 24
+        paddingHorizontal: correctSize(24)
     },
     logoHeaderContainer: {
         marginTop: correctSize(20)
@@ -223,7 +208,7 @@ const styles = StyleSheet.create({
         marginBottom: correctSize(32)
     },
     selectedSkillContainer: {
-        padding: 18,
+        padding: correctSize(18),
         borderWidth: 1,
         borderColor: colors.lightBlue_3,
         borderRadius: 12,
@@ -290,8 +275,8 @@ const styles = StyleSheet.create({
         marginBottom: correctSize(32),
     },
     subItem: {
-        paddingHorizontal: 22,
-        paddingVertical: 18,
+        paddingHorizontal: correctSize(22),
+        paddingVertical: correctSize(18),
         borderWidth: 1,
         borderColor: colors.gray,
         borderRadius: 50,

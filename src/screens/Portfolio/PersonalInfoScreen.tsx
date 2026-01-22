@@ -14,13 +14,16 @@ import CustomButton from '../../components/comman/CustomButton';
 import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import { PANTS_SIZES, SHIRT_SIZES } from '../../utils/array';
-import { updateMeasurements } from '../../api/ReadSection';
 import { fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import LogoHeader from '../../components/comman/LogoHeader';
 import CustomInput from '../../components/comman/CustomInput';
+import Icons from '../../components/vectorIcons/Icons';
+import FrameIcon from '../../assets/svg/Profile/FrameIcon';
+import { useUpdateMeasurementsMutation } from '../../services/profileAPI';
+import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 
 export default function PersonalInfoScreen({ navigation }: any) {
@@ -30,9 +33,9 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const [shirtSize, setShirtSize] = useState('');
   const [pantsSize, setPantsSize] = useState('');
   const [dressSize, setDressSize] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
+  const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
 
   useEffect(() => {
     getUserData();
@@ -62,7 +65,6 @@ export default function PersonalInfoScreen({ navigation }: any) {
   };
 
   const updateUserInfo = async () => {
-    setLoading(true);
     const payload = {
       height: Number(height),
       heightUnit: 'cm',
@@ -77,19 +79,17 @@ export default function PersonalInfoScreen({ navigation }: any) {
       dressSize: Number(dressSize),
       dressSizeUnit: 'inch',
     };
-
-    updateMeasurements({
-      payload: payload,
-      resolve: async (res: any) => {
-        await dispatch(fetchUserProfile() as any);
-        navigation.navigate(stackRoutes.PortfolioScreen);
-        setLoading(false);
-      },
-      reject: (err: any) => {
-        setLoading(false);
-        console.log('error=======>>>>>', err);
-      },
-    });
+    try {
+      const res: any = await updateMeasurements(payload).unwrap();
+      await dispatch(fetchUserProfile() as any);
+      navigation.navigate(stackRoutes.PortfolioScreen);
+    } catch (err: any) {
+      Toast.show({
+        type: 'error',
+        text1: 'API Failed',
+        text2: err?.data?.message || err?.error || err.message,
+      });
+    }
   };
 
   const handleNavigation = () => {
@@ -109,6 +109,14 @@ export default function PersonalInfoScreen({ navigation }: any) {
             Help brands find the perfect fit. These details increase your
             chances of getting booked.
           </Text>
+          <View style={styles.recommendedTextContainer}>
+            <View style={styles.recommendedIconContainer}>
+              <FrameIcon height={14} width={14} />
+            </View>
+            <Text style={styles.recommendedText}>
+              Optional but recommended
+            </Text>
+          </View>
 
           {/* Height Input */}
           <View style={styles.inputContainer}>
@@ -275,7 +283,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
               !pantsSize ||
               !dressSize
             }
-            loading={loading}
+            loading={isLoading}
           />
 
           <TouchableOpacity onPress={() => handleNavigation()}>
@@ -289,7 +297,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   body: {
-    paddingHorizontal: 24,
+    paddingHorizontal: correctSize(24),
   },
   logoHeaderContainer: {
     marginTop: correctSize(20),
@@ -308,6 +316,13 @@ const styles = StyleSheet.create({
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
     marginBottom: correctSize(40),
+  },
+  recommendedText: {
+    fontSize: 16,
+    color: colors.darkBrown_1,
+    fontFamily: Fonts.Inter_Regular,
+    marginLeft: 8,
+    lineHeight: 20
   },
   // Input Styles
   inputContainer: {
@@ -329,7 +344,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.white,
     borderWidth: 2,
-    paddingHorizontal: 16,
+    paddingHorizontal: correctSize(16),
   },
   inputField: {
     fontSize: 16,
@@ -362,9 +377,9 @@ const styles = StyleSheet.create({
     borderColor: colors.gray,
     borderWidth: 1,
     borderRadius: 12,
-    paddingRight: 20,
-    paddingLeft: 12,
-    paddingVertical: 12,
+    padding: correctSize(20),
+    paddingLeft: correctSize(12),
+    paddingVertical:correctSize(12),
     backgroundColor: colors.white,
   },
   dropdownContainer: {
@@ -388,7 +403,7 @@ const styles = StyleSheet.create({
     marginVertical: correctSize(20),
   },
   lineContainer: {
-    paddingVertical: 10,
+    paddingVertical: correctSize(10),
   },
   line: {
     height: 1,
@@ -426,10 +441,31 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: correctSize(26),
   },
-      dressInputContainer: {
-        marginBottom: correctSize(8)
-    },
-    fullWidthContainer: {
-        width: '100%'
-    },
+  dressInputContainer: {
+    marginBottom: correctSize(8)
+  },
+  fullWidthContainer: {
+    width: '100%'
+  },
+  recommendedTextContainer: {
+    backgroundColor: colors.lightYellow,
+    alignItems: 'center',
+    flexDirection: 'row',
+    height: 38,
+    borderWidth: 1,
+    borderColor: colors.yellow,
+    borderRadius: 50,
+    paddingHorizontal: correctSize(17),
+    paddingVertical: correctSize(9),
+    marginTop: 16,
+    marginBottom: 33
+  },
+  recommendedIconContainer: {
+    height: 20,
+    width: 20,
+    borderRadius: 50,
+    backgroundColor: colors.orange_1,
+    alignItems: 'center',
+    justifyContent: 'center'
+  }
 });

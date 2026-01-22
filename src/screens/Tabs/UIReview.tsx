@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     button: {
         marginTop: correctSize(20),
         width: '100%',
-        padding: 10,
+        padding: correctSize(10),
         height: 50,
     },
     text: {

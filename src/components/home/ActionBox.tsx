@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderWidth: 1.5,
         borderColor: colors.white,
-        paddingHorizontal: 4,
+        paddingHorizontal: correctSize(4),
     },
     badgeText: {
         fontSize: 10,

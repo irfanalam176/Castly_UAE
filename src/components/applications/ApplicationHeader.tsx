@@ -3,6 +3,7 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import FilterIcon from '../../assets/svg/applications/FilterIcon';
+import { correctSize } from '../../utils';
 
 const ApplicationHeader = () => {
   return (
@@ -29,8 +30,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection:"row",
     justifyContent:"space-between",
-    paddingHorizontal:24,
-    paddingBottom:41,
+    paddingHorizontal:correctSize(24),
+    paddingBottom:correctSize(41),
     borderBottomWidth:1,
     borderBottomColor:colors.gray,
     backgroundColor:colors.white

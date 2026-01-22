@@ -11,9 +11,8 @@ import CalendarIcon from '../../assets/svg/applications/CalendarIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
-import { useNavigation } from '@react-navigation/native';
-
-import { correctSize } from '../../utils';
+import { useNavigation } from '@react-navigation/native';import screenIds from '../../navigation/screenIds';
+import { ApplicationStack } from './types';
 
 interface ApplicationCardProps {
   item: {
@@ -108,7 +107,7 @@ export default ApplicationCard;
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
-    padding: 20,
+    padding: correctSize(20),
     borderWidth: 1,
     borderColor: colors.gray,
     backgroundColor: colors.white,

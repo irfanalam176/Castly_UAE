@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { Fonts } from '../../assets/fonts';
+import { GlobalStyles } from '../../utils/globalStyles';
 import { correctSize } from '../../utils';
 
 interface IconProps {
@@ -15,25 +16,25 @@ interface IconProps {
 
 interface CustomInputProps {
   placeholder?: string;
-  onChangeText?: (text:any) => void;
+  onChangeText?: (text: any) => void;
   value?: string;
   keyboardType?: any;
   secureTextEntry?: boolean;
   multiline?: boolean;
   readOnly?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
-  
+
   // Label
   label?: string;
-  
+
   // Validation
   errorMessage?: string;
-  
+
   // Icons
   leftIcon?: IconProps;
   rightIcon?: IconProps;
   leftImageSource?: any;
-  
+
   // Styles
   containerStyle?: ViewStyle;
   inputContainerStyle?: any;
@@ -43,7 +44,7 @@ interface CustomInputProps {
   leftIconContainerStyle?: ViewStyle;
   rightIconContainerStyle?: ViewStyle;
   leftImageStyle?: ImageStyle;
-  
+
   // Other
   placeholderTextColor?: string;
 }
@@ -57,14 +58,14 @@ const CustomInput: React.FC<CustomInputProps> = ({
   multiline,
   readOnly,
   autoCapitalize = 'none',
-  
+
   label,
   errorMessage,
-  
+
   leftIcon,
   rightIcon,
   leftImageSource,
-  
+
   containerStyle,
   inputContainerStyle,
   inputStyle,
@@ -73,7 +74,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   leftIconContainerStyle,
   rightIconContainerStyle,
   leftImageStyle,
-  
+
   placeholderTextColor = colors.black,
   ...props
 }) => {
@@ -95,7 +96,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         </TouchableOpacity>
       );
     }
-    
+
     if (rightIcon) {
       return (
         <View style={[styles.rightIconContainer, rightIconContainerStyle]}>
@@ -108,7 +109,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         </View>
       );
     }
-    
+
     return null;
   };
 
@@ -116,10 +117,13 @@ const CustomInput: React.FC<CustomInputProps> = ({
     <View style={[styles.container, containerStyle]}>
       {label && (
         <Text style={[styles.label, labelStyle]}>
-          {label}
+          {label.split('*')[0]}
+          {label.includes('*') && (
+            <Text style={GlobalStyles.asteric}>*</Text>
+          )}
         </Text>
       )}
-      
+
       <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
@@ -131,17 +135,17 @@ const CustomInput: React.FC<CustomInputProps> = ({
             />
           </View>
         )}
-        
+
         {leftImageSource && (
-          <Image 
-            source={leftImageSource} 
-            style={[styles.leftIconImage, leftImageStyle]} 
+          <Image
+            source={leftImageSource}
+            style={[styles.leftIconImage, leftImageStyle]}
           />
         )}
-        
+
         <TextInput
           style={[
-            styles.textInput, 
+            styles.textInput,
             leftIcon || leftImageSource ? styles.inputWithLeftIcon : {},
             rightIcon || secureTextEntry ? styles.inputWithRightIcon : {},
             inputStyle
@@ -160,7 +164,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
 
         {renderRightIcon()}
       </View>
-      
+
       {errorMessage && (
         <Text style={[styles.errorText, errorStyle]}>{errorMessage}</Text>
       )}
@@ -188,7 +192,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 10,
     height: 60,
-    paddingHorizontal: 10,
+    paddingHorizontal: correctSize(10),
     borderColor: colors.black,
   },
   leftIconContainer: {
@@ -201,7 +205,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     color: colors.black,
-    padding: 0,
+    padding: correctSize(0),
     fontSize: 16,
     textAlign: 'left',
     textAlignVertical: 'center',
@@ -213,7 +217,7 @@ const styles = StyleSheet.create({
     marginRight: correctSize(5),
   },
   eyeIcon: {
-    padding: 5,
+    padding: correctSize(5),
   },
   leftIconImage: {
     height: 20,

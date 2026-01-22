@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         backgroundColor: colors.lightBlue_5,
-        padding: 16,
+        padding: correctSize(16),
         borderRadius: 12,
         marginBottom: correctSize(12),
       },

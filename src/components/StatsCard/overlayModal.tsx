@@ -25,6 +25,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { correctSize } from '../../utils';
 
 interface OverlayModalProps {
   visible: boolean;
@@ -85,10 +86,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
-    padding: 20,
+    padding: correctSize(20),
   },
   closeButton: {
-    padding: 10,
+    padding: correctSize(10),
     backgroundColor: '#dc3545',
     borderRadius: 5,
     alignItems: 'center',

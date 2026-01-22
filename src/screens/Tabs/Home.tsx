@@ -112,7 +112,7 @@ const Home = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
           ListFooterComponent={() => (
-            <View style={{ paddingHorizontal: 20 }}>
+            <View style={{ paddingHorizontal: correctSize(20) }}>
               <CustomButton
                 title={'Load More Jobs'}
                 backgroundColor={colors.white}
@@ -136,19 +136,19 @@ const Home = () => {
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingBottom: 120,
+    paddingBottom: correctSize(120),
   },
 //   cardWrapper: {
 //     paddingHorizontal: 24,
 //   },
   container: {
     flexGrow: 1,
-    paddingBottom:150,
-    paddingHorizontal:24
+    paddingBottom:correctSize(100),
+    paddingHorizontal:correctSize(24)
   },
   listHeader: {
     // paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingVertical: correctSize(16),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     // height: '100%',
   },
     filterBadgeContainer: {
-        paddingTop:16,
+        paddingTop:correctSize(16),
         // paddingHorizontal:24,
     }
 });

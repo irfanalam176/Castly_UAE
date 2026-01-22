@@ -8,291 +8,258 @@ import CustomInput from '../components/comman/CustomInput'
 import CustomButton from '../components/comman/CustomButton'
 import { stackRoutes } from '../navigation/screenIds'
 import { btmContainer } from '../utils/layout'
-import { Registration } from '../api/AuthSection';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import Toast from 'react-native-toast-message'
 import { font } from '../utils/font'
 import { inputIcons } from '../utils/iconConfig'
+import { useRegisterUserMutation } from '../services/authApi'
 import { correctSize } from '../utils'
 
 export default function SignUp({ navigation }: any) {
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [mobileNumber, setMobileNumber] = useState('')
-    const [emailError, setEmailError] = useState('')
-    const [passwordError, setPasswordError] = useState('')
-    const [mobileNumberError, setMobileNumberError] = useState('')
-    const [loading, setLoading] = useState(false)
-    
-    const ValidateEmail = (mail: any) => {
-        const regex =
-            /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-        if (regex.test(mail)) {
-            return true;
-        } else {
-            return false;
-        }
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [mobileNumber, setMobileNumber] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [mobileNumberError, setMobileNumberError] = useState('')
+  const [registerUser, { isLoading, error, data }] = useRegisterUserMutation()
+
+  const ValidateEmail = (mail: any) => {
+    const regex =
+      /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
+    if (regex.test(mail)) {
+      return true;
+    } else {
+      return false;
     }
-    
-    const validatePassword = (pass: string) => {
-        const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
-        return regex.test(pass);
-    };
-    
-    const inputArrayData = [
-        {
-            id: 1,
-            label: 'Email',
-            value: email,
-            onChange: (val: any) => {
-                setEmail(val);
-                setEmailError('');
-            },
-            placeHolder: 'you@example.com',
-            errorMessage: emailError,
-            keyboardType: 'email-address',
-            autoCapitalize: 'none'
-        },
-        {
-            id: 2,
-            label: 'Password',
-            value: password,
-            onChange: (val: any) => {
-                setPassword(val);
-                setPasswordError('');
-            },
-            secureText: true,
-            placeHolder: 'Create a strong password',
-            errorMessage: passwordError,
-            keyboardType: 'default'
-        },
-    ];
+  }
 
+  const validatePassword = (pass: string) => {
+    const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    return regex.test(pass);
+  };
 
-    const handeleSignUp = async (provider: any) => {
-        const trimmedEmail = email.trim();
-        if (trimmedEmail.length === 0) {
-            return setEmailError('Please Enter Email*');
-        }
-        if (!password) {
-            return setPasswordError('Please Enter Password*');
-        }
-        if (!ValidateEmail(trimmedEmail)) {
-            return setEmailError('*Invalid email');
-        }
-        if (!validatePassword(password)) {
-            return setPasswordError('Password must be at least 8 characters with letters and numbers')
-        }
-
-        setLoading(true);
-        const payload = {
-            email: trimmedEmail.toLowerCase(),
-            password: password,
-            role: "TALENT",
-            provider: provider //"EMAIL"
-        };
-
-        Registration({
-            payload: payload,
-            resolve: async (res: any) => {
-                Toast.show({
-                    type: 'success',
-                    text1: res?.data?.message || 'Please check your email',
-                });
-                setTimeout(() => {
-                    navigation.navigate(stackRoutes.Login)
-                    setEmail('')
-                    setPassword('')
-                    setLoading(false);
-                }, 200);
-
-            },
-            reject: (err: any) => {
-                Toast.show({
-                    type: 'error',
-                    text1: err?.message || 'Something went wrong',
-                });
-                setLoading(false);
-                console.log('error=======>>>>>', err);
-            },
-        });
-    };
-
-    const handleGoogleSignIn = async () => {
-        try {
-            await GoogleSignin.hasPlayServices();
-            const userInfo = await GoogleSignin.signIn();
-            console.log("Google Token:", userInfo);
-        } catch (error) {
-            console.log("Google Login Error:", error);
-        }
-    };
-
-    const handleNavigation = () => {
+  const handeleSignUp = async (provider: any) => {
+    const trimmedEmail = email.trim();
+    if (trimmedEmail.length === 0) {
+      return setEmailError('Please Enter Email*');
+    }
+    if (!password) {
+      return setPasswordError('Please Enter Password*');
+    }
+    if (!ValidateEmail(trimmedEmail)) {
+      return setEmailError('*Invalid email');
+    }
+    if (!validatePassword(password)) {
+      return setPasswordError('Password must be at least 8 characters with letters and numbers')
+    }
+    try {
+      const payload = {
+        email: trimmedEmail.toLowerCase(),
+        password: password,
+        role: "TALENT",
+        provider: provider //"EMAIL"
+      };
+      const res: any = await registerUser(payload).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: res?.data?.message || 'Please check your email',
+      });
+      setTimeout(() => {
         navigation.navigate(stackRoutes.Login)
+        setEmail('')
+        setPassword('')
+      }, 200);
+    }catch (err: any) {
+          console.log('API Error:', err);
+          Toast.show({
+            type: 'error',
+            text1: 'SignUp Failed',
+            text2: err?.data?.message || err?.error || err.message,
+          });
+        }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+      console.log("Google Token:", userInfo);
+    } catch (error) {
+      console.log("Google Login Error:", error);
     }
-    
-    return (
-        <ScreenWrapper>
-            <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
-                <View style={styles.body}>
-                    <LogoHeader />
-                    <Text style={styles.mainHeading}>Create Your Account</Text>
-                    <Text style={styles.subHeading}>Join Castly and get discovered by top brands in the UAE. No agents, no fees— just direct opportunities.</Text>
-                    
-                    {/* Email Input */}
-                    <CustomInput
-                        label="Email"
-                        leftIcon={inputIcons.email}
-                        containerStyle={styles.emailInputContainer}
-                        labelStyle={styles.inputLabel}
-                        inputContainerStyle={styles.inputFieldContainer}
-                        inputStyle={styles.inputField}
-                        value={email}
-                        onChangeText={(val: any) => {
-                            setEmail(val);
-                            setEmailError('');
-                        }}
-                        secureTextEntry={false}
-                        placeholder="you@example.com"
-                        errorMessage={emailError}
-                        errorStyle={styles.errorText}
-                        placeholderTextColor={colors.gray_2}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                    />
-                    
-                    {/* Password Input */}
-                    <CustomInput
-                        label="Password"
-                        leftIcon={inputIcons.lock}
-                        containerStyle={styles.passwordInputContainer}
-                        labelStyle={styles.inputLabel}
-                        inputContainerStyle={styles.inputFieldContainer}
-                        inputStyle={styles.inputField}
-                        value={password}
-                        onChangeText={(val: any) => {
-                            setPassword(val);
-                            setPasswordError('');
-                        }}
-                        secureTextEntry={true}
-                        placeholder="Create a strong password"
-                        errorMessage={passwordError}
-                        errorStyle={styles.errorText}
-                        placeholderTextColor={colors.gray_2}
-                        keyboardType="default"
-                    />
-                    
-                    <Text style={styles.passwordHint}>Must be at least 8 characters with letters and numbers</Text>
-                    
-                    <CustomButton
-                        title={'Continue with Email'}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        backgroundColor={colors.primary}
-                        borderRadius={12}
-                        textTransform={'none'}
-                        onPress={() => handeleSignUp('EMAIL')}
-                        loading={loading}
-                    />
-                    
-                    <View style={styles.lineContainer}>
-                        <View style={styles.line} />
-                        <Text style={styles.orText}>OR</Text>
-                        <View style={styles.line} />
-                    </View>
-                    
-                    <CustomButton
-                        title={'Continue with Mobile'}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        borderWidth={2}
-                        borderRadius={12}
-                        textTransform={'none'}
-                        marginBottom={correctSize(16)}
-                        disabled={true}
-                        onPress={() => Alert.alert('This feature will implement later')}
-                    />
-                    
-                    <Text style={styles.mobileLabel}>Mobile Number</Text>
-                    
-                    <View style={styles.numberContainer}>
-                        <View style={styles.numberFormat}>
-                            <Text style={styles.countryCode}>+971</Text>
-                        </View>
-                        
-                        <CustomInput
-                            leftIcon={inputIcons.phone}
-                            containerStyle={styles.mobileInputContainer}
-                            inputContainerStyle={[styles.inputFieldContainer, styles.mobileInputField]}
-                            inputStyle={styles.inputField}
-                            value={mobileNumber}
-                            onChangeText={setMobileNumber}
-                            placeholder={'50 123 4567'}
-                            errorMessage={mobileNumberError}
-                            errorStyle={styles.errorText}
-                            placeholderTextColor={colors.gray_2}
-                        />
-                    </View>
-                    
-                    <View style={styles.lineContainer}>
-                        <View style={styles.line} />
-                        <Text style={styles.orSignUpText}>OR SIGN UP WITH</Text>
-                        <View style={styles.line} />
-                    </View>
-                    
-                    <CustomButton
-                        title={'Continue with Google'}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        borderWidth={2}
-                        borderRadius={12}
-                        textTransform={'none'}
-                        marginBottom={correctSize(12)}
-                        leftIcon={true}
-                        iconName={'google'}
-                        iconColor={colors.black}
-                        iconFamily={"FontAwesome"}
-                        iconSize={20}
-                        disabled={true}
-                    />
-                    
-                    <CustomButton
-                        title={'Continue with Facebook'}
-                        fontSize={16}
-                        fontFamily={Fonts.Inter_SemiBold}
-                        borderRadius={12}
-                        backgroundColor={colors.blue}
-                        color={colors.white}
-                        textTransform={'none'}
-                        marginBottom={correctSize(40)}
-                        leftIcon={true}
-                        iconName={'logo-facebook'}
-                        iconColor={colors.white}
-                        iconFamily={"Ionicons"}
-                        iconSize={20}
-                        disabled={true}
-                        onPress={() => Alert.alert('This feature will implement later')}
-                    />
-                    
-                    <Text style={styles.agreementText}>By continuing, you agree to Castly's</Text>
-                    <Text style={styles.termsText}>Terms of Service <Text style={styles.andText}>and </Text>Privacy Policy</Text>
-                </View>
-                
-                <View style={btmContainer.bottomContainer}>
-                    <Text style={styles.haveAccountText}>Already have an account?</Text>
-                    <TouchableOpacity onPress={() => handleNavigation()}>
-                        <Text style={styles.loginLink}>Log In</Text>
-                    </TouchableOpacity>
-                </View>
-            </ScrollView>
-        </ScreenWrapper>
-    )
+  };
+
+  const handleNavigation = () => {
+    navigation.navigate(stackRoutes.Login)
+  }
+
+  return (
+    <ScreenWrapper>
+      <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
+        <View style={styles.body}>
+          <LogoHeader />
+          <Text style={styles.mainHeading}>Create Your Account</Text>
+          <Text style={styles.subHeading}>Join Castly and get discovered by top brands in the UAE. No agents, no fees— just direct opportunities.</Text>
+
+          {/* Email Input */}
+          <CustomInput
+            label="Email"
+            leftIcon={inputIcons.email}
+            containerStyle={styles.emailInputContainer}
+            labelStyle={styles.inputLabel}
+            inputContainerStyle={styles.inputFieldContainer}
+            inputStyle={styles.inputField}
+            value={email}
+            onChangeText={(val: any) => {
+              setEmail(val);
+              setEmailError('');
+            }}
+            secureTextEntry={false}
+            placeholder="you@example.com"
+            errorMessage={emailError}
+            errorStyle={styles.errorText}
+            placeholderTextColor={colors.gray_2}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+
+          {/* Password Input */}
+          <CustomInput
+            label="Password"
+            leftIcon={inputIcons.lock}
+            containerStyle={styles.passwordInputContainer}
+            labelStyle={styles.inputLabel}
+            inputContainerStyle={styles.inputFieldContainer}
+            inputStyle={styles.inputField}
+            value={password}
+            onChangeText={(val: any) => {
+              setPassword(val);
+              setPasswordError('');
+            }}
+            secureTextEntry={true}
+            placeholder="Create a strong password"
+            errorMessage={passwordError}
+            errorStyle={styles.errorText}
+            placeholderTextColor={colors.gray_2}
+            keyboardType="default"
+          />
+
+          <Text style={styles.passwordHint}>Must be at least 8 characters with letters and numbers</Text>
+
+          <CustomButton
+            title={'Continue with Email'}
+            fontSize={16}
+            fontFamily={Fonts.Inter_SemiBold}
+            backgroundColor={colors.primary}
+            borderRadius={12}
+            textTransform={'none'}
+            onPress={() => handeleSignUp('EMAIL')}
+            loading={isLoading}
+          />
+          {error && (
+            <Text style={styles.signUpError}>
+              {('data' in error && (error.data as any)?.message) || 'SignUp failed'}
+            </Text>
+          )}
+
+          <View style={styles.lineContainer}>
+            <View style={styles.line} />
+            <Text style={styles.orText}>OR</Text>
+            <View style={styles.line} />
+          </View>
+
+          <CustomButton
+            title={'Continue with Mobile'}
+            fontSize={16}
+            fontFamily={Fonts.Inter_SemiBold}
+            borderWidth={2}
+            borderRadius={12}
+            textTransform={'none'}
+            marginBottom={16}
+            disabled={true}
+            onPress={() => Alert.alert('This feature will implement later')}
+          />
+
+          <Text style={styles.mobileLabel}>Mobile Number</Text>
+
+          <View style={styles.numberContainer}>
+            <View style={styles.numberFormat}>
+              <Text style={styles.countryCode}>+971</Text>
+            </View>
+
+            <CustomInput
+              leftIcon={inputIcons.phone}
+              containerStyle={styles.mobileInputContainer}
+              inputContainerStyle={[styles.inputFieldContainer, styles.mobileInputField]}
+              inputStyle={styles.inputField}
+              value={mobileNumber}
+              onChangeText={setMobileNumber}
+              placeholder={'50 123 4567'}
+              errorMessage={mobileNumberError}
+              errorStyle={styles.errorText}
+              placeholderTextColor={colors.gray_2}
+            />
+          </View>
+
+          <View style={styles.lineContainer}>
+            <View style={styles.line} />
+            <Text style={styles.orSignUpText}>OR SIGN UP WITH</Text>
+            <View style={styles.line} />
+          </View>
+
+          <CustomButton
+            title={'Continue with Google'}
+            fontSize={16}
+            fontFamily={Fonts.Inter_SemiBold}
+            borderWidth={2}
+            borderRadius={12}
+            textTransform={'none'}
+            marginBottom={12}
+            leftIcon={true}
+            iconName={'google'}
+            iconColor={colors.black}
+            iconFamily={"FontAwesome"}
+            iconSize={20}
+            disabled={true}
+          />
+
+          <CustomButton
+            title={'Continue with Facebook'}
+            fontSize={16}
+            fontFamily={Fonts.Inter_SemiBold}
+            borderRadius={12}
+            backgroundColor={colors.blue}
+            color={colors.white}
+            textTransform={'none'}
+            marginBottom={40}
+            leftIcon={true}
+            iconName={'logo-facebook'}
+            iconColor={colors.white}
+            iconFamily={"Ionicons"}
+            iconSize={20}
+            disabled={true}
+            onPress={() => Alert.alert('This feature will implement later')}
+          />
+
+          <Text style={styles.agreementText}>By continuing, you agree to Castly's</Text>
+          <Text style={styles.termsText}>Terms of Service <Text style={styles.andText}>and </Text>Privacy Policy</Text>
+        </View>
+
+        <View style={btmContainer.bottomContainer}>
+          <Text style={styles.haveAccountText}>Already have an account?</Text>
+          <TouchableOpacity onPress={() => handleNavigation()}>
+            <Text style={styles.loginLink}>Log In</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </ScreenWrapper>
+  )
 }
 
 const styles = StyleSheet.create({
   body: {
-    paddingHorizontal: 24
+    paddingHorizontal: correctSize(24)
   },
   logoHeaderContainer: {
     marginTop: correctSize(20)
@@ -334,7 +301,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.white,
     borderWidth: 2,
-    paddingHorizontal: 16
+    paddingHorizontal: correctSize(16)
   },
   mobileInputField: {
     width: '100%'
@@ -385,15 +352,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts?.Inter_Medium,
     marginBottom: correctSize(7)
   },
-  numberContainer:{
-    flexDirection:'row'
+  numberContainer: {
+    flexDirection: 'row'
   },
-  numberFormat:{
-    height:56,
-    alignItems:'center',
-    justifyContent:'center',
-    paddingHorizontal:20,
-    borderWidth:2,
+  numberFormat: {
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: correctSize(20),
+    borderWidth: 2,
     borderColor: colors.gray,
     borderRadius:12,
     marginEnd:correctSize(10)

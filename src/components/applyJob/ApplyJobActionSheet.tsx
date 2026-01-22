@@ -16,10 +16,6 @@ import RoleCard from './RoleCard';
 import PaymentSummaryCard from './PaymentSummaryCard';
 import Icons from '../vectorIcons/Icons';
 import CustomButton from '../comman/CustomButton';
-import RequirementsCard from '../comman/RequirementsCard';
-import { requirementsList } from '../../utils/array';
-import { correctSize } from '../../utils';
-
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
   const [isConfirmed, setIsConfirmed] = useState(false);
   const handleClose = () => {
@@ -50,7 +46,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: correctSize(40) }}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
       >
@@ -113,7 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   container: {
-    padding: 24,
+    padding: correctSize(24),
   },
   title: {
     fontSize: 18,
@@ -123,8 +119,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 24,
-    paddingBottom: 17,
+    padding: correctSize(24),
+    paddingBottom: correctSize(17),
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
   },
@@ -168,17 +164,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  bottomContainer: {
-    paddingTop: 21,
-    borderTopWidth: 1,
-    borderColor: colors.gray,
-  },
-  bottomHelperText: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_4,
-    marginLeft: correctSize(12),
-    alignSelf: 'center',
-    marginTop: correctSize(12),
-  },
+    bottomContainer: {
+        paddingTop: correctSize(21),
+        borderTopWidth: 1,
+        borderColor: colors.gray
+    },
+       bottomHelperText: {
+        fontSize: 12,
+        fontFamily: Fonts.Inter_Regular,
+        color: colors.gray_4,
+        marginLeft: 12,
+        alignSelf: 'center',
+        marginTop: 12
+    }
 });

@@ -7,6 +7,7 @@ import Pending from './Pending';
 
 import { colors } from '../../../utils/colors';
 import Shortlisted from './Shortlisted';
+import { correctSize } from '../../../utils';
 
 const PendingRoute = () => (
   <View style={styles.tabContainer}>
@@ -69,9 +70,9 @@ const Applications = () => {
 
 const styles = StyleSheet.create({
   tabContainer: {
-    padding: 24,
+    padding: correctSize(24),
     backgroundColor: colors.lightBlue_5,
-    paddingBottom:0
+    paddingBottom:correctSize(0)
   },
 });
 

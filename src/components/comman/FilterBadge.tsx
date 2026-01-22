@@ -58,8 +58,8 @@ export default FilterBadge;
 const styles = StyleSheet.create({
   badge: {
     borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(20),
     borderRadius: 50,
     marginRight: correctSize(8),
   },

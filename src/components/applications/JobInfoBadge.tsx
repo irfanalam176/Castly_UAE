@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     jobInfoBadge:{
         backgroundColor:colors.lightBlue_5,
         borderRadius:12,
-        padding:16,
+        padding:correctSize(16),
         // flexGrow:1,
         width:"47%",
         alignSelf:"flex-start"

@@ -263,9 +263,9 @@ export default Notifications;
 const styles = StyleSheet.create({
   content: {
     backgroundColor: colors.lightBlue_5,
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 70,
+    paddingHorizontal: correctSize(24),
+    paddingTop: correctSize(16),
+    paddingBottom: correctSize(70),
   },
   rating: {
     flexDirection: 'row',
