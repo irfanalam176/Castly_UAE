@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: colors.lightBlue_5,
-    paddingBottom: 50,
+    paddingBottom: correctSize(50),
   },
   container: {
     padding: correctSize(24),

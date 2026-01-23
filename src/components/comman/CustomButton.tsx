@@ -139,7 +139,7 @@ const CustomButton = ({
 
             {
               leftIcon&&svgIcon&&(
-              <View style={{ marginRight: correctSize(5) }}>
+              <View style={{ marginRight: correctSize(10) }}>
                 {svgIcon}
               </View>
               )

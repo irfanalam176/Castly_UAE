@@ -30,8 +30,11 @@ import TimeCard from '../../../components/applications/TimeCard';
 import InfoIcon from '../../../assets/svg/Home/InfoIcon';
 import MapPinIcon from '../../../assets/svg/applications/MapPinIcon';
 import { images } from '../../../assets/images';
+import { useNavigation } from '@react-navigation/native';
+import screenIds from '../../../navigation/screenIds';
 
 const JobStart = () => {
+  const navigation = useNavigation();
   return (
     <ScreenWrapper>
       <NavBar
@@ -125,17 +128,21 @@ const JobStart = () => {
               borderColor={colors.primary}
               textTransform="capitalize"
               marginBottom={correctSize(12)}
+            
+                     onPress={() =>
+                navigation.navigate(screenIds.stack.BookingRequest)
+              }
             />
+
 
             <View style={styles.verificationCard}>
               {verificationsInfoList.map(item => (
-                <View style={{ marginBottom: correctSize(12) }}>
+                <View style={{ marginBottom: correctSize(12) }} key={item.id}>
                   <EventInfoRow
                     title={item.title}
                     description={item.description}
                     icon={item.icon}
                     iconBg={item.iconBg}
-                    key={item.id}
                   />
                 </View>
               ))}
@@ -148,7 +155,10 @@ const JobStart = () => {
               <Text style={styles.directionLabel}>Get Directions</Text>
             </View>
 
-              <Image source={images.map} style={{marginBottom:correctSize(16)}}/>
+            <Image
+              source={images.map}
+              style={{ marginBottom: correctSize(16) }}
+            />
 
             <View style={styles.locationRow}>
               <PinIcon width={16} height={30} />
@@ -189,7 +199,7 @@ const JobStart = () => {
             </View>
 
             {eventInfoList.map(item => (
-              <View style={styles.eventDetails}    key={item.id}>
+              <View style={styles.eventDetails} key={item.id}>
                 <EventInfoRow
                   title={item.title}
                   description={item.description}
@@ -197,7 +207,6 @@ const JobStart = () => {
                   icon={item.icon}
                   icongBgSize={40}
                   iconborderRadius={12}
-               
                   titleStyle={{
                     fontSize: 12,
                     fontFamily: Fonts.Inter_Regular,
@@ -234,12 +243,12 @@ const JobStart = () => {
                 <CheckCircleIcon width={23} height={20} color={colors.gray_2} />
               }
               backgroundColor={colors.primary}
-              disabled
               borderRadius={12}
               borderWidth={2}
               borderColor={colors.primary}
               textTransform="capitalize"
               marginBottom={correctSize(16)}
+              disabled
             />
 
             <InfoBanner

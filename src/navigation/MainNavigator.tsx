@@ -16,6 +16,7 @@ import PersonalInfoScreen from '../screens/Portfolio/PersonalInfoScreen';
 import ApplicationsDetail from '../screens/Tabs/applications/ApplicationsDetail';
 import ApplicationStatus from '../screens/Tabs/applications/ApplicationStatus';
 import JobStart from '../screens/Tabs/applications/JobStart';
+import BookingRequest from '../screens/Tabs/applications/BookingRequest';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -56,6 +57,7 @@ const MainNavigator = () => {
         <Stack.Screen name={stackRoutes.ApplicationsDetail} component={ApplicationsDetail} />
         <Stack.Screen name={stackRoutes.ApplicationStatus} component={ApplicationStatus} />
         <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
+        <Stack.Screen name={stackRoutes.BookingRequest} component={BookingRequest} />
         </Stack.Group>
 
       )}
