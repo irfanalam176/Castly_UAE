@@ -914,3 +914,16 @@ export const timeList=[
   {id:2,label:"24", unit:"Minutes"},
   {id:3,label:"36", unit:"Seconds"},
 ]
+
+export const whatToBringList=[
+  {id:1, label:"Emirates ID for verification"},
+  {id:2, label:"Casual summer outfits (3-4 options)"},
+  {id:3, label:"Natural makeup & styling products"},
+]
+export const quickTagsList=[
+  {id:1,label:"Professional"},
+  {id:2,label:"On Time"},
+  {id:3,label:"Great Communication"},
+  {id:4,label:"Easy Payment"},
+  {id:5,label:"Would Work Again"},
+]

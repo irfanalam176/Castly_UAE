@@ -5,6 +5,7 @@ const StarIcon = (props: SvgProps) => (
   <Svg
     width={props.width??16}
     height={props.height??14}
+    viewBox="0 0 16 14"
     fill="none"
     {...props}
   >

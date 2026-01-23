@@ -20,6 +20,9 @@ interface RequirementsCardProps {
   bgColor?: string;
   elevation?: number;
   borderWidth?:number;
+  padding?:number;
+  marginTop?:number
+  marginBottom?:number
 }
 
 const RequirementsCard = ({
@@ -30,7 +33,10 @@ const RequirementsCard = ({
   borderColor,
   bgColor,
   elevation,
-  borderWidth
+  borderWidth,
+  padding,
+  marginTop,
+  marginBottom=0
 }: RequirementsCardProps) => {
   return (
     <View
@@ -41,6 +47,7 @@ const RequirementsCard = ({
           borderColor: borderColor ?? colors.gray,
           backgroundColor: bgColor ?? colors.white,
           elevation: elevation ?? 0, // android shadow
+          padding:padding?? correctSize(21),
           ...Platform.select({
             ios: elevation
               ? {
@@ -62,7 +69,7 @@ const RequirementsCard = ({
       )}
 
       {data?.map(item => (
-        <View style={styles.roleRow} key={item?.id ?? Math.random().toString()}>
+        <View style={[styles.roleRow,{marginTop:marginTop??correctSize(10), marginBottom:marginBottom}]} key={item?.id ?? Math.random().toString()}>
           <View
             style={[
               styles.iconContainer,
@@ -83,7 +90,7 @@ export default RequirementsCard;
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
-    padding: 21,
+   
   },
   row: {
     flexDirection: 'row',
@@ -114,6 +121,5 @@ const styles = StyleSheet.create({
   roleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: correctSize(10),
   },
 });

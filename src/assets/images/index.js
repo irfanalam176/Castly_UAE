@@ -3,4 +3,5 @@ export const images = {
     matchingCard: require('./MatchingCArd2.png'),
     gallery: require('./gallery.png'),
     map: require('./map.png'),
+    user: require('./user.png'),
 }

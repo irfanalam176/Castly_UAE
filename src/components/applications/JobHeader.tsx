@@ -37,7 +37,7 @@ const JobHeader = ({
         </View>
       )}
 
-      <View>
+      <View style={{flex:1}}>
         <Text style={styles.jobHeading}>{title}</Text>
         <Text style={styles.industryText}>{brand}</Text>
         {children}
