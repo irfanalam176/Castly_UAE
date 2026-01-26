@@ -45,7 +45,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
 
         <Pressable onPress={handleClose}>
           <View style={styles.closeIcon}>
-            <CrossIcon />
+            <CrossIcon fillColor={colors.black}/>
           </View>
         </Pressable>
       </View>
@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: correctSize(24),
     paddingBottom: correctSize(17),
+    paddingTop:correctSize(40),
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
   },
