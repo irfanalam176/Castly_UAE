@@ -21,8 +21,9 @@ interface RequirementsCardProps {
   elevation?: number;
   borderWidth?:number;
   padding?:number;
-  marginTop?:number
-  marginBottom?:number
+  marginTop?:number;
+  marginBottom?:number;
+  listIcon?:React.ReactNode;
 }
 
 const RequirementsCard = ({
@@ -36,7 +37,8 @@ const RequirementsCard = ({
   borderWidth,
   padding,
   marginTop,
-  marginBottom=0
+  marginBottom=0,
+  listIcon
 }: RequirementsCardProps) => {
   return (
     <View
@@ -76,7 +78,7 @@ const RequirementsCard = ({
               { backgroundColor: iconBg, marginRight: iconBg ? correctSize(8) : 0 },
             ]}
           >
-            <CheckIcon color={iconColor} />
+            {listIcon??<CheckIcon color={iconColor} />}
           </View>
           <Text style={styles.value}>{item?.label}</Text>
         </View>

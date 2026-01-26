@@ -19,7 +19,10 @@ import CustomButton from '../comman/CustomButton';
 import { correctSize } from '../../utils';
 import { requirementsList } from '../../utils/array';
 import RequirementsCard from '../comman/RequirementsCard';
+import { useNavigation } from '@react-navigation/native';
+import screenIds from '../../navigation/screenIds';
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
+  const navigation = useNavigation()
   const [isConfirmed, setIsConfirmed] = useState(false);
   const handleClose = () => {
     if (ref && 'current' in ref && ref.current) {
@@ -95,6 +98,8 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((props, ref) => {
             borderRadius={12}
             textTransform={'none'}
             disabled={!isConfirmed}
+
+            onPress={()=>navigation.navigate(screenIds.stack.ApplyForJob)}
           />
           <Text style={styles.bottomHelperText}>
             You can cancel up to 24 hours before the job

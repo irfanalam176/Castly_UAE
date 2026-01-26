@@ -18,6 +18,7 @@ interface NavBarProps {
   rightButtonColor?: string;
   hideLeftIcon?: boolean;
   border?: boolean;
+  svgIcon?:React.ReactNode;
 }
 
 const NavBar = ({
@@ -28,9 +29,10 @@ const NavBar = ({
   rightIconName = 'check',
   rightIconFamily = 'Feather',
   rightIconColor = colors.black,
-  rightButtonColor = colors.yellow,
+  rightButtonColor = colors.primary,
   hideLeftIcon = false,
-  border=true
+  border=true,
+  svgIcon
 }: NavBarProps) => {
   const navigation = useNavigation();
 
@@ -62,12 +64,12 @@ const NavBar = ({
           onPress={onRightPress}
           activeOpacity={0.7}
         >
-          <Icons
+        {svgIcon??<Icons
             family={rightIconFamily}
             name={rightIconName}
             size={24}
             color={rightIconColor}
-          />
+          />}
         </TouchableOpacity>
       ) : (
         <View style={styles.placeholder} />

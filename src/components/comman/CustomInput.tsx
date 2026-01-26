@@ -1,4 +1,14 @@
-import { View, TextInput, TouchableOpacity, Image, Text, StyleSheet, TextStyle, ViewStyle, ImageStyle } from 'react-native';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  Image,
+  Text,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+  ImageStyle,
+} from 'react-native';
 import React, { useState } from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
@@ -32,6 +42,7 @@ interface CustomInputProps {
 
   // Icons
   leftIcon?: IconProps;
+  leftSvgIcon?: React.ReactNode;
   rightIcon?: IconProps;
   leftImageSource?: any;
 
@@ -47,9 +58,11 @@ interface CustomInputProps {
 
   // Other
   placeholderTextColor?: string;
+  editable?: boolean;
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
+  leftSvgIcon,
   placeholder,
   onChangeText,
   value,
@@ -74,7 +87,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   leftIconContainerStyle,
   rightIconContainerStyle,
   leftImageStyle,
-
+  editable = true,
   placeholderTextColor = colors.black,
   ...props
 }) => {
@@ -86,7 +99,8 @@ const CustomInput: React.FC<CustomInputProps> = ({
       return (
         <TouchableOpacity
           style={[styles.eyeIcon, rightIconContainerStyle]}
-          onPress={() => setHidePass(!hidePass)}>
+          onPress={() => setHidePass(!hidePass)}
+        >
           <Icons
             family="Ionicons"
             name={hidePass ? 'eye-off' : 'eye'}
@@ -118,13 +132,16 @@ const CustomInput: React.FC<CustomInputProps> = ({
       {label && (
         <Text style={[styles.label, labelStyle]}>
           {label.split('*')[0]}
-          {label.includes('*') && (
-            <Text style={GlobalStyles.asteric}>*</Text>
-          )}
+          {label.includes('*') && <Text style={GlobalStyles.asteric}>*</Text>}
         </Text>
       )}
 
       <View style={[styles.inputContainer, inputContainerStyle]}>
+        {leftSvgIcon && (
+          <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
+            {leftSvgIcon}
+          </View>
+        )}
         {leftIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             <Icons
@@ -148,7 +165,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
             styles.textInput,
             leftIcon || leftImageSource ? styles.inputWithLeftIcon : {},
             rightIcon || secureTextEntry ? styles.inputWithRightIcon : {},
-            inputStyle
+            inputStyle,
           ]}
           placeholder={placeholder}
           onChangeText={onChangeText}
@@ -159,6 +176,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
           value={value}
           readOnly={readOnly}
           autoCapitalize={autoCapitalize}
+          editable={editable}
           {...props}
         />
 
@@ -229,5 +247,5 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
     color: colors.red,
     marginTop: correctSize(2),
-  }
+  },
 });

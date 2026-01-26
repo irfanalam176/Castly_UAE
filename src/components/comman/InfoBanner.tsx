@@ -103,7 +103,7 @@ export default function InfoBanner({
             height: iconHeight || 40,
             width: iconWidth || 40,
             backgroundColor: iconBg ? iconBg : colors.gray_1,
-            marginRight:iconBg!="transparent"?correctSize(12):0
+            marginRight:iconBg!="transparent"?correctSize(12):5
           },
         ]}
       >
