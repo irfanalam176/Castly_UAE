@@ -11,11 +11,13 @@ export interface BadgeProps {
   titleColor?: string;
   titleFamily?: string;
   titleSize?: number;
+  icon?:React.ReactNode
 }
 
-export default function SquareBadge({bgColor, title, titleColor, titleFamily, titleSize}: BadgeProps) {
+export default function SquareBadge({bgColor, title, titleColor, titleFamily, titleSize,icon}: BadgeProps) {
     return (
         <View style={[styles.container, {backgroundColor: bgColor}]}>
+            {icon}
             <Text
                 style={{
                     fontSize: titleSize || 12,
@@ -32,10 +34,12 @@ export default function SquareBadge({bgColor, title, titleColor, titleFamily, ti
 
 const styles = StyleSheet.create({
     container: {
+        flexDirection:"row",
         alignItems: 'center',
         justifyContent: "center",
         paddingHorizontal: correctSize(10),
         paddingVertical: correctSize(10),
-        borderRadius: 8
+        borderRadius: 8,
+        gap:4
     }
 })

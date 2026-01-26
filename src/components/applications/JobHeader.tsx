@@ -29,11 +29,11 @@ const JobHeader = ({
           colors={gradientColors}
           style={styles.jobIconContainer}
         >
-          {icon}
+          {icon??brand?<Text style={styles.initials}>{brand?.trim()[0]}</Text>:""}
         </LinearGradient>
       ) : (
         <View style={styles.jobIconContainer}>
-          {icon}
+          {icon??brand?<Text style={styles.initials}>{brand?.trim()[0]}</Text>:""}
         </View>
       )}
 
@@ -49,6 +49,11 @@ const JobHeader = ({
 export default JobHeader
 
 const styles = StyleSheet.create({
+  initials:{
+    fontFamily:Fonts.Inter_Bold,
+    fontSize:24,
+    color:colors.white
+  },
   jobIconContainer: {
     width: 64,
     height: 64,

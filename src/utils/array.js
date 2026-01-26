@@ -927,3 +927,27 @@ export const quickTagsList=[
   {id:4,label:"Easy Payment"},
   {id:5,label:"Would Work Again"},
 ]
+
+export const applyRequirementList=[
+  {id:1,label:`Height: 5'8" or above`},
+  {id:2,label:`Previous modeling experience required`},
+  {id:3,label:`Professional portfolio mandatory`},
+  {id:4,label:`Must be available for all 3 days`},
+]
+export const applicationTipsList=[
+  {id:1,label:`Highlight relevant modeling experience`},
+  {id:2,label:`Include high-quality portfolio photos`},
+  {id:3,label:`Be flexible with your availability`},
+]
+
+export const LevelsList=[
+  {id:1,label:"Beginner"},
+  {id:2,label:"Intermediate"},
+  {id:3,label:"Expert"},
+]
+
+export const optionsList=[
+  {id:1,label:"Share contact details"},
+  {id:2,label:"Available for travel"},
+  {id:3,label:"Flexible with timing"},
+]
