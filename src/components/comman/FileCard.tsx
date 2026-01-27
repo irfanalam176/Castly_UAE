@@ -10,7 +10,13 @@ interface FileCardProps {
   icon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   borderWidth?: number;
-  iconBg?:string
+  iconBg?: string;
+  padding?: number;
+  cardBg?:string;
+   rightIconSize?:number;
+  rightIconRadius?:number;
+  elevation?:number;
+  rightIconBg?:string
 }
 
 const FileCard = ({
@@ -19,25 +25,48 @@ const FileCard = ({
   icon,
   rightIcon,
   borderWidth = 0,
-  iconBg=colors.pink_3
+  padding,
+  iconBg = colors.pink_3,
+  cardBg,
+  rightIconSize=32,
+  rightIconRadius=100,
+  elevation,
+  rightIconBg
 }: FileCardProps) => {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row,{
+       padding: padding ?? correctSize(17),
+       backgroundColor:cardBg??colors.lightBlue_5,
+    }]}>
       <View
         style={[
           styles.iconContainer,
-          { borderWidth: borderWidth, borderColor: colors.gray,backgroundColor:iconBg },
+          {
+            borderWidth: borderWidth,
+            borderColor: colors.gray,
+            backgroundColor: iconBg,
+          },
         ]}
       >
         {icon}
       </View>
 
-      <View style={{flex:1}}>
+      <View style={{ flex: 1 }}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.size}>{size} MB</Text>
       </View>
 
-      <TouchableOpacity>{rightIcon}</TouchableOpacity>
+      <TouchableOpacity
+      style={[
+        styles.rightIcon,
+        {
+        borderRadius:rightIconRadius,
+        backgroundColor:rightIconBg,
+        width:rightIconSize,
+        height:rightIconSize
+      }
+      ]}
+      >{rightIcon}</TouchableOpacity>
     </View>
   );
 };
@@ -45,13 +74,16 @@ const FileCard = ({
 export default FileCard;
 
 const styles = StyleSheet.create({
+  rightIcon:{
+    alignItems:"center",
+    justifyContent:"center"
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 16,
-    backgroundColor: colors.lightBlue_5,
-    padding: correctSize(17),
+    
   },
   name: {
     fontSize: 14,
@@ -66,7 +98,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: correctSize(40),
     height: correctSize(40),
-    marginRight:correctSize(12),
+    marginRight: correctSize(12),
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

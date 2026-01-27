@@ -19,6 +19,7 @@ import JobStart from '../screens/Tabs/applications/JobStart';
 import BookingRequest from '../screens/Tabs/applications/BookingRequest';
 import ApplyForJob from '../screens/Tabs/applications/ApplyForJob';
 import ReviewApplication from '../screens/Tabs/applications/ReviewApplication';
+import ChatScreen from '../screens/Tabs/chat/ChatScreen';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -62,6 +63,7 @@ const MainNavigator = () => {
         <Stack.Screen name={stackRoutes.BookingRequest} component={BookingRequest} />
         <Stack.Screen name={stackRoutes.ApplyForJob} component={ApplyForJob} />
         <Stack.Screen name={stackRoutes.ReviewApplication} component={ReviewApplication} />
+        <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
         </Stack.Group>
 
       )}
