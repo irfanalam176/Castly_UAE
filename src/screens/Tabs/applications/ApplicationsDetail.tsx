@@ -28,6 +28,7 @@ import ChatIcon from '../../../assets/svg/applications/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { useNavigation } from '@react-navigation/native';
 import { correctSize } from '../../../utils';
+import screenIds from '../../../navigation/screenIds';
 
 const ApplicationsDetail = () => {
   const navigation = useNavigation();
@@ -193,6 +194,7 @@ const ApplicationsDetail = () => {
                 width={'100%'}
                 leftIcon={true}
                 svgIcon={<ChatIcon />}
+                onPress={()=>navigation.navigate(screenIds.stack.ChatScreen)}
               />
             </View>
 
@@ -219,7 +221,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: colors.lightBlue_5,
-    paddingBottom: correctSize(50),
+    // paddingBottom: correctSize(50),
   },
   container: {
     padding: correctSize(24),
