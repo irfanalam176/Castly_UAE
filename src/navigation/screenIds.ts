@@ -24,6 +24,7 @@ const screenIds = {
     Messages: 'Messages',
     UserProfile: 'UserProfile',
     Notifications: 'Notifications',
+    ChatScreen: 'ChatScreen',
   },
 };
 export default screenIds;

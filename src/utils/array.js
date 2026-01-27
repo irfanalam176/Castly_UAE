@@ -878,76 +878,148 @@ export const verificationsInfoList = [
   },
 ];
 
-export const eventInfoList=[
+export const eventInfoList = [
   {
     id: 1,
     title: 'Dress Code',
     description: 'Casual Chic - Bring 3 outfit options',
-    icon: <DressIcon/>,
+    icon: <DressIcon />,
     iconBg: colors.lightBlue_4,
   },
   {
     id: 2,
     title: 'Contact Person',
     description: 'Sarah Ahmed - Event Coordinator',
-    icon: <UserIcon color={colors.pink}/>,
+    icon: <UserIcon color={colors.pink} />,
     iconBg: colors.light_red1,
   },
   {
     id: 3,
     title: 'Requirements',
     description: 'Emirates ID, Portfolio, Comfortable shoes',
-    icon: <ClipBoardIcon/>,
+    icon: <ClipBoardIcon />,
     iconBg: colors.lightBlue_7,
   },
   {
     id: 4,
     title: 'Refreshments',
     description: 'Lunch & beverages provided',
-    icon: <MealIcon/>,
+    icon: <MealIcon />,
     iconBg: colors.green_1,
   },
-]
+];
 
-export const timeList=[
-  {id:1,label:"1", unit:"Hours"},
-  {id:2,label:"24", unit:"Minutes"},
-  {id:3,label:"36", unit:"Seconds"},
-]
+export const timeList = [
+  { id: 1, label: '1', unit: 'Hours' },
+  { id: 2, label: '24', unit: 'Minutes' },
+  { id: 3, label: '36', unit: 'Seconds' },
+];
 
-export const whatToBringList=[
-  {id:1, label:"Emirates ID for verification"},
-  {id:2, label:"Casual summer outfits (3-4 options)"},
-  {id:3, label:"Natural makeup & styling products"},
-]
-export const quickTagsList=[
-  {id:1,label:"Professional"},
-  {id:2,label:"On Time"},
-  {id:3,label:"Great Communication"},
-  {id:4,label:"Easy Payment"},
-  {id:5,label:"Would Work Again"},
-]
+export const whatToBringList = [
+  { id: 1, label: 'Emirates ID for verification' },
+  { id: 2, label: 'Casual summer outfits (3-4 options)' },
+  { id: 3, label: 'Natural makeup & styling products' },
+];
+export const quickTagsList = [
+  { id: 1, label: 'Professional' },
+  { id: 2, label: 'On Time' },
+  { id: 3, label: 'Great Communication' },
+  { id: 4, label: 'Easy Payment' },
+  { id: 5, label: 'Would Work Again' },
+];
 
-export const applyRequirementList=[
-  {id:1,label:`Height: 5'8" or above`},
-  {id:2,label:`Previous modeling experience required`},
-  {id:3,label:`Professional portfolio mandatory`},
-  {id:4,label:`Must be available for all 3 days`},
-]
-export const applicationTipsList=[
-  {id:1,label:`Highlight relevant modeling experience`},
-  {id:2,label:`Include high-quality portfolio photos`},
-  {id:3,label:`Be flexible with your availability`},
-]
+export const applyRequirementList = [
+  { id: 1, label: `Height: 5'8" or above` },
+  { id: 2, label: `Previous modeling experience required` },
+  { id: 3, label: `Professional portfolio mandatory` },
+  { id: 4, label: `Must be available for all 3 days` },
+];
+export const applicationTipsList = [
+  { id: 1, label: `Highlight relevant modeling experience` },
+  { id: 2, label: `Include high-quality portfolio photos` },
+  { id: 3, label: `Be flexible with your availability` },
+];
 
-export const LevelsList=[
-  {id:1,label:"Beginner"},
-  {id:2,label:"Intermediate"},
-  {id:3,label:"Expert"},
-]
+export const LevelsList = [
+  { id: 1, label: 'Beginner' },
+  { id: 2, label: 'Intermediate' },
+  { id: 3, label: 'Expert' },
+];
 
-export const optionsList=[
-  {id:1,label:"Share contact details"},
-  {id:2,label:"Available for travel"},
-  {id:3,label:"Flexible with timing"},
-]
+export const optionsList = [
+  { id: 1, label: 'Share contact details' },
+  { id: 2, label: 'Available for travel' },
+  { id: 3, label: 'Flexible with timing' },
+];
+
+export const CHAT_DATA = [
+  {
+    id: '1',
+    type: 'received',
+    message:
+      "Hi! We reviewed your profile and think you'd be perfect for our upcoming fashion campaign.",
+    timestamp: '10:23 AM',
+    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '2',
+    type: 'received',
+    message: 'The shoot is scheduled for next Saturday. Are you available?',
+    timestamp: '10:24 AM',
+    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+  createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '3',
+    type: 'sent',
+    message: "Thank you so much! Yes, I'm available next Saturday.",
+    timestamp: '10:26 AM',
+    status: 'read', // 'sent', 'delivered', 'read'
+   createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '4',
+    type: 'sent',
+    message: 'Could you share more details about the campaign and location?',
+    timestamp: '10:27 AM',
+    status: 'read',
+  createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '5',
+    type: 'received',
+    message:
+      "Of course! It's a luxury fashion shoot for our Spring/Summer collection. Location is Dubai Marina.",
+    timestamp: '10:29 AM',
+    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+   createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '6',
+    type: 'received',
+    file: {
+      name: 'Campaign_Brief.pdf',
+      size: '2.4',
+      icon: '📄',
+    },
+    message: "Here's the full brief with all the details and mood board.",
+    timestamp: '10:30 AM',
+    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+   createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '7',
+    type: 'sent',
+    message: "Perfect! I'll review the brief and get back to you shortly.",
+    timestamp: '10:32 AM',
+    status: 'read',
+    createdAt: '2026-01-27T10:23:00Z',
+  },
+  {
+    id: '8',
+    type: 'received',
+        avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    isTyping:true
+  },
+];
