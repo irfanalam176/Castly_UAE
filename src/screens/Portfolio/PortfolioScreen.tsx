@@ -13,8 +13,12 @@ import { ROUTES } from '../../services/routes'
 import { uploadToS3 } from '../../utils/uploadToS3'
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { correctSize } from '../../utils'
+import Video from 'react-native-video';
+import { portfolioTips } from '../../utils/array'
+import { useFilesPresignMutation, useUploadBulkMediaMutation } from '../../services/profileAPI'
+import { fetchUserProfile } from '../../redux/reducers/userSlice'
 
 const { width } = Dimensions.get('window');
 
@@ -29,25 +33,27 @@ export default function PortfolioScreen({ navigation }: any) {
     const [data, setData] = useState<any>({})
     const [media, setMedia] = useState<any[]>([])
     const [loading, setLoading] = useState(false)
+    const [videoDurations, setVideoDurations] = useState<{ [key: number]: string }>({});
     const [uploadProgress, setUploadProgress] = useState(0)
     const MAX_MEDIA = 20
     const { userData } = useSelector((state: any) => state.user)
-    console.log('data', userData)
-
-    useEffect(() => {
-        getUserData()
-    }, [])
-
-    const getUserData = async () => {
-        if (userData?.media) {
-            setMedia(userData?.media)
-        }
-    };
+    const [filesPresign] = useFilesPresignMutation()
+    const [uploadBulkMedia] = useUploadBulkMediaMutation()
+    const dispatch = useDispatch()
 
     const pickImageOrVideo = async () => {
+        if (media?.length >= MAX_MEDIA) {
+            Toast.show({
+                type: 'info',
+                text1: `You can upload a maximum of ${MAX_MEDIA} items.`,
+                position: 'top',
+            });
+            return;
+        }
+        const remainingSlots = MAX_MEDIA - media.length;
         const result = await launchImageLibrary({
             mediaType: 'mixed', // allow both images and videos
-            selectionLimit: 1,
+            selectionLimit: remainingSlots,
         });
 
         if (result.didCancel) return;
@@ -81,89 +87,101 @@ export default function PortfolioScreen({ navigation }: any) {
     const removeMedia = (index: number) => {
         setMedia(prev => prev.filter((_, i) => i !== index));
     };
-    // Upload media sequentially
+
     const handleMediaUpload = async () => {
-        if (media.length === 0) return;
-        setLoading(true);
+           setLoading(true);
         const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+        try {
+            for (let i = 0; i < media.length; i++) {
+                const updatedMedia = media[i];
+                const payload = {
+                    fileName: updatedMedia.fileName,
+                    contentType: updatedMedia.type,
+                    size: updatedMedia.fileSize,
+                    acl: 'public-read',
+                };
 
-        for (let i = 0; i < media.length; i++) {
-            const selectedMedia = media[i];
-            if (selectedMedia.type === 'image/jpg') return 'image/jpeg';
-            const payload = {
-                fileName: selectedMedia.fileName,
-                contentType: selectedMedia.type,
-                size: selectedMedia.fileSize,
-                acl: 'public-read',
-            };
+                const presignRes: any = await filesPresign(payload).unwrap();
+                const { uploadUrl, key } = presignRes.data;
 
-            // await new Promise<void>((resolve, reject) => {
-            //     filesPresign({
-            //         payload,
-            //         resolve: async (res: any) => {
-            //             const { uploadUrl, key } = res.data;
-            //             await uploadToS3(uploadUrl, selectedMedia, percent => {
-            //                 setUploadProgress(Math.round(((i + percent / 100) / MAX_MEDIA) * 100));
-            //             });
-            //             // uploadedMedia.push({
-            //             //     url: key, // use S3 key
-            //             //     type: 'HEADSHOT',
-            //             //     fileType: media.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-            //             // });
-            //             resolve();
-            //         },
-            //         reject: (err: any) => {
-            //             console.log('Upload error:', err);
-            //             reject(err);
-            //         },
-            //     });
-            // });
+                await uploadToS3(uploadUrl, updatedMedia, (percent) => {
+                });
 
+                const sendType = 'PORTFOLIO';
+
+                uploadedMedia.push({
+                    url: key,
+                    type: sendType,
+                    fileType: updatedMedia.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+                });
+            }
+
+            await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+            await dispatch(fetchUserProfile() as any);
+
+            setMedia([]);
+            setUploadProgress(0);
+            navigation.navigate(stackRoutes.PaymentInfoScreen)
+        } catch (err) {
+            console.error('Upload failed:', err);
+            Alert.alert('Upload failed', 'Something went wrong while uploading your media.');
+        } finally {
+            setLoading(false);
         }
-
-        // await uploadMediaToServer(uploadedMedia);// Call API after all uploads
-        setLoading(false);
-        setMedia([])
-    };
-
-    // const uploadMediaToServer = async (mediaArray: { url: string; type: string; fileType: string }[]) => {
-    //     uploadBulkMedia({
-    //         payload: { media: mediaArray },
-    //         resolve: (res: any) => {
-    //             console.log('Media saved on server:', res);
-    //             setLoading(false);
-    //         },
-    //         reject: (err: any) => {
-    //             console.log('Error saving media on server:', err);
-    //             setLoading(false);
-    //         },
-    //     });
-    // };
-
+    }
 
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.PaymentInfoScreen)
     }
 
-    const renderMediaItem = ({ item }: any) => {
-        const image = ROUTES.MEDIA_URL + item.url
+    const renderMediaItem = ({ item, index }: any) => {
+        console.log('ewhfgw', item)
+        const handleVideoLoad = (meta: any) => {
+            const durationInSec = meta.duration; // duration in seconds
+            const minutes = Math.floor(durationInSec / 60);
+            const seconds = Math.floor(durationInSec % 60);
+            const formatted = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            setVideoDurations(prev => ({ ...prev, [index]: formatted }));
+        }
+
         return (
             <View style={styles.mediaItem}>
-                {item.fileType === 'IMAGE' ? (
-                    <Image source={{ uri: image }} style={styles.mediaImage} />
-                ) : (
-                    <View style={styles.videoContainer}>
-                        <Icons name="video" family="FontAwesome6" size={24} color={colors.white} />
+                {item.type?.startsWith('video') &&
+                    <View
+                        style={styles.videoDuration}
+                    >
+                        <Icons name="video" family="FontAwesome6" size={13} color={colors.white} />
+                        <Text style={{ color: colors.white, fontSize: 12, marginLeft: 4 }}>
+                            {videoDurations[index] || '0:00'}
+                        </Text>
                     </View>
+                }
+                {item.type?.startsWith('image') ? (
+                    <Image source={{ uri: item.uri }} style={styles.mediaImage} />
+                ) : (
+                    <Video
+                        source={{ uri: item.uri }}
+                        style={styles.mediaImage}
+                        // style={{ width: '100%', aspectRatio: 16 / 9 }}
+                        controls
+                        resizeMode='cover'
+                        onLoad={handleVideoLoad}
+                    />
+                    // {/* <Icons name="video" family="FontAwesome6" size={24} color={colors.white} /> */}
                 )}
+                <TouchableOpacity
+                    style={styles.closeBtn}
+                    onPress={() => removeMedia(index)}
+                >
+                    <Icons name="close" family="FontAwesome" size={16} color={colors.red} />
+                </TouchableOpacity>
             </View>
         )
     }
 
-    const photoCount = media.filter(m => m.fileType === 'IMAGE').length;
-    const videoCount = media.filter(m => m.fileType === 'VIDEO').length;
+    const photoCount = media.filter(m => m.type?.startsWith('image')).length;
+    const videoCount = media.filter(m => m.type?.startsWith('video')).length;
     const uploadedCountPercentage = media?.length / 20 * 100
-    console.log('item', uploadedCountPercentage)
 
     const handleAlert = () => {
         Toast.show({
@@ -211,7 +229,7 @@ export default function PortfolioScreen({ navigation }: any) {
                         </View>
                         <View style={styles.percentageTextContainer}>
                             <Text style={styles.percentageText}>
-                                {uploadedCountPercentage}%
+                                {uploadedCountPercentage.toFixed()}%
                             </Text>
                         </View>
                     </View>
@@ -249,7 +267,7 @@ export default function PortfolioScreen({ navigation }: any) {
                     </View>
                     <View style={styles.uploadContainer}>
                         <TouchableOpacity style={styles.uploadIconContainer}
-                            onPress={() => handleAlert()}
+                            onPress={() => pickImageOrVideo()}
                         >
                             <Icons
                                 family={'FontAwesome6'}
@@ -267,12 +285,12 @@ export default function PortfolioScreen({ navigation }: any) {
                     </View>
                     <FlatList
                         data={media}
-                        keyExtractor={(item) => item.id}
+                        keyExtractor={(_, index) => index.toString()}
                         scrollEnabled={false}
                         renderItem={renderMediaItem}
                         style={styles.flatListStyle}
                         numColumns={2}
-                        contentContainerStyle={styles.flatListContent}
+                        columnWrapperStyle={styles.flatListContent}
                     />
                     <InfoBanner
                         containerbgColor={colors.lightBlue_2}
@@ -284,7 +302,8 @@ export default function PortfolioScreen({ navigation }: any) {
                         iconColor={colors.gray_1}
                         iconBg={colors.lightBlue_3}
                         heading={'Portfolio Tips'}
-                        description={'Use high-resolution images (min 1080px),Show variety: headshots, full body, action shots, Keep videos under 2 minutes and well-lit'}
+                        showPoints={true}
+                        points={portfolioTips}
                     />
                 </View>
                 <View style={btmContainer.bottomContainer}>
@@ -309,7 +328,10 @@ export default function PortfolioScreen({ navigation }: any) {
                             backgroundColor={colors.primary}
                             borderRadius={12}
                             textTransform={'none'}
-                            onPress={handleNavigation}
+                            onPress={handleMediaUpload}
+                            disabled={media?.length === 0}
+                            addOpacity={media?.length === 0}
+                            loading={loading}
                         />
                     </View>
                 </View>
@@ -392,8 +414,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row'
     },
     mediaItem: {
-        width: width / 2 - 20,
-        height: width / 2 - 20,
+        width: (width - correctSize(24 * 2) - correctSize(12)) / 2, // screen padding + gap
+        height: (width - correctSize(24 * 2) - correctSize(12)) / 2,
+        // width: width / 2 - 20,
+        // height: width / 2 - 20,
         borderRadius: 12,
         overflow: 'hidden',
         backgroundColor: colors.lightBlue_5,
@@ -401,18 +425,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     mediaImage: {
-        width: 157,
-        height: 157,
-        borderRadius: 12,
-        resizeMode: 'contain',
-    },
-    videoContainer: {
         width: '100%',
         height: '100%',
-        backgroundColor: colors.black,
-        justifyContent: 'center',
-        alignItems: 'center',
+        borderRadius: 12,
+        resizeMode: 'cover',
     },
+    // videoContainer: {
+    //     width: '100%',
+    //     height: '100%',
+    //     backgroundColor: colors.black,
+    //     justifyContent: 'center',
+    //     alignItems: 'center',
+    // },
     mediaUploadedText: {
         fontSize: 14,
         fontFamily: Fonts.Inter_Medium,
@@ -458,6 +482,27 @@ const styles = StyleSheet.create({
         marginBottom: correctSize(20)
     },
     flatListContent: {
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        marginBottom: correctSize(12)
+    },
+    closeBtn: {
+        position: 'absolute',
+        top: 5,
+        right: 5,
+        borderRadius: 12,
+        padding: correctSize(4),
+        zIndex: 1,
+    },
+    videoDuration: {
+        position: 'absolute',
+        top: 5,
+        left: 12,
+        borderRadius: 8,
+        paddingVertical: correctSize(6),
+        paddingHorizontal: correctSize(10),
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        zIndex: 1,
+        flexDirection: 'row',
+        alignItems: 'center'
     }
 })

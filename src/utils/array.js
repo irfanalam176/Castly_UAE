@@ -946,6 +946,12 @@ export const LevelsList = [
   { id: 3, label: 'Expert' },
 ];
 
+export const portfolioTips=[
+  {id:1,label:"Use high-resolution images (min 1080px)"},
+  {id:2,label:"Show variety: headshots, full body, action shots"},
+  {id:3,label:"Keep videos under 2 minutes and well-lit"},
+]
+
 export const optionsList = [
   { id: 1, label: 'Share contact details' },
   { id: 2, label: 'Available for travel' },

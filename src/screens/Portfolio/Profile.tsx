@@ -19,7 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { ROUTES } from '../../services/routes'
 import { inputIcons } from '../../utils/iconConfig'
 import { GlobalStyles } from '../../utils/globalStyles'
-import { useAddUserDataMutation } from '../../services/profileAPI'
+import { useAddUserDataMutation, useGetProfileQuery } from '../../services/profileAPI'
 import Toast from 'react-native-toast-message'
 import { correctSize } from '../../utils'
 
@@ -33,19 +33,32 @@ export default function Profile({ navigation }: any) {
     const dispatch = useDispatch()
     const { userData } = useSelector((state: any) => state.user)
     const [addUserData, { isLoading, error, data }] = useAddUserDataMutation()
+    const { data:profileData, isError } = useGetProfileQuery();
+
+    console.log('wegfhew', profileData)
+
+    // useEffect(() => {
+    //     getUserData()
+    // }, [])
+
+    // const getUserData = async () => {
+    //     if (userData?.name) {
+    //         setFullName(userData?.name)
+    //         setGender(userData?.gender)
+    //         setDateOfBirth(new Date(userData?.dob))
+    //         setNationality(userData?.nationality)
+    //     }
+    // };
 
     useEffect(() => {
-        getUserData()
-    }, [])
+  if (profileData) {
+    setFullName(profileData?.data.name || '');
+    setGender(profileData?.data.gender || '');
+    setDateOfBirth(profileData?.data.dob ? new Date(profileData?.data.dob) : null);
+    setNationality(profileData?.data.nationality || '');
+  }
+}, [profileData]);
 
-    const getUserData = async () => {
-        if (userData?.name) {
-            setFullName(userData?.name)
-            setGender(userData?.gender)
-            setDateOfBirth(new Date(userData?.dob))
-            setNationality(userData?.nationality)
-        }
-    };
 
     const handleUserData = async () => {
         const dob = dateOfBirth?.toISOString().split('T')[0]
@@ -58,7 +71,7 @@ export default function Profile({ navigation }: any) {
             };
             const res: any = await addUserData(payload).unwrap();
             // if (res) {
-                await dispatch(fetchUserProfile() as any);
+                // await dispatch(fetchUserProfile() as any);
                 navigation.navigate(stackRoutes.UploadPhoto)
                 dispatch(setProfile(false))
             // }

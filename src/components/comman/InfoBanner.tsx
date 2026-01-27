@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text, FlatList } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
@@ -46,6 +46,9 @@ export interface InfoBannerProps {
   /* Gradient */
   gradient?: boolean;
   gradientColor?: string[];
+
+  showPoints?: boolean;
+  points?: Array<any>
 }
 
 export default function InfoBanner({
@@ -73,8 +76,21 @@ export default function InfoBanner({
   iconColor,
   svgIcon,
   withIcon = true,
+  showPoints = false,
+  points
 }: InfoBannerProps) {
   const Wrapper: any = gradient ? LinearGradient : View;
+
+  const renderItem = ({ item, index }: any) => {
+    return (
+      <View style={styles.item}>
+        <Icons name="check" family="Feather" size={20} color={colors.gray_1} />
+        <Text style={styles.pointText}>
+          {item.label}
+        </Text>
+      </View>
+    )
+  }
   return (
     <Wrapper
       {...(gradient && {
@@ -103,7 +119,7 @@ export default function InfoBanner({
             height: iconHeight || 40,
             width: iconWidth || 40,
             backgroundColor: iconBg ? iconBg : colors.gray_1,
-            marginRight:iconBg!="transparent"?correctSize(12):5
+            marginRight: iconBg != "transparent" ? correctSize(12) : 5
           },
         ]}
       >
@@ -133,18 +149,30 @@ export default function InfoBanner({
             {heading}
           </Text>
         )}
-        <Text
-          style={[
-            styles.descriptionText,
-            {
-              fontSize: descriptionSize || 12,
-              color: descriptionColor || colors.gray_1,
-              fontFamily: descriptionFamily || Fonts.InriaSerif_Bold,
-            },
-          ]}
-        >
-          {description}
-        </Text>
+        {description &&
+          <Text
+            style={[
+              styles.descriptionText,
+              {
+                fontSize: descriptionSize || 12,
+                color: descriptionColor || colors.gray_1,
+                fontFamily: descriptionFamily || Fonts.InriaSerif_Bold,
+              },
+            ]}
+          >
+            {description}
+          </Text>
+        }
+        {points &&
+          <FlatList
+            data={points}
+            keyExtractor={(_, index) => index.toString()}
+            scrollEnabled={false}
+            renderItem={renderItem}
+            // style={styles.flatListStyle}
+          // columnWrapperStyle={styles.flatListContent}
+          />
+        }
       </View>
     </Wrapper>
   );
@@ -171,4 +199,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     // Base styles - dynamic styles applied inline
   },
+  item:{
+    flexDirection:'row',
+  },
+  pointText:{
+     color: colors.gray_1, fontSize: 14, marginLeft: 8,
+     marginBottom:6,
+     lineHeight:20,
+  }
 });

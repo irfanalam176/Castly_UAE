@@ -3,6 +3,7 @@ import rootReducer from '../rootReducers';
 import { persistStore } from 'redux-persist';
 import { authApi } from '../../services/authApi';
 import { profileApi } from '../../services/profileAPI';
+import { applicationApi } from '../../services/applicationApi';
 
 const store = configureStore({
   reducer: rootReducer,
@@ -13,7 +14,8 @@ const store = configureStore({
       },
     }).concat(
       authApi.middleware,
-      profileApi.middleware
+      profileApi.middleware,
+      applicationApi.middleware
     )
 });
 

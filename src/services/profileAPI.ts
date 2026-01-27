@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const profileApi = createApi({
   reducerPath: 'profileApi',
+  tagTypes:['Profile'],
   baseQuery: fetchBaseQuery({
     baseUrl: ROUTES.BASE_URL,
     prepareHeaders: async (headers) => {
@@ -23,6 +24,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
+       invalidatesTags: ['Profile'],
     }),
 
     createBundleSkills: builder.mutation({
@@ -66,6 +68,11 @@ export const profileApi = createApi({
       }),
     }),
 
+    getProfile: builder.query<any, void>({
+          query: () => ROUTES.portfolio,
+            providesTags: ['Profile'],
+        }),
+
   }),
 });
 
@@ -76,4 +83,5 @@ export const {
   useFilesPresignMutation,
   useUploadBulkMediaMutation,
   useUpdateMeasurementsMutation,
+  useGetProfileQuery
 } = profileApi;

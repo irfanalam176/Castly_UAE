@@ -36,8 +36,7 @@ interface JobCardProps {
     onBookmark?: () => void;
 }
 
-const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: JobCardProps) => {
-
+const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: any) => {
     const[ isBookmarked,setIsBookmarked]=React.useState(false);
 
     return (
@@ -104,7 +103,7 @@ const JobCard = ({ item, index = 0, onPress, onApply, onShare, onBookmark }: Job
                 <View style={styles.infoContainer}>
                     <View style={styles.infoRow}>
                         <Icons family="Ionicons" name="location-sharp" size={16} color={colors.gray_1} />
-                        <Text style={styles.infoText}>  {item.location}</Text>
+                        <Text style={styles.infoText}>  {item.specifyLocation}</Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Icons family="MaterialCommunityIcons" name="calendar-month" size={16} color={colors.gray_1} />

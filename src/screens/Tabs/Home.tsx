@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -28,14 +28,31 @@ import { HorizontalFilterList } from '../../components/comman/HorizontalFilterLi
 import { GlobalStyles } from '../../utils/globalStyles';
 import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
+import { useGetAllJobsQuery } from '../../services/applicationAPI';
+
 const Home = () => {
  const actionSheetRef = useRef<ActionSheetRef>(null);
-
+ const params ={
+  page: 1,
+  limit: 20,
+  q: 'design',
+  status: 'ACTIVE',
+  budgetType: 'FIXED',
+  isPublished: true,
+  sort: 'newest',
+}
+ const {isLoading, data: jobResponse} = useGetAllJobsQuery(params)
+ const allJobsData = jobResponse?.data?.items
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
+  const [selectedJob, setSelectedJob] = useState<string | null>(null)
   // SELECTORS
   const { userData } = useSelector((state: any) => state.user);
   // REFS
   const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(()=> {
+    
+  },[])
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
@@ -68,9 +85,13 @@ const Home = () => {
     </View>
   );
 
+  const handleApplyJob = (item: any) =>{
+    setSelectedJob(item)
+                  actionSheetRef.current?.show()}
+
   return (
     <ScreenWrapper>
-          <ApplyJobActionSheet ref={actionSheetRef} />
+          <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob}/>
     <View >
       {renderHeader()}
       <ScrollView
@@ -95,7 +116,7 @@ const Home = () => {
 
 
         <FlatList
-          data={DUMMY_JOBS}
+          data={allJobsData} //DUMMY_JOBS
           keyExtractor={item => item.id.toString()}
           renderItem={({ item, index }) => (
           
@@ -103,7 +124,9 @@ const Home = () => {
                 item={item}
                 index={index}
                 onBookmark={() => console.log('Bookmark', item.id)}
-                onApply={() =>actionSheetRef.current?.show()}
+                onApply={() =>{
+                  handleApplyJob(item)
+                }}
                 onShare={() => console.log('Share', item.id)}
               />
           
