@@ -8,7 +8,7 @@ import CustomInput from '../components/comman/CustomInput'
 import CustomButton from '../components/comman/CustomButton'
 import { stackRoutes } from '../navigation/screenIds'
 import { useDispatch } from 'react-redux'
-import { fetchUserProfile } from '../redux/reducers/userSlice'
+import { fetchUserProfile, setLoggedIn, setUserData } from '../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Toast from 'react-native-toast-message'
 import { inputIcons } from '../utils/iconConfig'
@@ -38,11 +38,14 @@ export default function Login({ navigation }: any) {
     try {
       const res: any = await loginUser(payload).unwrap();
       const token = res?.data?.token || res?.token;
+      console.log('svhddfds', res?.data)
       if (!token) {
         throw new Error('Token not found');
       }
       await AsyncStorage.setItem('isAuth', token);
-      await dispatch(fetchUserProfile() as any);
+      dispatch(setUserData(res?.data?.user))
+      dispatch(setLoggedIn(true))
+      // await dispatch(fetchUserProfile() as any);
       setEmail('');
       setPassword('');
     } catch (err: any) {

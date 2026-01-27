@@ -951,3 +951,9 @@ export const optionsList=[
   {id:2,label:"Available for travel"},
   {id:3,label:"Flexible with timing"},
 ]
+
+export const portfolioTips=[
+  {id:1,label:"Use high-resolution images (min 1080px)"},
+  {id:2,label:"Show variety: headshots, full body, action shots"},
+  {id:3,label:"Keep videos under 2 minutes and well-lit"},
+]

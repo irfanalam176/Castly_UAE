@@ -12,5 +12,7 @@ export const ROUTES = {
   portfolio_bank_accounts:'portfolio/bank-accounts',
   files_presign:'files/presign',
   portfolio_create_bulk_media :'portfolio/create-bulk-media',
-  portfolio:'portfolio'
+  portfolio:'portfolio',
+  all_jobs:'projects/get-all-projects',
+  specific_job:'projects/'
 };
