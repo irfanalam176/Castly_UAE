@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: correctSize(20),
     position: 'relative',
+    overflow:"hidden"
   },
   circleRight: {
     position: 'absolute',
@@ -61,6 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white_3,
     top: -32,
     right: -32,
+    zIndex:0
   },
   circleLeft: {
     position: 'absolute',
@@ -102,6 +104,8 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: colors.white_3,
     padding: correctSize(13),
+    position:"relative",
+    zIndex:99
   },
   badgeText: {
     fontFamily: Fonts.Inter_SemiBold,

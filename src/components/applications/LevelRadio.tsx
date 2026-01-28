@@ -11,8 +11,6 @@ interface LevelRadioProps {
 }
 
 const LevelRadio = ({ label, onPress, isActive }: LevelRadioProps) => {
-
-  
   return (
     <TouchableOpacity
       style={[
@@ -43,7 +41,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   radioText: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_Medium,
+    fontSize: 15,
+    fontFamily: Fonts.Inter_SemiBold,
   },
 });

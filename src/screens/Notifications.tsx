@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5,
     paddingHorizontal: correctSize(24),
     paddingTop: correctSize(16),
-    paddingBottom: correctSize(70),
+    paddingBottom: correctSize(150),
   },
   rating: {
     flexDirection: 'row',

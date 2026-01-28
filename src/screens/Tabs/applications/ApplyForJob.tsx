@@ -41,49 +41,116 @@ import OptionsCard from '../../../components/applications/OptionsCard';
 import CustomButton from '../../../components/comman/CustomButton';
 import DatePicker from 'react-native-date-picker';
 import ShareIcon from '../../../assets/svg/applications/ShareIcon';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
-const ApplyForJob = () => {
-  const [xpLevel, setXpLevel] = useState(1);
-  const navigation = useNavigation()
+import { formatDateRange } from '../../../utils/formatDateRange';
 
+const ApplyForJob = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+
+  const { selectedJob } = route.params;
+
+  const [xpLevel, setXpLevel] = useState(1);
 
   const [open, setOpen] = useState(false);
-  const [date, setDate] = useState(new Date());
-  const [startDate, setStartDate] = useState<Date | null>(null);
-  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [datePickerMode, setDatePickerMode] = useState<'start' | 'end'>(
+    'start',
+  );
 
-  const[coverLetter,setCoverLetter]=useState("")
-  const formatRangeDate = (from: Date, to: Date) => {
-    const month = from.toLocaleString('en-US', { month: 'short' });
-    const year = from.getFullYear();
-    return `${month} ${from.getDate()}-${to.getDate()}, ${year}`;
+  const [availabilityStart, setAvailabilityStart] = useState<Date | null>(null);
+  const [availabilityEnd, setAvailabilityEnd] = useState<Date | null>(null);
+
+  const [coverLetter, setCoverLetter] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [resumeUrl, setResumeUrl] = useState('');
+
+  const firstRoleBudget = selectedJob.roles?.[0]?.budgets?.[0];
+  const [expectedRate, setExpectedRate] = useState(
+    firstRoleBudget
+      ? `${firstRoleBudget.currency} ${firstRoleBudget.budgetPerMember}`
+      : '',
+  );
+
+  // Options state
+  const [shareContactDetails, setShareContactDetails] = useState(true);
+  const [availableForTravel, setAvailableForTravel] = useState(false);
+  const [flexibleWithTiming, setFlexibleWithTiming] = useState(true);
+
+  const JobStatusList = [{ id: 1, isVerified: true, isUrgent: false }];
+
+  const formatSelectedDate = (date: Date | null) => {
+    if (!date) return 'Select date';
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
   };
-
-    const JobStatusList = [
-    { id: 1, isVerified: true },
-    { id: 2, isUrgent: true },
-  ];
 
   const datePicker = () => (
     <DatePicker
       modal
       open={open}
-      date={date}
+      date={
+        (datePickerMode === 'start' ? availabilityStart : availabilityEnd) ??
+        new Date()
+      }
       mode="date"
-      onConfirm={selectedDate => {
+      minimumDate={
+        datePickerMode === 'end' && availabilityStart
+          ? availabilityStart
+          : new Date()
+      }
+      onConfirm={date => {
         setOpen(false);
-        setDate(selectedDate);
-
-        if (!startDate) {
-          setStartDate(selectedDate);
+        if (datePickerMode === 'start') {
+          setAvailabilityStart(date);
+          // Reset end date if it's before the new start date
+          if (availabilityEnd && date > availabilityEnd) {
+            setAvailabilityEnd(null);
+          }
         } else {
-          setEndDate(selectedDate);
+          setAvailabilityEnd(date);
         }
       }}
       onCancel={() => setOpen(false)}
     />
   );
+
+const handleSubmit = () => {
+  const payload = {
+    coverLetter,
+    portfolioUrl,
+    resumeUrl,
+    availabilityStart: availabilityStart?.toISOString(),
+    availabilityEnd: availabilityEnd?.toISOString(),
+    expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
+    currency: expectedRate.split(' ')[0] || 'AED',
+    experienceLevel:
+      LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
+    shareContactDetails,
+    availableForTravel,
+    flexibleWithTiming,
+    matchScore: 98,
+  };
+
+  
+  // Pass payload to next screen
+  navigation.navigate(screenIds.stack.ReviewApplication, {applicationData: payload,selectedJob});
+};
+
+  const optionsValues = {
+    '1': shareContactDetails,
+    '2': availableForTravel,
+    '3': flexibleWithTiming,
+  };
+
+  const handleOptionsChange = (id: string, value: boolean) => {
+    if (id === '1') setShareContactDetails(value);
+    if (id === '2') setAvailableForTravel(value);
+    if (id === '3') setFlexibleWithTiming(value);
+  };
 
   return (
     <ScreenWrapper>
@@ -91,7 +158,7 @@ const ApplyForJob = () => {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 40}
       >
         <NavBar
           title="Apply for Job"
@@ -101,25 +168,28 @@ const ApplyForJob = () => {
           rightIconName="ellipsis-vertical"
           rightIconFamily="FontAwesome6"
           rightIconColor={colors.black}
-         rightButtonColor={colors.white_1}
+          rightButtonColor={colors.white_1}
           border={false}
           onRightPress={() => {}}
         />
 
         <ScrollView contentContainerStyle={styles.mainBody}>
           <View style={[styles.container, styles.header]}>
-            <JobHeader title="Fashion Model" brand="Nike Middle East">
+            <JobHeader
+              title={selectedJob.title}
+              brand={selectedJob.user.companyName}
+            >
               <View style={styles.row}>
                 <View style={styles.rating}>
                   <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>4.8</Text>
+                  <Text style={styles.ratingText}>5</Text>
                 </View>
-                <Text style={styles.locationText}> (124 reviews)</Text>
+                <Text style={styles.locationText}> (0 reviews)</Text>
               </View>
             </JobHeader>
             <View style={styles.badgeContainer}>
               <SquareBadge
-                title="98% Match"
+                title="100% Match"
                 bgColor={colors.lightBlue_2}
                 titleColor={colors.blue_5}
                 titleFamily={Fonts.Inter_SemiBold}
@@ -166,20 +236,42 @@ const ApplyForJob = () => {
             <View>
               <View style={[styles.row, styles.jobInfoRow]}>
                 <PinIcon width={15.75} color={colors.darkgray} />
-                <Text>Dubai Mall, Dubai</Text>
+                <Text style={styles.infoText}>
+                  {selectedJob.specifyLocation || 'N/A'}
+                </Text>
               </View>
               <View style={[styles.row, styles.jobInfoRow]}>
                 <CalendarIcon width={15.75} color={colors.darkgray} />
-                <Text>Dec 18-20, 2024</Text>
+
+                <Text style={styles.infoText}>
+                  {formatDateRange(selectedJob.startDate, selectedJob.endDate)}
+                </Text>
               </View>
               <View style={[styles.row, styles.jobInfoRow]}>
                 <CashIcon width={15.75} color={colors.darkgray} />
-                <Text>AED 2,500/day</Text>
+
+                {selectedJob.roles?.map((role: any) => {
+                  const roleBudgets = role.budgets?.filter(
+                    (budget: any) => budget.roleId === role.id,
+                  );
+
+                  return roleBudgets?.length ? (
+                    roleBudgets.map((budget: any) => (
+                      <Text key={budget.id} style={styles.priceText}>
+                        {` ${budget.currency} ${budget.budgetPerMember}/day`}
+                      </Text>
+                    ))
+                  ) : (
+                    <Text key={role.id} style={styles.priceText}>
+                      {' N/A/day'}
+                    </Text>
+                  );
+                })}
               </View>
             </View>
           </View>
 
-          <View style={[styles.container,styles.header]}>
+          <View style={[styles.container, styles.header]}>
             <View style={styles.titleHeader}>
               <Text style={styles.heading}>Requirements</Text>
             </View>
@@ -193,7 +285,7 @@ const ApplyForJob = () => {
           </View>
 
           <View style={styles.body}>
-            <MatchScoreCard percentage={98}/>
+            <MatchScoreCard percentage={98} />
 
             <View style={styles.titleHeader}>
               <View style={styles.iconContainer}>
@@ -218,15 +310,21 @@ const ApplyForJob = () => {
               numberOfLines={7}
               placeholder={`Tell us why you're perfect for this role...`}
               style={styles.textArea}
-              placeholderTextColor={colors.darkgray}
-              onChangeText={(e)=>setCoverLetter(e)}
+              placeholderTextColor={colors.gray_3}
+              value={coverLetter}
+              onChangeText={setCoverLetter}
             />
-            <Text style={styles.countText}>{coverLetter.length}/500 characters</Text>
+            <Text style={styles.countText}>
+              {coverLetter?.length}/500 characters
+            </Text>
 
             <Text style={styles.subHeading}>Portfolio Link (Optional)</Text>
             <CustomInput
               leftSvgIcon={<LinkIcon />}
               placeholder="https://yourportfolio.com"
+              placeholderTextColor={colors.gray_3}
+              value={portfolioUrl}
+              onChangeText={setPortfolioUrl}
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
@@ -245,18 +343,19 @@ const ApplyForJob = () => {
               <Text style={styles.heading}>Availability</Text>
             </View>
 
+            {/* Start Date */}
+            <Text style={styles.dateLabel}>Start Date</Text>
             <View style={styles.datePickerRow}>
               <Text style={styles.dateText}>
-                {!startDate && 'From date'}
-
-                {startDate && !endDate && 'To date'}
-
-                {startDate && endDate && formatRangeDate(startDate, endDate)}
+                {formatSelectedDate(availabilityStart)}
               </Text>
 
               <TouchableOpacity
                 style={styles.datePickerBtn}
-                onPress={() => setOpen(true)}
+                onPress={() => {
+                  setDatePickerMode('start');
+                  setOpen(true);
+                }}
               >
                 <CalendarFillIcon
                   color={colors.black_1}
@@ -265,18 +364,46 @@ const ApplyForJob = () => {
                 />
               </TouchableOpacity>
             </View>
+
+            {/* End Date */}
+            <Text style={styles.dateLabel}>End Date</Text>
+            <View style={styles.datePickerRow}>
+              <Text style={styles.dateText}>
+                {formatSelectedDate(availabilityEnd)}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.datePickerBtn}
+                onPress={() => {
+                  setDatePickerMode('end');
+                  setOpen(true);
+                }}
+              >
+                <CalendarFillIcon
+                  color={colors.black_1}
+                  width={17}
+                  height={18}
+                />
+              </TouchableOpacity>
+            </View>
+
             <View style={styles.titleHeader}>
               <Text style={styles.heading}>Expected Rate</Text>
             </View>
             <CustomInput
               leftSvgIcon={<CoinsIcon color={colors.gray_3} />}
-              placeholder="AED 2,500"
+              placeholder={`AED 2,500`}
+              value={expectedRate}
+              onChangeText={setExpectedRate}
+              keyboardType="numeric"
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
               }}
             />
-            <Text style={styles.suggestText}>Suggested: AED 2,500/day</Text>
+            <Text style={styles.suggestText}>
+              Suggested: {expectedRate}/day
+            </Text>
 
             <View style={styles.titleHeader}>
               <Text style={styles.heading}>Experience Level</Text>
@@ -293,21 +420,31 @@ const ApplyForJob = () => {
               ))}
             </View>
 
-            <OptionsCard options={optionsList} title="Additional Information" />
+            <OptionsCard
+              options={optionsList}
+              title="Additional Information"
+              values={optionsValues}
+              onValueChange={handleOptionsChange}
+            />
 
             <View>
               <CustomButton
                 title="Submit Application"
                 backgroundColor={colors.primary}
+                fontSize={18}
                 borderRadius={12}
                 borderWidth={2}
                 borderColor={colors.primary}
                 textTransform="capitalize"
                 marginBottom={correctSize(12)}
-                onPress={()=>navigation.navigate(screenIds.stack.ReviewApplication)}
+                onPress={handleSubmit}
+
+                disabled={coverLetter.trim().length==0}
               />
+
               <CustomButton
-              fontFamily={Fonts.Inter_Regular}
+                fontFamily={Fonts.Inter_Medium}
+                fontSize={16}
                 title="Save as Draft"
                 borderRadius={12}
                 borderWidth={2}
@@ -327,7 +464,13 @@ const ApplyForJob = () => {
 };
 
 export default ApplyForJob;
+
 const styles = StyleSheet.create({
+  priceText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+  },
   levelRow: {
     flexDirection: 'row',
     gap: 10,
@@ -341,6 +484,7 @@ const styles = StyleSheet.create({
   datePickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: correctSize(16),
   },
   datePickerBtn: {
     width: correctSize(58),
@@ -361,6 +505,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flex: 1,
     backgroundColor: colors.primary,
+  },
+  dateLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.darkgray_1,
+    marginBottom: correctSize(8),
+    marginTop: correctSize(12),
   },
   uploadText: {
     fontSize: 14,
@@ -385,7 +536,6 @@ const styles = StyleSheet.create({
   mainBody: {
     paddingBottom: correctSize(50),
     backgroundColor: colors.lightBlue_5,
-    // flex:1,
   },
   textArea: {
     height: correctSize(128),
@@ -425,6 +575,11 @@ const styles = StyleSheet.create({
   jobInfoRow: {
     gap: 12,
   },
+  infoText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 14,
+    color: colors.darkgray,
+  },
   body: {
     padding: correctSize(24),
   },
@@ -440,7 +595,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: correctSize(30),
+    marginTop: correctSize(28),
     marginBottom: correctSize(12),
   },
   iconContainer: {

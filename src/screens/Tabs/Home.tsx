@@ -11,48 +11,44 @@ import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import HomeHeader from '../../components/home/HomeHeader';
 import QuickActions from '../../components/home/QuickActions';
-import JobCard, { Job } from '../../components/home/JobCard';
+import JobCard from '../../components/home/JobCard';
 import { useSelector } from 'react-redux';
 import { ROUTES } from '../../services/routes';
-import { DUMMY_JOBS } from '../../utils/dummyData';
 import CustomButton from '../../components/comman/CustomButton';
 import { Fonts } from '../../assets/fonts';
 import { font } from '../../utils/font';
-import { images } from '../../assets/images';
 import { correctSize } from '../../utils';
 import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
 import { recomendedJobs } from '../../utils/array';
-import FilterBadge from '../../components/comman/FilterBadge';
 import { HorizontalFilterList } from '../../components/comman/HorizontalFilterList';
-import { GlobalStyles } from '../../utils/globalStyles';
-import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 import { useGetAllJobsQuery } from '../../services/applicationApi';
+import { useNavigation } from '@react-navigation/native';
+import { stackRoutes } from '../../navigation/screenIds';
 
 const Home = () => {
- const actionSheetRef = useRef<ActionSheetRef>(null);
- const params ={
-  page: 1,
-  limit: 20,
-  q: 'design',
-  status: 'ACTIVE',
-  budgetType: 'FIXED',
-  isPublished: true,
-  sort: 'newest',
-}
- const {isLoading, data: jobResponse} = useGetAllJobsQuery(params)
- const allJobsData = jobResponse?.data?.items
+  const navigation = useNavigation()
+  const actionSheetRef = useRef<ActionSheetRef>(null);
+  const params = {
+    page: 1,
+    limit: 20,
+    // q: 'design',
+    status: 'ACTIVE',
+    // budgetType: 'FIXED',
+    isPublished: true,
+    // sort: 'newest',
+  };
+  const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
+  const allJobsData = jobResponse?.data?.items;
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
-  const [selectedJob, setSelectedJob] = useState<string | null>(null)
+  const [selectedJob, setSelectedJob] = useState(null);
   // SELECTORS
   const { userData } = useSelector((state: any) => state.user);
   // REFS
   const scrollRef = useRef<ScrollView>(null);
 
-  useEffect(()=> {
-    
-  },[])
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
@@ -64,6 +60,14 @@ const Home = () => {
     console.log('Search:', text);
   };
 
+  function handleNotificationPress(){
+    navigation.navigate(stackRoutes.Notifications)
+  }
+
+  function handleProfilePress(){
+      navigation.navigate(stackRoutes.UserProfile);
+  }
+
   const renderHeader = () => (
     <>
       <HomeHeader
@@ -72,8 +76,8 @@ const Home = () => {
         notificationCount={1}
         onSearch={handleSearch}
         onFilterPress={() => console.log('Filter Pressed')}
-        onNotificationPress={() => console.log('Notification Pressed')}
-        onProfilePress={() => console.log('Profile Pressed')}
+        onNotificationPress={() => handleNotificationPress()}
+        onProfilePress={() => handleProfilePress()}
       />
     </>
   );
@@ -85,92 +89,91 @@ const Home = () => {
     </View>
   );
 
-  const handleApplyJob = (item: any) =>{
-    setSelectedJob(item)
-                  actionSheetRef.current?.show()}
+  const handleApplyJob = (item: any) => {
+    setSelectedJob(item);
+    requestAnimationFrame(()=>{
+         actionSheetRef.current?.show();
+    })
+  };
 
   return (
     <ScreenWrapper>
-          <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob}/>
-    <View >
-      {renderHeader()}
-      <ScrollView
-        ref={scrollRef}
-        // style={{ flex: 1 }}
-        contentContainerStyle={styles.container}
-      >
-        <QuickActions />
-        {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
-        <AnimatedWrapper style={styles.matchingCard}>
-          <Banner />
+      <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
+      <View>
+        {renderHeader()}
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.container}
+        >
+          <View style={styles.quickActions}>
+            <QuickActions />
+          </View>
+          {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
+          <AnimatedWrapper style={styles.matchingCard}>
+            <Banner />
+          </AnimatedWrapper>
 
-        </AnimatedWrapper>
+          <View style={styles.filterBadgeContainer}>
+            <HorizontalFilterList
+              items={recomendedJobs}
+              selectedId={selectedId}
+              onSelectItem={setSelectedId}
+            />
+          </View>
 
-        <View style={styles.filterBadgeContainer}>
-          <HorizontalFilterList
-            items={recomendedJobs}
-            selectedId={selectedId}
-            onSelectItem={setSelectedId}
-          />
-        </View>
-
-
-        <FlatList
-          data={allJobsData} //DUMMY_JOBS
-          keyExtractor={item => item.id.toString()}
-          renderItem={({ item, index }) => (
-          
+          <FlatList
+            data={allJobsData} 
+            keyExtractor={item => item.id.toString()}
+            renderItem={({ item, index }) => (
               <JobCard
                 item={item}
                 index={index}
                 onBookmark={() => console.log('Bookmark', item.id)}
-                onApply={() =>{
-                  handleApplyJob(item)
+                
+
+                onPress={()=>{
+                  handleApplyJob(item);
                 }}
                 onShare={() => console.log('Share', item.id)}
               />
+            )}
+            ListHeaderComponent={() => renderListHeader()}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+            ListFooterComponent={() => (
+              <View style={{ paddingHorizontal: correctSize(20) }}>
+                <CustomButton
+                  title={'Load More Jobs'}
+                  backgroundColor={colors.white}
+                  borderRadius={12}
+                  borderWidth={1.5}
+                  borderColor={colors.gray}
+                  textTransform={'none'}
+                  fontFamily={Fonts.Inter_Bold}
+                  fontSize={16}
+                  onPress={() => console.log('Load More Jobs')}
+                />
+              </View>
+            )}
+          />
           
-          )}
-          ListHeaderComponent={() => renderListHeader()}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          ListFooterComponent={() => (
-            <View style={{ paddingHorizontal: correctSize(20) }}>
-              <CustomButton
-                title={'Load More Jobs'}
-                backgroundColor={colors.white}
-                borderRadius={12}
-                borderWidth={1.5}
-                borderColor={colors.gray}
-                textTransform={'none'}
-                fontFamily={Fonts.Inter_Bold}
-                fontSize={16}
-                onPress={() => console.log('Load More Jobs')}
-              />
-            </View>
-          )}
-        />
-      
-      </ScrollView>
-    </View>
-  </ScreenWrapper>
+        </ScrollView>
+      </View>
+    </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   listContent: {
     paddingBottom: correctSize(120),
-  },
-//   cardWrapper: {
-//     paddingHorizontal: 24,
-//   },
-  container: {
-    flexGrow: 1,
-    paddingBottom:correctSize(100),
     paddingHorizontal:correctSize(24)
   },
+  container: {
+    flexGrow: 1,
+    paddingBottom: correctSize(170),
+    backgroundColor:colors.lightBlue_5,
+  },
   listHeader: {
-    // paddingHorizontal: 24,
     paddingVertical: correctSize(16),
     flexDirection: 'row',
     alignItems: 'center',
@@ -185,20 +188,20 @@ const styles = StyleSheet.create({
     color: colors.gray_1,
   },
   matchingCard: {
-    // marginHorizontal: 20,
     marginTop: correctSize(6),
+    paddingHorizontal:correctSize(24),
     backgroundColor: colors.lightBlue_5,
-    // paddingHorizontal: 24,
+  },
+  quickActions:{
+    paddingHorizontal:correctSize(24),
   },
   matchingCardImage: {
-    // borderRadius: 12,
     width: '100%',
-    // height: '100%',
   },
-    filterBadgeContainer: {
-        paddingTop:correctSize(16),
-        // paddingHorizontal:24,
-    }
+  filterBadgeContainer: {
+    paddingTop: correctSize(16),
+    paddingHorizontal:correctSize(24),
+  },
 });
 
 export default Home;

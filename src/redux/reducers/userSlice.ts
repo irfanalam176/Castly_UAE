@@ -113,7 +113,13 @@ const userSlice = createSlice({
   reducers: {
     setUserData: (state, action: PayloadAction<User>) => {
       state.userData = action.payload;
-      state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0;
+      // state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0;
+      // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
+    },
+
+    setCompleteProfile: (state, action: PayloadAction<boolean>) => {
+      state.hasCompleteProfile = action.payload;
+      // state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0;
       // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
     },
 
@@ -156,5 +162,5 @@ const userSlice = createSlice({
   // },
 });
 
-export const { setUserData, setLoggedIn, setProfile, logout } = userSlice.actions;
+export const { setUserData, setLoggedIn, setProfile, logout, setCompleteProfile } = userSlice.actions;
 export default userSlice.reducer;

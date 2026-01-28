@@ -7,7 +7,16 @@ import LinearGradient from 'react-native-linear-gradient';
 import InfoBanner from '../comman/InfoBanner';
 import { correctSize } from '../../utils';
 
-const PaymentSummaryCard = () => {
+interface PaymentSummaryCardProps {
+  baseRate?: string | number;
+  platformFee?: string | number;
+  currencyType?: string;
+}
+const PaymentSummaryCard = ({
+  baseRate,
+  platformFee,
+  currencyType,
+}: PaymentSummaryCardProps) => {
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -21,18 +30,24 @@ const PaymentSummaryCard = () => {
 
         <View style={styles.roleRow}>
           <Text style={styles.lable}>Base Rate</Text>
-          <Text style={styles.value}>AED 1,200</Text>
+          <Text style={styles.value}>
+            {currencyType || 'N/A'} {baseRate || 'N/A'}
+          </Text>
         </View>
         <View style={styles.roleRow}>
           <Text style={styles.lable}>Platform Fee</Text>
-          <Text style={styles.value}>AED 0</Text>
+          <Text style={styles.value}>
+            {currencyType || 'N/A'} {platformFee || 'N/A'}
+          </Text>
         </View>
 
         <View style={styles.divider} />
 
         <View style={styles.roleRow}>
           <Text style={styles.footerLable}>You'll Receive</Text>
-          <Text style={styles.footerValue}>AED 1,200</Text>
+          <Text style={styles.footerValue}>
+            {currencyType} {Number(baseRate ?? 0) - Number(platformFee ?? 0)}
+          </Text>
         </View>
 
         <InfoBanner
@@ -48,7 +63,9 @@ const PaymentSummaryCard = () => {
           iconBg={'transparent'}
           iconHeight={20}
           iconWidth={20}
-          description={'Payment is held securely in escrow and released after job completion'}
+          description={
+            'Payment is held securely in escrow and released after job completion'
+          }
           containerMarginTop={correctSize(16)}
         />
       </LinearGradient>
@@ -68,7 +85,6 @@ const styles = StyleSheet.create({
     borderColor: colors.green_4,
     borderRadius: 16,
     marginVertical: correctSize(16),
-
   },
   row: {
     flexDirection: 'row',

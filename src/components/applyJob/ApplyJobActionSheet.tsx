@@ -1,13 +1,13 @@
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useState, useCallback, useMemo, useEffect } from 'react';
 import {
   Text,
   View,
   StyleSheet,
-  ScrollView,
   Pressable,
   TouchableOpacity,
+  InteractionManager,
 } from 'react-native';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
 import CrossIcon from '../vectorIcons/CrossIcon';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
@@ -22,34 +22,89 @@ import RequirementsCard from '../comman/RequirementsCard';
 import { useNavigation } from '@react-navigation/native';
 import screenIds, { stackRoutes } from '../../navigation/screenIds';
 
-const ApplyJobActionSheet = forwardRef<ActionSheetRef>((selectedJob, ref) => {
-  const navigation = useNavigation()
+const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, ref) => {
+  const navigation = useNavigation();
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const handleClose = () => {
+  const [shouldRenderContent, setShouldRenderContent] = useState(false);
+
+  const handleClose = useCallback(() => {
     if (ref && 'current' in ref && ref.current) {
       ref.current.hide();
     }
-  };
+    // Reset state after animation completes
+    setTimeout(() => {
+      setIsConfirmed(false);
+      setShouldRenderContent(false);
+    }, 300);
+  }, [ref]);
 
-  const toggleConfirm = () => {
+  const toggleConfirm = useCallback(() => {
     setIsConfirmed(prev => !prev);
-  };
+  }, []);
+
+  const handleConfirmApplication = useCallback(() => {
+    navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
+  }, [navigation, selectedJob]);
+
+  const handleOpen = useCallback(() => {
+    // Defer content rendering until after the sheet animation completes
+    InteractionManager.runAfterInteractions(() => {
+      setShouldRenderContent(true);
+    });
+  }, []);
+
+  // Memoize job data - compute immediately when selectedJob changes
+  const jobData = useMemo(() => {
+    if (!selectedJob) return null;
+    
+    return {
+      title: selectedJob?.title,
+      companyName: selectedJob?.user?.companyName,
+      location: selectedJob?.specifyLocation || 'N/A',
+      jobDate: selectedJob?.startDate,
+      category: selectedJob?.category,
+      duration: selectedJob?.workingHoursPerDay,
+      currencyType: selectedJob?.currency,
+      platformFee: selectedJob?.platformFee,
+    };
+  }, [selectedJob]);
+
+const baseRate = useMemo(() => {
+  if (!selectedJob?.roles?.length) return 'N/A';
+
+  for (const role of selectedJob.roles) {
+    const budget = role.budgets?.find(
+      (b: any) => b.roleId === role.id
+    );
+
+    if (budget) {
+      return `${budget.budgetPerMember}`;
+    }
+  }
+
+  return 'N/A';
+}, [selectedJob]);
+
+
 
   return (
     <ActionSheet
       ref={ref}
       gestureEnabled={false}
       containerStyle={styles.sheetStyle}
+      onOpen={handleOpen}
+      onClose={handleClose}
     >
       <View style={styles.header}>
         <Text style={styles.headerText}>Confirm Application</Text>
 
         <Pressable onPress={handleClose}>
           <View style={styles.closeIcon}>
-            <CrossIcon fillColor={colors.black}/>
+            <CrossIcon fillColor={colors.black} />
           </View>
         </Pressable>
       </View>
+
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
@@ -57,61 +112,77 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>((selectedJob, ref) => {
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
       >
-        <CompanyInfoCard />
-        <RoleCard />
-
-        <PaymentSummaryCard />
-
-        <RequirementsCard
-          data={requirementsList}
-          title="Important Requirementss"
-          bgColor={colors.lightYellow}
-          borderColor={colors.yellow}
-        />
-
-        <View style={styles.termContainer}>
-          <TouchableOpacity
-            style={styles.leftContainer}
-            onPress={() => toggleConfirm()}
-          >
-            <Icons
-              family={'MaterialIcons'}
-              name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
-              color={isConfirmed ? colors.darkGreen_2 : colors.black}
-              size={20}
+        {shouldRenderContent && jobData ? (
+          <>
+            <CompanyInfoCard
+              title={jobData.title}
+              companyName={jobData.companyName}
+              location={jobData.location}
+              jobDate={jobData.jobDate}
             />
-          </TouchableOpacity>
-          <View style={styles.rightContainer}>
-            <Text style={styles.confirmationText}>
-              I confirm that I'm available for this job and agree to the{' '}
-              <Text style={styles.termsText}>terms and conditions</Text>. I
-              understand that cancellations may affect my rating.
-            </Text>
-          </View>
-        </View>
 
-        <View style={styles.bottomContainer}>
-          <CustomButton
-            title={'Confirm Application'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            backgroundColor={colors.primary}
-            borderRadius={12}
-            textTransform={'none'}
-            disabled={!isConfirmed}
+            <RoleCard
+              category={jobData.category}
+              duration={jobData.duration}
+            />
 
-            onPress={()=>navigation.navigate(stackRoutes.ApplyForJob)}
-          />
-          <Text style={styles.bottomHelperText}>
-            You can cancel up to 24 hours before the job
-          </Text>
-        </View>
+            <PaymentSummaryCard
+              currencyType={jobData.currencyType}
+              platformFee={jobData.platformFee}
+              baseRate={baseRate}
+            />
+
+            <RequirementsCard
+              data={requirementsList}
+              title="Important Requirements"
+              bgColor={colors.lightYellow}
+              borderColor={colors.yellow}
+            />
+
+            <View style={styles.termContainer}>
+              <TouchableOpacity
+                style={styles.leftContainer}
+                onPress={toggleConfirm}
+              >
+                <Icons
+                  family={'MaterialIcons'}
+                  name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
+                  color={isConfirmed ? colors.darkGreen_2 : colors.black}
+                  size={20}
+                />
+              </TouchableOpacity>
+              <View style={styles.rightContainer}>
+                <Text style={styles.confirmationText}>
+                  I confirm that I'm available for this job and agree to the{' '}
+                  <Text style={styles.termsText}>terms and conditions</Text>. I
+                  understand that cancellations may affect my rating.
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.bottomContainer}>
+              <CustomButton
+                title={'Confirm Application'}
+                fontSize={16}
+                fontFamily={Fonts.Inter_SemiBold}
+                backgroundColor={colors.primary}
+                borderRadius={12}
+                textTransform={'none'}
+                disabled={!isConfirmed}
+                onPress={handleConfirmApplication}
+              />
+              <Text style={styles.bottomHelperText}>
+                You can cancel up to 24 hours before the job
+              </Text>
+            </View>
+          </>
+        ) : null}
       </ScrollView>
     </ActionSheet>
   );
 });
 
-export default ApplyJobActionSheet;
+export default React.memo(ApplyJobActionSheet);
 
 const styles = StyleSheet.create({
   sheetStyle: {
@@ -130,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: correctSize(24),
     paddingBottom: correctSize(17),
-    paddingTop:correctSize(40),
+    paddingTop: correctSize(40),
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
   },
@@ -173,18 +244,17 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
     fontSize: 14,
   },
-
-    bottomContainer: {
-        paddingTop: correctSize(21),
-        borderTopWidth: 1,
-        borderColor: colors.gray
-    },
-       bottomHelperText: {
-        fontSize: 12,
-        fontFamily: Fonts.Inter_Regular,
-        color: colors.gray_4,
-        marginLeft: 12,
-        alignSelf: 'center',
-        marginTop: 12
-    }
+  bottomContainer: {
+    paddingTop: correctSize(21),
+    borderTopWidth: 1,
+    borderColor: colors.gray,
+  },
+  bottomHelperText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_4,
+    marginLeft: 12,
+    alignSelf: 'center',
+    marginTop: 12,
+  },
 });

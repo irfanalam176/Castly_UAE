@@ -25,12 +25,12 @@ export default function SkillsScreen({ navigation }: any) {
     const { data:profileData, isError } = useGetProfileQuery();
 
     useEffect(()=> {
-        if(profileData.skills?.length > 0){
+        if(profileData.data.skills?.length > 0){
             const existingSkillIds: string[] = [];
 
             skills.forEach(category => {
                 category.subItem.forEach(sub => {
-                    if (userData.skills.some((s: any) => s.skill === sub.title)) {
+                    if (profileData.data.skills.some((s: any) => s.skill === sub.title)) {
                         existingSkillIds.push(sub.id);
                     }
                 });

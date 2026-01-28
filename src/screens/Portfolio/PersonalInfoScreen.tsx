@@ -39,25 +39,25 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const { data:profileData, isError } = useGetProfileQuery();
 
   useEffect(() => {
-    if (profileData?.measurements) {
-      setHeight(profileData?.measurements?.height);
-      setWeight(profileData?.measurements?.weight);
-      setShoeSize(profileData?.measurements?.shoeSize);
+    if (profileData.data?.measurements) {
+      setHeight(profileData?.data.measurements?.height);
+      setWeight(profileData?.data.measurements?.weight);
+      setShoeSize(profileData?.data.measurements?.shoeSize);
       const shirtOption = SHIRT_SIZES.find(
         item =>
           item.label.toUpperCase() ===
-          (profileData?.measurements?.shirtTopSize || '').toUpperCase(),
+          (profileData?.data.measurements?.shirtTopSize || '').toUpperCase(),
       );
       setShirtSize(shirtOption ? shirtOption.label : '');
 
       const pantsOption = PANTS_SIZES.find(
         item =>
           item.label.toString().toUpperCase() ===
-          (profileData?.measurements?.pantsSize?.toString() || '').toUpperCase(),
+          (profileData?.data.measurements?.pantsSize?.toString() || '').toUpperCase(),
       );
       setPantsSize(pantsOption ? pantsOption.label : '');
 
-      setDressSize(profileData?.measurements?.dressSize);
+      setDressSize(profileData?.data.measurements?.dressSize);
     }
   },[profileData])
 
