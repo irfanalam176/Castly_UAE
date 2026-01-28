@@ -23,8 +23,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatIban } from '../../utils/validateIBAN';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import { useAddUserBankDetailsMutation, useGetProfileQuery } from '../../services/profileAPI';
+import { useAddUserBankDetailsMutation } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
+import { setCompleteProfile } from '../../redux/reducers/userSlice';
 
 export default function PaymentInfoScreen({ navigation }: any) {
   const [accountHolderName, setAccountHolderName] = useState('');
@@ -35,17 +36,6 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation()
-  const { data:profileData, isError } = useGetProfileQuery();
-
-  useEffect(()=>{
-     if (profileData?.userBankAccounts[0]?.accountHolderName) {
-      const data = profileData?.userBankAccounts[0];
-      setAccountHolderName(data?.accountHolderName);
-      setIban(data?.accountHolderName);
-      setBankName(data?.bankName);
-      setSwiftCode(data?.swiftCode);
-    }
-  },[profileData])
 
   // useEffect(() => {
   //   getUserData();
@@ -71,6 +61,11 @@ export default function PaymentInfoScreen({ navigation }: any) {
     };
     try {
       const res: any = await addUserBankDetails(payload).unwrap()
+      if(res?.data?.bankName){
+      dispatch(setCompleteProfile(true))
+      }
+      console.log("bank " ,res);
+      
       // await dispatch(fetchUserProfile() as any);
     } catch (err: any) {
       console.log('API Error:', err)

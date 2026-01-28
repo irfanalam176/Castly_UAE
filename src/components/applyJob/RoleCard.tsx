@@ -6,8 +6,14 @@ import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
 
 
+interface RoleCardProps{
+    position?:string;
+    category?:string;
+    duration?:string;
+    experience?:string
+}
 
-const RoleCard = () => {
+const RoleCard = ({position,category,duration,experience}:RoleCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.row}>
@@ -17,19 +23,19 @@ const RoleCard = () => {
 
         <View style={styles.roleRow}>
         <Text style={styles.lable}>Position</Text>
-        <Text style={styles.value}>Female Model</Text>
+        <Text style={styles.value}>{position || "N/A"}</Text>
         </View>
         <View style={styles.roleRow}>
         <Text style={styles.lable}>Category</Text>
-        <Text style={styles.value}>Fashion Photography</Text>
+        <Text style={styles.value}>{category || "N/A"}</Text>
         </View>
         <View style={styles.roleRow}>
         <Text style={styles.lable}>Duration</Text>
-        <Text style={styles.value}>Full Day (8 hours)</Text>
+        <Text style={styles.value}>Full Day ({duration || "N/A" } hours)</Text>
         </View>
         <View style={styles.roleRow}>
         <Text style={styles.lable}>Experience</Text>
-        <Text style={styles.value}>2+ years required</Text>
+        <Text style={styles.value}>{experience || "N/A"}</Text>
         </View>
 
     </View>

@@ -35,19 +35,23 @@ export default function UploadPhoto({ navigation }: any) {
     const [filesPresign] = useFilesPresignMutation()
     const [uploadBulkMedia] = useUploadBulkMediaMutation()
     const { data:profileData, isError } = useGetProfileQuery();
+    console.log(profileData?.data?.media);
+    
 
     useEffect(()=> {
         if(profileData){
-             if (profileData?.media) {
-            const headshotCount = profileData.media.filter(
+             if (profileData.data?.media) {
+            const headshotCount = profileData.data.media.filter(
                 (item: any) => item.type === 'HEADSHOT'
             )
-            const fullBodyCount = profileData.media.filter(
+            const fullBodyCount = profileData.data.media.filter(
                 (item: any) => item.type === 'FULL_BODY'
             )
-            const casualCount = profileData.media.filter(
+            const casualCount = profileData.data.media.filter(
                 (item: any) => item.type === 'CASUAL'
             )
+            console.log(casualCount);
+            
             if (casualCount.length > 0) {
                 setUploadedCount(3)
             } else if (fullBodyCount.length > 0) {

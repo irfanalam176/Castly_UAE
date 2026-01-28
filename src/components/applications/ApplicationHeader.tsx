@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     justifyContent:"space-between",
     paddingHorizontal:correctSize(24),
     paddingBottom:correctSize(41),
+    paddingTop:correctSize(32),
     borderBottomWidth:1,
     borderBottomColor:colors.gray,
     backgroundColor:colors.white

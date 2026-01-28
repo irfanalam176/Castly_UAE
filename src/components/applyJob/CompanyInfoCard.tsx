@@ -8,8 +8,19 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon'
 import LocationPin from '../../assets/svg/Home/LocationPin'
 import LinearGradient from 'react-native-linear-gradient'
 import { correctSize } from '../../utils'
+import { formatDate } from '../../utils/formatDate'
 
-const CompanyInfoCard = () => {
+
+interface CompanyInfoCardProps{
+    title?:string;
+    location?:string;
+    jobDate?:string;
+    companyName?:string
+}
+const CompanyInfoCard = ({title,location,jobDate,companyName}:CompanyInfoCardProps) => {
+    
+    
+
   return (
     <View style={styles.container}>
         <LinearGradient colors={[colors.lightBlue_2, colors.lightBlue_4]} style={styles.gradient}>
@@ -19,13 +30,13 @@ const CompanyInfoCard = () => {
         </View>
       <View>
           <Text style={styles.title}>
-            Luxury Fashion Campaign
+            {title || "N/A"}
         </Text>
+       <Text style={styles.description}>{companyName || "N/A"}</Text>
        <View style={styles.locationRow}>
         <LocationPin/>
-        <Text style={styles.locationText}>Dubai Marina</Text>
+        <Text style={styles.locationText}>{location || "N/A"}</Text>
        </View>
-       <Text style={styles.description}>Premium Fashion Brand</Text>
       </View>
        </View>
        <View style={styles.divider}/>
@@ -33,7 +44,7 @@ const CompanyInfoCard = () => {
    <View style={styles.dateContainer}>
         <View style={styles.dateRow}>
         <CalendarFillIcon/>
-        <Text style={styles.dateStyle}>Dec 20, 2024</Text>
+        <Text style={styles.dateStyle}>{formatDate(jobDate) || "N/A"}</Text>
        </View>
 
        <View style={styles.dateRow}>
@@ -89,7 +100,7 @@ const styles = StyleSheet.create({
         fontFamily:Fonts.InriaSerif_Bold,
         lineHeight:28,
         color:colors.darkgray_1,
-        width:'70%',
+        flexShrink:1
     },
     description:{
         fontSize:14,

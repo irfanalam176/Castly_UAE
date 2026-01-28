@@ -33,7 +33,7 @@ const TabNavigator = () => {
                     marginBottom: !isIOS ? insets.bottom : 0,
                 },
                 tabBarLabelStyle: {
-                    fontSize: 12,
+                    fontSize: 10,
                     fontFamily: 'Inter-Medium',
                     marginBottom: correctSize(5),
                 }

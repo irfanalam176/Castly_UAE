@@ -5,7 +5,7 @@ const CoinsIcon = (props: SvgProps) => (
   <Svg
     width={props.width??24}
     height={props.height??24}
-    viewBox="0 0 24"
+    viewBox="0 0 24 24"
     fill="none"
     {...props}
   >

@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import NavBar from '../../../components/comman/NavBar';
 import { colors } from '../../../utils/colors';
@@ -31,8 +31,41 @@ import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CustomButton from '../../../components/comman/CustomButton';
 import CalendarFillIcon from '../../../assets/svg/Home/CalendarFillIcon';
 import HorizontalDots from '../../../assets/svg/applications/HorizontalDots';
+import { useRoute, useNavigation } from '@react-navigation/native';
 
 const ReviewApplication = () => {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const { applicationData, selectedJob } = route.params;
+
+  // Format date range for display
+  const formatDateRange = (startDate: string, endDate: string) => {
+    if (!startDate || !endDate) return 'No dates selected';
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const month = start.toLocaleString('en-US', { month: 'short' });
+    const year = start.getFullYear();
+
+    return `${month} ${start.getDate()}-${end.getDate()}, ${year}`;
+  };
+
+  // Get experience level ID from value
+  const getExperienceLevelId = () => {
+    const level = LevelsList.find(
+      l => l.value === applicationData.experienceLevel,
+    );
+    return level ? level.id : 1;
+  };
+
+  // Options values from applicationData
+  const optionsValues = {
+    '1': applicationData.shareContactDetails,
+    '2': applicationData.availableForTravel,
+    '3': applicationData.flexibleWithTiming,
+  };
+
   return (
     <ScreenWrapper>
       <KeyboardAvoidingView
@@ -44,7 +77,7 @@ const ReviewApplication = () => {
           title="Review Application"
           hideLeftIcon={false}
           showRightIcon={true}
-          svgIcon={<HorizontalDots/>}
+          svgIcon={<HorizontalDots />}
           rightIconName="ellipsis-vertical"
           rightIconFamily="FontAwesome6"
           rightIconColor={colors.black}
@@ -55,7 +88,10 @@ const ReviewApplication = () => {
 
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.container}>
-            <JobHeader title="Fashion Model" brand="Nike Middle East">
+            <JobHeader
+              title={selectedJob.title}
+              brand={selectedJob.user.companyName}
+            >
               <View style={styles.row}>
                 <View style={styles.rating}>
                   <StarIcon color={colors.orange} />
@@ -82,52 +118,67 @@ const ReviewApplication = () => {
           <View style={styles.container}>
             <EditHeader title="Cover Letter" />
 
-           <View style={styles.textArea}>
-             <TextInput
-              multiline
-              maxLength={500}
-              numberOfLines={7}
-              placeholder={`Tell us why you're perfect for this role...`}
-            
-              placeholderTextColor={colors.darkgray}
-              editable={false}
-
-              style={styles.textInput}
-            />
-           <Text style={styles.countText}>80/500 characters</Text>
-           </View>
+            <View style={styles.textArea}>
+              <TextInput
+                multiline
+                maxLength={500}
+                numberOfLines={7}
+                placeholder={`Tell us why you're perfect for this role...`}
+                value={applicationData.coverLetter}
+                placeholderTextColor={colors.darkgray}
+                editable={false}
+                style={styles.textInput}
+              />
+              <Text style={styles.countText}>
+                {applicationData.coverLetter?.length || 0}/500 characters
+              </Text>
+            </View>
           </View>
 
-          <View style={styles.container}>
-            <EditHeader title="Portfolio Link (Optional)" />
-            <CustomInput
-            editable={false}
-              leftSvgIcon={<LinkIcon />}
-              placeholder="https://yourportfolio.com"
-              inputContainerStyle={{
-                backgroundColor: colors.lightBlue_5,
-                borderColor: colors.gray,
-              }}
-            />
-          </View>
+          {applicationData.portfolioUrl && (
+            <View style={styles.container}>
+              <EditHeader title="Portfolio Link (Optional)" />
+              <CustomInput
+                editable={false}
+                leftSvgIcon={<LinkIcon />}
+                placeholder="https://yourportfolio.com"
+                value={applicationData.portfolioUrl}
+                inputContainerStyle={{
+                  backgroundColor: colors.lightBlue_5,
+                  borderColor: colors.gray,
+                }}
+              />
+            </View>
+          )}
 
-          <View style={styles.container}>
-            <EditHeader title="Resume" />
-            <FileCard
-              borderWidth={1}
-              icon={<PdfIcon />}
-              name="Resume_2024.pdf"
-              size={2.4}
-              rightIcon={
-                <CheckCircleIcon width={24} height={20} color={colors.green} />
-              }
-            />
-          </View>
+          {applicationData.resumeUrl && (
+            <View style={styles.container}>
+              <EditHeader title="Resume" />
+              <FileCard
+                borderWidth={1}
+                icon={<PdfIcon />}
+                name="Resume_2024.pdf"
+                size={2.4}
+                rightIcon={
+                  <CheckCircleIcon
+                    width={24}
+                    height={20}
+                    color={colors.green}
+                  />
+                }
+              />
+            </View>
+          )}
 
           <View style={styles.container}>
             <EditHeader title="Availability" />
             <View style={styles.datePickerRow}>
-              <Text style={styles.dateText}>Dec 18-20, 2024</Text>
+              <Text style={styles.dateText}>
+                {formatDateRange(
+                  applicationData.availabilityStart,
+                  applicationData.availabilityEnd,
+                )}
+              </Text>
 
               <TouchableOpacity style={styles.datePickerBtn}>
                 <CalendarFillIcon
@@ -142,14 +193,20 @@ const ReviewApplication = () => {
           <View style={styles.container}>
             <EditHeader title="Expected Rate" />
             <CustomInput
+              editable={false}
               leftSvgIcon={<CoinsIcon color={colors.gray_3} />}
               placeholder="AED 2,500"
+              value={`${applicationData.currency} ${applicationData.expectedRate}`}
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
               }}
             />
-            <Text style={styles.suggestText}>Suggested: AED 2,500/day</Text>
+            <Text style={styles.suggestText}>
+              Suggested: {applicationData.currency}{' '}
+              {applicationData.expectedRate}
+              /day
+            </Text>
           </View>
 
           <View style={styles.container}>
@@ -159,7 +216,7 @@ const ReviewApplication = () => {
               {LevelsList.map(item => (
                 <LevelRadio
                   label={item.label}
-                  isActive={item.id === 1}
+                  isActive={item.id === getExperienceLevelId()}
                   key={item.id}
                 />
               ))}
@@ -167,28 +224,40 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.grayContainer}>
-            <OptionsCard options={optionsList} title="Additional Information" />
+            <OptionsCard
+              options={optionsList}
+              title="Additional Information"
+              values={optionsValues}
+            />
 
-            <MatchScoreCard percentage={98} />
+            <MatchScoreCard percentage={applicationData.matchScore} />
 
             <View>
               <CustomButton
                 title="Submit Application"
                 backgroundColor={colors.primary}
+                fontSize={18}
                 borderRadius={12}
                 borderWidth={2}
                 borderColor={colors.primary}
                 textTransform="capitalize"
                 marginTop={correctSize(24)}
                 marginBottom={correctSize(12)}
+                onPress={() => {
+                  // Handle final submission
+                  console.log('Final submission:', applicationData);
+                  // Navigate to success screen or send to API
+                }}
               />
               <CustomButton
                 title="Go Back to Edit"
-                fontFamily={Fonts.Inter_Regular}
+                fontSize={16}
+                fontFamily={Fonts.Inter_Medium}
                 borderRadius={12}
                 borderWidth={2}
                 borderColor={colors.gray}
                 textTransform="capitalize"
+                onPress={() => navigation.goBack()}
               />
 
               <Text style={styles.footerText}>
@@ -278,14 +347,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray,
     padding: correctSize(8),
-    backgroundColor:colors.lightBlue_5
-},
-textInput:{
-    color: colors.darkgray,
-      verticalAlign: 'top',
-        flex:1
+    backgroundColor: colors.lightBlue_5,
   },
-   countText: {
+  textInput: {
+    color: colors.darkgray,
+    verticalAlign: 'top',
+    flex: 1,
+  },
+  countText: {
     fontFamily: Fonts.Inter_Regular,
     fontSize: 12,
     color: colors.gray_3,

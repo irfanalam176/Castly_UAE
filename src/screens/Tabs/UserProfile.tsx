@@ -54,8 +54,8 @@ const UserProfile = ({navigation}:any) => {
     <ScreenWrapper >
         <NavBar
           title="Profile Settings"
-          hideLeftIcon={false}
-          showRightIcon={true}
+          hideLeftIcon={true}
+          showRightIcon={false}
           rightIconName="check"
           rightIconFamily="FontAwesome6"
           rightIconColor={colors.black}
@@ -261,7 +261,8 @@ const styles = StyleSheet.create({
   },
   content: {
     marginTop: correctSize(12),
-    paddingHorizontal: correctSize(24)
+    paddingHorizontal: correctSize(24),
+    paddingBottom:correctSize(50)
   },
   optionsContainer: {
     marginTop: correctSize(16),

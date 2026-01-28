@@ -941,9 +941,9 @@ export const applicationTipsList = [
 ];
 
 export const LevelsList = [
-  { id: 1, label: 'Beginner' },
-  { id: 2, label: 'Intermediate' },
-  { id: 3, label: 'Expert' },
+  { id: 1, label: 'Beginner', value: 'BEGINNER' },
+  { id: 2, label: 'Intermediate', value: 'INTERMEDIATE' },
+  { id: 3, label: 'Expert', value: 'EXPERT' },
 ];
 
 export const portfolioTips=[
