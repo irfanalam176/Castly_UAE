@@ -14,7 +14,7 @@ import CustomButton from '../../components/comman/CustomButton';
 import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import { PANTS_SIZES, SHIRT_SIZES } from '../../utils/array';
-import { fetchUserProfile } from '../../redux/reducers/userSlice';
+// import { fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
@@ -22,7 +22,7 @@ import LogoHeader from '../../components/comman/LogoHeader';
 import CustomInput from '../../components/comman/CustomInput';
 import Icons from '../../components/vectorIcons/Icons';
 import FrameIcon from '../../assets/svg/Profile/FrameIcon';
-import { useUpdateMeasurementsMutation } from '../../services/profileAPI';
+import { useGetProfileQuery, useUpdateMeasurementsMutation } from '../../services/profileAPI';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 
@@ -36,33 +36,57 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
+  const { data:profileData, isError } = useGetProfileQuery();
 
   useEffect(() => {
-    getUserData();
-  }, []);
-
-  const getUserData = async () => {
-    if (userData?.measurements) {
-      setHeight(userData?.measurements?.height);
-      setWeight(userData?.measurements?.weight);
-      setShoeSize(userData?.measurements?.shoeSize);
+    if (profileData?.measurements) {
+      setHeight(profileData?.measurements?.height);
+      setWeight(profileData?.measurements?.weight);
+      setShoeSize(profileData?.measurements?.shoeSize);
       const shirtOption = SHIRT_SIZES.find(
         item =>
           item.label.toUpperCase() ===
-          (userData?.measurements?.shirtTopSize || '').toUpperCase(),
+          (profileData?.measurements?.shirtTopSize || '').toUpperCase(),
       );
       setShirtSize(shirtOption ? shirtOption.label : '');
 
       const pantsOption = PANTS_SIZES.find(
         item =>
           item.label.toString().toUpperCase() ===
-          (userData?.measurements?.pantsSize?.toString() || '').toUpperCase(),
+          (profileData?.measurements?.pantsSize?.toString() || '').toUpperCase(),
       );
       setPantsSize(pantsOption ? pantsOption.label : '');
 
-      setDressSize(userData?.measurements?.dressSize);
+      setDressSize(profileData?.measurements?.dressSize);
     }
-  };
+  },[profileData])
+
+  // useEffect(() => {
+  //   getUserData();
+  // }, []);
+
+  // const getUserData = async () => {
+  //   if (userData?.measurements) {
+  //     setHeight(userData?.measurements?.height);
+  //     setWeight(userData?.measurements?.weight);
+  //     setShoeSize(userData?.measurements?.shoeSize);
+  //     const shirtOption = SHIRT_SIZES.find(
+  //       item =>
+  //         item.label.toUpperCase() ===
+  //         (userData?.measurements?.shirtTopSize || '').toUpperCase(),
+  //     );
+  //     setShirtSize(shirtOption ? shirtOption.label : '');
+
+  //     const pantsOption = PANTS_SIZES.find(
+  //       item =>
+  //         item.label.toString().toUpperCase() ===
+  //         (userData?.measurements?.pantsSize?.toString() || '').toUpperCase(),
+  //     );
+  //     setPantsSize(pantsOption ? pantsOption.label : '');
+
+  //     setDressSize(userData?.measurements?.dressSize);
+  //   }
+  // };
 
   const updateUserInfo = async () => {
     const payload = {
@@ -81,7 +105,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
     };
     try {
       const res: any = await updateMeasurements(payload).unwrap();
-      await dispatch(fetchUserProfile() as any);
+      // await dispatch(fetchUserProfile() as any);
       navigation.navigate(stackRoutes.PortfolioScreen);
     } catch (err: any) {
       Toast.show({
