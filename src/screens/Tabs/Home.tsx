@@ -28,7 +28,7 @@ import { HorizontalFilterList } from '../../components/comman/HorizontalFilterLi
 import { GlobalStyles } from '../../utils/globalStyles';
 import ActionSheet, { ActionSheetRef } from "react-native-actions-sheet";
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
-import { useGetAllJobsQuery } from '../../services/applicationAPI';
+import { useGetAllJobsQuery } from '../../services/applicationApi';
 
 const Home = () => {
  const actionSheetRef = useRef<ActionSheetRef>(null);

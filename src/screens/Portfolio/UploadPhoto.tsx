@@ -13,9 +13,8 @@ import Icons from '../../components/vectorIcons/Icons'
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { guidelines } from '../../utils/array'
 import { uploadToS3 } from '../../utils/uploadToS3'
-import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
-import { useFilesPresignMutation, useUploadBulkMediaMutation } from '../../services/profileAPI'
+import { useFilesPresignMutation, useGetProfileQuery, useUploadBulkMediaMutation } from '../../services/profileAPI'
 import { correctSize } from '../../utils'
 
 type MediaType = {
@@ -35,20 +34,18 @@ export default function UploadPhoto({ navigation }: any) {
     const TOTAL_PHOTOS = 3;
     const [filesPresign] = useFilesPresignMutation()
     const [uploadBulkMedia] = useUploadBulkMediaMutation()
+    const { data:profileData, isError } = useGetProfileQuery();
 
-    useEffect(() => {
-        getUserData()
-    }, [])
-
-    const getUserData = async () => {
-        if (userData?.media) {
-            const headshotCount = userData.media.filter(
+    useEffect(()=> {
+        if(profileData){
+             if (profileData?.media) {
+            const headshotCount = profileData.media.filter(
                 (item: any) => item.type === 'HEADSHOT'
             )
-            const fullBodyCount = userData.media.filter(
+            const fullBodyCount = profileData.media.filter(
                 (item: any) => item.type === 'FULL_BODY'
             )
-            const casualCount = userData.media.filter(
+            const casualCount = profileData.media.filter(
                 (item: any) => item.type === 'CASUAL'
             )
             if (casualCount.length > 0) {
@@ -60,7 +57,34 @@ export default function UploadPhoto({ navigation }: any) {
                 setUploadedCount(1)
             }
         }
-    };
+        }
+    },[profileData])
+
+    // useEffect(() => {
+    //     getUserData()
+    // }, [])
+
+    // const getUserData = async () => {
+    //     if (userData?.media) {
+    //         const headshotCount = userData.media.filter(
+    //             (item: any) => item.type === 'HEADSHOT'
+    //         )
+    //         const fullBodyCount = userData.media.filter(
+    //             (item: any) => item.type === 'FULL_BODY'
+    //         )
+    //         const casualCount = userData.media.filter(
+    //             (item: any) => item.type === 'CASUAL'
+    //         )
+    //         if (casualCount.length > 0) {
+    //             setUploadedCount(3)
+    //         } else if (fullBodyCount.length > 0) {
+    //             setUploadedCount(2)
+    //         }
+    //         else if (headshotCount.length > 0) {
+    //             setUploadedCount(1)
+    //         }
+    //     }
+    // };
 
     const pickImageOrVideo = async () => {
         if (uploadedCount < 3) {
@@ -213,7 +237,7 @@ export default function UploadPhoto({ navigation }: any) {
                 }
 
                 await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-                await dispatch(fetchUserProfile() as any);
+                // await dispatch(fetchUserProfile() as any);
 
                 setUploadedCount((prev) => prev + 1);
                 setSelectedMedia([]);
@@ -256,7 +280,7 @@ export default function UploadPhoto({ navigation }: any) {
                 }
 
                 await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-                await dispatch(fetchUserProfile() as any);
+                // await dispatch(fetchUserProfile() as any);
 
                 setUploadedCount(0);
                 setSelectedMedia([]);

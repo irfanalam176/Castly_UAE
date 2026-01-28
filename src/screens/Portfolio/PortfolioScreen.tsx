@@ -17,8 +17,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { correctSize } from '../../utils'
 import Video from 'react-native-video';
 import { portfolioTips } from '../../utils/array'
-import { useFilesPresignMutation, useUploadBulkMediaMutation } from '../../services/profileAPI'
-import { fetchUserProfile } from '../../redux/reducers/userSlice'
+import { useFilesPresignMutation, useGetProfileQuery, useUploadBulkMediaMutation } from '../../services/profileAPI'
+// import { fetchUserProfile } from '../../redux/reducers/userSlice'
 
 const { width } = Dimensions.get('window');
 
@@ -40,6 +40,7 @@ export default function PortfolioScreen({ navigation }: any) {
     const [filesPresign] = useFilesPresignMutation()
     const [uploadBulkMedia] = useUploadBulkMediaMutation()
     const dispatch = useDispatch()
+    const { data:profileData, isError } = useGetProfileQuery();
 
     const pickImageOrVideo = async () => {
         if (media?.length >= MAX_MEDIA) {
@@ -117,7 +118,7 @@ export default function PortfolioScreen({ navigation }: any) {
             }
 
             await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-            await dispatch(fetchUserProfile() as any);
+            // await dispatch(fetchUserProfile() as any);
 
             setMedia([]);
             setUploadProgress(0);

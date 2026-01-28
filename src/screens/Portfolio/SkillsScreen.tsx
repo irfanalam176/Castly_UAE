@@ -11,9 +11,9 @@ import { btmContainer } from '../../utils/layout'
 import Badge from '../../components/comman/Badge'
 import Icons from '../../components/vectorIcons/Icons'
 import { skills } from '../../utils/array'
-import { fetchUserProfile } from '../../redux/reducers/userSlice'
+// import { fetchUserProfile } from '../../redux/reducers/userSlice'
 import { useDispatch, useSelector } from 'react-redux'
-import { useCreateBundleSkillsMutation } from '../../services/profileAPI'
+import { useCreateBundleSkillsMutation, useGetProfileQuery } from '../../services/profileAPI'
 import Toast from 'react-native-toast-message'
 import { correctSize } from '../../utils'
 
@@ -22,13 +22,10 @@ export default function SkillsScreen({ navigation }: any) {
     const dispatch = useDispatch()
     const { userData } = useSelector((state: any) => state.user)
     const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation()
+    const { data:profileData, isError } = useGetProfileQuery();
 
-    useEffect(() => {
-        getUserData()
-    }, [])
-
-    const getUserData = async () => {
-        if (userData?.skills?.length > 0) {
+    useEffect(()=> {
+        if(profileData.skills?.length > 0){
             const existingSkillIds: string[] = [];
 
             skills.forEach(category => {
@@ -40,8 +37,28 @@ export default function SkillsScreen({ navigation }: any) {
             });
 
             setSelectedSkills(existingSkillIds);
-        }
-    };
+        }  
+    },[])
+
+    // useEffect(() => {
+    //     getUserData()
+    // }, [])
+
+    // const getUserData = async () => {
+    //     if (userData?.skills?.length > 0) {
+    //         const existingSkillIds: string[] = [];
+
+    //         skills.forEach(category => {
+    //             category.subItem.forEach(sub => {
+    //                 if (userData.skills.some((s: any) => s.skill === sub.title)) {
+    //                     existingSkillIds.push(sub.id);
+    //                 }
+    //             });
+    //         });
+
+    //         setSelectedSkills(existingSkillIds);
+    //     }
+    // };
 
     const handleSkillsSelection = (id: string) => {
         setSelectedSkills(prev => {
@@ -75,7 +92,7 @@ export default function SkillsScreen({ navigation }: any) {
         };
         try {
             const res: any = await createBundleSkills(payload).unwrap();
-            await dispatch(fetchUserProfile() as any);
+            // await dispatch(fetchUserProfile() as any);
             navigation.navigate(stackRoutes.PersonalInfoScreen)
         } catch (err: any) {
             Toast.show({

@@ -18,12 +18,12 @@ import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../components/vectorIcons/Icons';
 import { BANK_LIST, SHIRT_SIZES } from '../../utils/array';
-import { logout, fetchUserProfile } from '../../redux/reducers/userSlice';
+// import { logout, fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatIban } from '../../utils/validateIBAN';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import { useAddUserBankDetailsMutation } from '../../services/profileAPI';
+import { useAddUserBankDetailsMutation, useGetProfileQuery } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
 
 export default function PaymentInfoScreen({ navigation }: any) {
@@ -35,20 +35,31 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation()
+  const { data:profileData, isError } = useGetProfileQuery();
 
-  useEffect(() => {
-    getUserData();
-  }, []);
-
-  const getUserData = async () => {
-    if (userData?.userBankAccounts[0]?.accountHolderName) {
-      const data = userData?.userBankAccounts[0];
+  useEffect(()=>{
+     if (profileData?.userBankAccounts[0]?.accountHolderName) {
+      const data = profileData?.userBankAccounts[0];
       setAccountHolderName(data?.accountHolderName);
       setIban(data?.accountHolderName);
       setBankName(data?.bankName);
       setSwiftCode(data?.swiftCode);
     }
-  };
+  },[profileData])
+
+  // useEffect(() => {
+  //   getUserData();
+  // }, []);
+
+  // const getUserData = async () => {
+  //   if (userData?.userBankAccounts[0]?.accountHolderName) {
+  //     const data = userData?.userBankAccounts[0];
+  //     setAccountHolderName(data?.accountHolderName);
+  //     setIban(data?.accountHolderName);
+  //     setBankName(data?.bankName);
+  //     setSwiftCode(data?.swiftCode);
+  //   }
+  // };
 
   const addUserPaymentDetails = async () => {
     const payload = {
@@ -60,7 +71,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
     };
     try {
       const res: any = await addUserBankDetails(payload).unwrap()
-      await dispatch(fetchUserProfile() as any);
+      // await dispatch(fetchUserProfile() as any);
     } catch (err: any) {
       console.log('API Error:', err)
     }

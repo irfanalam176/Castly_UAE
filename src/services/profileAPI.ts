@@ -33,6 +33,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags: ['Profile'],
     }),
 
     addUserBankDetails: builder.mutation({
@@ -41,6 +42,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags: ['Profile'],
     }),
 
     filesPresign: builder.mutation({
@@ -49,6 +51,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags: ['Profile'],
     }),
 
     uploadBulkMedia: builder.mutation({
@@ -57,6 +60,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags: ['Profile'],
     }),
 
     // PATCH / PUT
@@ -66,6 +70,7 @@ export const profileApi = createApi({
         method: 'PUT',
         body: payload,
       }),
+      invalidatesTags: ['Profile'],
     }),
 
     getProfile: builder.query<any, void>({

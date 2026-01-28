@@ -14,7 +14,7 @@ import { Dropdown } from 'react-native-element-dropdown'
 import { countries, PANTS_SIZES } from '../../utils/array'
 import DatePicker from 'react-native-date-picker'
 import { useDispatch, useSelector } from 'react-redux'
-import { fetchUserProfile, setProfile } from '../../redux/reducers/userSlice'
+import { setProfile } from '../../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { ROUTES } from '../../services/routes'
 import { inputIcons } from '../../utils/iconConfig'
@@ -34,8 +34,6 @@ export default function Profile({ navigation }: any) {
     const { userData } = useSelector((state: any) => state.user)
     const [addUserData, { isLoading, error, data }] = useAddUserDataMutation()
     const { data:profileData, isError } = useGetProfileQuery();
-
-    console.log('wegfhew', profileData)
 
     // useEffect(() => {
     //     getUserData()
