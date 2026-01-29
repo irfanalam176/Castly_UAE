@@ -193,6 +193,7 @@ const JobCard = ({
               size={14}
               color={colors.gray_1}
             />
+            
             {item.roles?.map((role: any) => {
               const roleBudgets = role.budgets?.filter(
                 (budget: any) => budget.roleId === role.id,
@@ -210,6 +211,7 @@ const JobCard = ({
                 </Text>
               );
             })}
+
           </View>
         </View>
 

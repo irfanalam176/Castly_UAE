@@ -1,11 +1,10 @@
-import React, { forwardRef, useState, useCallback, useMemo, useEffect } from 'react';
+import React, { forwardRef, useState, useCallback, useMemo } from 'react';
 import {
   Text,
   View,
   StyleSheet,
   Pressable,
   TouchableOpacity,
-  InteractionManager,
 } from 'react-native';
 import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
 import CrossIcon from '../vectorIcons/CrossIcon';
@@ -23,19 +22,13 @@ import { useNavigation } from '@react-navigation/native';
 import screenIds, { stackRoutes } from '../../navigation/screenIds';
 
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, ref) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [shouldRenderContent, setShouldRenderContent] = useState(false);
 
   const handleClose = useCallback(() => {
     if (ref && 'current' in ref && ref.current) {
       ref.current.hide();
     }
-    // Reset state after animation completes
-    setTimeout(() => {
-      setIsConfirmed(false);
-      setShouldRenderContent(false);
-    }, 300);
   }, [ref]);
 
   const toggleConfirm = useCallback(() => {
@@ -46,14 +39,23 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, re
     navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
   }, [navigation, selectedJob]);
 
-  const handleOpen = useCallback(() => {
-    // Defer content rendering until after the sheet animation completes
-    InteractionManager.runAfterInteractions(() => {
-      setShouldRenderContent(true);
-    });
-  }, []);
+  // Calculate baseRate more efficiently
+  const baseRate = useMemo(() => {
+    if (!selectedJob?.roles?.length) return 'N/A';
 
-  // Memoize job data - compute immediately when selectedJob changes
+    for (const role of selectedJob.roles) {
+      if (role.budgets?.length) {
+        const budget = role.budgets.find((b: any) => b.roleId === role.id);
+        if (budget?.budgetPerMember) {
+          return `${budget.budgetPerMember}`;
+        }
+      }
+    }
+
+    return 'N/A';
+  }, [selectedJob?.roles]);
+
+  // Pre-calculate all job data - this runs BEFORE the sheet opens
   const jobData = useMemo(() => {
     if (!selectedJob) return null;
     
@@ -69,30 +71,12 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, re
     };
   }, [selectedJob]);
 
-const baseRate = useMemo(() => {
-  if (!selectedJob?.roles?.length) return 'N/A';
-
-  for (const role of selectedJob.roles) {
-    const budget = role.budgets?.find(
-      (b: any) => b.roleId === role.id
-    );
-
-    if (budget) {
-      return `${budget.budgetPerMember}`;
-    }
-  }
-
-  return 'N/A';
-}, [selectedJob]);
-
-
-
+  // Render content immediately - no conditional rendering
   return (
     <ActionSheet
       ref={ref}
       gestureEnabled={false}
       containerStyle={styles.sheetStyle}
-      onOpen={handleOpen}
       onClose={handleClose}
     >
       <View style={styles.header}>
@@ -111,8 +95,9 @@ const baseRate = useMemo(() => {
         contentContainerStyle={{ paddingBottom: correctSize(40) }}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
+        removeClippedSubviews={true}
       >
-        {shouldRenderContent && jobData ? (
+        {jobData && (
           <>
             <CompanyInfoCard
               title={jobData.title}
@@ -143,6 +128,7 @@ const baseRate = useMemo(() => {
               <TouchableOpacity
                 style={styles.leftContainer}
                 onPress={toggleConfirm}
+                activeOpacity={0.7}
               >
                 <Icons
                   family={'MaterialIcons'}
@@ -164,7 +150,7 @@ const baseRate = useMemo(() => {
               <CustomButton
                 title={'Confirm Application'}
                 fontSize={16}
-                fontFamily={Fonts.Inter_SemiBold}
+                fontFamily={Fonts.Inter_Bold}
                 backgroundColor={colors.primary}
                 borderRadius={12}
                 textTransform={'none'}
@@ -176,7 +162,7 @@ const baseRate = useMemo(() => {
               </Text>
             </View>
           </>
-        ) : null}
+        )}
       </ScrollView>
     </ActionSheet>
   );
@@ -256,5 +242,6 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     alignSelf: 'center',
     marginTop: 12,
+    marginBottom:correctSize(60)
   },
 });

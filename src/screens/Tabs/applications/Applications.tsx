@@ -72,7 +72,8 @@ const styles = StyleSheet.create({
   tabContainer: {
     padding: correctSize(24),
     backgroundColor: colors.lightBlue_5,
-    paddingBottom:correctSize(0)
+    paddingBottom:correctSize(0),
+    flex:1
   },
 });
 

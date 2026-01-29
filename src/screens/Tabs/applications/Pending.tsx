@@ -4,17 +4,64 @@ import ApplicationCard from '../../../components/applications/ApplicationCard';
 import { applicationsList } from '../../../utils/array';
 import { useNavigation } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
-
+import { useGetAppliedProjectsQuery } from '../../../services/applicationApi';
+import ScreenWrapper from '../../../components/layout/ScreenWrapper';
+import LottieAnimate from '../../../components/Animation/Lottie';
+import { workInProgressLottie } from '../../../assets/lottieFiles';
+import { font } from '../../../utils/font';
+import { colors } from '../../../utils/colors';
 
 const Pending = () => {
+  const params = {
+    page: 1,
+    limit: 20,
+  };
 
-  const navigation = useNavigation()
+  const navigation = useNavigation<any>();
+
+  const {
+    isLoading,
+    isError,
+    data: jobResponse,
+  } = useGetAppliedProjectsQuery(params);
+
+  const items = jobResponse?.data?.items ?? [];
+
+  if (isLoading) {
+    return (
+      <ScreenWrapper>
+        <View
+          style={{ justifyContent: 'center', alignItems: 'center' }}
+        >
+          <LottieAnimate
+            customStyle={{ width: '80%', height: '80%' }}
+            lottiePath={workInProgressLottie}
+          />
+          <Text style={{ ...font(16, 700), color: colors.gray_1 }}>
+            Loading Application...
+          </Text>
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  if (isError) {
+    return <Text>Something went wrong</Text>;
+  }
 
   return (
     <FlatList
-      data={applicationsList}
-      renderItem={({ item }) => <ApplicationCard item={item} onPress={()=>{navigation.navigate(screenIds.stack.ApplicationsDetail)}}/>}
+      data={items}
+      renderItem={({ item }) => (
+        <ApplicationCard
+          item={item}
+          onPress={() =>
+            navigation.navigate(screenIds.stack.ApplicationsDetail)
+          }
+        />
+      )}
       keyExtractor={item => item.id.toString()}
+      ListEmptyComponent={<Text>No applications found</Text>}
     />
   );
 };
