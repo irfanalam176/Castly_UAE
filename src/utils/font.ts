@@ -58,7 +58,7 @@ export const font = (
       break;
     }
   }
-  console.log(fontWeight ? `${fontFamily}-${newFontWeight}` : `${fontFamily}`);
+
   return {
     fontFamily: fontWeight ? `${fontFamily}-${newFontWeight}` : `${fontFamily}`,
     fontSize: getResponsiveFont(fontSize),

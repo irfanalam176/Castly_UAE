@@ -6,14 +6,14 @@ import { correctSize } from '../../utils';
 
 interface EditHeaderProps{
     title?:string;
-    onPress?:()=>void;
+    onEditPress?:()=>void;
 }
 
-const EditHeader = ({title,onPress}:EditHeaderProps) => {
+const EditHeader = ({title,onEditPress}:EditHeaderProps) => {
   return (
     <View style={styles.editHeader}>
       <Text style={styles.subHeading}>{title}</Text>
-      <TouchableOpacity onPress={onPress}>
+      <TouchableOpacity onPress={onEditPress}>
         <Text style={styles.editText}>Edit</Text>
       </TouchableOpacity>
     </View>

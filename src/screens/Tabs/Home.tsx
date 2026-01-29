@@ -6,6 +6,8 @@ import {
   Text,
   Image,
   ScrollView,
+  Button,
+  ActivityIndicator,
 } from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
@@ -22,14 +24,14 @@ import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
 import { recomendedJobs } from '../../utils/array';
 import { HorizontalFilterList } from '../../components/comman/HorizontalFilterList';
-import { ActionSheetRef } from 'react-native-actions-sheet';
+import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 import { useGetAllJobsQuery } from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 
 const Home = () => {
-  const navigation = useNavigation()
+  const navigation = useNavigation<any>()
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const params = {
     page: 1,
@@ -41,6 +43,9 @@ const Home = () => {
     // sort: 'newest',
   };
   const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
+
+  
+
   const allJobsData = jobResponse?.data?.items;
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -66,6 +71,11 @@ const Home = () => {
 
   function handleProfilePress(){
       navigation.navigate(stackRoutes.UserProfile);
+  }
+
+
+  function handleQuickActions(path:string){
+    navigation.navigate(path)
   }
 
   const renderHeader = () => (
@@ -99,6 +109,21 @@ const Home = () => {
   return (
     <ScreenWrapper>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
+
+
+            {/* <ActionSheet ref={actionSheetRef}>
+        <View style={{ padding: 20 }}>
+          <Text style={{ fontSize: 18, marginBottom: 10 }}>
+            Hello from Action Sheet 👋
+          </Text>
+
+          <Button
+            title="Close"
+            onPress={() => actionSheetRef.current?.hide()}
+          />
+        </View>
+      </ActionSheet> */}
+
       <View>
         {renderHeader()}
         <ScrollView
@@ -106,7 +131,7 @@ const Home = () => {
           contentContainerStyle={styles.container}
         >
           <View style={styles.quickActions}>
-            <QuickActions />
+            <QuickActions onQuickActionPress={(route:string)=>{handleQuickActions(route)}}/>
           </View>
           {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
           <AnimatedWrapper style={styles.matchingCard}>
@@ -121,6 +146,8 @@ const Home = () => {
             />
           </View>
 
+              
+           {isLoading?  <ActivityIndicator color={colors.primary} size={30}/>: 
           <FlatList
             data={allJobsData} 
             keyExtractor={item => item.id.toString()}
@@ -155,7 +182,7 @@ const Home = () => {
                 />
               </View>
             )}
-          />
+          />}
           
         </ScrollView>
       </View>

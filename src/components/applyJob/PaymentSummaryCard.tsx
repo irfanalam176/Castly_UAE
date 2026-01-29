@@ -73,7 +73,7 @@ const PaymentSummaryCard = ({
   );
 };
 
-export default PaymentSummaryCard;
+export default React.memo(PaymentSummaryCard);
 
 const styles = StyleSheet.create({
   gradient: {

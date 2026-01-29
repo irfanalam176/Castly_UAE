@@ -44,12 +44,21 @@ import ShareIcon from '../../../assets/svg/applications/ShareIcon';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
 import { formatDateRange } from '../../../utils/formatDateRange';
+import Toast from 'react-native-toast-message';
 
 const ApplyForJob = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const route = useRoute();
 
-  const { selectedJob } = route.params;
+  const [errors, setErrors] = useState({
+    coverLetter: '',
+    availabilityStart: '',
+    availabilityEnd: '',
+    portfolioUrl: '',
+    resumeUrl: '',
+  });
+
+  const { selectedJob }:any = route.params;
 
   const [xpLevel, setXpLevel] = useState(1);
 
@@ -63,7 +72,7 @@ const ApplyForJob = () => {
 
   const [coverLetter, setCoverLetter] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
-  const [resumeUrl, setResumeUrl] = useState('');
+  const [resumeUrl, setResumeUrl] = useState('s3/key/resume.pdf');
 
   const firstRoleBudget = selectedJob.roles?.[0]?.budgets?.[0];
   const [expectedRate, setExpectedRate] = useState(
@@ -118,27 +127,63 @@ const ApplyForJob = () => {
     />
   );
 
-const handleSubmit = () => {
-  const payload = {
-    coverLetter,
-    portfolioUrl,
-    resumeUrl,
-    availabilityStart: availabilityStart?.toISOString(),
-    availabilityEnd: availabilityEnd?.toISOString(),
-    expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
-    currency: expectedRate.split(' ')[0] || 'AED',
-    experienceLevel:
-      LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
-    shareContactDetails,
-    availableForTravel,
-    flexibleWithTiming,
-    matchScore: 98,
-  };
+const portfolioUrlRegex = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w-./?%&=]*)?$/i;
 
-  
-  // Pass payload to next screen
-  navigation.navigate(screenIds.stack.ReviewApplication, {applicationData: payload,selectedJob});
-};
+  const handleSubmit = () => {
+
+    let hasError = false;
+    const newErrors = {
+      coverLetter: '',
+      availabilityStart: '',
+      availabilityEnd: '',
+      portfolioUrl: '',
+      resumeUrl: '',
+    };
+
+    if (!coverLetter.trim()) {
+      newErrors.coverLetter = 'Cover letter is required';
+      hasError = true;
+    }
+if (!portfolioUrlRegex.test(portfolioUrl)) {
+  newErrors.portfolioUrl = 'Please enter a valid URL';
+  hasError = true;
+}
+    if (!availabilityStart) {
+      newErrors.availabilityStart = 'Start date is required';
+      hasError = true;
+    }
+
+    if (!availabilityEnd) {
+      newErrors.availabilityEnd = 'End date is required';
+      hasError = true;
+    }
+
+    setErrors(newErrors);
+
+    if (hasError) return; // stop submission if there are errors
+
+    // Proceed with payload if all is valid
+    const payload = {
+      coverLetter,
+      portfolioUrl,
+      resumeUrl,
+      availabilityStart: availabilityStart?.toISOString(),
+      availabilityEnd: availabilityEnd?.toISOString(),
+      expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
+      currency: expectedRate.split(' ')[0] || 'AED',
+      experienceLevel:
+        LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
+      shareContactDetails,
+      availableForTravel,
+      flexibleWithTiming,
+      matchScore: 98,
+    };
+
+    navigation.navigate(screenIds.stack.ReviewApplication, {
+      applicationData: payload,
+      selectedJob,
+    });
+  };
 
   const optionsValues = {
     '1': shareContactDetails,
@@ -151,6 +196,10 @@ const handleSubmit = () => {
     if (id === '2') setAvailableForTravel(value);
     if (id === '3') setFlexibleWithTiming(value);
   };
+
+  function uploadResume() {
+    Toast.show({ text1: 'This Feature will be implented next' });
+  }
 
   return (
     <ScreenWrapper>
@@ -317,8 +366,10 @@ const handleSubmit = () => {
             <Text style={styles.countText}>
               {coverLetter?.length}/500 characters
             </Text>
-
-            <Text style={styles.subHeading}>Portfolio Link (Optional)</Text>
+            {errors.coverLetter ? (
+              <Text style={styles.errorText}>{errors.coverLetter}</Text>
+            ) : null}
+            <Text style={styles.subHeading}>Portfolio Link</Text>
             <CustomInput
               leftSvgIcon={<LinkIcon />}
               placeholder="https://yourportfolio.com"
@@ -330,10 +381,18 @@ const handleSubmit = () => {
                 borderColor: colors.gray,
               }}
             />
+            {errors.portfolioUrl ? (
+  <Text style={styles.errorText}>{errors.portfolioUrl}</Text>
+) : null}
 
             <Text style={styles.subHeading}>Upload Resume</Text>
 
-            <TouchableOpacity style={styles.uploadContainer}>
+            <TouchableOpacity
+              style={styles.uploadContainer}
+              onPress={() => {
+                uploadResume();
+              }}
+            >
               <UploadIcon />
               <Text style={styles.uploadText}>Click to upload</Text>
               <Text style={styles.formateText}>PDF, DOC up to 10MB</Text>
@@ -364,7 +423,9 @@ const handleSubmit = () => {
                 />
               </TouchableOpacity>
             </View>
-
+            {errors.availabilityStart ? (
+              <Text style={styles.errorText}>{errors.availabilityStart}</Text>
+            ) : null}
             {/* End Date */}
             <Text style={styles.dateLabel}>End Date</Text>
             <View style={styles.datePickerRow}>
@@ -386,7 +447,9 @@ const handleSubmit = () => {
                 />
               </TouchableOpacity>
             </View>
-
+            {errors.availabilityEnd ? (
+              <Text style={styles.errorText}>{errors.availabilityEnd}</Text>
+            ) : null}
             <View style={styles.titleHeader}>
               <Text style={styles.heading}>Expected Rate</Text>
             </View>
@@ -438,8 +501,7 @@ const handleSubmit = () => {
                 textTransform="capitalize"
                 marginBottom={correctSize(12)}
                 onPress={handleSubmit}
-
-                disabled={coverLetter.trim().length==0}
+                disabled={coverLetter.trim().length == 0}
               />
 
               <CustomButton
@@ -466,6 +528,13 @@ const handleSubmit = () => {
 export default ApplyForJob;
 
 const styles = StyleSheet.create({
+  errorText: {
+  color: 'red',
+  fontSize: 12,
+  fontFamily: Fonts.Inter_Regular,
+  marginTop: correctSize(4),
+  marginBottom: correctSize(8),
+},
   priceText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Bold,

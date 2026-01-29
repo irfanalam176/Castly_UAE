@@ -50,7 +50,7 @@ const TabNavigator = () => {
                 }}
             />
             <Tab.Screen
-                name={stackRoutes.Search}
+                name={stackRoutes.Wallet}
                 component={Search}
                 options={{
                     tabBarLabel: 'Wallet',

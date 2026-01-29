@@ -14,5 +14,7 @@ export const ROUTES = {
   portfolio_create_bulk_media :'portfolio/create-bulk-media',
   portfolio:'portfolio',
   all_jobs:'projects/get-all-projects',
-  specific_job:'projects/'
+  specific_job:'projects/',
+  project_apply:'project-apply/',
+  get_applied_projects:'project-apply/applications/me',
 };

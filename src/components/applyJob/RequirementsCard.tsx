@@ -25,7 +25,7 @@ const RequirementsCard = () => {
   );
 };
 
-export default RequirementsCard;
+export default React.memo(RequirementsCard);
 
 const styles = StyleSheet.create({
   container: {

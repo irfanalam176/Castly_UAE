@@ -17,7 +17,6 @@ type TagProps={
 }
 
 const Tags = ({items}:TagProps) => {
-    console.log(items,"item");
     
   return (
     <View style={[styles.tag,{backgroundColor:items?.bgColor}]}>

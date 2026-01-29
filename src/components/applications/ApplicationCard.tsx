@@ -13,6 +13,8 @@ import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
 import { useNavigation } from '@react-navigation/native';import screenIds from '../../navigation/screenIds';
 import { correctSize } from '../../utils';
+import { formatDate } from '../../utils/formatDate';
+import { formatTime } from '../../utils/formatTime';
 
 
 interface ApplicationCardProps {
@@ -22,9 +24,11 @@ interface ApplicationCardProps {
     title?: string;
     company?: string;
     location?: string;
-    date?: string;
-    fee?: string;
+    createdAt?: string;
+    expectedRate?: string;
     applyTime?: string;
+    currency?:string;
+
   };
   onPress?: () => void; // separate prop
 }
@@ -35,7 +39,8 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
   const [isBookmark, setIsBookmark] = useState(false);
 
   let tagData = {};
-  switch (item.status) {
+  const status='pending'
+  switch (status) {
     case 'pending':
       tagData = {
         label: 'Pending Review',
@@ -61,20 +66,20 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.title}>{item?.title}</Text>
+      <Text style={styles.title}>N/A</Text>
       <View style={styles.infoRow}>
         <BuildingIcon />
-        <Text style={styles.infoText}>{item?.company}</Text>
+        <Text style={styles.infoText}>N/A</Text>
       </View>
 
       <View style={styles.infoContainer}>
         <View style={styles.infoRow}>
           <PinIcon />
-          <Text style={styles.infoText}>{item?.location}</Text>
+          <Text style={styles.infoText}>N/A</Text>
         </View>
         <View style={styles.infoRow}>
           <CalendarIcon />
-          <Text style={styles.infoText}>{item?.date}</Text>
+          <Text style={styles.infoText}>{formatDate(item?.createdAt)}</Text>
         </View>
       </View>
 
@@ -83,11 +88,11 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
       <View style={styles.table}>
         <View>
           <Text style={styles.label}>Payment</Text>
-          <Text style={styles.price}>{item?.fee}</Text>
+          <Text style={styles.price}>{item?.currency} {item?.expectedRate}</Text>
         </View>
         <View>
           <Text style={styles.label}>Applied</Text>
-          <Text style={styles.time}>{item?.applyTime}</Text>
+          <Text style={styles.time}>{formatTime(item?.createdAt)}</Text>
         </View>
       </View>
 
@@ -167,6 +172,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
+    marginBottom: correctSize(3),
   },
   price: {
     fontSize: 18,

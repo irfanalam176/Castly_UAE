@@ -32,42 +32,154 @@ import CustomButton from '../../../components/comman/CustomButton';
 import CalendarFillIcon from '../../../assets/svg/Home/CalendarFillIcon';
 import HorizontalDots from '../../../assets/svg/applications/HorizontalDots';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { useApplyToProjectMutation } from '../../../services/applicationApi';
+import Toast from 'react-native-toast-message';
+import { stackRoutes } from '../../../navigation/screenIds';
+import DatePicker from 'react-native-date-picker';
 
 const ReviewApplication = () => {
+  const [applyToProject,{isError,isLoading,isSuccess,error}] = useApplyToProjectMutation();
   const route = useRoute();
-  const navigation = useNavigation();
-  const { applicationData, selectedJob } = route.params;
 
-  // Format date range for display
-  const formatDateRange = (startDate: string, endDate: string) => {
-    if (!startDate || !endDate) return 'No dates selected';
+  const navigation = useNavigation<any>();
+  const { applicationData, selectedJob }:any = route.params;
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+  // Individual editing states for each section
+  const [isEditingCoverLetter, setIsEditingCoverLetter] = useState(false);
+  const [isEditingPortfolio, setIsEditingPortfolio] = useState(false);
+  const [isEditingResume, setIsEditingResume] = useState(false);
+  const [isEditingAvailability, setIsEditingAvailability] = useState(false);
+  const [isEditingRate, setIsEditingRate] = useState(false);
+  const [isEditingLevel, setIsEditingLevel] = useState(false);
+  const [isEditingOptions, setIsEditingOptions] = useState(false);
 
-    const month = start.toLocaleString('en-US', { month: 'short' });
-    const year = start.getFullYear();
+  // Local state for editable fields
+  const [coverLetter, setCoverLetter] = useState(applicationData.coverLetter || '');
+  const [portfolioUrl, setPortfolioUrl] = useState(applicationData.portfolioUrl || '');
+  const [resumeUrl, setResumeUrl] = useState(applicationData.resumeUrl || '');
 
-    return `${month} ${start.getDate()}-${end.getDate()}, ${year}`;
+  const [availabilityStart, setAvailabilityStart] = useState<Date | null>(
+    applicationData.availabilityStart ? new Date(applicationData.availabilityStart) : null
+  );
+
+  const [availabilityEnd, setAvailabilityEnd] = useState<Date | null>(
+    applicationData.availabilityEnd ? new Date(applicationData.availabilityEnd) : null
+  );
+
+  const [expectedRate, setExpectedRate] = useState(
+    `${applicationData.currency} ${applicationData.expectedRate}` || ''
+  );
+
+  const [xpLevel, setXpLevel] = useState(() => {
+    const level = LevelsList.find(l => l.value === applicationData.experienceLevel);
+    return level ? level.id : 1;
+  });
+  
+  const [shareContactDetails, setShareContactDetails] = useState(applicationData.shareContactDetails);
+  const [availableForTravel, setAvailableForTravel] = useState(applicationData.availableForTravel);
+  const [flexibleWithTiming, setFlexibleWithTiming] = useState(applicationData.flexibleWithTiming);
+
+  // Date picker state
+  const [open, setOpen] = useState(false);
+  const [datePickerMode, setDatePickerMode] = useState<'start' | 'end'>('start');
+
+  // Format single date for display
+  const formatSelectedDate = (date: Date | null) => {
+    if (!date) return 'Select date';
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
   };
 
   // Get experience level ID from value
   const getExperienceLevelId = () => {
-    const level = LevelsList.find(
-      l => l.value === applicationData.experienceLevel,
-    );
-    return level ? level.id : 1;
+    return xpLevel;
   };
 
-  // Options values from applicationData
+  // Options values from state
   const optionsValues = {
-    '1': applicationData.shareContactDetails,
-    '2': applicationData.availableForTravel,
-    '3': applicationData.flexibleWithTiming,
+    '1': shareContactDetails,
+    '2': availableForTravel,
+    '3': flexibleWithTiming,
   };
+
+  const handleOptionsChange = (id: string, value: boolean) => {
+    if (id === '1') setShareContactDetails(value);
+    if (id === '2') setAvailableForTravel(value);
+    if (id === '3') setFlexibleWithTiming(value);
+  };
+
+  async function submitApplication() {
+    try {
+      // Prepare payload from current state
+      const payload = {
+        coverLetter,
+        portfolioUrl,
+        resumeUrl,
+        availabilityStart: availabilityStart?.toISOString(),
+        availabilityEnd: availabilityEnd?.toISOString(),
+        expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
+        currency: expectedRate.split(' ')[0] || 'AED',
+        experienceLevel: LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
+        shareContactDetails,
+        availableForTravel,
+        flexibleWithTiming,
+        matchScore: applicationData.matchScore,
+      };
+
+      console.log(payload);
+      
+      const result = await applyToProject({
+        projectId: selectedJob.id,
+        payload: payload,
+      }).unwrap(); 
+      
+      Toast.show({ text1: "Application submitted successfully" });
+      navigation.navigate(stackRoutes.TabNavigator, {
+        screen: stackRoutes.StackApplications,
+      });
+    } catch (err) {
+      console.log(err);
+      
+      Toast.show({ text1: "Something went wrong",type:"error" });
+    }
+  }
+
+  const datePicker = () => (
+    <DatePicker
+      modal
+      open={open}
+      date={
+        (datePickerMode === 'start' ? availabilityStart : availabilityEnd) ??
+        new Date()
+      }
+      mode="date"
+      minimumDate={
+        datePickerMode === 'end' && availabilityStart
+          ? availabilityStart
+          : new Date()
+      }
+      onConfirm={date => {
+        setOpen(false);
+        if (datePickerMode === 'start') {
+          setAvailabilityStart(date);
+          // Reset end date if it's before the new start date
+          if (availabilityEnd && date > availabilityEnd) {
+            setAvailabilityEnd(null);
+          }
+        } else {
+          setAvailabilityEnd(date);
+        }
+      }}
+      onCancel={() => setOpen(false)}
+    />
+  );
 
   return (
     <ScreenWrapper>
+      {datePicker()}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -116,7 +228,10 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.container}>
-            <EditHeader title="Cover Letter" />
+            <EditHeader 
+              title="Cover Letter" 
+              onEditPress={() => setIsEditingCoverLetter(!isEditingCoverLetter)}
+            />
 
             <View style={styles.textArea}>
               <TextInput
@@ -124,25 +239,30 @@ const ReviewApplication = () => {
                 maxLength={500}
                 numberOfLines={7}
                 placeholder={`Tell us why you're perfect for this role...`}
-                value={applicationData.coverLetter}
+                value={coverLetter}
+                onChangeText={setCoverLetter}
                 placeholderTextColor={colors.darkgray}
-                editable={false}
+                editable={isEditingCoverLetter}
                 style={styles.textInput}
               />
               <Text style={styles.countText}>
-                {applicationData.coverLetter?.length || 0}/500 characters
+                {coverLetter?.length || 0}/500 characters
               </Text>
             </View>
           </View>
 
-          {applicationData.portfolioUrl && (
+          {portfolioUrl && (
             <View style={styles.container}>
-              <EditHeader title="Portfolio Link (Optional)" />
+              <EditHeader 
+                title="Portfolio Link (Optional)" 
+                onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
+              />
               <CustomInput
-                editable={false}
+                editable={isEditingPortfolio}
                 leftSvgIcon={<LinkIcon />}
                 placeholder="https://yourportfolio.com"
-                value={applicationData.portfolioUrl}
+                value={portfolioUrl}
+                onChangeText={setPortfolioUrl}
                 inputContainerStyle={{
                   backgroundColor: colors.lightBlue_5,
                   borderColor: colors.gray,
@@ -151,9 +271,12 @@ const ReviewApplication = () => {
             </View>
           )}
 
-          {applicationData.resumeUrl && (
+          {resumeUrl && (
             <View style={styles.container}>
-              <EditHeader title="Resume" />
+              <EditHeader 
+                title="Resume" 
+                onEditPress={() => setIsEditingResume(!isEditingResume)}
+              />
               <FileCard
                 borderWidth={1}
                 icon={<PdfIcon />}
@@ -171,18 +294,55 @@ const ReviewApplication = () => {
           )}
 
           <View style={styles.container}>
-            <EditHeader title="Availability" />
+            <EditHeader 
+              title="Availability" 
+              onEditPress={() => setIsEditingAvailability(!isEditingAvailability)}
+            />
+            
+            {/* Start Date */}
+            <Text style={styles.dateLabel}>Start Date</Text>
             <View style={styles.datePickerRow}>
               <Text style={styles.dateText}>
-                {formatDateRange(
-                  applicationData.availabilityStart,
-                  applicationData.availabilityEnd,
-                )}
+                {formatSelectedDate(availabilityStart)}
               </Text>
 
-              <TouchableOpacity style={styles.datePickerBtn}>
+              <TouchableOpacity
+                style={styles.datePickerBtn}
+                onPress={() => {
+                  if (isEditingAvailability) {
+                    setDatePickerMode('start');
+                    setOpen(true);
+                  }
+                }}
+                disabled={!isEditingAvailability}
+              >
                 <CalendarFillIcon
-                  color={colors.black_1}
+                  color={isEditingAvailability ? colors.black_1 : colors.gray_3}
+                  width={17}
+                  height={18}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* End Date */}
+            <Text style={styles.dateLabel}>End Date</Text>
+            <View style={styles.datePickerRow}>
+              <Text style={styles.dateText}>
+                {formatSelectedDate(availabilityEnd)}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.datePickerBtn}
+                onPress={() => {
+                  if (isEditingAvailability) {
+                    setDatePickerMode('end');
+                    setOpen(true);
+                  }
+                }}
+                disabled={!isEditingAvailability}
+              >
+                <CalendarFillIcon
+                  color={isEditingAvailability ? colors.black_1 : colors.gray_3}
                   width={17}
                   height={18}
                 />
@@ -191,26 +351,32 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.container}>
-            <EditHeader title="Expected Rate" />
+            <EditHeader 
+              title="Expected Rate" 
+              onEditPress={() => setIsEditingRate(!isEditingRate)}
+            />
             <CustomInput
-              editable={false}
+              editable={isEditingRate}
               leftSvgIcon={<CoinsIcon color={colors.gray_3} />}
               placeholder="AED 2,500"
-              value={`${applicationData.currency} ${applicationData.expectedRate}`}
+              value={expectedRate}
+              onChangeText={setExpectedRate}
+              keyboardType="numeric"
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
               }}
             />
             <Text style={styles.suggestText}>
-              Suggested: {applicationData.currency}{' '}
-              {applicationData.expectedRate}
-              /day
+              Suggested: {expectedRate}/day
             </Text>
           </View>
 
           <View style={styles.container}>
-            <EditHeader title="Experience Level" />
+            <EditHeader 
+              title="Experience Level" 
+              onEditPress={() => setIsEditingLevel(!isEditingLevel)}
+            />
 
             <View style={styles.levelRow}>
               {LevelsList.map(item => (
@@ -218,6 +384,7 @@ const ReviewApplication = () => {
                   label={item.label}
                   isActive={item.id === getExperienceLevelId()}
                   key={item.id}
+                  onPress={isEditingLevel ? () => setXpLevel(item.id) : undefined}
                 />
               ))}
             </View>
@@ -228,6 +395,7 @@ const ReviewApplication = () => {
               options={optionsList}
               title="Additional Information"
               values={optionsValues}
+              onValueChange={isEditingOptions ? handleOptionsChange : undefined}
             />
 
             <MatchScoreCard percentage={applicationData.matchScore} />
@@ -243,10 +411,10 @@ const ReviewApplication = () => {
                 textTransform="capitalize"
                 marginTop={correctSize(24)}
                 marginBottom={correctSize(12)}
+                loading={isLoading}
+                disabled={isLoading}
                 onPress={() => {
-                  // Handle final submission
-                  console.log('Final submission:', applicationData);
-                  // Navigate to success screen or send to API
+                  submitApplication();
                 }}
               />
               <CustomButton
@@ -259,7 +427,6 @@ const ReviewApplication = () => {
                 textTransform="capitalize"
                 onPress={() => navigation.goBack()}
               />
-
               <Text style={styles.footerText}>
                 By applying, you agree to our Terms & Conditions
               </Text>
@@ -274,6 +441,13 @@ const ReviewApplication = () => {
 export default ReviewApplication;
 
 const styles = StyleSheet.create({
+  dateLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.darkgray_1,
+    marginBottom: correctSize(8),
+    marginTop: correctSize(12),
+  },
   levelRow: {
     flexDirection: 'row',
     gap: 10,
@@ -370,6 +544,7 @@ const styles = StyleSheet.create({
   datePickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: correctSize(16),
   },
   datePickerBtn: {
     width: correctSize(58),

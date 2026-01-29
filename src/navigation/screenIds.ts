@@ -12,7 +12,7 @@ const screenIds = {
     PaymentInfoScreen: 'PaymentInfoScreen',
     TabNavigator: 'TabNavigator',
     Home: 'Home',
-    Search: 'Search',
+    Wallet: 'Wallet',
     StackApplications: 'ApplicationsStack',
     Applications: 'Applications',
     ApplicationsDetail: 'ApplicationsDetail',
