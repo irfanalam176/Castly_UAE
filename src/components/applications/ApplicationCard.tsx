@@ -21,9 +21,13 @@ interface ApplicationCardProps {
   item: {
     id?: number;
     status?: string;
-    title?: string;
-    company?: string;
-    location?: string;
+    project?: {
+      title?: string;
+      specifyLocation?: string;
+      user?:{
+        companyName?:string
+      }
+    };
     createdAt?: string;
     expectedRate?: string;
     applyTime?: string;
@@ -39,9 +43,8 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
   const [isBookmark, setIsBookmark] = useState(false);
 
   let tagData = {};
-  const status='pending'
-  switch (status) {
-    case 'pending':
+  switch (item.status) {
+    case 'APPLIED':
       tagData = {
         label: 'Pending Review',
         bgColor: colors.lightYellow,
@@ -66,16 +69,16 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.title}>N/A</Text>
+      <Text style={styles.title}>{item?.project?.title || "N/A"}</Text>
       <View style={styles.infoRow}>
         <BuildingIcon />
-        <Text style={styles.infoText}>N/A</Text>
+        <Text style={styles.infoText}>{item?.project?.user?.companyName || "N/A"}</Text>
       </View>
 
       <View style={styles.infoContainer}>
         <View style={styles.infoRow}>
           <PinIcon />
-          <Text style={styles.infoText}>N/A</Text>
+          <Text style={styles.infoText}>{item.project?.specifyLocation || "N/A"}</Text>
         </View>
         <View style={styles.infoRow}>
           <CalendarIcon />
@@ -148,14 +151,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: correctSize(16),
     minWidth:"45%",
-    alignSelf:"flex-start"
+    alignSelf:"flex-start",
   },
   infoText: {
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
     color: colors.gray_1,
     marginLeft: correctSize(8),
-    flex:1
+    // flex:1
   },
   divider: {
     height: 1,

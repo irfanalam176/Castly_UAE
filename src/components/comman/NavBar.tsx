@@ -12,6 +12,7 @@ interface NavBarProps {
   onLeftPress?: () => void;
   onRightPress?: () => void;
   showRightIcon?: boolean;
+  titleColor?: string;
   rightIconName?: string;
   rightIconFamily?: string;
   rightIconColor?: string;
@@ -19,6 +20,9 @@ interface NavBarProps {
   hideLeftIcon?: boolean;
   border?: boolean;
   svgIcon?:React.ReactNode;
+  bgColor?:string;
+  leftButtonColor?: string;
+  leftIconColor?: string;
 }
 
 const NavBar = ({
@@ -30,9 +34,13 @@ const NavBar = ({
   rightIconFamily = 'Feather',
   rightIconColor = colors.black,
   rightButtonColor = colors.primary,
+  leftButtonColor = colors.black,
+  leftIconColor = colors.gray_1,
   hideLeftIcon = false,
   border=true,
-  svgIcon
+  svgIcon,
+  bgColor,
+  titleColor
 }: NavBarProps) => {
   const navigation = useNavigation();
 
@@ -45,16 +53,16 @@ const NavBar = ({
   };
 
   return (
-    <View style={[styles.container, { borderBottomWidth: border?1:0}]}>
+    <View style={[styles.container, { borderBottomWidth: border?1:0, backgroundColor:bgColor??colors.white,}]}>
       {!hideLeftIcon ? (
-        <TouchableOpacity style={styles.iconButton} onPress={handleLeftPress}>
-          <BackIcon />
+        <TouchableOpacity style={[styles.iconButton,{ backgroundColor:leftButtonColor??colors.white_1,}]} onPress={handleLeftPress}>
+          <BackIcon color={leftIconColor}/>
         </TouchableOpacity>
       ) : (
         <View style={styles.placeholder} />
       )}
 
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={[styles.title,{color:titleColor??colors.black}]} numberOfLines={1}>
         {title}
       </Text>
 
@@ -85,14 +93,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: correctSize(24),
     paddingVertical: correctSize(12),
-    backgroundColor: colors.white,
+   
    
     borderBottomColor: colors.gray,
   },
   title: {
     flex: 1,
     ...font(20, 700, 'InriaSerif'),
-    color: colors.black,
     textAlign: 'center',
     marginHorizontal: correctSize(16),
   },
@@ -100,7 +107,6 @@ const styles = StyleSheet.create({
     width: correctSize(48),
     height: correctSize(48),
     borderRadius: correctSize(24),
-    backgroundColor: colors.white_1, // Light gray background for left button
     justifyContent: 'center',
     alignItems: 'center',
   },

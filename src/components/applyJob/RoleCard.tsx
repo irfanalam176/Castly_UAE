@@ -33,10 +33,11 @@ const RoleCard = ({position,category,duration,experience}:RoleCardProps) => {
         <Text style={styles.lable}>Duration</Text>
         <Text style={styles.value}>Full Day ({duration || "N/A" } hours)</Text>
         </View>
-        <View style={styles.roleRow}>
+
+        {/* <View style={styles.roleRow}>
         <Text style={styles.lable}>Experience</Text>
         <Text style={styles.value}>{experience || "N/A"}</Text>
-        </View>
+        </View> */}
 
     </View>
   )

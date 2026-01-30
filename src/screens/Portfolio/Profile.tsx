@@ -22,6 +22,7 @@ import { GlobalStyles } from '../../utils/globalStyles'
 import { useAddUserDataMutation, useGetProfileQuery } from '../../services/profileAPI'
 import Toast from 'react-native-toast-message'
 import { correctSize } from '../../utils'
+import InfoIcon from '../../assets/svg/portfolio/InfoIcon'
 
 export default function Profile({ navigation }: any) {
     const [fullName, setFullName] = useState('')
@@ -30,6 +31,7 @@ export default function Profile({ navigation }: any) {
     const [showDatePicker, setShowDatePicker] = useState(false)
     const [nationality, setNationality] = useState('')
     const [loading, setLoading] = useState(false)
+    const [ageError, setAgeError] = useState(false)
     const dispatch = useDispatch()
     const { userData } = useSelector((state: any) => state.user)
     const [addUserData, { isLoading, error, data }] = useAddUserDataMutation()
@@ -57,6 +59,21 @@ export default function Profile({ navigation }: any) {
   }
 }, [profileData]);
 
+    // Function to check if user is 18 or older
+    const isUserAdult = (dob: Date | null): boolean => {
+        if (!dob) return false;
+        
+        const today = new Date();
+        const birthDate = new Date(dob);
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        
+        return age >= 18;
+    };
 
     const handleUserData = async () => {
         const dob = dateOfBirth?.toISOString().split('T')[0]
@@ -91,6 +108,18 @@ export default function Profile({ navigation }: any) {
     const handleNavigation = () => {
         navigation.navigate(stackRoutes.UploadPhoto)
     }
+
+    const handleDateConfirm = (date: Date) => {
+        setShowDatePicker(false);
+        setDateOfBirth(date);
+        
+        // Check if user is under 18
+        if (!isUserAdult(date)) {
+            setAgeError(true);
+        } else {
+            setAgeError(false);
+        }
+    };
 
     return (
         <ScreenWrapper>
@@ -195,7 +224,8 @@ export default function Profile({ navigation }: any) {
                         onPress={() => setShowDatePicker(true)}
                         style={[
                             styles.IconContainer,
-                            styles.datePickerContainer
+                            styles.datePickerContainer,
+                            ageError && styles.datePickerError
                         ]}
                     >
                         <View style={styles.dateContainer}>
@@ -229,17 +259,20 @@ export default function Profile({ navigation }: any) {
                             open={showDatePicker}
                             date={dateOfBirth || new Date()}
                             maximumDate={new Date()}
-                            onConfirm={(date: any) => {
-                                setShowDatePicker(false)
-                                setDateOfBirth(date)
-                            }}
+                            onConfirm={handleDateConfirm}
                             onCancel={() => setShowDatePicker(false)}
                         />
                     )}
 
-                    <Text style={styles.ageRequirementText}>
-                        You must be 18 years or older to join
-                    </Text>
+                    {ageError ? (
+                        <Text style={styles.errorText}>
+                            You must be 18 years or older to join
+                        </Text>
+                    ) : (
+                        <Text style={styles.ageRequirementText}>
+                            You must be 18 years or older to join
+                        </Text>
+                    )}
 
                     <Text style={styles.labelTextWithMargin}>
                         Nationality{' '}
@@ -269,6 +302,7 @@ export default function Profile({ navigation }: any) {
                         headingFamily={Fonts.Inter_Medium}
                         descriptionFamily={Fonts.Inter_Regular}
                         showIcon={true}
+                        svgIcon={<InfoIcon/>}
                         iconPadding={10}
                         heading={'Why do we need this?'}
                         description={'Brands filter talent by age, gender, and nationality for role requirements. Accurate info increases your chances of being discovered.'}
@@ -285,8 +319,8 @@ export default function Profile({ navigation }: any) {
                         textTransform={'none'}
                         onPress={() => handleUserData()}
                         loading={isLoading}
-                        disabled={!fullName || !gender || !dateOfBirth || !nationality}
-                        addOpacity={!fullName || !gender || !dateOfBirth || !nationality}
+                        disabled={!fullName || !gender || !dateOfBirth || !nationality || ageError}
+                        addOpacity={!fullName || !gender || !dateOfBirth || !nationality || ageError}
                     />
 
                     <Text style={styles.requiredFieldsText}>
@@ -399,6 +433,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: correctSize(16),
         backgroundColor: colors.white
     },
+    datePickerError: {
+        borderColor: colors.red || '#FF0000',
+    },
     dateContainer: {
         flexDirection: 'row'
     },
@@ -417,6 +454,12 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.gray_4,
         fontFamily: Fonts.Inter_Regular,
+        marginTop: correctSize(8)
+    },
+    errorText: {
+        fontSize: 12,
+        color: colors.red || '#FF0000',
+        fontFamily: Fonts.Inter_Medium,
         marginTop: correctSize(8)
     },
     dropdown: {

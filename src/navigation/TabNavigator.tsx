@@ -14,6 +14,7 @@ import WalletIcon from '../components/vectorIcons/WalletIcon';
 import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
 import ChatIcon from '../components/vectorIcons/ChatIcon';
 import UserIcon from '../components/vectorIcons/UserIcon';
+import Wallet from '../screens/Tabs/kyc/Wallet';
 
 const Tab = createBottomTabNavigator();
 
@@ -51,7 +52,7 @@ const TabNavigator = () => {
             />
             <Tab.Screen
                 name={stackRoutes.Wallet}
-                component={Search}
+                component={Wallet}
                 options={{
                     tabBarLabel: 'Wallet',
                     tabBarIcon: ({ color, size }) => (

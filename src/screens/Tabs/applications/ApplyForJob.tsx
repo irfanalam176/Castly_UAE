@@ -45,6 +45,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
 import { formatDateRange } from '../../../utils/formatDateRange';
 import Toast from 'react-native-toast-message';
+import { getTotalBudgetPerMember } from '../../../utils/getTotalBudgetPerMember ';
 
 const ApplyForJob = () => {
   const navigation = useNavigation<any>();
@@ -58,7 +59,7 @@ const ApplyForJob = () => {
     resumeUrl: '',
   });
 
-  const { selectedJob }:any = route.params;
+  const { selectedJob }: any = route.params;
 
   const [xpLevel, setXpLevel] = useState(1);
 
@@ -74,10 +75,10 @@ const ApplyForJob = () => {
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [resumeUrl, setResumeUrl] = useState('s3/key/resume.pdf');
 
-  const firstRoleBudget = selectedJob.roles?.[0]?.budgets?.[0];
+  const firstRoleBudget = getTotalBudgetPerMember(selectedJob?.roles)
   const [expectedRate, setExpectedRate] = useState(
     firstRoleBudget
-      ? `${firstRoleBudget.currency} ${firstRoleBudget.budgetPerMember}`
+      ? `${selectedJob.currency} ${firstRoleBudget}`
       : '',
   );
 
@@ -127,10 +128,10 @@ const ApplyForJob = () => {
     />
   );
 
-const portfolioUrlRegex = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w-./?%&=]*)?$/i;
+  const portfolioUrlRegex =
+    /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w-./?%&=]*)?$/i;
 
   const handleSubmit = () => {
-
     let hasError = false;
     const newErrors = {
       coverLetter: '',
@@ -144,10 +145,10 @@ const portfolioUrlRegex = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w-./?%&=]*)?$
       newErrors.coverLetter = 'Cover letter is required';
       hasError = true;
     }
-if (!portfolioUrlRegex.test(portfolioUrl)) {
-  newErrors.portfolioUrl = 'Please enter a valid URL';
-  hasError = true;
-}
+    if (!portfolioUrlRegex.test(portfolioUrl)) {
+      newErrors.portfolioUrl = 'Please enter a valid URL';
+      hasError = true;
+    }
     if (!availabilityStart) {
       newErrors.availabilityStart = 'Start date is required';
       hasError = true;
@@ -299,23 +300,10 @@ if (!portfolioUrlRegex.test(portfolioUrl)) {
               <View style={[styles.row, styles.jobInfoRow]}>
                 <CashIcon width={15.75} color={colors.darkgray} />
 
-                {selectedJob.roles?.map((role: any) => {
-                  const roleBudgets = role.budgets?.filter(
-                    (budget: any) => budget.roleId === role.id,
-                  );
 
-                  return roleBudgets?.length ? (
-                    roleBudgets.map((budget: any) => (
-                      <Text key={budget.id} style={styles.priceText}>
-                        {` ${budget.currency} ${budget.budgetPerMember}/day`}
+                      <Text style={styles.priceText}>
+                        {` ${selectedJob.currency} ${getTotalBudgetPerMember(selectedJob?.roles)}/day`}
                       </Text>
-                    ))
-                  ) : (
-                    <Text key={role.id} style={styles.priceText}>
-                      {' N/A/day'}
-                    </Text>
-                  );
-                })}
               </View>
             </View>
           </View>
@@ -382,8 +370,8 @@ if (!portfolioUrlRegex.test(portfolioUrl)) {
               }}
             />
             {errors.portfolioUrl ? (
-  <Text style={styles.errorText}>{errors.portfolioUrl}</Text>
-) : null}
+              <Text style={styles.errorText}>{errors.portfolioUrl}</Text>
+            ) : null}
 
             <Text style={styles.subHeading}>Upload Resume</Text>
 
@@ -529,12 +517,12 @@ export default ApplyForJob;
 
 const styles = StyleSheet.create({
   errorText: {
-  color: 'red',
-  fontSize: 12,
-  fontFamily: Fonts.Inter_Regular,
-  marginTop: correctSize(4),
-  marginBottom: correctSize(8),
-},
+    color: 'red',
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    marginTop: correctSize(4),
+    marginBottom: correctSize(8),
+  },
   priceText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Bold,

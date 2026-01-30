@@ -26,6 +26,7 @@ import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import { useAddUserBankDetailsMutation } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
 import { setCompleteProfile } from '../../redux/reducers/userSlice';
+import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 
 export default function PaymentInfoScreen({ navigation }: any) {
   const [accountHolderName, setAccountHolderName] = useState('');
@@ -33,6 +34,12 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const [bankName, setBankName] = useState('');
   const [swiftCode, setSwiftCode] = useState('');
   const [isConfirmed, setIsConfirmed] = useState(false);
+  
+  // Error states
+  const [nameError, setNameError] = useState('');
+  const [ibanError, setIbanError] = useState('');
+  const [swiftError, setSwiftError] = useState('');
+  
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation()
@@ -51,7 +58,101 @@ export default function PaymentInfoScreen({ navigation }: any) {
   //   }
   // };
 
+  // Validation functions
+  const validateName = (value: string): boolean => {
+    if (!value) {
+      setNameError('');
+      return true;
+    }
+    if (value.length < 3) {
+      setNameError('Name must be at least 3 characters');
+      return false;
+    }
+    if (!/^[a-zA-Z\s]+$/.test(value)) {
+      setNameError('Name can only contain letters and spaces');
+      return false;
+    }
+    setNameError('');
+    return true;
+  };
+
+  const validateIban = (value: string): boolean => {
+    const cleanIban = value.replace(/\s/g, '');
+    if (!value) {
+      setIbanError('');
+      return true;
+    }
+    if (!cleanIban.startsWith('AE')) {
+      setIbanError('UAE IBAN must start with AE');
+      return false;
+    }
+    if (cleanIban.length !== 23) {
+      setIbanError('UAE IBAN must be 23 characters (AE + 21 digits)');
+      return false;
+    }
+    setIbanError('');
+    return true;
+  };
+
+  const validateSwift = (value: string): boolean => {
+    if (!value) {
+      setSwiftError('');
+      return true;
+    }
+    if (value.length < 8 || value.length > 11) {
+      setSwiftError('SWIFT code must be 8 or 11 characters');
+      return false;
+    }
+    if (!/^[A-Z0-9]+$/.test(value)) {
+      setSwiftError('SWIFT code can only contain uppercase letters and numbers');
+      return false;
+    }
+    setSwiftError('');
+    return true;
+  };
+
+  // Handle input changes with validation
+  const handleNameChange = (value: string) => {
+    setAccountHolderName(value);
+    validateName(value);
+  };
+
+  const handleIbanChange = (value: string) => {
+    const formatted = formatIban(value);
+    setIban(formatted);
+    validateIban(formatted);
+  };
+
+  const handleSwiftChange = (value: string) => {
+    const upper = value.toUpperCase();
+    setSwiftCode(upper);
+    validateSwift(upper);
+  };
+
+  // Check if form is valid
+  const isFormValid = (): boolean => {
+    return (
+      accountHolderName &&
+      iban &&
+      bankName &&
+      swiftCode &&
+      isConfirmed &&
+      !nameError &&
+      !ibanError &&
+      !swiftError
+    );
+  };
+
   const addUserPaymentDetails = async () => {
+    // Final validation before submission
+    const isNameValid = validateName(accountHolderName);
+    const isIbanValid = validateIban(iban);
+    const isSwiftValid = validateSwift(swiftCode);
+
+    if (!isNameValid || !isIbanValid || !isSwiftValid) {
+      return;
+    }
+
     const payload = {
       accountHolderName: accountHolderName,
       iban: iban,
@@ -116,17 +217,24 @@ export default function PaymentInfoScreen({ navigation }: any) {
             leftIcon={inputIcons.userProfile}
             containerStyle={styles.inputContainer}
             labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
+            inputContainerStyle={[
+              styles.inputFieldContainer,
+              nameError && styles.inputFieldError
+            ]}
             inputStyle={styles.inputField}
             value={accountHolderName}
-            onChangeText={setAccountHolderName}
+            onChangeText={handleNameChange}
             placeholder="Enter full name as per Emirates ID"
             placeholderTextColor={colors.gray_2}
           />
 
-          <Text style={styles.hintText}>
-            Must match the name on your bank account
-          </Text>
+          {nameError ? (
+            <Text style={styles.errorText}>{nameError}</Text>
+          ) : (
+            <Text style={styles.hintText}>
+              Must match the name on your bank account
+            </Text>
+          )}
 
           {/* IBAN Number Input */}
           <CustomInput
@@ -134,17 +242,24 @@ export default function PaymentInfoScreen({ navigation }: any) {
             leftIcon={inputIcons.bank}
             containerStyle={styles.inputContainer}
             labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
+            inputContainerStyle={[
+              styles.inputFieldContainer,
+              ibanError && styles.inputFieldError
+            ]}
             inputStyle={styles.inputField}
             value={iban}
-            onChangeText={(value: string) => setIban(formatIban(value))}
+            onChangeText={handleIbanChange}
             placeholder="AE07 0331 2345 6789 0123 456"
             placeholderTextColor={colors.gray_2}
           />
 
-          <Text style={styles.hintText}>
-            UAE IBAN starts with AE followed by 21 digits
-          </Text>
+          {ibanError ? (
+            <Text style={styles.errorText}>{ibanError}</Text>
+          ) : (
+            <Text style={styles.hintText}>
+              UAE IBAN starts with AE followed by 21 digits
+            </Text>
+          )}
 
           <Text style={styles.labelText}>Bank Name</Text>
           <Dropdown
@@ -177,18 +292,23 @@ export default function PaymentInfoScreen({ navigation }: any) {
             leftIcon={inputIcons.globe}
             containerStyle={styles.inputContainer}
             labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
+            inputContainerStyle={[
+              styles.inputFieldContainer,
+              swiftError && styles.inputFieldError
+            ]}
             inputStyle={styles.inputField}
             value={swiftCode}
-            onChangeText={(value: string) => {
-              setSwiftCode(value.toUpperCase());
-            }}
+            onChangeText={handleSwiftChange}
             placeholder="e.g., EBILAEAD"
             placeholderTextColor={colors.gray_2}
           />
-          <Text style={styles.hintText}>
-            Required for international transfer
-          </Text>
+          {swiftError ? (
+            <Text style={styles.errorText}>{swiftError}</Text>
+          ) : (
+            <Text style={styles.hintText}>
+              Required for international transfer
+            </Text>
+          )}
 
           <InfoBanner
             containerbgColor={colors.lightBlue_7}
@@ -198,6 +318,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
             showIcon={true}
+            svgIcon={<InfoIcon width={7} height={15}/>}
             iconBg={colors.blue_1}
             heading={'How Payments Work'}
             headingColor={colors.blue_2}
@@ -268,20 +389,8 @@ export default function PaymentInfoScreen({ navigation }: any) {
             textTransform={'none'}
             onPress={() => addUserPaymentDetails()}
             loading={isLoading}
-            disabled={
-              !accountHolderName ||
-              !iban ||
-              !bankName ||
-              !swiftCode ||
-              !isConfirmed
-            }
-            addOpacity={
-              !accountHolderName ||
-              !iban ||
-              !bankName ||
-              !swiftCode ||
-              !isConfirmed
-            }
+            disabled={!isFormValid()}
+            addOpacity={!isFormValid()}
           />
           <Text style={styles.footerText}>
             You can update these details anytime in Settings
@@ -318,6 +427,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.gray_4,
     fontFamily: Fonts.Inter_Regular,
+    marginBottom: correctSize(24),
+  },
+  errorText: {
+    fontSize: 12,
+    color: colors.red || '#FF0000',
+    fontFamily: Fonts.Inter_Medium,
     marginBottom: correctSize(24),
   },
   labelText: {
@@ -378,6 +493,9 @@ const styles = StyleSheet.create({
         backgroundColor: colors.white,
         borderWidth: 2,
         paddingHorizontal: 16
+    },
+    inputFieldError: {
+      borderColor: colors.red || '#FF0000',
     },
     inputField: {
         fontSize: 16,

@@ -19,7 +19,8 @@ import { correctSize } from '../../utils';
 import { requirementsList } from '../../utils/array';
 import RequirementsCard from '../comman/RequirementsCard';
 import { useNavigation } from '@react-navigation/native';
-import screenIds, { stackRoutes } from '../../navigation/screenIds';
+import { stackRoutes } from '../../navigation/screenIds';
+import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 
 const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, ref) => {
   const navigation = useNavigation<any>();
@@ -40,20 +41,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, re
   }, [navigation, selectedJob]);
 
   // Calculate baseRate more efficiently
-  const baseRate = useMemo(() => {
-    if (!selectedJob?.roles?.length) return 'N/A';
-
-    for (const role of selectedJob.roles) {
-      if (role.budgets?.length) {
-        const budget = role.budgets.find((b: any) => b.roleId === role.id);
-        if (budget?.budgetPerMember) {
-          return `${budget.budgetPerMember}`;
-        }
-      }
-    }
-
-    return 'N/A';
-  }, [selectedJob?.roles]);
+  const baseRate = getTotalBudgetPerMember(selectedJob?.roles)
 
   // Pre-calculate all job data - this runs BEFORE the sheet opens
   const jobData = useMemo(() => {
@@ -68,6 +56,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, re
       duration: selectedJob?.workingHoursPerDay,
       currencyType: selectedJob?.currency,
       platformFee: selectedJob?.platformFee,
+      position: selectedJob?.user?.role,
     };
   }, [selectedJob]);
 
@@ -107,8 +96,9 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, re
             />
 
             <RoleCard
-              category={jobData.category}
-              duration={jobData.duration}
+              category={jobData?.category}
+              duration={jobData?.duration}
+              position={jobData?.position}
             />
 
             <PaymentSummaryCard

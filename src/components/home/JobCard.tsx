@@ -9,6 +9,7 @@ import CustomButton from '../comman/CustomButton';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { formatDateRange } from '../../utils/formatDateRange';
+import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 
 export interface Job {
   id: string | number;
@@ -194,23 +195,11 @@ const JobCard = ({
               color={colors.gray_1}
             />
             
-            {item.roles?.map((role: any) => {
-              const roleBudgets = role.budgets?.filter(
-                (budget: any) => budget.roleId === role.id,
-              );
-
-              return roleBudgets?.length ? (
-                roleBudgets.map((budget: any) => (
-                  <Text key={budget.id} style={styles.priceText}>
-                    {` ${budget.currency} ${budget.budgetPerMember}/day`}
+            
+                  <Text  style={styles.priceText}>
+                    {` ${item.currency} ${getTotalBudgetPerMember(item.roles)}/day`}
                   </Text>
-                ))
-              ) : (
-                <Text key={role.id} style={styles.priceText}>
-                  {' N/A/day'}
-                </Text>
-              );
-            })}
+             
 
           </View>
         </View>
