@@ -47,10 +47,10 @@ const CompanyInfoCard = ({title,location,jobDate,companyName}:CompanyInfoCardPro
         <Text style={styles.dateStyle}>{formatDate(jobDate) || "N/A"}</Text>
        </View>
 
-       <View style={styles.dateRow}>
+       {/* <View style={styles.dateRow}>
         <ClockIcon/>
         <Text style={styles.dateStyle}>9:00 AM - 5:00 PM</Text>
-       </View>
+       </View> */}
    </View>
 
     </LinearGradient>
@@ -58,7 +58,7 @@ const CompanyInfoCard = ({title,location,jobDate,companyName}:CompanyInfoCardPro
   )
 }
 
-export default CompanyInfoCard
+export default React.memo(CompanyInfoCard)
 
 const styles = StyleSheet.create({
     container: {

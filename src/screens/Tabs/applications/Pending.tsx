@@ -15,6 +15,7 @@ const Pending = () => {
   const params = {
     page: 1,
     limit: 20,
+    status: 'APPLIED',
   };
 
   const navigation = useNavigation<any>();

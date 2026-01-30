@@ -33,6 +33,13 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const [shirtSize, setShirtSize] = useState('');
   const [pantsSize, setPantsSize] = useState('');
   const [dressSize, setDressSize] = useState<number>(0);
+  
+  // Error states
+  const [heightError, setHeightError] = useState('');
+  const [weightError, setWeightError] = useState('');
+  const [shoeSizeError, setShoeSizeError] = useState('');
+  const [dressSizeError, setDressSizeError] = useState('');
+
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
@@ -61,34 +68,132 @@ export default function PersonalInfoScreen({ navigation }: any) {
     }
   },[profileData])
 
-  // useEffect(() => {
-  //   getUserData();
-  // }, []);
+  // Validation functions
+  const validateHeight = (value: number): boolean => {
+    const heightNum = Number(value);
+    if (!value || value === 0) {
+      setHeightError('');
+      return true;
+    }
+    if (isNaN(heightNum)) {
+      setHeightError('Please enter a valid number');
+      return false;
+    }
+    if (heightNum < 50 || heightNum > 250) {
+      setHeightError('Height must be between 50-250 cm');
+      return false;
+    }
+    setHeightError('');
+    return true;
+  };
 
-  // const getUserData = async () => {
-  //   if (userData?.measurements) {
-  //     setHeight(userData?.measurements?.height);
-  //     setWeight(userData?.measurements?.weight);
-  //     setShoeSize(userData?.measurements?.shoeSize);
-  //     const shirtOption = SHIRT_SIZES.find(
-  //       item =>
-  //         item.label.toUpperCase() ===
-  //         (userData?.measurements?.shirtTopSize || '').toUpperCase(),
-  //     );
-  //     setShirtSize(shirtOption ? shirtOption.label : '');
+  const validateWeight = (value: number): boolean => {
+    const weightNum = Number(value);
+    if (!value || value === 0) {
+      setWeightError('');
+      return true;
+    }
+    if (isNaN(weightNum)) {
+      setWeightError('Please enter a valid number');
+      return false;
+    }
+    if (weightNum < 20 || weightNum > 300) {
+      setWeightError('Weight must be between 20-300 kg');
+      return false;
+    }
+    setWeightError('');
+    return true;
+  };
 
-  //     const pantsOption = PANTS_SIZES.find(
-  //       item =>
-  //         item.label.toString().toUpperCase() ===
-  //         (userData?.measurements?.pantsSize?.toString() || '').toUpperCase(),
-  //     );
-  //     setPantsSize(pantsOption ? pantsOption.label : '');
+  const validateShoeSize = (value: number): boolean => {
+    const shoeSizeNum = Number(value);
+    if (!value || value === 0) {
+      setShoeSizeError('');
+      return true;
+    }
+    if (isNaN(shoeSizeNum)) {
+      setShoeSizeError('Please enter a valid number');
+      return false;
+    }
+    if (shoeSizeNum < 15 || shoeSizeNum > 60) {
+      setShoeSizeError('Shoe size must be between 15-60 EU');
+      return false;
+    }
+    setShoeSizeError('');
+    return true;
+  };
 
-  //     setDressSize(userData?.measurements?.dressSize);
-  //   }
-  // };
+  const validateDressSize = (value: number): boolean => {
+    const dressSizeNum = Number(value);
+    if (!value || value === 0) {
+      setDressSizeError('');
+      return true;
+    }
+    if (isNaN(dressSizeNum)) {
+      setDressSizeError('Please enter a valid number');
+      return false;
+    }
+    if (dressSizeNum < 30 || dressSizeNum > 60) {
+      setDressSizeError('Dress size must be between 30-60');
+      return false;
+    }
+    setDressSizeError('');
+    return true;
+  };
+
+  // Handle input changes with validation
+  const handleHeightChange = (value: any) => {
+    setHeight(value);
+    validateHeight(value);
+  };
+
+  const handleWeightChange = (value: any) => {
+    setWeight(value);
+    validateWeight(value);
+  };
+
+  const handleShoeSizeChange = (value: any) => {
+    setShoeSize(value);
+    validateShoeSize(value);
+  };
+
+  const handleDressSizeChange = (value: any) => {
+    setDressSize(value);
+    validateDressSize(value);
+  };
+
+  // Check if form is valid
+  const isFormValid = (): boolean => {
+    return (
+      height &&
+      weight &&
+      shoeSize &&
+      shirtSize &&
+      pantsSize &&
+      dressSize &&
+      !heightError &&
+      !weightError &&
+      !shoeSizeError &&
+      !dressSizeError
+    );
+  };
 
   const updateUserInfo = async () => {
+    // Final validation before submission
+    const isHeightValid = validateHeight(height);
+    const isWeightValid = validateWeight(weight);
+    const isShoeSizeValid = validateShoeSize(shoeSize);
+    const isDressSizeValid = validateDressSize(dressSize);
+
+    if (!isHeightValid || !isWeightValid || !isShoeSizeValid || !isDressSizeValid) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid Measurements',
+        text2: 'Please check all fields for valid values',
+      });
+      return;
+    }
+
     const payload = {
       height: Number(height),
       heightUnit: 'cm',
@@ -149,10 +254,13 @@ export default function PersonalInfoScreen({ navigation }: any) {
               leftIcon={inputIcons.rulerVertical}
               containerStyle={styles.inputWidth}
               labelStyle={styles.inputLabel}
-              inputContainerStyle={styles.inputFieldContainer}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                heightError && styles.inputFieldError
+              ]}
               inputStyle={styles.inputField}
               value={height ? height.toString() : ''}
-              onChangeText={setHeight}
+              onChangeText={handleHeightChange}
               placeholder={'170'}
               placeholderTextColor={colors.gray_2}
               keyboardType={'numeric'}
@@ -161,18 +269,24 @@ export default function PersonalInfoScreen({ navigation }: any) {
               <Text style={styles.unitText}>cm</Text>
             </View>
           </View>
+          {heightError ? (
+            <Text style={styles.errorText}>{heightError}</Text>
+          ) : null}
 
           {/* Weight Input */}
-          <View style={styles.inputContainer}>
+          <View style={[styles.inputContainer, heightError && { marginTop: correctSize(8) }]}>
             <CustomInput
               label="Weight"
               leftIcon={inputIcons.weightScale}
               containerStyle={styles.inputWidth}
               labelStyle={styles.inputLabel}
-              inputContainerStyle={styles.inputFieldContainer}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                weightError && styles.inputFieldError
+              ]}
               inputStyle={styles.inputField}
               value={weight ? weight.toString() : ''}
-              onChangeText={setWeight}
+              onChangeText={handleWeightChange}
               placeholder={'65'}
               placeholderTextColor={colors.gray_2}
               keyboardType={'numeric'}
@@ -181,6 +295,9 @@ export default function PersonalInfoScreen({ navigation }: any) {
               <Text style={styles.unitText}>kg</Text>
             </View>
           </View>
+          {weightError ? (
+            <Text style={styles.errorText}>{weightError}</Text>
+          ) : null}
 
           <View style={styles.lineContainer}>
             <View style={styles.line} />
@@ -188,16 +305,19 @@ export default function PersonalInfoScreen({ navigation }: any) {
 
           {/* Shoe Size Input */}
           <View style={styles.shoeSizeContainer}>
-            <View style={[styles.inputContainer, { marginBottom: correctSize(8) }]}>
+            <View style={[styles.inputContainer]}>
               <CustomInput
                 label="Shoe Size"
                 leftIcon={inputIcons.shoePrints}
                 containerStyle={styles.inputWidth}
                 labelStyle={styles.inputLabel}
-                inputContainerStyle={styles.inputFieldContainer}
+                inputContainerStyle={[
+                  styles.inputFieldContainer,
+                  shoeSizeError && styles.inputFieldError
+                ]}
                 inputStyle={styles.inputField}
                 value={shoeSize ? shoeSize.toString() : ''}
-                onChangeText={setShoeSize}
+                onChangeText={handleShoeSizeChange}
                 placeholder={'42'}
                 placeholderTextColor={colors.gray_2}
                 keyboardType={'numeric'}
@@ -206,7 +326,11 @@ export default function PersonalInfoScreen({ navigation }: any) {
                 <Text style={styles.unitText}>EU</Text>
               </View>
             </View>
-            <Text style={styles.hintText}>European sizing standard</Text>
+            {shoeSizeError ? (
+              <Text style={styles.errorText}>{shoeSizeError}</Text>
+            ) : (
+              <Text style={styles.hintText}>European sizing standard</Text>
+            )}
           </View>
 
           <Text style={styles.labelText}>Shirt / Top Size</Text>
@@ -252,19 +376,26 @@ export default function PersonalInfoScreen({ navigation }: any) {
               leftIcon={inputIcons.personDress}
               containerStyle={styles.fullWidthContainer}
               labelStyle={styles.inputLabel}
-              inputContainerStyle={styles.inputFieldContainer}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                dressSizeError && styles.inputFieldError
+              ]}
               inputStyle={styles.inputField}
               value={dressSize ? dressSize.toString() : ''}
-              onChangeText={setDressSize}
+              onChangeText={handleDressSizeChange}
               placeholder={'38'}
               placeholderTextColor={colors.gray_2}
               keyboardType={'numeric'}
             />
           </View>
 
-          <Text style={styles.dressSizeHint}>
-            European sizing (e.g., 36, 38, 40)
-          </Text>
+          {dressSizeError ? (
+            <Text style={styles.errorText}>{dressSizeError}</Text>
+          ) : (
+            <Text style={styles.dressSizeHint}>
+              European sizing (e.g., 36, 38, 40)
+            </Text>
+          )}
 
           <InfoBanner
             containerbgColor={colors.lightBlue_2}
@@ -291,22 +422,8 @@ export default function PersonalInfoScreen({ navigation }: any) {
             borderRadius={12}
             textTransform={'none'}
             onPress={() => updateUserInfo()}
-            disabled={
-              !height ||
-              !weight ||
-              !shoeSize ||
-              !shirtSize ||
-              !pantsSize ||
-              !dressSize
-            }
-            addOpacity={
-              !height ||
-              !weight ||
-              !shoeSize ||
-              !shirtSize ||
-              !pantsSize ||
-              !dressSize
-            }
+            disabled={!isFormValid()}
+            addOpacity={!isFormValid()}
             loading={isLoading}
           />
 
@@ -351,7 +468,7 @@ const styles = StyleSheet.create({
   // Input Styles
   inputContainer: {
     flexDirection: 'row',
-    marginBottom: correctSize(20),
+    // marginBottom: correctSize(20),
   },
   inputWidth: {
     width: '80%',
@@ -370,12 +487,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     paddingHorizontal: correctSize(16),
   },
+  inputFieldError: {
+    borderColor: colors.red || '#FF0000',
+  },
   inputField: {
     fontSize: 16,
     color: colors.black,
   },
-
-
+  errorText: {
+    fontSize: 12,
+    color: colors.red || '#FF0000',
+    fontFamily: Fonts.Inter_Medium,
+    marginTop: correctSize(12),
+    marginBottom: correctSize(8),
+  },
 
   // Unit Container
   unitContainer: {

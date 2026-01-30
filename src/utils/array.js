@@ -946,11 +946,11 @@ export const LevelsList = [
   { id: 3, label: 'Expert', value: 'EXPERT' },
 ];
 
-export const portfolioTips=[
-  {id:1,label:"Use high-resolution images (min 1080px)"},
-  {id:2,label:"Show variety: headshots, full body, action shots"},
-  {id:3,label:"Keep videos under 2 minutes and well-lit"},
-]
+export const portfolioTips = [
+  { id: 1, label: 'Use high-resolution images (min 1080px)' },
+  { id: 2, label: 'Show variety: headshots, full body, action shots' },
+  { id: 3, label: 'Keep videos under 2 minutes and well-lit' },
+];
 
 export const optionsList = [
   { id: 1, label: 'Share contact details' },
@@ -965,7 +965,8 @@ export const CHAT_DATA = [
     message:
       "Hi! We reviewed your profile and think you'd be perfect for our upcoming fashion campaign.",
     timestamp: '10:23 AM',
-    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    avatar:
+      'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
     createdAt: '2026-01-27T10:23:00Z',
   },
   {
@@ -973,8 +974,9 @@ export const CHAT_DATA = [
     type: 'received',
     message: 'The shoot is scheduled for next Saturday. Are you available?',
     timestamp: '10:24 AM',
-    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
-  createdAt: '2026-01-27T10:23:00Z',
+    avatar:
+      'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    createdAt: '2026-01-27T10:23:00Z',
   },
   {
     id: '3',
@@ -982,7 +984,7 @@ export const CHAT_DATA = [
     message: "Thank you so much! Yes, I'm available next Saturday.",
     timestamp: '10:26 AM',
     status: 'read', // 'sent', 'delivered', 'read'
-   createdAt: '2026-01-27T10:23:00Z',
+    createdAt: '2026-01-27T10:23:00Z',
   },
   {
     id: '4',
@@ -990,7 +992,7 @@ export const CHAT_DATA = [
     message: 'Could you share more details about the campaign and location?',
     timestamp: '10:27 AM',
     status: 'read',
-  createdAt: '2026-01-27T10:23:00Z',
+    createdAt: '2026-01-27T10:23:00Z',
   },
   {
     id: '5',
@@ -998,8 +1000,9 @@ export const CHAT_DATA = [
     message:
       "Of course! It's a luxury fashion shoot for our Spring/Summer collection. Location is Dubai Marina.",
     timestamp: '10:29 AM',
-    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
-   createdAt: '2026-01-27T10:23:00Z',
+    avatar:
+      'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    createdAt: '2026-01-27T10:23:00Z',
   },
   {
     id: '6',
@@ -1011,8 +1014,9 @@ export const CHAT_DATA = [
     },
     message: "Here's the full brief with all the details and mood board.",
     timestamp: '10:30 AM',
-    avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
-   createdAt: '2026-01-27T10:23:00Z',
+    avatar:
+      'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    createdAt: '2026-01-27T10:23:00Z',
   },
   {
     id: '7',
@@ -1025,7 +1029,43 @@ export const CHAT_DATA = [
   {
     id: '8',
     type: 'received',
-        avatar: 'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
-    isTyping:true
+    avatar:
+      'https://images.ctfassets.net/h6goo9gw1hh6/2sNZtFAWOdP1lmQ33VwRN3/24e953b920a9cd0ff2e1d587742a2472/1-intro-photo-final.jpg?w=1200&h=992&fl=progressive&q=70&fm=jpg',
+    isTyping: true,
+  },
+];
+
+export const dummyTransactions = [
+  {
+    id: 1,
+    title: 'Payment Received',
+    detail: 'Fashion Show Event',
+    date: 'Dec 8, 2024',
+    status: 'completed',
+    amount: '+AED 2,500',
+  },
+  {
+    id: 2,
+    title: 'In Escrow',
+    detail: 'Brand Campaign Shoot',
+    date: 'Dec 6, 2024',
+    status: 'pending',
+    amount: 'AED 3,200',
+  },
+  {
+    id: 3,
+    title: 'Withdrawal',
+    detail: 'To Emirates NBD ****4829',
+    date: 'Dec 5, 2024',
+    status: 'processed',
+    amount: '-AED 5,000',
+  },
+  {
+    id: 4,
+    title: 'Payment Received',
+    detail: 'Product Photography',
+    date: 'Dec 3, 2024',
+    status: 'completed',
+    amount: '+AED 1,800',
   },
 ];
