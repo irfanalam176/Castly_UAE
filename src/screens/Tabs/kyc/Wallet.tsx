@@ -20,8 +20,12 @@ import BankCard from '../../../components/kyc/BankCard';
 import { Fonts } from '../../../assets/fonts';
 import RecentTransactionCard from '../../../components/kyc/RecentTransactionCard';
 import { dummyTransactions } from '../../../utils/array';
+import { AnimatedWrapper } from '../../../components/Animation';
+import { useNavigation } from '@react-navigation/native';
+import { stackRoutes } from '../../../navigation/screenIds';
 
 const Wallet = () => {
+  const navigation = useNavigation<any>()
   return (
     <ScreenWrapper>
       <NavBar
@@ -41,7 +45,9 @@ const Wallet = () => {
       />
 
       <ScrollView contentContainerStyle={styles.body}>
-        <View style={styles.header}>
+
+      <AnimatedWrapper>
+         <View style={styles.header}>
           <WalletBanner 
           amount='12,450'
           points='.00'
@@ -62,6 +68,7 @@ const Wallet = () => {
               title="Pending Escrow"
               amount="3,200"
               unit="AED"
+              onPress={()=>navigation.navigate(stackRoutes.PaymentStatus)}
             />
           </View>
 
@@ -94,6 +101,8 @@ const Wallet = () => {
             ))
           }
         </View>
+      </AnimatedWrapper>
+       
       </ScrollView>
     </ScreenWrapper>
   );

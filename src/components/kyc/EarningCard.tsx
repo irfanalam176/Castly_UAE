@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
@@ -9,15 +9,16 @@ interface EarningCardProps {
   title?: string;
   amount?: string;
   unit?: string;
+  onPress?: () => void;
 }
-const EarningCard = ({ icon,title,amount,unit }: EarningCardProps) => {
+const EarningCard = ({ icon,title,amount,unit,onPress }: EarningCardProps) => {
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} activeOpacity={0.9} onPress={onPress}>
       <View style={styles.iconContainer}>{icon}</View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.amount}>{amount}</Text>
       <Text style={styles.unit}>{unit}</Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 
