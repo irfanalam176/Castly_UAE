@@ -34,7 +34,7 @@ const NavBar = ({
   rightIconFamily = 'Feather',
   rightIconColor = colors.black,
   rightButtonColor = colors.primary,
-  leftButtonColor = colors.black,
+  leftButtonColor = colors.white_1,
   leftIconColor = colors.gray_1,
   hideLeftIcon = false,
   border=true,
@@ -55,7 +55,7 @@ const NavBar = ({
   return (
     <View style={[styles.container, { borderBottomWidth: border?1:0, backgroundColor:bgColor??colors.white,}]}>
       {!hideLeftIcon ? (
-        <TouchableOpacity style={[styles.iconButton,{ backgroundColor:leftButtonColor??colors.white_1,}]} onPress={handleLeftPress}>
+        <TouchableOpacity style={[styles.iconButton,{ backgroundColor:leftButtonColor??colors.white_1}]} onPress={handleLeftPress}>
           <BackIcon color={leftIconColor}/>
         </TouchableOpacity>
       ) : (

@@ -34,7 +34,7 @@ import { useNavigation } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
 
 const JobStart = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   return (
     <ScreenWrapper>
       <NavBar

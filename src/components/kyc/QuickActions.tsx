@@ -7,6 +7,8 @@ import ArrowUp from '../../assets/svg/kyc/ArrowUp';
 import FileIcon from '../../assets/svg/kyc/FileIcon';
 import HistoryIcon from '../../assets/svg/kyc/HistoryIcon';
 import GearIcon from '../../assets/svg/kyc/GearIcon';
+import { useNavigation } from '@react-navigation/native';
+import { stackRoutes } from '../../navigation/screenIds';
 
 // Helper function for shadow
 const getShadow = (
@@ -23,22 +25,39 @@ const getShadow = (
 });
 
 const QuickActions = () => {
+  const navigation = useNavigation<any>();
   const actionsList = [
     {
       id: 1,
       icon: <ArrowUp width={13.5} height={18} color={colors.black} />,
       label: 'Withdraw',
       active: true,
+      onPress: () => {
+        navigation.navigate(stackRoutes.WithDrawMoney);
+      },
     },
-    { id: 2, icon: <FileIcon />, label: 'Invoices' },
-    { id: 3, icon: <HistoryIcon />, label: 'History' },
+    {
+      id: 2,
+      icon: <FileIcon />,
+      label: 'Invoices',
+    
+    },
+    { id: 3, icon: <HistoryIcon />, label: 'History',
+        onPress: () => {
+        navigation.navigate(stackRoutes.TransactionHistory);
+      },
+     },
     { id: 4, icon: <GearIcon />, label: 'Settings' },
   ];
 
   return (
     <View style={styles.container}>
       {actionsList.map(item => (
-        <TouchableOpacity style={styles.quickActionContainer} key={item.id}>
+        <TouchableOpacity
+          style={styles.quickActionContainer}
+          key={item.id}
+          onPress={item?.onPress}
+        >
           <View
             style={[
               styles.iconContainer,
@@ -74,8 +93,8 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
     marginTop: correctSize(24),
-     borderWidth:1,
-    borderColor:colors.white_1
+    borderWidth: 1,
+    borderColor: colors.white_1,
   },
   quickActionContainer: {
     alignItems: 'center',
