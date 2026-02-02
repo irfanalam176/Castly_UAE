@@ -54,6 +54,7 @@ export const colors = {
   darkGreen_2:'#10B981',
   darkGreen3:"#22C55E",
   darkGreen_4:"#0D9488",
+  darkGreen_5:"#14532D",
   green_1:'#F0FDF4',
   green_2:'#A7F3D0',
   green_3:'#ECFDF5',
@@ -77,6 +78,7 @@ export const colors = {
   lightYellow:'#FFFBEB',
   orange:'#F59E0B',
   orange_1:'#D97706',
+  orange_2:'#EA580C',
   light_orange:'#FFEDD5',
   darkBrown:'#78350F',
   darkBrown_1:'#B45309'

@@ -6,7 +6,7 @@ const CheckCircleIcon = (props: SvgProps) => (
     width={props.width??12}
     height={props.height??12}
     fill="none"
-    viewBox="0 0 10.5 12"
+    viewBox="0 0 12 12"
     {...props}
   >
     <G clipPath="url(#a)">
