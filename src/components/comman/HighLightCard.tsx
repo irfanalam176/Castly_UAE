@@ -61,9 +61,18 @@ const HighLightCard = ({
           />
         </View>
         <View>
-          <Text style={[styles.titleText,{fontSize:titleSize||14}]}>{title}</Text>
+          <Text style={[styles.titleText, { fontSize: titleSize || 14 }]}>
+            {title}
+          </Text>
           <View style={styles.descriptionContainer}>
-            <Text style={[styles.descriptionText,{fontSize:descriptionSize||12}]}>{description}</Text>
+            <Text
+              style={[
+                styles.descriptionText,
+                { fontSize: descriptionSize || 12 },
+              ]}
+            >
+              {description}
+            </Text>
           </View>
 
           <Text style={styles.subDescriptionText}>{subDescription}</Text>
@@ -73,7 +82,12 @@ const HighLightCard = ({
           {footer && (
             <View style={styles.footer}>
               <View style={{ flex: 1, alignItems: 'flex-start' }}>
-                <Text style={[styles.footerLabel, { color: footerLableColor || colors.gray_3 }]}>
+                <Text
+                  style={[
+                    styles.footerLabel,
+                    { color: footerLableColor || colors.gray_3 },
+                  ]}
+                >
                   {footerLable}
                 </Text>
               </View>
@@ -81,37 +95,34 @@ const HighLightCard = ({
                 {footerBtn && (
                   <CustomButton
                     title={footerBtnText}
-                    textTransform={'capitalize'}
-                    paddingVertical={10}
-                    backgroundColor={footerBtnColor || ''}
-                    borderRadius={8}
-                    fontSize={12}
-                    fontFamily={Fonts.Inter_SemiBold}
-                    color={footerBtnTextColor || colors.black}
-                    addHeight={false}
-                    addWidth={false}
-                    paddingHorizontal={10}
-                    borderWidth={footerBtnColor ? undefined : 1}
-                    borderColor={footerBtnBorderColor || colors.gray}
-                    
+                    style={[
+                      styles.button,
+                      {
+                        backgroundColor: footerBtnColor || colors.white,
+                        borderColor: footerBtnBorderColor || colors.gray,
+                        borderWidth: footerBtnColor ? 0 : 1,
+                      },
+                    ]}
+                    textStyle={[
+                      styles.buttonText,
+                      { color: footerBtnTextColor || colors.black },
+                    ]}
                   />
                 )}
 
-                {
-                    verified &&
+                {verified && (
                   <View style={styles.row}>
-                   
-                      <Icons
-                        name={'circle'}
-                        color={colors.darkGreen3}
-                        size={8}
-                        family={'FontAwesome6'}
-                        style={styles.status}
-                      />
-                    
+                    <Icons
+                      name={'circle'}
+                      color={colors.darkGreen3}
+                      size={8}
+                      family={'FontAwesome6'}
+                      style={styles.status}
+                    />
+
                     <Text style={styles.verifiedText}>Verified</Text>
                   </View>
-                }
+                )}
               </View>
             </View>
           )}
@@ -142,7 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: correctSize(17),
     borderWidth: 1,
-    marginBottom: correctSize(12)
+    marginBottom: correctSize(12),
   },
   iconContainer: {
     width: correctSize(44), // Slightly smaller than nav button
@@ -156,39 +167,53 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontFamily: Fonts.InriaSerif_Bold,
-    color: colors.darkgray_1
+    color: colors.darkgray_1,
   },
   descriptionContainer: {
     width: '80%',
     marginTop: correctSize(4),
-    marginBottom: correctSize(8)
+    marginBottom: correctSize(8),
   },
   descriptionText: {
-    color: colors.gray_1
+    color: colors.gray_1,
   },
   subDescriptionText: {
     fontSize: 12,
-    color: colors.gray_4
+    color: colors.gray_4,
   },
   footer: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    alignItems: "center"
+    alignItems: 'center',
   },
   footerLabel: {
     fontSize: 12,
-    fontFamily: Fonts.Inter_Medium
+    fontFamily: Fonts.Inter_Medium,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   status: {
-    marginRight: correctSize(5)
+    marginRight: correctSize(5),
   },
   verifiedText: {
     color: colors.green,
-    fontFamily: Fonts.Inter_Medium
-  }
+    fontFamily: Fonts.Inter_Medium,
+  },
+  button: {
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row', // in case icon is added in future
+  },
+  buttonText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
 });

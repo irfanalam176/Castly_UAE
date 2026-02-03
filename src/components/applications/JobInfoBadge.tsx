@@ -51,26 +51,26 @@ const JobInfoBadge = ({
 export default JobInfoBadge;
 
 const styles = StyleSheet.create({
-    jobInfoBadge:{
-        backgroundColor:colors.lightBlue_5,
-        borderRadius:12,
-        padding:correctSize(16),
-        // flexGrow:1,
-        width:"47%",
-        alignSelf:"flex-start"
-    },
-    label:{
-        fontFamily:Fonts.Inter_Medium,
-        fontSize:12
-    },
-    value:{
-        fontFamily:Fonts.Inter_Bold,
-        fontSize:14,
-        marginTop:correctSize(5)
-    },
-    labelContain:{
-        flexDirection:"row",
-        alignItems:"center",
-        gap:5
-    }
-})
+  jobInfoBadge: {
+    backgroundColor: colors.lightBlue_5,
+    borderRadius: 12,
+    padding: correctSize(16),
+    // flexGrow:1,
+    width: '47%',
+    alignSelf: 'flex-start',
+  },
+  label: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 12,
+  },
+  value: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 14,
+    marginTop: correctSize(5),
+  },
+  labelContain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(5),
+  },
+});

@@ -6,25 +6,28 @@ import { colors } from '../../utils/colors';
 import StarIcon from '../../assets/svg/applications/StarIcon';
 import CustomButton from '../comman/CustomButton';
 
-
-interface BrandInfoCardProps{
-    brand?:string;
-    rating?:number;
-    bookings?:number;
-    onPress?:()=>void;
+interface BrandInfoCardProps {
+  brand?: string;
+  rating?: number;
+  bookings?: number;
+  onPress?: () => void;
 }
 
-const BrandInfoCard = ({brand,rating,bookings,onPress}:BrandInfoCardProps) => {
-
-    const initials =
-  brand
-    ?.trim()
-    .split(' ')
-    .filter(Boolean)
-    .map(word => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() || '';
+const BrandInfoCard = ({
+  brand,
+  rating,
+  bookings,
+  onPress,
+}: BrandInfoCardProps) => {
+  const initials =
+    brand
+      ?.trim()
+      .split(' ')
+      .filter(Boolean)
+      .map(word => word[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || '';
 
   return (
     <View>
@@ -46,21 +49,12 @@ const BrandInfoCard = ({brand,rating,bookings,onPress}:BrandInfoCardProps) => {
           </View>
         </View>
       </View>
-          <CustomButton
-            title="View Brand Profile"
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={14}
-            backgroundColor={colors.lightBlue_5}
-            borderColor={colors.gray}
-            borderRadius={12}
-            borderWidth={1}
-            textTransform="capitalize"
-            color={colors.darkgray}
-            addHeight={false}
-            paddingVertical={correctSize(13)}
-            marginBottom={correctSize(16)}
-            onPress={onPress}
-          />
+      <CustomButton
+        title="View Brand Profile"
+        onPress={onPress}
+        style={styles.button}
+        textStyle={styles.buttonText}
+      />
     </View>
   );
 };
@@ -68,25 +62,25 @@ const BrandInfoCard = ({brand,rating,bookings,onPress}:BrandInfoCardProps) => {
 export default BrandInfoCard;
 
 const styles = StyleSheet.create({
-    header:{
-        flexDirection:"row"
-    },
-    initialsContainer:{
-        width:correctSize(64),
-        height:correctSize(64),
-        borderRadius:8,
-        alignItems:"center",
-        justifyContent:"center",
-        backgroundColor:colors.gray_1,
-        marginRight:correctSize(16),
-        marginBottom:correctSize(16)
-    },
-    initials:{
-        color:colors.white,
-        fontSize:20,
-        fontFamily:Fonts.Inter_Bold
-    },
-    brand:{},
+  header: {
+    flexDirection: 'row',
+  },
+  initialsContainer: {
+    width: correctSize(64),
+    height: correctSize(64),
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.gray_1,
+    marginRight: correctSize(16),
+    marginBottom: correctSize(16),
+  },
+  initials: {
+    color: colors.white,
+    fontSize: 20,
+    fontFamily: Fonts.Inter_Bold,
+  },
+  brand: {},
   heading: {
     fontSize: 14,
     marginBottom: correctSize(16),
@@ -100,7 +94,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   dot: {
     width: 9,
@@ -118,5 +112,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_1,
+  },
+  button: {
+    backgroundColor: colors.lightBlue_5,
+    borderColor: colors.gray,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: correctSize(13),
+    marginBottom: correctSize(16),
+  },
+  buttonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 14,
+    textTransform: 'capitalize',
+    color: colors.darkgray,
   },
 });

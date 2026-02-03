@@ -114,16 +114,13 @@ export default function Login({ navigation }: any) {
           <Text style={styles.forgotPassword}>Forgot Password?</Text>
 
           <CustomButton
-            title={'Login to Castly'}
-            backgroundColor={colors.primary}
-            borderRadius={12}
-            textTransform={'none'}
-            fontFamily={Fonts.Inter_Bold}
-            fontSize={16}
-            onPress={handleLogin}
-            loading={isLoading}
-            disabled={isLoading}
-          />
+        title="Login to Castly"
+        onPress={handleLogin}
+        loading={isLoading}
+        disabled={isLoading}
+        style={styles.primaryButton}
+        textStyle={styles.primaryButtonText}
+      />
           {error && (
             <Text style={styles.loginError}>
               {('data' in error && (error.data as any)?.message) || 'Login failed'}
@@ -137,63 +134,36 @@ export default function Login({ navigation }: any) {
           </View>
 
           <CustomButton
-            title={'Continue with Mobile'}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderWidth={2}
-            borderRadius={12}
-            textTransform={'none'}
-            marginBottom={17}
-            disabled={true}
-          />
+        title="Continue with Mobile"
+        disabled
+        style={styles.outlineButton}
+        textStyle={styles.outlineButtonText}
+      />
+
+         <CustomButton
+        title="Continue with Google"
+        disabled
+        icon={{ name: 'google', family: 'FontAwesome', color: colors.black, size: 20 }}
+        style={styles.outlineButton}
+        textStyle={styles.outlineButtonText}
+      />
 
           <CustomButton
-            title={'Continue with Google'}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderWidth={2}
-            borderRadius={12}
-            textTransform={'none'}
-            marginBottom={12}
-            leftIcon={true}
-            iconName={'google'}
-            iconColor={colors.black}
-            iconFamily={"FontAwesome"}
-            iconSize={20}
-            disabled={true}
-          />
-
-          <CustomButton
-            title={'Continue with Facebook'}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            backgroundColor={colors.blue}
-            color={colors.white}
-            textTransform={'none'}
-            marginBottom={28}
-            leftIcon={true}
-            iconName={'logo-facebook'}
-            iconColor={colors.white}
-            iconFamily={"Ionicons"}
-            iconSize={20}
-            disabled={true}
-          />
+        title="Continue with Facebook"
+        disabled
+        icon={{ name: 'logo-facebook', family: 'Ionicons', color: colors.white, size: 20 }}
+        style={styles.facebookButton}
+        textStyle={styles.facebookButtonText}
+      />
 
           <Text style={styles.noAccountText}>Don't have an account?</Text>
 
           <CustomButton
-            title={'Sign up'}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            backgroundColor={colors.lightBlue_1}
-            textTransform={'none'}
-            marginBottom={28}
-            color={colors.black_1}
-            disabled={false}
-            onPress={() => navigation.navigate(stackRoutes.SignUp)}
-          />
+        title="Sign up"
+        onPress={() => navigation.navigate(stackRoutes.SignUp)}
+        style={styles.signupButton}
+        textStyle={styles.signupButtonText}
+      />
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -295,7 +265,71 @@ const styles = StyleSheet.create({
   },
   signUpContainer: {
     backgroundColor: colors.lightBlue_1
-  }
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginBottom: 16,
+  },
+  primaryButtonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
+
+  outlineButton: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    paddingVertical: 14,
+    marginBottom: 12,
+    flexDirection: 'row', // for icon + text
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  outlineButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
+
+  facebookButton: {
+    backgroundColor: colors.blue,
+    borderRadius: 12,
+    borderWidth: 0,
+    paddingVertical: 14,
+    marginBottom: 28,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  facebookButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.white,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
+
+  signupButton: {
+    backgroundColor: colors.lightBlue_1,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginBottom: 28,
+  },
+  signupButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.black_1,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
 })
 
 

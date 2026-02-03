@@ -79,7 +79,10 @@ const JobCard = ({
                 color={colors.yellow}
               />
               <Text style={styles.ratingText}> {item.rating || 5}</Text>
-              <Text style={styles.reviewsText}> ({item.reviews || 0} reviews)</Text>
+              <Text style={styles.reviewsText}>
+                {' '}
+                ({item.reviews || 0} reviews)
+              </Text>
             </View>
           </View>
 
@@ -194,13 +197,10 @@ const JobCard = ({
               size={14}
               color={colors.gray_1}
             />
-            
-            
-                  <Text  style={styles.priceText}>
-                    {` ${item.currency} ${getTotalBudgetPerMember(item.roles)}/day`}
-                  </Text>
-             
 
+            <Text style={styles.priceText}>
+              {` ${item.currency} ${getTotalBudgetPerMember(item.roles)}/day`}
+            </Text>
           </View>
         </View>
 
@@ -210,15 +210,8 @@ const JobCard = ({
             <CustomButton
               title="Apply Now"
               onPress={onApply}
-              backgroundColor={colors.primary}
-              borderRadius={12}
-              textTransform={'none'}
-              fontFamily={Fonts.Inter_Bold}
-              fontSize={16}
-              // width={'80%'}
-              addWidth={false}
-              height={correctSize(44)}
-              marginRight={correctSize(8)}
+              style={styles.button}
+              textStyle={styles.buttonText}
             />
           </View>
 
@@ -313,7 +306,7 @@ const styles = StyleSheet.create({
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: correctSize(8),
     marginBottom: correctSize(16),
   },
   tag: {
@@ -350,7 +343,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap:14
+    gap: correctSize(14),
   },
   infoText: {
     fontFamily: Fonts.Inter_Regular,
@@ -382,6 +375,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray_5,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    height: correctSize(44),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: 16, // optional padding
+    marginRight: correctSize(8),
+  },
+  buttonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    textTransform: 'none', // keeps the text as-is
+    color: colors.black,
+    textAlign: 'center',
   },
 });
 

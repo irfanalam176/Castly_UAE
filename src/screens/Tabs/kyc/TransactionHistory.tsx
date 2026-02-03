@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, FlatList } from 'react-native';
-import React, { useState } from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
+import React, { useState, useMemo } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import NavBar from '../../../components/comman/NavBar';
 import { colors } from '../../../utils/colors';
@@ -13,33 +13,42 @@ import CustomButton from '../../../components/comman/CustomButton';
 import { Fonts } from '../../../assets/fonts';
 import TransactionFilters from '../../../components/kyc/TransactionFilters';
 
+/* ---------------- Banner (animates only once) ---------------- */
+const AnimatedBanner = React.memo(() => {
+  return (
+    <AnimatedWrapper>
+      <HistoryBanner amount="12,450.00" time="Today, 2:45 PM" />
+    </AnimatedWrapper>
+  );
+});
+
 const TransactionHistory = () => {
   const [filterId, setFilterId] = useState(1);
   const [transactions, setTransactions] = useState(dummyTransactions);
 
   const loadMoreTransactions = () => {};
 
-  const renderHeader = () => (
-    <AnimatedWrapper>
-      <HistoryBanner amount="12,450.00" time="Today, 2:45 PM" />
-      <TransactionFilters filterId={filterId} setFilterId={setFilterId} />
-    </AnimatedWrapper>
-  );
+  /* ---------------- Header ---------------- */
+  const headerComponent = useMemo(() => {
+    return (
+      <View>
+        <AnimatedBanner />
+        <TransactionFilters
+          filterId={filterId}
+          setFilterId={setFilterId}
+        />
+      </View>
+    );
+  }, [filterId]);
 
-  const renderFooter = () => (
+  /* ---------------- Footer ---------------- */
+  const footerComponent = () => (
     <AnimatedWrapper>
       <CustomButton
-        title={'Load More Transactions'}
-        backgroundColor={colors.white}
-        color={colors.darkgray}
-        fontFamily={Fonts.Inter_SemiBold}
-        fontSize={16}
-        borderRadius={12}
-        borderWidth={2}
-        borderColor={colors.gray}
-        textTransform="capitalize"
-        marginTop={correctSize(40)}
+        title="Load More Transactions"
         onPress={loadMoreTransactions}
+        style={styles.button}
+        textStyle={styles.buttonText}
       />
     </AnimatedWrapper>
   );
@@ -75,8 +84,8 @@ const TransactionHistory = () => {
             />
           </AnimatedWrapper>
         )}
-        ListHeaderComponent={renderHeader}
-        ListFooterComponent={renderFooter}
+        ListHeaderComponent={headerComponent}
+        ListFooterComponent={footerComponent}
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -87,10 +96,28 @@ const TransactionHistory = () => {
 
 export default TransactionHistory;
 
+/* ---------------- Styles ---------------- */
 const styles = StyleSheet.create({
   body: {
     padding: correctSize(24),
     paddingBottom: correctSize(30),
     backgroundColor: colors.lightBlue_5,
+  },
+  button: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 12,
+    marginTop: correctSize(40),
+  },
+  buttonText: {
+    color: colors.darkgray,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

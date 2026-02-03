@@ -12,11 +12,15 @@ interface OptionsProps {
 interface OptionsCardProps {
   title?: string;
   options?: OptionsProps[];
-  values?: Record<string, boolean>;  // Add this
-  onValueChange?: (id: string, value: boolean) => void; 
+  values?: Record<string, boolean>; // Add this
+  onValueChange?: (id: string, value: boolean) => void;
 }
-const OptionsCard = ({ title, options, values = {}, onValueChange}: OptionsCardProps) => {
-
+const OptionsCard = ({
+  title,
+  options,
+  values = {},
+  onValueChange,
+}: OptionsCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.titleHeader}>
@@ -89,7 +93,7 @@ const styles = StyleSheet.create({
   titleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: correctSize(5),
     // marginTop: correctSize(30),
     marginBottom: correctSize(12),
   },

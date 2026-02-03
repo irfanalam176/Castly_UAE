@@ -416,14 +416,8 @@ export default function PersonalInfoScreen({ navigation }: any) {
         <View style={btmContainer.bottomContainer}>
           <CustomButton
             title={'Next'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            backgroundColor={colors.primary}
-            borderRadius={12}
-            textTransform={'none'}
             onPress={() => updateUserInfo()}
             disabled={!isFormValid()}
-            addOpacity={!isFormValid()}
             loading={isLoading}
           />
 

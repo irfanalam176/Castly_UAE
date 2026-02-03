@@ -31,7 +31,7 @@ import { correctSize } from '../../../utils';
 import screenIds from '../../../navigation/screenIds';
 
 const ApplicationsDetail = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
 
   return (
     <ScreenWrapper>
@@ -42,7 +42,7 @@ const ApplicationsDetail = () => {
         rightIconName="ellipsis-vertical"
         rightIconFamily="FontAwesome6"
         rightIconColor={colors.black}
-        rightButtonColor={colors.gray}
+        rightButtonColor={colors.white_1}
         border={true}
         onRightPress={() => {}}
       />
@@ -187,14 +187,10 @@ const ApplicationsDetail = () => {
             <View style={styles.footerButton}>
               <CustomButton
                 title="Message Brand"
-                textTransform="capitalize"
-                backgroundColor={colors.primary}
-                borderRadius={12}
-                height={56}
-                width={'100%'}
-                leftIcon={true}
-                svgIcon={<ChatIcon />}
-                onPress={()=>navigation.navigate(screenIds.stack.ChatScreen)}
+                onPress={() => navigation.navigate(screenIds.stack.ChatScreen)}
+                style={styles.button}
+                textStyle={styles.buttonText}
+                icon={<ChatIcon />}
               />
             </View>
 
@@ -245,7 +241,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   dot: {
     width: 9,
@@ -267,7 +263,7 @@ const styles = StyleSheet.create({
   jobBadges: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
+    gap: correctSize(16),
     marginVertical: correctSize(24),
   },
   roleText: {
@@ -285,7 +281,7 @@ const styles = StyleSheet.create({
   requirements: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: correctSize(8),
     marginTop: correctSize(8),
   },
   requirementsText: {
@@ -323,9 +319,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.pink_2,
     borderRadius: 12,
-    width: 56,
-    height: 56,
+    width: correctSize(56),
+    height: correctSize(56),
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    height: correctSize(56),
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 0,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.black,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

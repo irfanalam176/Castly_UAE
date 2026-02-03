@@ -19,11 +19,10 @@ const HistoryBanner = ({ time, amount }: BalanceCardProps) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.label}>Available Balance</Text>
-        
-        <View style={styles.iconContainer}>
-            <EyeIcon color={colors.white} width={15} height={15}/>
-        </View>
 
+        <View style={styles.iconContainer}>
+          <EyeIcon color={colors.white} width={15} height={15} />
+        </View>
       </View>
       <View>
         <Text style={styles.amount}>AED {amount}</Text>
@@ -31,37 +30,24 @@ const HistoryBanner = ({ time, amount }: BalanceCardProps) => {
       <Text style={styles.footerText}>Last updated: {time}</Text>
 
       <View style={styles.row}>
-            <View style={{flex:1}}>
-                <CustomButton
-                title={`Withdraw`}
-                backgroundColor={colors.white}
-               fontSize={16}
-                fontFamily={Fonts.Inter_SemiBold}
-                color={colors.darkgray_1}
-                borderRadius={12}
-
-                textTransform="capitalize"
-                leftIcon
-                svgIcon={<ArrowDown color={colors.darkgray_1} width={10.5} height={14}/>}
-                addHeight={true}
-                height={correctSize(44)}
-              />
-            </View>
-            <View style={{flex:1}}>
-                <CustomButton
-                title={`Statement`}
-                backgroundColor={colors.white_6}
-                fontSize={16}
-                fontFamily={Fonts.Inter_SemiBold}
-                borderRadius={12}
-                color={colors.white}
-                textTransform="capitalize"
-                leftIcon
-                addHeight={true}
-                height={correctSize(44)}
-                svgIcon={<FileIcon color={colors.white} width={10.5} height={14}/>}
-              />
-            </View>
+        <View style={{ flex: 1 }}>
+          <CustomButton
+            title="Withdraw"
+            style={styles.withdrawButton}
+            textStyle={styles.withdrawButtonText}
+            icon={
+              <ArrowDown color={colors.darkgray_1} width={10.5} height={14} />
+            }
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <CustomButton
+            title="Statement"
+            style={styles.statementButton}
+            textStyle={styles.statementButtonText}
+            icon={<FileIcon color={colors.white} width={10.5} height={14} />}
+          />
+        </View>
       </View>
     </View>
   );
@@ -70,13 +56,13 @@ const HistoryBanner = ({ time, amount }: BalanceCardProps) => {
 export default HistoryBanner;
 
 const styles = StyleSheet.create({
-    row:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    alignItems:'center',
-    gap:correctSize(12),
-    marginTop:correctSize(24)
-},
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: correctSize(12),
+    marginTop: correctSize(24),
+  },
   container: {
     backgroundColor: colors.darkgray,
     borderRadius: 24,
@@ -90,13 +76,13 @@ const styles = StyleSheet.create({
 
     elevation: 12,
   },
-  iconContainer:{
-    width:correctSize(32),
-    height:correctSize(32),
-    borderRadius:99,
-    justifyContent:'center',
-    alignItems:'center',
-    backgroundColor:colors.white_6
+  iconContainer: {
+    width: correctSize(32),
+    height: correctSize(32),
+    borderRadius: 99,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.white_6,
   },
   header: {
     flexDirection: 'row',
@@ -120,5 +106,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: Fonts.Inter_Regular,
     color: colors.lightBlue_3,
+  },
+  withdrawButton: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    height: correctSize(44),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(12),
+  },
+  withdrawButtonText: {
+    fontSize: 16,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray_1,
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
+  statementButton: {
+    backgroundColor: colors.white_6,
+    borderRadius: 12,
+    height: correctSize(44),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(12),
+  },
+  statementButtonText: {
+    fontSize: 16,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.white,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

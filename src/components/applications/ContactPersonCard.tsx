@@ -30,41 +30,21 @@ const ContactPersonCard = ({image,name,role,onCall,onMessage}:ContactPersonCardP
       <View style={styles.footerBtnRow}>
         <View style={styles.btnContainer}>
           <CustomButton
-            title="Call"
-            leftIcon={true}
-            svgIcon={<PhoneIcon color={colors.gray_1} width={14} height={17} />}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={14}
-            backgroundColor={colors.lightBlue_2}
-            borderColor={colors.lightBlue_10}
-            color={colors.gray_1}
-            borderRadius={12}
-            borderWidth={1}
-            textTransform="capitalize"
-            addHeight={false}
-            paddingVertical={correctSize(13)}
-            marginBottom={correctSize(16)}
-            onPress={onCall}
-          />
+        title="Call"
+        icon={<PhoneIcon color={colors.gray_1} width={14} height={17} />}
+        onPress={onCall}
+        style={styles.contactButton}
+        textStyle={styles.contactButtonText}
+      />
         </View>
         <View style={styles.btnContainer}>
           <CustomButton
-            title="Message"
-            leftIcon={true}
-            svgIcon={<ChatOutlined />}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={14}
-            backgroundColor={colors.lightBlue_2}
-            borderColor={colors.lightBlue_10}
-            borderRadius={12}
-            borderWidth={1}
-            textTransform="capitalize"
-            color={colors.gray_1}
-            addHeight={false}
-            paddingVertical={correctSize(13)}
-            marginBottom={correctSize(16)}
-            onPress={onMessage}
-          />
+        title="Message"
+        icon={<ChatOutlined />}
+        onPress={onMessage}
+        style={styles.contactButton}
+        textStyle={styles.contactButtonText}
+      />
         </View>
       </View>
     </View>
@@ -98,9 +78,28 @@ const styles = StyleSheet.create({
   },
   footerBtnRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: correctSize(12),
   },
   btnContainer: {
     flex: 1,
+  },
+  contactButton: {
+    backgroundColor: colors.lightBlue_2,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.lightBlue_10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row', // icon + text
+    paddingVertical: correctSize(13),
+    paddingHorizontal: 16,
+    marginBottom: correctSize(16),
+  },
+  contactButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 14,
+    color: colors.gray_1,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

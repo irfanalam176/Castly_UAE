@@ -99,13 +99,11 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
         </View>
       </View>
 
-      <CustomButton
+        <CustomButton
         title="View Details"
-        backgroundColor={colors.primary}
-        borderRadius={12}
-        height={48}
-        textTransform={'capitalize'}
         onPress={onPress}
+        style={styles.button}
+        textStyle={styles.buttonText}
       />
     </View>
   );
@@ -186,5 +184,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.darkgray,
+  },
+    button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    height: correctSize(48),
+    paddingVertical:0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontSize: 16,
+    color: colors.black,
+    fontFamily: Fonts.Inter_SemiBold,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

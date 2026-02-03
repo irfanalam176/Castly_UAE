@@ -1069,3 +1069,10 @@ export const dummyTransactions = [
     amount: '+AED 1,800',
   },
 ];
+
+export const paymentTimelineList = [
+  {id:1, title:"Payment Released", time:"Dec 8, 2024 at 2:45 PM"},
+  {id:2, title:"Job Completed", time:"Dec 8, 2024 at 10:30 AM"},
+  {id:3, title:"Payment in Escrow", time:"Dec 5, 2024 at 9:15 AM"},
+  {id:4, title:"Booking Confirmed", time:"Dec 3, 2024 at 4:20 PM"},
+]

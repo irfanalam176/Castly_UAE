@@ -28,17 +28,11 @@ const Banner = () => {
       <View style={styles.circleLeft} />
 
       <View style={styles.buttonContainer}>
-        <CustomButton
-          title="View Matches"
-          borderRadius={12}
-          fontSize={14}
-          fontFamily={Fonts.Inter_SemiBold}
-          color={colors.black}
-          backgroundColor={colors.primary}
-          addWidth={false}
-          paddingHorizontal={20}
-          height={correctSize(44)}
-        />
+         <CustomButton
+        title="View Matches"
+        style={styles.button}
+        textStyle={styles.buttonText}
+      />
       </View>
     </View>
   );
@@ -114,5 +108,17 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     flexDirection: 'row',
+  },
+   button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.black,
+    textAlign: 'center',
   },
 });

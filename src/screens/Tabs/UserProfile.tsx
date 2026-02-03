@@ -30,8 +30,7 @@ import { stackRoutes } from '../../navigation/screenIds';
 import BankDetailsCard from '../../components/comman/BankDetailsCard';
 import HighLightCard from '../../components/comman/HighLightCard';
 
-
-const UserProfile = ({navigation}:any) => {
+const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
 
@@ -46,27 +45,27 @@ const UserProfile = ({navigation}:any) => {
     await AsyncStorage.setItem('isAuth', '');
   };
 
-  const navigateTo=(path:string)=>{
-      navigation.navigate(path)
-  }
+  const navigateTo = (path: string) => {
+    navigation.navigate(path);
+  };
 
   return (
-    <ScreenWrapper >
-        <NavBar
-          title="Profile Settings"
-          hideLeftIcon={true}
-          showRightIcon={false}
-          rightIconName="check"
-          rightIconFamily="FontAwesome6"
-          rightIconColor={colors.black}
-          rightButtonColor={colors.primary}
-          onRightPress={() => {}}
-        />
+    <ScreenWrapper>
+      <NavBar
+        title="Profile Settings"
+        hideLeftIcon={true}
+        showRightIcon={false}
+        rightIconName="check"
+        rightIconFamily="FontAwesome6"
+        rightIconColor={colors.black}
+        rightButtonColor={colors.primary}
+        onRightPress={() => {}}
+      />
 
       <View style={styles.body}>
-        <ScrollView 
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false} 
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
         >
           <UserInfoCard
             name={userData?.name || 'User Name'}
@@ -88,7 +87,7 @@ const UserProfile = ({navigation}:any) => {
             logoColor={colors.lightBlue_3}
           >
             <View style={styles.photosContainer}>
-              {photosList.map((item) => (
+              {photosList.map(item => (
                 <View style={styles.photoItem} key={item.id}>
                   <Image source={item.img} style={styles.photoImage} />
                 </View>
@@ -113,7 +112,15 @@ const UserProfile = ({navigation}:any) => {
             logoColor={colors.purple_2}
           >
             <View style={styles.description}>
-              <Text style={styles.bioText}>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised i</Text>
+              <Text style={styles.bioText}>
+                Lorem Ipsum is simply dummy text of the printing and typesetting
+                industry. Lorem Ipsum has been the industry's standard dummy
+                text ever since the 1500s, when an unknown printer took a galley
+                of type and scrambled it to make a type specimen book. It has
+                survived not only five centuries, but also the leap into
+                electronic typesetting, remaining essentially unchanged. It was
+                popularised i
+              </Text>
             </View>
           </DetailCard>
 
@@ -153,7 +160,10 @@ const UserProfile = ({navigation}:any) => {
             iconColor={colors.darkGreen3}
             logoColor={colors.lightGreen_1}
           >
-           <BankDetailsCard title='Emirates NBD' description='•••• •••• •••• 4582'/>
+            <BankDetailsCard
+              title="Emirates NBD"
+              description="•••• •••• •••• 4582"
+            />
 
             <InfoBanner
               gradient={false}
@@ -184,13 +194,12 @@ const UserProfile = ({navigation}:any) => {
             badgeTextColor={colors.darkGreen3}
           >
             <HighLightCard
-            title={"Identity Verified"}
-            description={"Your Emirates ID has been successfully verified"}
-            subDescription={"Verified on: Dec 8, 2024"}
-            icon={"circle-question"}
-
+              title={'Identity Verified'}
+              description={'Your Emirates ID has been successfully verified'}
+              subDescription={'Verified on: Dec 8, 2024'}
+              icon={'circle-question'}
             >
-               <View style={styles.divider} />
+              <View style={styles.divider} />
               <InfoBanner
                 gradient={false}
                 containerborderColor={'transparent'}
@@ -232,7 +241,7 @@ const UserProfile = ({navigation}:any) => {
               subtitle="Get assistance"
               iconName="help-circle"
               iconFamily="Ionicons"
-              onPress={() =>{}}
+              onPress={() => {}}
             />
           </View>
 
@@ -256,17 +265,17 @@ const UserProfile = ({navigation}:any) => {
 export default UserProfile;
 
 const styles = StyleSheet.create({
-  body: { 
-    backgroundColor: colors.lightBlue_5 
+  body: {
+    backgroundColor: colors.lightBlue_5,
   },
   content: {
     marginTop: correctSize(12),
     paddingHorizontal: correctSize(24),
-    paddingBottom:correctSize(50)
+    paddingBottom: correctSize(50),
   },
   optionsContainer: {
     marginTop: correctSize(16),
-    gap: 5,
+    gap: correctSize(5),
   },
   logoutContainer: {
     marginTop: correctSize(20),
@@ -280,7 +289,7 @@ const styles = StyleSheet.create({
   bioText: {
     fontSize: 14,
     color: colors.darkgray,
-    fontWeight: '400'
+    fontWeight: '400',
   },
   bagesContainer: {
     flexDirection: 'row',
@@ -294,16 +303,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   measurementRow: {
-    marginBottom: correctSize(12)
+    marginBottom: correctSize(12),
   },
   measurementLabel: {
     color: colors.gray_4,
-    fontSize: 12
+    fontSize: 12,
   },
   measurementValue: {
     color: colors.darkgray_1,
     fontSize: 16,
-    fontFamily: Fonts.Inter_Bold
+    fontFamily: Fonts.Inter_Bold,
   },
   bankDetailCard: {
     flexDirection: 'row',

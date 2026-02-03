@@ -38,19 +38,19 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: correctSize(8),
   },
   title: {
     fontSize: 14,
     fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
   },
-value: {
+  value: {
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
     color: colors.darkgray,
     lineHeight: 20,
-    marginLeft:10
+    marginLeft: 10,
   },
   roleRow: {
     flexDirection: 'row',

@@ -18,13 +18,14 @@ import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
 import StarOutline from '../../../assets/svg/applications/StarOutline';
 import { quickTagsList } from '../../../utils/array';
+import { AnimatedWrapper } from '../../../components/Animation';
 
 interface FeedBackProps {
   visible?: boolean;
-  onClose?:()=>void
+  onClose?: () => void;
 }
 
-const FeedBack = ({ visible,onClose }: FeedBackProps) => {
+const FeedBack = ({ visible, onClose }: FeedBackProps) => {
   const [comments, setComments] = useState('');
   const [rating, setRating] = useState<number>(0);
   const [selectedTags, setSelectedTags] = useState<number[]>([]);
@@ -45,111 +46,117 @@ const FeedBack = ({ visible,onClose }: FeedBackProps) => {
       <View style={styles.overlay}>
         <View style={styles.modal}>
           <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.crossIcon}
-              onPress={onClose}
-            >
+            <TouchableOpacity style={styles.crossIcon} onPress={onClose}>
               <CrossIcon />
             </TouchableOpacity>
 
-            <View style={styles.iconContainer}>
-              <StarIcon width={33} height={33} color={colors.darkgray} />
-            </View>
+            <AnimatedWrapper>
+              <View style={styles.iconContainer}>
+                <StarIcon width={33} height={33} color={colors.darkgray} />
+              </View>
+            </AnimatedWrapper>
 
-            <Text style={styles.largeHeading}>
-              {'How was your \n experience?'}
-            </Text>
-            <Text style={styles.description}>
-              Your feedback helps us improve Castly
-            </Text>
+            <AnimatedWrapper>
+              <Text style={styles.largeHeading}>
+                {'How was your \n experience?'}
+              </Text>
+              <Text style={styles.description}>
+                Your feedback helps us improve Castly
+              </Text>
+            </AnimatedWrapper>
           </View>
 
           {/* body */}
           <View style={styles.body}>
             <ScrollView>
-              <View style={styles.jobCard}>
-                <View style={styles.jobIcon}>
-                  <BriefCaseIcon
-                    width={18}
-                    height={18}
-                    fillColor={colors.white}
-                  />
+              <AnimatedWrapper>
+                <View style={styles.jobCard}>
+                  <View style={styles.jobIcon}>
+                    <BriefCaseIcon
+                      width={18}
+                      height={18}
+                      fillColor={colors.white}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.title}>
+                      Fashion Model - Summer Campaign
+                    </Text>
+                    <Text style={styles.date}>Completed on Dec 10, 2025</Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.title}>
-                    Fashion Model - Summer Campaign
-                  </Text>
-                  <Text style={styles.date}>Completed on Dec 10, 2025</Text>
-                </View>
-              </View>
 
-              <Text style={[styles.mainHeading, styles.rateHeading]}>
-                Rate your experience
-              </Text>
-
-              <View style={styles.rateContainer}>
-                {[1, 2, 3, 4, 5].map((item, key) => (
-                  <TouchableOpacity
-                    key={key}
-                    activeOpacity={0.7}
-                    onPress={() => setRating(item)}
-                    style={[
-                      styles.startContainer,
-                      rating >= item && { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <StarOutline />
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={styles.mainHeading}>
-                Share your thoughts (optional)
-              </Text>
-
-              <TextInput
-                multiline
-                placeholder="Tell us about your experience working with this brand..."
-                placeholderTextColor={colors.gray_2}
-                style={styles.textArea}
-                numberOfLines={6}
-                maxLength={500}
-                onChangeText={e => {
-                  setComments(e);
-                }}
-              />
-
-              <View style={styles.row}>
-                <Text style={styles.helpText}>
-                  Help others make informed decisions
+                <Text style={[styles.mainHeading, styles.rateHeading]}>
+                  Rate your experience
                 </Text>
-                <Text style={styles.count}>{comments.length}/500</Text>
-              </View>
-              <Text style={styles.mainHeading}>Quick tags (optional)</Text>
+              </AnimatedWrapper>
 
-              <View style={styles.tagsContainer}>
-                {quickTagsList.map(item => (
-                  <TouchableOpacity
-                    key={item.id}
-                    onPress={() => toggleTag(item.id)}
-                    style={[
-                      styles.tag,
-                      selectedTags.includes(item.id) && {
-                        backgroundColor: colors.primary,
-                      },
-                    ]}
-                  >
-                    <Text style={styles.tagText}>{item.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <AnimatedWrapper delay={200}>
+                <View style={styles.rateContainer}>
+                  {[1, 2, 3, 4, 5].map((item, key) => (
+                    <TouchableOpacity
+                      key={key}
+                      activeOpacity={0.7}
+                      onPress={() => setRating(item)}
+                      style={[
+                        styles.startContainer,
+                        rating >= item && { backgroundColor: colors.primary },
+                      ]}
+                    >
+                      <StarOutline />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <Text style={styles.mainHeading}>
+                  Share your thoughts (optional)
+                </Text>
+              </AnimatedWrapper>
 
-              <TouchableOpacity style={styles.footerBtn}>
-                <Text style={styles.btnText}>Submit Review</Text>
-              </TouchableOpacity>
-              <TouchableOpacity>
-                <Text style={styles.btnText}>Skip for now</Text>
-              </TouchableOpacity>
+              <AnimatedWrapper delay={300}>
+                <TextInput
+                  multiline
+                  placeholder="Tell us about your experience working with this brand..."
+                  placeholderTextColor={colors.gray_2}
+                  style={styles.textArea}
+                  numberOfLines={6}
+                  maxLength={500}
+                  onChangeText={e => {
+                    setComments(e);
+                  }}
+                />
+
+                <View style={styles.row}>
+                  <Text style={styles.helpText}>
+                    Help others make informed decisions
+                  </Text>
+                  <Text style={styles.count}>{comments.length}/500</Text>
+                </View>
+                <Text style={styles.mainHeading}>Quick tags (optional)</Text>
+
+                <View style={styles.tagsContainer}>
+                  {quickTagsList.map(item => (
+                    <TouchableOpacity
+                      key={item.id}
+                      onPress={() => toggleTag(item.id)}
+                      style={[
+                        styles.tag,
+                        selectedTags.includes(item.id) && {
+                          backgroundColor: colors.primary,
+                        },
+                      ]}
+                    >
+                      <Text style={styles.tagText}>{item.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <TouchableOpacity style={styles.footerBtn}>
+                  <Text style={styles.btnText}>Submit Review</Text>
+                </TouchableOpacity>
+                <TouchableOpacity>
+                  <Text style={styles.btnText}>Skip for now</Text>
+                </TouchableOpacity>
+              </AnimatedWrapper>
             </ScrollView>
           </View>
           {/* body */}
@@ -232,7 +239,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: correctSize(12),
     marginBottom: correctSize(68),
   },
   startContainer: {

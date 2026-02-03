@@ -31,7 +31,7 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 
 const Home = () => {
-  const navigation = useNavigation<any>()
+  const navigation = useNavigation<any>();
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const params = {
     page: 1,
@@ -44,8 +44,6 @@ const Home = () => {
   };
   const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
 
-  
-
   const allJobsData = jobResponse?.data?.items;
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -53,7 +51,6 @@ const Home = () => {
   const { userData } = useSelector((state: any) => state.user);
   // REFS
   const scrollRef = useRef<ScrollView>(null);
-
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
@@ -65,17 +62,16 @@ const Home = () => {
     console.log('Search:', text);
   };
 
-  function handleNotificationPress(){
-    navigation.navigate(stackRoutes.Notifications)
+  function handleNotificationPress() {
+    navigation.navigate(stackRoutes.Notifications);
   }
 
-  function handleProfilePress(){
-      navigation.navigate(stackRoutes.UserProfile);
+  function handleProfilePress() {
+    navigation.navigate(stackRoutes.UserProfile);
   }
 
-
-  function handleQuickActions(path:string){
-    navigation.navigate(path)
+  function handleQuickActions(path: string) {
+    navigation.navigate(path);
   }
 
   const renderHeader = () => (
@@ -101,17 +97,16 @@ const Home = () => {
 
   const handleApplyJob = (item: any) => {
     setSelectedJob(item);
-    requestAnimationFrame(()=>{
-         actionSheetRef.current?.show();
-    })
+    requestAnimationFrame(() => {
+      actionSheetRef.current?.show();
+    });
   };
 
   return (
     <ScreenWrapper>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
 
-
-            {/* <ActionSheet ref={actionSheetRef}>
+      {/* <ActionSheet ref={actionSheetRef}>
         <View style={{ padding: 20 }}>
           <Text style={{ fontSize: 18, marginBottom: 10 }}>
             Hello from Action Sheet 👋
@@ -126,12 +121,13 @@ const Home = () => {
 
       <View>
         {renderHeader()}
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={styles.container}
-        >
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
           <View style={styles.quickActions}>
-            <QuickActions onQuickActionPress={(route:string)=>{handleQuickActions(route)}}/>
+            <QuickActions
+              onQuickActionPress={(route: string) => {
+                handleQuickActions(route);
+              }}
+            />
           </View>
           {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
           <AnimatedWrapper style={styles.matchingCard}>
@@ -146,44 +142,38 @@ const Home = () => {
             />
           </View>
 
-              
-           {isLoading?  <ActivityIndicator color={colors.primary} size={30}/>: 
-          <FlatList
-            data={allJobsData} 
-            keyExtractor={item => item.id.toString()}
-            renderItem={({ item, index }) => (
-              <JobCard
-                item={item}
-                index={index}
-                onBookmark={() => console.log('Bookmark', item.id)}
-                
-
-                onPress={()=>{
-                  handleApplyJob(item);
-                }}
-                onShare={() => console.log('Share', item.id)}
-              />
-            )}
-            ListHeaderComponent={() => renderListHeader()}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.listContent}
-            ListFooterComponent={() => (
-              <View style={{ paddingHorizontal: correctSize(20) }}>
-                <CustomButton
-                  title={'Load More Jobs'}
-                  backgroundColor={colors.white}
-                  borderRadius={12}
-                  borderWidth={1.5}
-                  borderColor={colors.gray}
-                  textTransform={'none'}
-                  fontFamily={Fonts.Inter_Bold}
-                  fontSize={16}
-                  onPress={() => console.log('Load More Jobs')}
+          {isLoading ? (
+            <ActivityIndicator color={colors.primary} size={30} />
+          ) : (
+            <FlatList
+              data={allJobsData}
+              keyExtractor={item => item.id.toString()}
+              renderItem={({ item, index }) => (
+                <JobCard
+                  item={item}
+                  index={index}
+                  onBookmark={() => console.log('Bookmark', item.id)}
+                  onPress={() => {
+                    handleApplyJob(item);
+                  }}
+                  onShare={() => console.log('Share', item.id)}
                 />
-              </View>
-            )}
-          />}
-          
+              )}
+              ListHeaderComponent={() => renderListHeader()}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.listContent}
+              ListFooterComponent={() => (
+                <View style={{ paddingHorizontal: correctSize(20) }}>
+                  <CustomButton
+                    title="Load More Jobs"
+                    onPress={() => console.log('Load More Jobs')}
+                    style={styles.button}
+                    textStyle={styles.buttonText}
+                  />
+                </View>
+              )}
+            />
+          )}
         </ScrollView>
       </View>
     </ScreenWrapper>
@@ -193,12 +183,12 @@ const Home = () => {
 const styles = StyleSheet.create({
   listContent: {
     paddingBottom: correctSize(120),
-    paddingHorizontal:correctSize(24)
+    paddingHorizontal: correctSize(24),
   },
   container: {
     flexGrow: 1,
     paddingBottom: correctSize(170),
-    backgroundColor:colors.lightBlue_5,
+    backgroundColor: colors.lightBlue_5,
   },
   listHeader: {
     paddingVertical: correctSize(16),
@@ -216,18 +206,35 @@ const styles = StyleSheet.create({
   },
   matchingCard: {
     marginTop: correctSize(6),
-    paddingHorizontal:correctSize(24),
+    paddingHorizontal: correctSize(24),
     backgroundColor: colors.lightBlue_5,
   },
-  quickActions:{
-    paddingHorizontal:correctSize(24),
+  quickActions: {
+    paddingHorizontal: correctSize(24),
   },
   matchingCardImage: {
     width: '100%',
   },
   filterBadgeContainer: {
     paddingTop: correctSize(16),
-    paddingHorizontal:correctSize(24),
+    paddingHorizontal: correctSize(24),
+  },
+  button: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.gray,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  buttonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    textTransform: 'none',
+    color: colors.black,
+    textAlign: 'center',
   },
 });
 

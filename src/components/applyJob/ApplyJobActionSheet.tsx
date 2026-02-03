@@ -6,7 +6,10 @@ import {
   Pressable,
   TouchableOpacity,
 } from 'react-native';
-import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
+import ActionSheet, {
+  ActionSheetRef,
+  ScrollView,
+} from 'react-native-actions-sheet';
 import CrossIcon from '../vectorIcons/CrossIcon';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
@@ -22,141 +25,140 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 
-const ApplyJobActionSheet = forwardRef<ActionSheetRef>(({ selectedJob }: any, ref) => {
-  const navigation = useNavigation<any>();
-  const [isConfirmed, setIsConfirmed] = useState(false);
+const ApplyJobActionSheet = forwardRef<ActionSheetRef>(
+  ({ selectedJob }: any, ref) => {
+    const navigation = useNavigation<any>();
+    const [isConfirmed, setIsConfirmed] = useState(false);
 
-  const handleClose = useCallback(() => {
-    if (ref && 'current' in ref && ref.current) {
-      ref.current.hide();
-    }
-  }, [ref]);
+    const handleClose = useCallback(() => {
+      if (ref && 'current' in ref && ref.current) {
+        ref.current.hide();
+      }
+    }, [ref]);
 
-  const toggleConfirm = useCallback(() => {
-    setIsConfirmed(prev => !prev);
-  }, []);
+    const toggleConfirm = useCallback(() => {
+      setIsConfirmed(prev => !prev);
+    }, []);
 
-  const handleConfirmApplication = useCallback(() => {
-    navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
-  }, [navigation, selectedJob]);
+    const handleConfirmApplication = useCallback(() => {
+      navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
+    }, [navigation, selectedJob]);
 
-  // Calculate baseRate more efficiently
-  const baseRate = getTotalBudgetPerMember(selectedJob?.roles)
+    // Calculate baseRate more efficiently
+    const baseRate = getTotalBudgetPerMember(selectedJob?.roles);
 
-  // Pre-calculate all job data - this runs BEFORE the sheet opens
-  const jobData = useMemo(() => {
-    if (!selectedJob) return null;
-    
-    return {
-      title: selectedJob?.title,
-      companyName: selectedJob?.user?.companyName,
-      location: selectedJob?.specifyLocation || 'N/A',
-      jobDate: selectedJob?.startDate,
-      category: selectedJob?.category,
-      duration: selectedJob?.workingHoursPerDay,
-      currencyType: selectedJob?.currency,
-      platformFee: selectedJob?.platformFee,
-      position: selectedJob?.user?.role,
-    };
-  }, [selectedJob]);
+    // Pre-calculate all job data - this runs BEFORE the sheet opens
+    const jobData = useMemo(() => {
+      if (!selectedJob) return null;
 
-  // Render content immediately - no conditional rendering
-  return (
-    <ActionSheet
-      ref={ref}
-      gestureEnabled={false}
-      containerStyle={styles.sheetStyle}
-      onClose={handleClose}
-    >
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Confirm Application</Text>
+      return {
+        title: selectedJob?.title,
+        companyName: selectedJob?.user?.companyName,
+        location: selectedJob?.specifyLocation || 'N/A',
+        jobDate: selectedJob?.startDate,
+        category: selectedJob?.category,
+        duration: selectedJob?.workingHoursPerDay,
+        currencyType: selectedJob?.currency,
+        platformFee: selectedJob?.platformFee,
+        position: selectedJob?.user?.role,
+      };
+    }, [selectedJob]);
 
-        <Pressable onPress={handleClose}>
-          <View style={styles.closeIcon}>
-            <CrossIcon fillColor={colors.black} />
-          </View>
-        </Pressable>
-      </View>
-
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: correctSize(40) }}
-        keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled
-        removeClippedSubviews={true}
+    // Render content immediately - no conditional rendering
+    return (
+      <ActionSheet
+        ref={ref}
+        gestureEnabled={false}
+        containerStyle={styles.sheetStyle}
+        onClose={handleClose}
       >
-        {jobData && (
-          <>
-            <CompanyInfoCard
-              title={jobData.title}
-              companyName={jobData.companyName}
-              location={jobData.location}
-              jobDate={jobData.jobDate}
-            />
+        <View style={styles.header}>
+          <Text style={styles.headerText}>Confirm Application</Text>
 
-            <RoleCard
-              category={jobData?.category}
-              duration={jobData?.duration}
-              position={jobData?.position}
-            />
+          <Pressable onPress={handleClose}>
+            <View style={styles.closeIcon}>
+              <CrossIcon fillColor={colors.black} />
+            </View>
+          </Pressable>
+        </View>
 
-            <PaymentSummaryCard
-              currencyType={jobData.currencyType}
-              platformFee={jobData.platformFee}
-              baseRate={baseRate}
-            />
+        <ScrollView
+          style={styles.container}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: correctSize(40) }}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
+          removeClippedSubviews={true}
+        >
+          {jobData && (
+            <>
+              <CompanyInfoCard
+                title={jobData.title}
+                companyName={jobData.companyName}
+                location={jobData.location}
+                jobDate={jobData.jobDate}
+              />
 
-            <RequirementsCard
-              data={requirementsList}
-              title="Important Requirements"
-              bgColor={colors.lightYellow}
-              borderColor={colors.yellow}
-            />
+              <RoleCard
+                category={jobData?.category}
+                duration={jobData?.duration}
+                position={jobData?.position}
+              />
 
-            <View style={styles.termContainer}>
-              <TouchableOpacity
-                style={styles.leftContainer}
-                onPress={toggleConfirm}
-                activeOpacity={0.7}
-              >
-                <Icons
-                  family={'MaterialIcons'}
-                  name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
-                  color={isConfirmed ? colors.darkGreen_2 : colors.black}
-                  size={20}
+              <PaymentSummaryCard
+                currencyType={jobData.currencyType}
+                platformFee={jobData.platformFee}
+                baseRate={baseRate}
+              />
+
+              <RequirementsCard
+                data={requirementsList}
+                title="Important Requirements"
+                bgColor={colors.lightYellow}
+                borderColor={colors.yellow}
+              />
+
+              <View style={styles.termContainer}>
+                <TouchableOpacity
+                  style={styles.leftContainer}
+                  onPress={toggleConfirm}
+                  activeOpacity={0.7}
+                >
+                  <Icons
+                    family={'MaterialIcons'}
+                    name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
+                    color={isConfirmed ? colors.darkGreen_2 : colors.black}
+                    size={20}
+                  />
+                </TouchableOpacity>
+                <View style={styles.rightContainer}>
+                  <Text style={styles.confirmationText}>
+                    I confirm that I'm available for this job and agree to the{' '}
+                    <Text style={styles.termsText}>terms and conditions</Text>.
+                    I understand that cancellations may affect my rating.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.bottomContainer}>
+                <CustomButton
+                  title="Confirm Application"
+                  onPress={handleConfirmApplication}
+                  disabled={!isConfirmed}
+                  style={styles.button}
+                  textStyle={styles.buttonText}
                 />
-              </TouchableOpacity>
-              <View style={styles.rightContainer}>
-                <Text style={styles.confirmationText}>
-                  I confirm that I'm available for this job and agree to the{' '}
-                  <Text style={styles.termsText}>terms and conditions</Text>. I
-                  understand that cancellations may affect my rating.
+                <Text style={styles.bottomHelperText}>
+                  You can cancel up to 24 hours before the job
                 </Text>
               </View>
-            </View>
-
-            <View style={styles.bottomContainer}>
-              <CustomButton
-                title={'Confirm Application'}
-                fontSize={16}
-                fontFamily={Fonts.Inter_Bold}
-                backgroundColor={colors.primary}
-                borderRadius={12}
-                textTransform={'none'}
-                disabled={!isConfirmed}
-                onPress={handleConfirmApplication}
-              />
-              <Text style={styles.bottomHelperText}>
-                You can cancel up to 24 hours before the job
-              </Text>
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </ActionSheet>
-  );
-});
+            </>
+          )}
+        </ScrollView>
+      </ActionSheet>
+    );
+  },
+);
 
 export default React.memo(ApplyJobActionSheet);
 
@@ -232,6 +234,22 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     alignSelf: 'center',
     marginTop: 12,
-    marginBottom:correctSize(60)
+    marginBottom: correctSize(60),
+  },
+   button: {
+    backgroundColor: colors.primary, // will turn gray automatically when disabled
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: correctSize(44),
+    paddingVertical:0,
+    paddingHorizontal: 16,
+  },
+  buttonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    textTransform: 'none',
+    color: colors.black, // will turn colors.gray_2 automatically when disabled
+    textAlign: 'center',
   },
 });

@@ -38,11 +38,12 @@ import { stackRoutes } from '../../../navigation/screenIds';
 import DatePicker from 'react-native-date-picker';
 
 const ReviewApplication = () => {
-  const [applyToProject,{isError,isLoading,isSuccess,error}] = useApplyToProjectMutation();
+  const [applyToProject, { isError, isLoading, isSuccess, error }] =
+    useApplyToProjectMutation();
   const route = useRoute();
 
   const navigation = useNavigation<any>();
-  const { applicationData, selectedJob }:any = route.params;
+  const { applicationData, selectedJob }: any = route.params;
 
   // Individual editing states for each section
   const [isEditingCoverLetter, setIsEditingCoverLetter] = useState(false);
@@ -54,34 +55,52 @@ const ReviewApplication = () => {
   const [isEditingOptions, setIsEditingOptions] = useState(false);
 
   // Local state for editable fields
-  const [coverLetter, setCoverLetter] = useState(applicationData.coverLetter || '');
-  const [portfolioUrl, setPortfolioUrl] = useState(applicationData.portfolioUrl || '');
+  const [coverLetter, setCoverLetter] = useState(
+    applicationData.coverLetter || '',
+  );
+  const [portfolioUrl, setPortfolioUrl] = useState(
+    applicationData.portfolioUrl || '',
+  );
   const [resumeUrl, setResumeUrl] = useState(applicationData.resumeUrl || '');
 
   const [availabilityStart, setAvailabilityStart] = useState<Date | null>(
-    applicationData.availabilityStart ? new Date(applicationData.availabilityStart) : null
+    applicationData.availabilityStart
+      ? new Date(applicationData.availabilityStart)
+      : null,
   );
 
   const [availabilityEnd, setAvailabilityEnd] = useState<Date | null>(
-    applicationData.availabilityEnd ? new Date(applicationData.availabilityEnd) : null
+    applicationData.availabilityEnd
+      ? new Date(applicationData.availabilityEnd)
+      : null,
   );
 
   const [expectedRate, setExpectedRate] = useState(
-    `${applicationData.currency} ${applicationData.expectedRate}` || ''
+    `${applicationData.currency} ${applicationData.expectedRate}` || '',
   );
 
   const [xpLevel, setXpLevel] = useState(() => {
-    const level = LevelsList.find(l => l.value === applicationData.experienceLevel);
+    const level = LevelsList.find(
+      l => l.value === applicationData.experienceLevel,
+    );
     return level ? level.id : 1;
   });
-  
-  const [shareContactDetails, setShareContactDetails] = useState(applicationData.shareContactDetails);
-  const [availableForTravel, setAvailableForTravel] = useState(applicationData.availableForTravel);
-  const [flexibleWithTiming, setFlexibleWithTiming] = useState(applicationData.flexibleWithTiming);
+
+  const [shareContactDetails, setShareContactDetails] = useState(
+    applicationData.shareContactDetails,
+  );
+  const [availableForTravel, setAvailableForTravel] = useState(
+    applicationData.availableForTravel,
+  );
+  const [flexibleWithTiming, setFlexibleWithTiming] = useState(
+    applicationData.flexibleWithTiming,
+  );
 
   // Date picker state
   const [open, setOpen] = useState(false);
-  const [datePickerMode, setDatePickerMode] = useState<'start' | 'end'>('start');
+  const [datePickerMode, setDatePickerMode] = useState<'start' | 'end'>(
+    'start',
+  );
 
   // Format single date for display
   const formatSelectedDate = (date: Date | null) => {
@@ -122,7 +141,8 @@ const ReviewApplication = () => {
         availabilityEnd: availabilityEnd?.toISOString(),
         expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
         currency: expectedRate.split(' ')[0] || 'AED',
-        experienceLevel: LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
+        experienceLevel:
+          LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
         shareContactDetails,
         availableForTravel,
         flexibleWithTiming,
@@ -130,20 +150,20 @@ const ReviewApplication = () => {
       };
 
       console.log(payload);
-      
+
       const result = await applyToProject({
         projectId: selectedJob.id,
         payload: payload,
-      }).unwrap(); 
-      
-      Toast.show({ text1: "Application submitted successfully" });
+      }).unwrap();
+
+      Toast.show({ text1: 'Application submitted successfully' });
       navigation.navigate(stackRoutes.TabNavigator, {
         screen: stackRoutes.StackApplications,
       });
     } catch (err) {
       console.log(err);
-      
-      Toast.show({ text1: "Something went wrong",type:"error" });
+
+      Toast.show({ text1: 'Something went wrong', type: 'error' });
     }
   }
 
@@ -228,8 +248,8 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.container}>
-            <EditHeader 
-              title="Cover Letter" 
+            <EditHeader
+              title="Cover Letter"
               onEditPress={() => setIsEditingCoverLetter(!isEditingCoverLetter)}
             />
 
@@ -253,8 +273,8 @@ const ReviewApplication = () => {
 
           {portfolioUrl && (
             <View style={styles.container}>
-              <EditHeader 
-                title="Portfolio Link (Optional)" 
+              <EditHeader
+                title="Portfolio Link (Optional)"
                 onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
               />
               <CustomInput
@@ -273,8 +293,8 @@ const ReviewApplication = () => {
 
           {resumeUrl && (
             <View style={styles.container}>
-              <EditHeader 
-                title="Resume" 
+              <EditHeader
+                title="Resume"
                 onEditPress={() => setIsEditingResume(!isEditingResume)}
               />
               <FileCard
@@ -294,11 +314,13 @@ const ReviewApplication = () => {
           )}
 
           <View style={styles.container}>
-            <EditHeader 
-              title="Availability" 
-              onEditPress={() => setIsEditingAvailability(!isEditingAvailability)}
+            <EditHeader
+              title="Availability"
+              onEditPress={() =>
+                setIsEditingAvailability(!isEditingAvailability)
+              }
             />
-            
+
             {/* Start Date */}
             <Text style={styles.dateLabel}>Start Date</Text>
             <View style={styles.datePickerRow}>
@@ -351,8 +373,8 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.container}>
-            <EditHeader 
-              title="Expected Rate" 
+            <EditHeader
+              title="Expected Rate"
               onEditPress={() => setIsEditingRate(!isEditingRate)}
             />
             <CustomInput
@@ -373,8 +395,8 @@ const ReviewApplication = () => {
           </View>
 
           <View style={styles.container}>
-            <EditHeader 
-              title="Experience Level" 
+            <EditHeader
+              title="Experience Level"
               onEditPress={() => setIsEditingLevel(!isEditingLevel)}
             />
 
@@ -384,7 +406,9 @@ const ReviewApplication = () => {
                   label={item.label}
                   isActive={item.id === getExperienceLevelId()}
                   key={item.id}
-                  onPress={isEditingLevel ? () => setXpLevel(item.id) : undefined}
+                  onPress={
+                    isEditingLevel ? () => setXpLevel(item.id) : undefined
+                  }
                 />
               ))}
             </View>
@@ -401,31 +425,21 @@ const ReviewApplication = () => {
             <MatchScoreCard percentage={applicationData.matchScore} />
 
             <View>
+              {/* Submit Application Button */}
               <CustomButton
                 title="Submit Application"
-                backgroundColor={colors.primary}
-                fontSize={18}
-                borderRadius={12}
-                borderWidth={2}
-                borderColor={colors.primary}
-                textTransform="capitalize"
-                marginTop={correctSize(24)}
-                marginBottom={correctSize(12)}
-                loading={isLoading}
-                disabled={isLoading}
-                onPress={() => {
-                  submitApplication();
-                }}
+                onPress={submitApplication}
+                disabled={coverLetter.trim().length === 0}
+                style={styles.submitButton}
+                textStyle={styles.submitButtonText}
               />
+
+              {/* Save as Draft Button */}
               <CustomButton
                 title="Go Back to Edit"
-                fontSize={16}
-                fontFamily={Fonts.Inter_Medium}
-                borderRadius={12}
-                borderWidth={2}
-                borderColor={colors.gray}
-                textTransform="capitalize"
-                onPress={() => navigation.goBack()}
+                style={styles.draftButton}
+                textStyle={styles.draftButtonText}
+                onPress={() => console.log('Save as Draft')}
               />
               <Text style={styles.footerText}>
                 By applying, you agree to our Terms & Conditions
@@ -450,7 +464,7 @@ const styles = StyleSheet.create({
   },
   levelRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: correctSize(10),
   },
   suggestText: {
     fontFamily: Fonts.Inter_Regular,
@@ -469,7 +483,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   ratingText: {
     fontSize: 12,
@@ -493,7 +507,7 @@ const styles = StyleSheet.create({
   titleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: correctSize(5),
     marginTop: correctSize(30),
     marginBottom: correctSize(16),
   },
@@ -565,5 +579,44 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flex: 1,
     backgroundColor: colors.primary,
+  },
+
+  submitButton: {
+    backgroundColor: colors.primary, // will automatically turn gray if disabled
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 0,
+    marginTop: correctSize(24),
+    marginBottom: correctSize(12),
+    height: correctSize(50),
+    fontFamily: Fonts.Inter_Bold,
+  },
+  submitButtonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 18,
+    color: colors.black, // will turn colors.gray_2 when disabled
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
+  draftButton: {
+    paddingVertical: 0,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    height: correctSize(50),
+  },
+  draftButtonText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

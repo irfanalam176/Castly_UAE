@@ -147,16 +147,13 @@ export default function SignUp({ navigation }: any) {
 
           <Text style={styles.passwordHint}>Must be at least 8 characters with letters and numbers</Text>
 
-          <CustomButton
-            title={'Continue with Email'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            backgroundColor={colors.primary}
-            borderRadius={12}
-            textTransform={'none'}
-            onPress={() => handeleSignUp('EMAIL')}
-            loading={isLoading}
-          />
+            <CustomButton
+        title="Continue with Email"
+        onPress={() => handeleSignUp('EMAIL')}
+        loading={isLoading}
+        style={styles.primaryButton}
+        textStyle={styles.primaryButtonText}
+      />
           {error && (
             <Text style={styles.signUpError}>
               {('data' in error && (error.data as any)?.message) || 'SignUp failed'}
@@ -169,17 +166,13 @@ export default function SignUp({ navigation }: any) {
             <View style={styles.line} />
           </View>
 
-          <CustomButton
-            title={'Continue with Mobile'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            borderWidth={2}
-            borderRadius={12}
-            textTransform={'none'}
-            marginBottom={16}
-            disabled={true}
-            onPress={() => Alert.alert('This feature will implement later')}
-          />
+           <CustomButton
+        title="Continue with Mobile"
+        onPress={() => Alert.alert('This feature will implement later')}
+        disabled
+        style={styles.outlineButton}
+        textStyle={styles.outlineButtonText}
+      />
 
           <Text style={styles.mobileLabel}>Mobile Number</Text>
 
@@ -209,38 +202,22 @@ export default function SignUp({ navigation }: any) {
           </View>
 
           <CustomButton
-            title={'Continue with Google'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            borderWidth={2}
-            borderRadius={12}
-            textTransform={'none'}
-            marginBottom={12}
-            leftIcon={true}
-            iconName={'google'}
-            iconColor={colors.black}
-            iconFamily={"FontAwesome"}
-            iconSize={20}
-            disabled={true}
-          />
+        title="Continue with Google"
+        icon={{ name: 'google', family: 'FontAwesome', color: colors.black, size: 20 }}
+        onPress={() => Alert.alert('This feature will implement later')}
+        disabled
+        style={styles.outlineButton}
+        textStyle={styles.outlineButtonText}
+      />
 
           <CustomButton
-            title={'Continue with Facebook'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            borderRadius={12}
-            backgroundColor={colors.blue}
-            color={colors.white}
-            textTransform={'none'}
-            marginBottom={40}
-            leftIcon={true}
-            iconName={'logo-facebook'}
-            iconColor={colors.white}
-            iconFamily={"Ionicons"}
-            iconSize={20}
-            disabled={true}
-            onPress={() => Alert.alert('This feature will implement later')}
-          />
+        title="Continue with Facebook"
+        icon={{ name: 'logo-facebook', family: 'Ionicons', color: colors.white, size: 20 }}
+        onPress={() => Alert.alert('This feature will implement later')}
+        disabled
+        style={styles.facebookButton}
+        textStyle={styles.facebookButtonText}
+      />
 
           <Text style={styles.agreementText}>By continuing, you agree to Castly's</Text>
           <Text style={styles.termsText}>Terms of Service <Text style={styles.andText}>and </Text>Privacy Policy</Text>
@@ -412,5 +389,54 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: correctSize(16),
     marginTop: correctSize(6)
-  }
+  },
+   primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginBottom: 16,
+  },
+  primaryButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
+
+  outlineButton: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    paddingVertical: 14,
+    marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  outlineButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
+
+  facebookButton: {
+    backgroundColor: colors.blue,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginBottom: 40,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  facebookButtonText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    color: colors.white,
+    textTransform: 'none',
+    textAlign: 'center',
+  },
 })

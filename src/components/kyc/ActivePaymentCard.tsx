@@ -58,7 +58,7 @@ const ActivePaymentCard = ({
 
         <AmountCard
           gradientColors={[colors.green_3, colors.green_6]}
-          title={"Escrow Amount"}
+          title={'Escrow Amount'}
           amount={amount}
           description="Protected by Castly Escrow"
           icon={<LockIcon color={colors.darkGreen_1} />}
@@ -101,32 +101,17 @@ const ActivePaymentCard = ({
       <View style={styles.footer}>
         <View style={styles.btn}>
           <CustomButton
-            title={'View Details'}
-            backgroundColor={colors.white}
-            color={colors.darkgray}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.gray}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
+            title="View Details"
+            style={styles.whiteButton}
+            textStyle={styles.whiteButtonText}
           />
         </View>
+
         <View style={styles.btn}>
           <CustomButton
-            title={'Contact Support'}
-            backgroundColor={colors.primary}
-            color={colors.black}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.primary}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
+            title="Contact Support"
+            style={styles.primaryButton}
+            textStyle={styles.primaryButtonText}
           />
         </View>
       </View>
@@ -150,7 +135,7 @@ const styles = StyleSheet.create({
     elevation: 2,
     backgroundColor: colors.lightBlue_5,
     overflow: 'hidden',
-    marginBottom:correctSize(17)
+    marginBottom: correctSize(17),
   },
   innerContainer: {
     padding: correctSize(24),
@@ -217,11 +202,49 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: correctSize(7),
     padding: correctSize(17),
     paddingHorizontal: correctSize(24),
   },
   btn: {
     flex: 1,
+  },
+  whiteButton: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    height: correctSize(48),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(16),
+  },
+  whiteButtonText: {
+    color: colors.darkgray,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    lineHeight: 20, // ensures text is not cut
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    height: correctSize(48),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(16),
+  },
+  primaryButtonText: {
+    color: colors.black,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    lineHeight: 20, // ensures text is not cut
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: correctSize(8),
   },
   footerText: {
     fontSize: 14,

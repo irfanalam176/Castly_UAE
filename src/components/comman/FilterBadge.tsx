@@ -1,53 +1,55 @@
-import {Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { View } from 'moti';
 import { correctSize } from '../../utils';
 
+type Items = {
+  id?: number;
+  label?: string;
+  icon?: React.ReactNode;
+};
 
-type Items={
-  id?:number,
-  label?:string,
-  icon?:React.ReactNode
-}
-
-type FilterBadgeProps={
-  item?:Items,
-  onPress?:()=>void,
-  bgColor?:string,
-  lableColor?:string,
-  lableSize?:number,
-  fontFamily?:string
-}
+type FilterBadgeProps = {
+  item?: Items;
+  onPress?: () => void;
+  bgColor?: string;
+  lableColor?: string;
+  lableSize?: number;
+  fontFamily?: string;
+};
 
 const FilterBadge = ({
- item,
+  item,
   onPress,
   bgColor,
   lableColor,
   lableSize,
   fontFamily,
-}:FilterBadgeProps) => {
+}: FilterBadgeProps) => {
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[
         styles.badge,
-        { backgroundColor: bgColor || 'transparent', borderColor: bgColor || colors.gray },
+        {
+          backgroundColor: bgColor || 'transparent',
+          borderColor: bgColor || colors.gray,
+        },
       ]}
     >
       <View style={styles.badgeContainer}>
         {item?.icon}
-      <Text
-        style={{
-          fontSize: lableSize,
-          color: lableColor,
-          fontFamily: fontFamily,
-        }}
-      >
-        {item?.label}
-      </Text>
+        <Text
+          style={{
+            fontSize: lableSize,
+            color: lableColor,
+            fontFamily: fontFamily,
+          }}
+        >
+          {item?.label}
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -63,10 +65,10 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     marginRight: correctSize(8),
   },
-  badgeContainer:{
-    flexDirection:'row',
-    alignItems:'center',
-    justifyContent:'center',
-    gap:6
-  }
+  badgeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: correctSize(6),
+  },
 });
