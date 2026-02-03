@@ -58,7 +58,7 @@ const ActivePaymentCard = ({
 
         <AmountCard
           gradientColors={[colors.green_3, colors.green_6]}
-          title={title}
+          title={"Escrow Amount"}
           amount={amount}
           description="Protected by Castly Escrow"
           icon={<LockIcon color={colors.darkGreen_1} />}

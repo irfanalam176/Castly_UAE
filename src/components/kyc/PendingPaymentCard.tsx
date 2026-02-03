@@ -7,62 +7,58 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import AmountCard from './AmountCard';
-import InfoBanner from '../comman/InfoBanner';
-import InfoCard from './InfoCard';
-import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import CustomButton from '../comman/CustomButton';
-import LockIcon from '../../assets/svg/applications/LockIcon';
+import HourGlassIcon from '../../assets/svg/applications/HourGlassIcon';
+import ClockFill from '../../assets/svg/applications/ClockFill';
 
 interface PendingPaymentCardProps {
-  title?: string;
   amount?: string;
 
   JobReference?: string;
   brand?: string;
   date?: string;
-  expectedRelease?: string;
+  paymentDue?: string;
 }
 
 const PendingPaymentCard = ({
-  title,
   amount,
   JobReference,
   brand,
   date,
-  expectedRelease,
+  paymentDue,
 }: PendingPaymentCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.header}>
           <LinearGradient
-            colors={[colors.darkGreen_2, colors.darkGreen_4]}
+            colors={[colors.orange, colors.orange_2]}
             start={{ x: 0, y: 1 }}
             end={{ x: 1, y: 0 }}
             locations={[0, 0.7071]}
             style={styles.iconContainer}
           >
-            <ShieldIcon color={colors.white} width={18} height={18} />
+            <ClockFill width={18} height={18} color={colors.white}/>
           </LinearGradient>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Payment in Escrow</Text>
-            <Text style={styles.description}>Funds secured safely</Text>
+            <Text style={styles.title}>Payment Pending</Text>
+            <Text style={styles.description}>Awaiting brand action</Text>
           </View>
 
           <View style={styles.status}>
-            <DotIcon width={8} height={8} color={colors.darkGreen_2} />
-            <Text style={styles.statusLabel}>Active</Text>
+            <DotIcon width={8} height={8} color={colors.orange} />
+            <Text style={styles.statusLabel}>Pending</Text>
           </View>
         </View>
 
         <AmountCard
-          gradientColors={[colors.green_3, colors.green_6]}
-          title={title}
+          gradientColors={[colors.lightYellow, colors.light_red2]}
+          title={"Pending Amount"}
           amount={amount}
-          description="Protected by Castly Escrow"
-          icon={<LockIcon color={colors.darkGreen_1} />}
-          descriptionColor={colors.darkGreen_1}
+          description="Waiting for brand payment"
+          icon={<HourGlassIcon width={9} height={12}/>}
+          descriptionColor={colors.darkBrown_1}
         />
 
         <View>
@@ -77,31 +73,36 @@ const PendingPaymentCard = ({
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Escrow Date</Text>
+            <Text style={styles.label}>Job Date</Text>
             <Text style={styles.value}>{date}</Text>
           </View>
 
           <View style={[styles.row, { borderBottomWidth: 0 }]}>
-            <Text style={styles.label}>Expected Release</Text>
-            <Text style={[styles.value, { color: colors.purple }]}>
-              {expectedRelease}
+            <Text style={styles.label}>Payment Due</Text>
+            <Text style={[styles.value, { color: colors.orange_1 }]}>
+              {paymentDue}
             </Text>
           </View>
         </View>
 
-        <InfoCard
-          description={`Funds are held securely until job completion is confirmed by the brand. You'll receive payment within 24 hours of release.`}
-          icon={<InfoIcon color={colors.blue_7} />}
-          bgColor={colors.lightBlue_7}
-          iconBg={colors.lightBlue_8}
-          descriptionColor={colors.blue_2}
-        />
+        <View style={styles.progressRow}>
+            <Text style={styles.progressText}>Payment Progress</Text>
+            <Text style={[styles.progressText,{color:colors.orange_1}]}>Awaiting</Text>
+        </View>
+
+        <View style={styles.progressTrack}>
+        <View style={[styles.progressThumb,{width:"30%"}]}/>
+        </View>
+
+        <Text style={styles.footerText}>
+            Brand has been notified. Payment typically processed within 48 hours.
+        </Text>
       </View>
 
       <View style={styles.footer}>
         <View style={styles.btn}>
           <CustomButton
-            title={'View Details'}
+            title={'Send Reminder'}
             backgroundColor={colors.white}
             color={colors.darkgray}
             fontFamily={Fonts.Inter_SemiBold}
@@ -116,7 +117,7 @@ const PendingPaymentCard = ({
         </View>
         <View style={styles.btn}>
           <CustomButton
-            title={'Contact Support'}
+            title={'Message Brand'}
             backgroundColor={colors.primary}
             color={colors.black}
             fontFamily={Fonts.Inter_SemiBold}
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(8),
-    backgroundColor: colors.green_3,
+    backgroundColor: colors.lightYellow,
     borderRadius: 99,
     paddingVertical: correctSize(10),
     paddingHorizontal: correctSize(12),
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 12,
     fontFamily: Fonts.Inter_SemiBold,
-    color: colors.green,
+    color: colors.darkBrown_1,
   },
   iconContainer: {
     width: correctSize(40),
@@ -224,4 +225,33 @@ const styles = StyleSheet.create({
   btn: {
     flex: 1,
   },
+  progressRow:{
+    flexDirection:"row",
+    alignItems:"center",
+    justifyContent:"space-between",
+    marginTop:correctSize(16),
+    marginBottom:correctSize(8)
+  },
+  progressText:{
+    fontSize:12,
+    fontFamily:Fonts.Inter_SemiBold,
+    color:colors.darkgray
+  },
+  progressTrack:{
+    height:correctSize(8),
+    backgroundColor:colors.gray,
+    borderRadius:99,
+    overflow:"hidden"
+  },
+  progressThumb:{
+    height:correctSize(8),
+    backgroundColor:colors.orange_1,
+  },
+  footerText:{
+    fontSize:12,
+    fontFamily:Fonts.Inter_Regular,
+    color:colors.gray_4,
+    lineHeight:16,
+    marginTop:correctSize(8)
+  }
 });

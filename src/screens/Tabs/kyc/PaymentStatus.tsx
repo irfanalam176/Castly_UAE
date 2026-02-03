@@ -7,6 +7,7 @@ import { colors } from '../../../utils/colors'
 import { correctSize } from '../../../utils'
 import ActivePaymentCard from '../../../components/kyc/ActivePaymentCard'
 import PendingPaymentCard from '../../../components/kyc/PendingPaymentCard'
+import ReleasedPaymentCard from '../../../components/kyc/ReleasedPaymentCard'
 
 const PaymentStatus = () => {
   return (
@@ -30,7 +31,6 @@ const PaymentStatus = () => {
         
         <View style={styles.container}>
             <ActivePaymentCard
-                title='Escrow Amount'
                 amount='2,500'
                 JobReference='#CAS-2847'
                 brand='Luxury Fashion Co.'
@@ -39,9 +39,20 @@ const PaymentStatus = () => {
             />
 
             <PendingPaymentCard
-            
+                amount='1,800'
+                JobReference='#CAS-2891'
+                brand='Tech Startup UAE'
+                date='Dec 18, 2024'
+                paymentDue='Dec 12, 2024'
             />    
 
+            <ReleasedPaymentCard
+               amount='3,200'
+                JobReference='#CAS-2756'
+                brand='Emirates Retail Group'
+                date='Dec 8, 2024'
+                bankAccount='****4892'
+            />
         </View>
 
     </ScrollView>
