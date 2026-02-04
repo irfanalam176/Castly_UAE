@@ -73,6 +73,7 @@ interface UserState {
   isLoggedIn: boolean;
   isProfileCreate: boolean;
   hasCompleteProfile: boolean;
+  hasCompletedKyc: boolean;
   loading: boolean;
   error: string | null;
 }
@@ -82,6 +83,7 @@ const initialState: UserState = {
   isLoggedIn: false,
   isProfileCreate: false,
   hasCompleteProfile: false,
+  hasCompletedKyc: false,
   loading: false,
   error: null,
 };
@@ -122,6 +124,10 @@ const userSlice = createSlice({
       // state.hasCompleteProfile = (action.payload.userBankAccounts?.length ?? 0) > 0;
       // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
     },
+    setCompleteVerification: (state, action: PayloadAction<boolean>) => {
+      state.hasCompletedKyc = action.payload;
+      
+    },
 
     setLoggedIn: (state, action: PayloadAction<boolean>) => {
       state.isLoggedIn = action.payload;
@@ -136,6 +142,7 @@ const userSlice = createSlice({
       state.isLoggedIn = false;
       state.isProfileCreate = false;
       state.hasCompleteProfile = false;
+      state.hasCompletedKyc=false;
       AsyncStorage.removeItem('isAuth');
     },
   },
@@ -162,5 +169,5 @@ const userSlice = createSlice({
   // },
 });
 
-export const { setUserData, setLoggedIn, setProfile, logout, setCompleteProfile } = userSlice.actions;
+export const { setUserData, setLoggedIn, setProfile, logout, setCompleteProfile,setCompleteVerification } = userSlice.actions;
 export default userSlice.reducer;

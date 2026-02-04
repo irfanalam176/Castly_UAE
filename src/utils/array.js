@@ -19,6 +19,15 @@ import UserIcon from '../assets/svg/applications/UserIcon';
 import DressIcon from '../assets/svg/applications/DressIcon';
 import ClipBoardIcon from '../assets/svg/applications/ClipBoardIcon';
 import MealIcon from '../assets/svg/applications/MealIcon';
+import WalletIcon from '../components/vectorIcons/WalletIcon';
+import { correctSize } from '.';
+import FrontIdCard from '../assets/svg/kyc/FrontIdCard';
+import BriefCaseIcon from '../assets/svg/Home/BriefCaseIcon';
+import StarIcon from '../assets/svg/applications/StarIcon';
+import BookIcon from '../assets/svg/kyc/BookIcon';
+import ShieldIcon from '../assets/svg/applications/ShieldIcon';
+import FileIcon from '../assets/svg/Home/FileIcon';
+import LockIcon from '../assets/svg/applications/LockIcon';
 export const skills = [
   {
     id: 1,
@@ -1071,8 +1080,59 @@ export const dummyTransactions = [
 ];
 
 export const paymentTimelineList = [
-  {id:1, title:"Payment Released", time:"Dec 8, 2024 at 2:45 PM"},
-  {id:2, title:"Job Completed", time:"Dec 8, 2024 at 10:30 AM"},
-  {id:3, title:"Payment in Escrow", time:"Dec 5, 2024 at 9:15 AM"},
-  {id:4, title:"Booking Confirmed", time:"Dec 3, 2024 at 4:20 PM"},
+  { id: 1, title: 'Payment Released', time: 'Dec 8, 2024 at 2:45 PM' },
+  { id: 2, title: 'Job Completed', time: 'Dec 8, 2024 at 10:30 AM' },
+  { id: 3, title: 'Payment in Escrow', time: 'Dec 5, 2024 at 9:15 AM' },
+  { id: 4, title: 'Booking Confirmed', time: 'Dec 3, 2024 at 4:20 PM' },
+];
+
+export const kycRequirementList = [
+  { id: 1, label: 'Clear, well-lit photo of your Emirates ID' },
+  { id: 2, label: 'All details must be readable' },
+  { id: 3, label: 'ID must be valid and not expired' },
+];
+export const kycGuidelineList = [
+  { id: 1, label: 'Hold your Emirates ID next to your face' },
+  { id: 2, label: 'Face should be clearly visible and well-lit' },
+  { id: 3, label: 'No filters, hats, or sunglasses' },
+  { id: 4, label: 'Photo must match your ID picture' },
+];
+
+export const popularTopicsList = [
+  {
+    id: 1,
+    title: 'Payments & Escrow',
+    description: 'How payments work',
+    icon: <WalletIcon width={correctSize(18)} height={correctSize(18)} fillColor={colors.purple}/>,
+    iconBg: colors.lightBlue_2
+  },
+  {
+    id:2,
+    title: 'Profile & Verification',
+    description: 'KYC and profile setup',
+    icon: <FrontIdCard width={20.25} height={18} color={colors.purple_5}/>,
+    iconBg: colors.lightBlue_4
+  },
+  {
+    id:3,
+    title: 'Finding Jobs',
+    description: 'How to apply and get hired',
+    icon: <BriefCaseIcon width={18} height={18} color={colors.red_4}/>,
+    iconBg: colors.light_red1
+  },
+  {
+    id:4,
+    title: 'Ratings & Reviews',
+    description: 'How reviews work',
+    icon: <StarIcon width={20.25} height={18} color={colors.green}/>,
+    iconBg: colors.green_1
+  },
+  
+];
+
+export const helpResourcesList=[
+  {id:1,title:"User Guide",icon:<BookIcon/>},
+  {id:2,title:"Safety Guidelines",icon:<ShieldIcon width={18} height={18} color={colors.purple}/>},
+  {id:3,title:"Terms of Service",icon:<FileIcon width={13.5} height={18} color={colors.purple}/>},
+  {id:4,title:"Privacy Policy",icon:<LockIcon width={15.75} height={18} color={colors.purple}/>}
 ]

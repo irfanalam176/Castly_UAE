@@ -254,7 +254,7 @@ const Notifications = () => {
               footerLable={'Dec 7, 2024'}
               footerBtnText={'Boost Now'}
               footerBtnTextColor={colors.black}
-            />
+            /> 
           </AnimatedWrapper>
         </ScrollView>
       </View>

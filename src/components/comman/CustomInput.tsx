@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     backgroundColor: colors.white,
     borderRadius: 10,
-    height: 60,
+    height: correctSize(60),
     paddingHorizontal: correctSize(10),
     borderColor: colors.black,
   },

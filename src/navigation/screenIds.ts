@@ -16,6 +16,7 @@ const screenIds = {
     WithDrawMoney: 'WithDrawMoney',
     TransactionHistory: 'TransactionHistory',
     PaymentStatus: 'PaymentStatus',
+    VerificationKyc: 'VerificationKyc',
     StackApplications: 'ApplicationsStack',
     Applications: 'Applications',
     ApplicationsDetail: 'ApplicationsDetail',
@@ -28,6 +29,8 @@ const screenIds = {
     UserProfile: 'UserProfile',
     Notifications: 'Notifications',
     ChatScreen: 'ChatScreen',
+
+    HelpCenter:'HelpCenter'
   },
 };
 export default screenIds;

@@ -34,15 +34,15 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const [bankName, setBankName] = useState('');
   const [swiftCode, setSwiftCode] = useState('');
   const [isConfirmed, setIsConfirmed] = useState(false);
-  
+
   // Error states
   const [nameError, setNameError] = useState('');
   const [ibanError, setIbanError] = useState('');
   const [swiftError, setSwiftError] = useState('');
-  
+
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
-  const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation()
+  const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
 
   // useEffect(() => {
   //   getUserData();
@@ -104,7 +104,9 @@ export default function PaymentInfoScreen({ navigation }: any) {
       return false;
     }
     if (!/^[A-Z0-9]+$/.test(value)) {
-      setSwiftError('SWIFT code can only contain uppercase letters and numbers');
+      setSwiftError(
+        'SWIFT code can only contain uppercase letters and numbers',
+      );
       return false;
     }
     setSwiftError('');
@@ -161,17 +163,15 @@ export default function PaymentInfoScreen({ navigation }: any) {
       isPrimary: true,
     };
     try {
-      const res: any = await addUserBankDetails(payload).unwrap()
-      if(res?.data?.bankName){
-      dispatch(setCompleteProfile(true))
+      const res: any = await addUserBankDetails(payload).unwrap();
+      if (res?.data?.bankName) {
+        dispatch(setCompleteProfile(true));
       }
-      console.log("bank " ,res);
-      
-      // await dispatch(fetchUserProfile() as any);
+      console.log('bank ', res);
+      // handleNavigation()
     } catch (err: any) {
-      console.log('API Error:', err)
+      console.log('API Error:', err);
     }
-
   };
 
   const toggleConfirm = () => {
@@ -179,7 +179,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
   };
 
   const handleNavigation = () => {
-    // navigation.navigate(stackRoutes.PaymentInfoScreen)
+    // navigation.navigate(stackRoutes.VerificationKyc)
   };
   return (
     <ScreenWrapper>
@@ -219,7 +219,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             labelStyle={styles.inputLabel}
             inputContainerStyle={[
               styles.inputFieldContainer,
-              nameError && styles.inputFieldError
+              nameError && styles.inputFieldError,
             ]}
             inputStyle={styles.inputField}
             value={accountHolderName}
@@ -244,7 +244,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             labelStyle={styles.inputLabel}
             inputContainerStyle={[
               styles.inputFieldContainer,
-              ibanError && styles.inputFieldError
+              ibanError && styles.inputFieldError,
             ]}
             inputStyle={styles.inputField}
             value={iban}
@@ -294,7 +294,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             labelStyle={styles.inputLabel}
             inputContainerStyle={[
               styles.inputFieldContainer,
-              swiftError && styles.inputFieldError
+              swiftError && styles.inputFieldError,
             ]}
             inputStyle={styles.inputField}
             value={swiftCode}
@@ -318,7 +318,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             descriptionFamily={Fonts.Inter_Regular}
             iconPadding={10}
             showIcon={true}
-            svgIcon={<InfoIcon width={7} height={15}/>}
+            svgIcon={<InfoIcon width={7} height={15} />}
             iconBg={colors.blue_1}
             heading={'How Payments Work'}
             headingColor={colors.blue_2}
@@ -381,16 +381,12 @@ export default function PaymentInfoScreen({ navigation }: any) {
         </View>
         <View style={btmContainer.bottomContainer}>
           <CustomButton
-            title={'Continue to Verification'}
-            fontSize={16}
-            fontFamily={Fonts.Inter_SemiBold}
-            backgroundColor={colors.primary}
-            borderRadius={12}
-            textTransform={'none'}
-            onPress={() => addUserPaymentDetails()}
+            title="Continue to Verification"
+            onPress={addUserPaymentDetails}
             loading={isLoading}
             disabled={!isFormValid()}
-            addOpacity={!isFormValid()}
+            style={styles.button}
+            textStyle={styles.buttonText}
           />
           <Text style={styles.footerText}>
             You can update these details anytime in Settings
@@ -476,48 +472,56 @@ const styles = StyleSheet.create({
     marginTop: correctSize(12),
   },
 
-     // Input Styles
-    inputContainer: {
-        marginBottom: correctSize(8)
-    },
-    inputLabel: {
-        fontSize: 14,
-        fontFamily: Fonts.InriaSerif_Bold,
-        marginBottom: correctSize(7),
-        color: colors.black
-    },
-    inputFieldContainer: {
-        height: 56,
-        borderColor: colors.gray,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 2,
-        paddingHorizontal: 16
-    },
-    inputFieldError: {
-      borderColor: colors.red || '#FF0000',
-    },
-    inputField: {
-        fontSize: 16,
-        color: colors.black
-    },
-    
-    
-    // Dropdown Styles
-    dropdownContainer: {
-        backgroundColor: colors.white,
-        borderColor: colors.gray,
-        borderWidth: 1,
-        borderRadius: 12
-    },
-    dropdownItemText: {
-        color: colors.darkgray_1,
-        textTransform: 'capitalize'
-    },
-    dropdownSelectedText: {
-        color: colors.darkgray_1
-    },
-    dropdownPlaceholder: {
-        color: colors.darkgray_1
-    },
+  // Input Styles
+  inputContainer: {
+    marginBottom: correctSize(8),
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.InriaSerif_Bold,
+    marginBottom: correctSize(7),
+    color: colors.black,
+  },
+  inputFieldContainer: {
+    height: 56,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    paddingHorizontal: 16,
+  },
+  inputFieldError: {
+    borderColor: colors.red || '#FF0000',
+  },
+  inputField: {
+    fontSize: 16,
+    color: colors.black,
+  },
+
+  // Dropdown Styles
+  dropdownContainer: {
+    backgroundColor: colors.white,
+    borderColor: colors.gray,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  dropdownItemText: {
+    color: colors.darkgray_1,
+    textTransform: 'capitalize',
+  },
+  dropdownSelectedText: {
+    color: colors.darkgray_1,
+  },
+  dropdownPlaceholder: {
+    color: colors.darkgray_1,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontFamily: Fonts.Inter_SemiBold,
+    textTransform: 'none',
+  },
+  button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+  },
 });

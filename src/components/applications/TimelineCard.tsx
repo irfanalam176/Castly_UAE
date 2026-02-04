@@ -16,7 +16,7 @@ interface TimelineCardProps {
 
 const TimelineCard = ({
   id,
-    title,
+  title,
   description,
   time,
   icon,
@@ -33,16 +33,18 @@ const TimelineCard = ({
         >
           {icon}
         </View>
-       {id!=3&&<View
-          style={[
-            styles.line,
-            {
-              backgroundColor: isShortlisted
-                ? colors.lightBlue_10
-                : colors.gray,
-            },
-          ]}
-        />}
+        {id != 3 && (
+          <View
+            style={[
+              styles.line,
+              {
+                backgroundColor: isShortlisted
+                  ? colors.lightBlue_10
+                  : colors.gray,
+              },
+            ]}
+          />
+        )}
       </View>
 
       <View style={styles.details}>
@@ -89,7 +91,7 @@ const styles = StyleSheet.create({
   },
   line: {
     width: 2,
-    flexGrow:1,
+    flexGrow: 1,
     marginTop: correctSize(8),
   },
   leftContainer: {

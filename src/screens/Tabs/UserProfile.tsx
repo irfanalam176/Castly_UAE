@@ -241,7 +241,7 @@ const UserProfile = ({ navigation }: any) => {
               subtitle="Get assistance"
               iconName="help-circle"
               iconFamily="Ionicons"
-              onPress={() => {}}
+              onPress={() => {navigateTo(stackRoutes.HelpCenter)}}
             />
           </View>
 
