@@ -23,6 +23,8 @@ import ChatScreen from '../screens/Tabs/chat/ChatScreen';
 import WithDrawMoney from '../screens/Tabs/kyc/WithDrawMoney';
 import TransactionHistory from '../screens/Tabs/kyc/TransactionHistory';
 import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
+import VerificationKyc from '../screens/Tabs/kyc/VerificationKyc';
+import HelpCenter from '../screens/HelpCenter/HelpCenter';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -38,7 +40,9 @@ const AuthNavigator = () => {
 };
 
 const MainNavigator = () => {
-  const { isLoggedIn, hasCompleteProfile } = useSelector((state: any) => state.user);
+  const { isLoggedIn, hasCompleteProfile, hasCompletedKyc } = useSelector(
+    (state: any) => state.user,
+  );
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -49,34 +53,89 @@ const MainNavigator = () => {
         // Onboarding Flow
         <Stack.Group>
           <Stack.Screen name={stackRoutes.Profile} component={Profile} />
-          <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
-          <Stack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
-          <Stack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
-          <Stack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
-          <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
+          <Stack.Screen
+            name={stackRoutes.UploadPhoto}
+            component={UploadPhoto}
+          />
+          <Stack.Screen
+            name={stackRoutes.SkillsScreen}
+            component={SkillsScreen}
+          />
+          <Stack.Screen
+            name={stackRoutes.PersonalInfoScreen}
+            component={PersonalInfoScreen}
+          />
+          <Stack.Screen
+            name={stackRoutes.PortfolioScreen}
+            component={PortfolioScreen}
+          />
+          <Stack.Screen
+            name={stackRoutes.PaymentInfoScreen}
+            component={PaymentInfoScreen}
+          />
+        </Stack.Group>
+      ) : !hasCompletedKyc ? (
+        <Stack.Group>
+          <Stack.Screen
+            name={stackRoutes.VerificationKyc}
+            component={VerificationKyc}
+          />
         </Stack.Group>
       ) : (
         // Main App
         <Stack.Group>
-          <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
-        <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
-        <Stack.Screen name={stackRoutes.ApplicationsDetail} component={ApplicationsDetail} />
-        <Stack.Screen name={stackRoutes.ApplicationStatus} component={ApplicationStatus} />
-        <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
-        <Stack.Screen name={stackRoutes.BookingRequest} component={BookingRequest} />
-        <Stack.Screen name={stackRoutes.ApplyForJob} component={ApplyForJob} />
-        <Stack.Screen name={stackRoutes.ReviewApplication} component={ReviewApplication} />
-        <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
+          <Stack.Screen
+            name={stackRoutes.TabNavigator}
+            component={TabNavigator}
+          />
+          <Stack.Screen
+            name={stackRoutes.Notifications}
+            component={Notifications}
+          />
+          <Stack.Screen
+            name={stackRoutes.ApplicationsDetail}
+            component={ApplicationsDetail}
+          />
+          <Stack.Screen
+            name={stackRoutes.ApplicationStatus}
+            component={ApplicationStatus}
+          />
+          <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
+          <Stack.Screen
+            name={stackRoutes.BookingRequest}
+            component={BookingRequest}
+          />
+          <Stack.Screen
+            name={stackRoutes.ApplyForJob}
+            component={ApplyForJob}
+          />
+          <Stack.Screen
+            name={stackRoutes.ReviewApplication}
+            component={ReviewApplication}
+          />
+          <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
 
-        <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
-        <Stack.Screen name={stackRoutes.TransactionHistory} component={TransactionHistory} />
-        <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} />
+          <Stack.Screen
+            name={stackRoutes.WithDrawMoney}
+            component={WithDrawMoney}
+          />
+          <Stack.Screen
+            name={stackRoutes.TransactionHistory}
+            component={TransactionHistory}
+          />
+          <Stack.Screen
+            name={stackRoutes.PaymentStatus}
+            component={PaymentStatus}
+          />
+
+          <Stack.Screen
+            name={stackRoutes.HelpCenter}
+            component={HelpCenter}
+          />
         </Stack.Group>
-
       )}
     </Stack.Navigator>
   );
 };
 
 export default MainNavigator;
-

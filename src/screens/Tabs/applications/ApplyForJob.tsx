@@ -75,11 +75,9 @@ const ApplyForJob = () => {
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [resumeUrl, setResumeUrl] = useState('s3/key/resume.pdf');
 
-  const firstRoleBudget = getTotalBudgetPerMember(selectedJob?.roles)
+  const firstRoleBudget = getTotalBudgetPerMember(selectedJob?.roles);
   const [expectedRate, setExpectedRate] = useState(
-    firstRoleBudget
-      ? `${selectedJob.currency} ${firstRoleBudget}`
-      : '',
+    firstRoleBudget ? `${selectedJob.currency} ${firstRoleBudget}` : '',
   );
 
   // Options state
@@ -300,10 +298,11 @@ const ApplyForJob = () => {
               <View style={[styles.row, styles.jobInfoRow]}>
                 <CashIcon width={15.75} color={colors.darkgray} />
 
-
-                      <Text style={styles.priceText}>
-                        {` ${selectedJob.currency} ${getTotalBudgetPerMember(selectedJob?.roles)}/day`}
-                      </Text>
+                <Text style={styles.priceText}>
+                  {` ${selectedJob.currency} ${getTotalBudgetPerMember(
+                    selectedJob?.roles,
+                  )}/day`}
+                </Text>
               </View>
             </View>
           </View>
@@ -479,27 +478,21 @@ const ApplyForJob = () => {
             />
 
             <View>
+              {/* Submit Application Button */}
               <CustomButton
                 title="Submit Application"
-                backgroundColor={colors.primary}
-                fontSize={18}
-                borderRadius={12}
-                borderWidth={2}
-                borderColor={colors.primary}
-                textTransform="capitalize"
-                marginBottom={correctSize(12)}
                 onPress={handleSubmit}
-                disabled={coverLetter.trim().length == 0}
+                disabled={coverLetter.trim().length === 0}
+                style={styles.submitButton}
+                textStyle={styles.submitButtonText}
               />
 
+              {/* Save as Draft Button */}
               <CustomButton
-                fontFamily={Fonts.Inter_Medium}
-                fontSize={16}
                 title="Save as Draft"
-                borderRadius={12}
-                borderWidth={2}
-                borderColor={colors.gray}
-                textTransform="capitalize"
+                style={styles.draftButton}
+                textStyle={styles.draftButtonText}
+                onPress={() => console.log('Save as Draft')}
               />
 
               <Text style={styles.footerText}>
@@ -530,7 +523,7 @@ const styles = StyleSheet.create({
   },
   levelRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: correctSize(10),
   },
   suggestText: {
     fontFamily: Fonts.Inter_Regular,
@@ -611,7 +604,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   ratingText: {
     fontSize: 12,
@@ -626,11 +619,11 @@ const styles = StyleSheet.create({
   badgeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: correctSize(8),
     marginVertical: correctSize(16),
   },
   jobInfoRow: {
-    gap: 12,
+    gap: correctSize(12),
   },
   infoText: {
     fontFamily: Fonts.Inter_Regular,
@@ -651,7 +644,7 @@ const styles = StyleSheet.create({
   titleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: correctSize(5),
     marginTop: correctSize(28),
     marginBottom: correctSize(12),
   },
@@ -686,5 +679,43 @@ const styles = StyleSheet.create({
     color: colors.gray_4,
     textAlign: 'center',
     marginTop: correctSize(12),
+  },
+  submitButton: {
+    backgroundColor: colors.primary, // will automatically turn gray if disabled
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: 16,
+    marginBottom: correctSize(12),
+    height: correctSize(50),
+    fontFamily: Fonts.Inter_Bold,
+  },
+  submitButtonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 18,
+    color: colors.black, // will turn colors.gray_2 when disabled
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
+  draftButton: {
+    paddingVertical: 0,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    height: correctSize(50),
+  },
+  draftButtonText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 16,
+    color: colors.black,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

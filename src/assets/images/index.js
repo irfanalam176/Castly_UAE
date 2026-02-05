@@ -4,4 +4,8 @@ export const images = {
     gallery: require('./gallery.png'),
     map: require('./map.png'),
     user: require('./user.png'),
+    frontCard: require('./frontCard.png'),
+    backCard: require('./backCard.png'),
+    selfie: require('./selfie.png'),
+    
 }

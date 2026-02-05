@@ -10,6 +10,7 @@ import LottieAnimate from '../../../components/Animation/Lottie';
 import { workInProgressLottie } from '../../../assets/lottieFiles';
 import { font } from '../../../utils/font';
 import { colors } from '../../../utils/colors';
+import { AnimatedWrapper } from '../../../components/Animation';
 
 const Pending = () => {
   const params = {
@@ -54,12 +55,14 @@ const Pending = () => {
     <FlatList
       data={items}
       renderItem={({ item }) => (
-        <ApplicationCard
+       <AnimatedWrapper>
+         <ApplicationCard
           item={item}
           onPress={() =>
             navigation.navigate(screenIds.stack.ApplicationsDetail)
           }
         />
+       </AnimatedWrapper>
       )}
       keyExtractor={item => item.id.toString()}
       ListEmptyComponent={<Text>No applications found</Text>}

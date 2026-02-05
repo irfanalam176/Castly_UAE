@@ -38,7 +38,7 @@ const PendingPaymentCard = ({
             locations={[0, 0.7071]}
             style={styles.iconContainer}
           >
-            <ClockFill width={18} height={18} color={colors.white}/>
+            <ClockFill width={18} height={18} color={colors.white} />
           </LinearGradient>
 
           <View style={{ flex: 1 }}>
@@ -54,10 +54,10 @@ const PendingPaymentCard = ({
 
         <AmountCard
           gradientColors={[colors.lightYellow, colors.light_red2]}
-          title={"Pending Amount"}
+          title={'Pending Amount'}
           amount={amount}
           description="Waiting for brand payment"
-          icon={<HourGlassIcon width={9} height={12}/>}
+          icon={<HourGlassIcon width={9} height={12} />}
           descriptionColor={colors.darkBrown_1}
         />
 
@@ -86,48 +86,35 @@ const PendingPaymentCard = ({
         </View>
 
         <View style={styles.progressRow}>
-            <Text style={styles.progressText}>Payment Progress</Text>
-            <Text style={[styles.progressText,{color:colors.orange_1}]}>Awaiting</Text>
+          <Text style={styles.progressText}>Payment Progress</Text>
+          <Text style={[styles.progressText, { color: colors.orange_1 }]}>
+            Awaiting
+          </Text>
         </View>
 
         <View style={styles.progressTrack}>
-        <View style={[styles.progressThumb,{width:"30%"}]}/>
+          <View style={[styles.progressThumb, { width: '30%' }]} />
         </View>
 
         <Text style={styles.footerText}>
-            Brand has been notified. Payment typically processed within 48 hours.
+          Brand has been notified. Payment typically processed within 48 hours.
         </Text>
       </View>
 
       <View style={styles.footer}>
         <View style={styles.btn}>
           <CustomButton
-            title={'Send Reminder'}
-            backgroundColor={colors.white}
-            color={colors.darkgray}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.gray}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
+            title="Send Reminder"
+            style={styles.whiteButton}
+            textStyle={styles.whiteButtonText}
           />
         </View>
+
         <View style={styles.btn}>
           <CustomButton
-            title={'Message Brand'}
-            backgroundColor={colors.primary}
-            color={colors.black}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.primary}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
+            title="Message Brand"
+            style={styles.primaryButton}
+            textStyle={styles.primaryButtonText}
           />
         </View>
       </View>
@@ -151,7 +138,7 @@ const styles = StyleSheet.create({
     elevation: 2,
     backgroundColor: colors.lightBlue_5,
     overflow: 'hidden',
-    marginBottom:correctSize(17)
+    marginBottom: correctSize(17),
   },
   innerContainer: {
     padding: correctSize(24),
@@ -218,40 +205,79 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: correctSize(7),
     padding: correctSize(17),
     paddingHorizontal: correctSize(24),
   },
   btn: {
     flex: 1,
   },
-  progressRow:{
-    flexDirection:"row",
-    alignItems:"center",
-    justifyContent:"space-between",
-    marginTop:correctSize(16),
-    marginBottom:correctSize(8)
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: correctSize(16),
+    marginBottom: correctSize(8),
   },
-  progressText:{
-    fontSize:12,
-    fontFamily:Fonts.Inter_SemiBold,
-    color:colors.darkgray
+  progressText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray,
   },
-  progressTrack:{
-    height:correctSize(8),
-    backgroundColor:colors.gray,
-    borderRadius:99,
-    overflow:"hidden"
+  progressTrack: {
+    height: correctSize(8),
+    backgroundColor: colors.gray,
+    borderRadius: 99,
+    overflow: 'hidden',
   },
-  progressThumb:{
-    height:correctSize(8),
-    backgroundColor:colors.orange_1,
+  progressThumb: {
+    height: correctSize(8),
+    backgroundColor: colors.orange_1,
   },
-  footerText:{
-    fontSize:12,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.gray_4,
-    lineHeight:16,
-    marginTop:correctSize(8)
-  }
+  footerText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_4,
+    lineHeight: 16,
+    marginTop: correctSize(8),
+  },
+
+  whiteButton: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    height: correctSize(48),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(16),
+  },
+  whiteButtonText: {
+    color: colors.darkgray,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    lineHeight: 20, // prevents text cutting
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    height: correctSize(48),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(16),
+  },
+  primaryButtonText: {
+    color: colors.black,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    lineHeight: 20, // prevents text cutting
+    textTransform: 'capitalize',
+    textAlign: 'center',
+  },
 });

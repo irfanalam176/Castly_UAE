@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import React from 'react';
 import ShieldIcon from '../../assets/svg/applications/ShieldIcon';
 import DotIcon from '../../assets/svg/applications/DotIcon';
@@ -15,6 +15,7 @@ import LockIcon from '../../assets/svg/applications/LockIcon';
 import CheckCircleIcon from '../../assets/svg/applications/CheckCircleIcon';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import DownloadIcon from '../../assets/svg/chat/DownloadIcon';
+import CheveronDown from '../../assets/svg/kyc/CheveronDown';
 
 interface ReleasedPaymentCardProps {
   title?: string;
@@ -24,6 +25,7 @@ interface ReleasedPaymentCardProps {
   brand?: string;
   date?: string;
   bankAccount?: string;
+  platformFee?: string;
 }
 
 const ReleasedPaymentCard = ({
@@ -32,6 +34,7 @@ const ReleasedPaymentCard = ({
   brand,
   date,
   bankAccount,
+  platformFee,
 }: ReleasedPaymentCardProps) => {
   return (
     <View style={styles.container}>
@@ -89,6 +92,30 @@ const ReleasedPaymentCard = ({
           </View>
         </View>
 
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <Text style={styles.tableTitle}>Payment Breakdown</Text>
+            <CheveronDown />
+          </View>
+
+          <View style={styles.tableRow}>
+            <Text style={styles.tableLabel}>Job Payment</Text>
+            <Text style={styles.tableValue}>AED {amount}</Text>
+          </View>
+
+          <View style={styles.tableRow}>
+            <Text style={styles.tableLabel}>Platform Fee</Text>
+            <Text style={styles.tableValue}>{platformFee}</Text>
+          </View>
+
+          <View style={[styles.tableRow, styles.tableFooter]}>
+            <Text style={styles.footerLabel}>Total Received</Text>
+            <Text style={styles.footerValue}>
+              AED {Number(amount) - Number(platformFee)}
+            </Text>
+          </View>
+        </View>
+
         <InfoCard
           title="Payment Successfully Transferred"
           titleColor={colors.darkGreen_5}
@@ -101,36 +128,20 @@ const ReleasedPaymentCard = ({
       </View>
 
       <View style={styles.footer}>
-        <View style={[styles.btn, styles.btnShadow]}>
-          <CustomButton
-            title={'Receipt'}
-            backgroundColor={colors.white}
-            color={colors.darkgray}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.gray}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
-            leftIcon
-            svgIcon={<DownloadIcon color={colors.darkgray} />}
-          />
-        </View>
         <View style={styles.btn}>
           <CustomButton
-            title={'Rate Brand'}
-            backgroundColor={colors.primary}
-            color={colors.black}
-            fontFamily={Fonts.Inter_SemiBold}
-            fontSize={16}
-            borderRadius={12}
-            borderWidth={2}
-            borderColor={colors.primary}
-            addHeight={true}
-            height={correctSize(48)}
-            textTransform="capitalize"
+            title="Receipt"
+            icon={<DownloadIcon color={colors.darkgray} />}
+            style={styles.receiptButton}
+            textStyle={styles.receiptButtonText}
+          />
+        </View>
+
+        <View style={[styles.btn, styles.btnShadow]}>
+          <CustomButton
+            title="Rate Brand"
+            style={styles.rateButton}
+            textStyle={styles.rateButtonText}
           />
         </View>
       </View>
@@ -221,7 +232,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: correctSize(7),
     padding: correctSize(17),
     paddingHorizontal: correctSize(24),
   },
@@ -230,12 +241,89 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   btnShadow: {
-    shadowColor: colors.lightBlue_10,
+    shadowColor: Platform.OS === 'ios' ? colors.lightBlue_10 : colors.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.35,
     shadowRadius: 15,
-
     // Android
-    elevation: 8,
+    elevation: 5,
+  },
+  table: {
+    backgroundColor: colors.lightBlue_2,
+    borderRadius: 12,
+    padding: correctSize(16),
+    marginBottom: correctSize(16),
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: correctSize(12),
+  },
+  tableTitle: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: correctSize(10),
+  },
+  tableLabel: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_1,
+  },
+  tableValue: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray_1,
+  },
+  tableFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.lightBlue_3,
+    paddingTop: correctSize(10),
+  },
+  footerLabel: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+  },
+  footerValue: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.gray_1,
+  },
+  receiptButton: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    // height: correctSize(48),
+    paddingVertical: correctSize(12),
+    paddingHorizontal: correctSize(16),
+  },
+  receiptButtonText: {
+    color: colors.darkgray,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    textTransform: 'capitalize',
+  },
+  rateButton: {
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    // height: correctSize(48),
+    paddingVertical: correctSize(12),
+    paddingHorizontal: correctSize(16),
+  },
+  rateButtonText: {
+    color: colors.black,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    textTransform: 'capitalize',
   },
 });

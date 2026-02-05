@@ -4,6 +4,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import ArrowRight from '../../assets/svg/applications/ArrowRight';
 import StarIcon from '../../assets/svg/applications/StarIcon';
+import { correctSize } from '../../utils';
 
 
 interface AboutBrandCardProps{
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   rating: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   dot: {
     width: 9,

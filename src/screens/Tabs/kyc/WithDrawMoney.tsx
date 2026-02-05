@@ -151,14 +151,8 @@ const WithDrawMoney = () => {
               <View style={styles.footer}>
                 <CustomButton
                   title={`Withdraw AED ${amount}`}
-                  fontFamily={Fonts.Inter_SemiBold}
-                  fontSize={16}
-                  backgroundColor={colors.primary}
-                  borderRadius={12}
-                  borderWidth={2}
-                  borderColor={colors.primary}
-                  textTransform="capitalize"
-                  marginBottom={correctSize(12)}
+                  style={[styles.button]}
+                  textStyle={styles.buttonText}
                   disabled={!Number(amount) || Number(amount) <= 0}
                 />
               </View>
@@ -217,5 +211,25 @@ const styles = StyleSheet.create({
     paddingTop: correctSize(21),
     borderTopWidth: 1,
     borderTopColor: colors.gray,
+  },
+
+  button: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: correctSize(48),
+    paddingVertical: correctSize(10),
+    paddingHorizontal: correctSize(16),
+  },
+  buttonText: {
+    color: colors.black,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    lineHeight: 20,
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
 });

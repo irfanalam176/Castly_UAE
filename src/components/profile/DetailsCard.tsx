@@ -10,7 +10,6 @@ import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import Badge from '../comman/Badge';
 
-
 export interface DetailCardProps {
   title?: string;
   description?: string;
@@ -69,7 +68,9 @@ const DetailCard = ({
           </View>
 
           <View style={styles.titleContainer}>
-            <Text style={styles.titleText} numberOfLines={1}>{title}</Text>
+            <Text style={styles.titleText} numberOfLines={1}>
+              {title}
+            </Text>
             <Text style={styles.descriptionText}>{description}</Text>
           </View>
 
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
   titleText: {
     fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 18,
-    color: colors.black
+    color: colors.black,
   },
   descriptionText: {
     fontFamily: Fonts.Inter_Regular,
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   editText: {
     fontSize: 14,
     color: colors.darkgray_1,
-    fontFamily: Fonts.Inter_Bold
+    fontFamily: Fonts.Inter_Bold,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: correctSize(8),
     marginBottom: correctSize(16),
   },
   tag: {

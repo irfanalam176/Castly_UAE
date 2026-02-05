@@ -14,7 +14,14 @@ interface AmountCardProps {
   icon?: React.ReactNode;
   gradientColors: [string, string];
 }
-const AmountCard = ({title,amount,description,icon,gradientColors,descriptionColor}: AmountCardProps) => {
+const AmountCard = ({
+  title,
+  amount,
+  description,
+  icon,
+  gradientColors,
+  descriptionColor,
+}: AmountCardProps) => {
   return (
     <LinearGradient
       colors={gradientColors}
@@ -27,7 +34,9 @@ const AmountCard = ({title,amount,description,icon,gradientColors,descriptionCol
       <Text style={styles.amount}>AED {amount}</Text>
       <View style={styles.row}>
         {icon}
-        <Text style={[styles.description,{color:descriptionColor}]}>{description}</Text>
+        <Text style={[styles.description, { color: descriptionColor }]}>
+          {description}
+        </Text>
       </View>
     </LinearGradient>
   );
@@ -37,27 +46,27 @@ export default AmountCard;
 const styles = StyleSheet.create({
   container: {
     padding: correctSize(16),
-    borderRadius:12,
-    marginVertical:correctSize(16)
+    borderRadius: 12,
+    marginVertical: correctSize(16),
   },
   title: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,
     color: colors.gray_1,
-    textAlign:"center"
-},
-amount: {
+    textAlign: 'center',
+  },
+  amount: {
     fontSize: 30,
     fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
     marginTop: correctSize(6),
     marginBottom: correctSize(12),
-    textAlign:"center"
+    textAlign: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent:"center",
+    justifyContent: 'center',
     gap: correctSize(8),
   },
   description: {

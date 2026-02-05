@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: correctSize(8),
     marginBottom: correctSize(12),
   },
   title: {

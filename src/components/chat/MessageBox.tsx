@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   mainContainer: {
-    gap: 8,
+    gap: correctSize(8),
     marginTop: correctSize(16),
     marginBottom: correctSize(6),
   },
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: correctSize(4),
   },
   fileContainer: {
     paddingBottom: correctSize(13),
