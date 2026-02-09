@@ -300,8 +300,11 @@ const ReviewApplication = () => {
               <FileCard
                 borderWidth={1}
                 icon={<PdfIcon />}
-                name="Resume_2024.pdf"
-                size={2.4}
+                name={applicationData.uploadedFile?.fileName}
+                size={(
+                  applicationData.uploadedFile?.fileSize /
+                  (1024 * 1024)
+                ).toFixed(2)}
                 rightIcon={
                   <CheckCircleIcon
                     width={24}
@@ -429,7 +432,8 @@ const ReviewApplication = () => {
               <CustomButton
                 title="Submit Application"
                 onPress={submitApplication}
-                disabled={coverLetter.trim().length === 0}
+                disabled={coverLetter.trim().length === 0 || isLoading}
+                loading={isLoading}
                 style={styles.submitButton}
                 textStyle={styles.submitButtonText}
               />

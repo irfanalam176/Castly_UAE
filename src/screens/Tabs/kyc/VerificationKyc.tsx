@@ -21,6 +21,7 @@ import TimeLine from '../../../components/kyc/TimeLine';
 import CustomButton from '../../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
+import { AnimatedWrapper } from '../../../components/Animation';
 
 const VerificationKyc = () => {
 
@@ -39,6 +40,9 @@ const VerificationKyc = () => {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.body}>
+          <AnimatedWrapper>
+
+          
           <View style={styles.container}>
             <View style={styles.iconContainer}>
               <ShieldIcon width={24} height={24} color={colors.white} />
@@ -140,6 +144,8 @@ const VerificationKyc = () => {
 
             <Text style={styles.contactBtn}>Contact Support</Text>
           </View>
+
+          </AnimatedWrapper>
         </ScrollView>
       </LinearGradient>
     </ScreenWrapper>

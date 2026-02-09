@@ -23,6 +23,7 @@ import { dummyTransactions } from '../../../utils/array';
 import { AnimatedWrapper } from '../../../components/Animation';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../../navigation/screenIds';
+import OverviewChart from '../../../components/kyc/OverviewChart';
 
 const Wallet = () => {
   const navigation = useNavigation<any>()
@@ -73,6 +74,9 @@ const Wallet = () => {
           </View>
 
           <QuickActions />
+
+          <OverviewChart/>
+
 
           <BankCard
             bankName="Emirates NBD"
