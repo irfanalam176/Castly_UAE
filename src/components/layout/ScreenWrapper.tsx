@@ -3,7 +3,7 @@
 // import { SafeAreaView } from 'react-native-safe-area-context'
 import { colors } from '../../utils/colors';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { isIOS } from '../../utils';
+import { correctSize, isIOS } from '../../utils';
 
 // export default function ScreenWrapper({ children, pH }: any) {
 //     const insets = useSafeAreaInsets();
@@ -34,7 +34,9 @@ interface containerProps {
     scrollable?: boolean;
 }
 
+
 const ScreenWrapper: React.FC<containerProps> = ({ children, style, scrollable = false }) => {
+    const inset = useSafeAreaInsets()
     return (
         <SafeAreaView style={[styles.safeArea]} edges={["top"]}>
             <StatusBar backgroundColor={colors.white} barStyle={'dark-content'} />

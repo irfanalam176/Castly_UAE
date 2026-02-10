@@ -8,7 +8,12 @@ import { useDispatch } from 'react-redux'
 import { logout } from '../../redux/reducers/userSlice'
 import { useNavigation } from '@react-navigation/native'
 
-export default function LogoHeader({ showClose = true }: { showClose?: boolean }) {
+
+interface LogoHeaderProps {
+  showClose?: boolean;
+  onGoback?: () => void;
+}
+export default function LogoHeader({ showClose = true , onGoback}: LogoHeaderProps) {
   const { isLoggedIn, userData } = useSelector((state: any) => state.user);
   const isCompleted = userData?.name && userData?.gender && userData?.dob
   const dispatch = useDispatch();
@@ -26,6 +31,10 @@ export default function LogoHeader({ showClose = true }: { showClose?: boolean }
 
       {showClose && <TouchableOpacity
         onPress={() => {
+          if(onGoback){
+            onGoback();
+            return
+          }
           if (canGoBack) {
             navigation.goBack()
           } else if (isLoggedIn && !isCompleted) {

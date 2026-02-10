@@ -25,6 +25,7 @@ import TransactionHistory from '../screens/Tabs/kyc/TransactionHistory';
 import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
 import VerificationKyc from '../screens/Tabs/kyc/VerificationKyc';
 import HelpCenter from '../screens/HelpCenter/HelpCenter';
+import EmailVerification from '../screens/EmailVerification';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -35,6 +36,11 @@ const AuthNavigator = () => {
       <AuthStack.Screen name={stackRoutes.Login} component={Login} />
       <AuthStack.Screen name={stackRoutes.SignUp} component={SignUp} />
       <AuthStack.Screen name={stackRoutes.Otp} component={Otp} />
+
+              <Stack.Screen
+            name={stackRoutes.EmailVerification}
+            component={EmailVerification}
+          />
     </AuthStack.Navigator>
   );
 };
@@ -132,6 +138,8 @@ const MainNavigator = () => {
             name={stackRoutes.HelpCenter}
             component={HelpCenter}
           />
+
+  
         </Stack.Group>
       )}
     </Stack.Navigator>

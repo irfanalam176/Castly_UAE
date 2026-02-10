@@ -19,7 +19,14 @@ export const authApi = createApi({
         body: payload,
       }),
     }),
+    verifyEmail:builder.mutation({
+      query:(payload)=>({
+        url:ROUTES.forgot_password,
+        method:"POST",
+        body:payload
+      })
+    })
   }),
 });
 
-export const { useLoginUserMutation, useRegisterUserMutation } = authApi;
+export const { useLoginUserMutation, useRegisterUserMutation,useVerifyEmailMutation } = authApi;

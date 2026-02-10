@@ -30,7 +30,9 @@ const screenIds = {
     Notifications: 'Notifications',
     ChatScreen: 'ChatScreen',
 
-    HelpCenter:'HelpCenter'
+    HelpCenter:'HelpCenter',
+
+    EmailVerification:'EmailVerification'
   },
 };
 export default screenIds;

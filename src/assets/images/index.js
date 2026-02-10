@@ -7,5 +7,6 @@ export const images = {
     frontCard: require('./frontCard.png'),
     backCard: require('./backCard.png'),
     selfie: require('./selfie.png'),
+    circle:require("./circle.png")
     
 }

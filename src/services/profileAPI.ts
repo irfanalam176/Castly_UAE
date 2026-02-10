@@ -77,6 +77,7 @@ export const profileApi = createApi({
           query: () => ROUTES.portfolio,
             providesTags: ['Profile'],
         }),
+        
 
   }),
 });

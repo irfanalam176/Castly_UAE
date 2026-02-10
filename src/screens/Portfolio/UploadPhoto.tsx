@@ -48,7 +48,6 @@ export default function UploadPhoto({ navigation }: any) {
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const { data: profileData, isError } = useGetProfileQuery();
-  console.log(profileData?.data?.media);
 
   useEffect(() => {
     if (profileData) {
@@ -62,7 +61,7 @@ export default function UploadPhoto({ navigation }: any) {
         const casualCount = profileData.data.media.filter(
           (item: any) => item.type === 'CASUAL',
         );
-        console.log(casualCount);
+       
 
         if (casualCount.length > 0) {
           setUploadedCount(3);
@@ -184,7 +183,7 @@ export default function UploadPhoto({ navigation }: any) {
         };
 
         setSelectedMedia(prev => [...prev, media]);
-        console.log('Captured photo:', asset);
+     
       }
     } else {
       const result = await launchCamera({
@@ -208,7 +207,7 @@ export default function UploadPhoto({ navigation }: any) {
         };
 
         setSelectedMedia([media]);
-        console.log('Recorded video:', asset);
+      
       }
     }
   };
@@ -334,7 +333,15 @@ export default function UploadPhoto({ navigation }: any) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <LogoHeader />
+          <LogoHeader
+            onGoback={() => {
+              if (uploadedCount > 0) {
+                setUploadedCount(prev => prev - 1);
+              } else {
+                navigation.goBack();
+              }
+            }}
+          />
           <Text style={styles.mainHeading}>Upload Your Photos</Text>
           <Text style={styles.subHeading}>
             Add professional photos to help brands discover you. High-quality
@@ -432,7 +439,7 @@ export default function UploadPhoto({ navigation }: any) {
                 headingFamily={Fonts.Inter_Medium}
                 descriptionFamily={Fonts.Inter_Regular}
                 showIcon={true}
-                svgIcon={<InfoIcon width={10} height={10}/>}
+                svgIcon={<InfoIcon width={10} height={10} />}
                 iconHeight={20}
                 iconWidth={20}
                 description={
@@ -580,14 +587,8 @@ export default function UploadPhoto({ navigation }: any) {
             disabled={
               (selectedMedia?.length < 1 && uploadedCount < 3) || loading
             }
-            style={[
-              styles.primaryButton,
-             
-            ]}
-            textStyle={[
-              styles.primaryButtonText,
-             
-            ]}
+            style={[styles.primaryButton]}
+            textStyle={[styles.primaryButtonText]}
           />
         </View>
       </ScrollView>
@@ -840,10 +841,10 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
   },
-    primaryButtonText: {
+  primaryButtonText: {
     color: colors.black,
-    fontSize:16,
-    fontFamily:Fonts.Inter_Bold
+    fontSize: 16,
+    fontFamily: Fonts.Inter_Bold,
   },
   outlineButton: {
     backgroundColor: colors.white,
@@ -854,7 +855,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray,
     opacity: 0.7,
   },
-
 });
 
 // const handleMediaUpload = async () => {

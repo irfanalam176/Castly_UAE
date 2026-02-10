@@ -450,14 +450,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: correctSize(40),
+    marginBottom:correctSize(16)
   },
   recommendedText: {
     fontSize: 16,
     color: colors.darkBrown_1,
     fontFamily: Fonts.Inter_Regular,
     marginLeft: 8,
-    lineHeight: 20
+    // lineHeight: 20
   },
   // Input Styles
   inputContainer: {
@@ -594,13 +594,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightYellow,
     alignItems: 'center',
     flexDirection: 'row',
-    height: 38,
     borderWidth: 1,
     borderColor: colors.yellow,
     borderRadius: 50,
     paddingHorizontal: correctSize(17),
     paddingVertical: correctSize(9),
-    marginTop: 16,
+    // marginTop: 16,
     marginBottom: 33
   },
   recommendedIconContainer: {

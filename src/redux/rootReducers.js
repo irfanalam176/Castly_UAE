@@ -1,5 +1,6 @@
 import { combineReducers } from 'redux';
 import userSlice from './reducers/userSlice';
+import forgotPasswordSlice from "./reducers/forgotPasswordSlice"
 import { persistReducer } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authApi } from '../services/authApi';
@@ -19,6 +20,7 @@ const persistConfig = {
 
 const rootReducer = combineReducers({
   user: userSlice,
+  forgotPassword: forgotPasswordSlice,
   [authApi.reducerPath]: authApi.reducer,
   [profileApi.reducerPath]: profileApi.reducer,
   [applicationApi.reducerPath]: applicationApi.reducer

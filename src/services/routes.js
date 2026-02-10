@@ -17,4 +17,6 @@ export const ROUTES = {
   specific_job:'projects/',
   project_apply:'project-apply/',
   get_applied_projects:'project-apply/applications/me',
+
+  forgot_password:'auth/forgot-password'
 };

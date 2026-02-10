@@ -8,7 +8,7 @@ import CustomInput from '../components/comman/CustomInput'
 import CustomButton from '../components/comman/CustomButton'
 import { stackRoutes } from '../navigation/screenIds'
 import { useDispatch } from 'react-redux'
-import { fetchUserProfile, setLoggedIn, setUserData } from '../redux/reducers/userSlice'
+import {  setLoggedIn, setUserData } from '../redux/reducers/userSlice'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Toast from 'react-native-toast-message'
 import { inputIcons } from '../utils/iconConfig'
@@ -111,7 +111,9 @@ export default function Login({ navigation }: any) {
             keyboardType="default"
           />
 
-          <Text style={styles.forgotPassword}>Forgot Password?</Text>
+          <Text style={styles.forgotPassword} onPress={()=>{
+            navigation.navigate(stackRoutes.EmailVerification)
+          }}>Forgot Password?</Text>
 
           <CustomButton
         title="Login to Castly"

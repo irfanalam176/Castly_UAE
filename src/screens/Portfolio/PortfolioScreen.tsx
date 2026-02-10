@@ -8,6 +8,8 @@ import {
   StyleSheet,
   Text,
   Dimensions,
+  Button,
+  ImageBackground,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -32,6 +34,7 @@ import {
   useGetProfileQuery,
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
+import { images } from '../../assets/images';
 // import { fetchUserProfile } from '../../redux/reducers/userSlice'
 
 const { width } = Dimensions.get('window');
@@ -52,11 +55,28 @@ export default function PortfolioScreen({ navigation }: any) {
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
   const MAX_MEDIA = 20;
+  const MAX_SIZE = 50 * 1024 * 1024; 
   const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
   const { data: profileData, isError } = useGetProfileQuery();
+
+  const portfolioMedia =
+    profileData?.data?.media?.filter(
+      (item: any) => item.type === 'PORTFOLIO',
+    ) || [];
+
+  const portfolioImageCount = portfolioMedia.filter(
+    (item: any) => item.fileType === 'IMAGE',
+  ).length;
+
+  const portfolioVideoCount = portfolioMedia.filter(
+    (item: any) => item.fileType === 'VIDEO',
+  ).length;
+
+
+  
 
   const pickImageOrVideo = async () => {
     if (media?.length >= MAX_MEDIA) {
@@ -72,6 +92,17 @@ export default function PortfolioScreen({ navigation }: any) {
       mediaType: 'mixed', // allow both images and videos
       selectionLimit: remainingSlots,
     });
+
+      for (const file of result.assets || []) {
+    if ( file.fileSize&&file?.fileSize > MAX_SIZE) {
+      Toast.show({
+        type:"info",
+        text1:'File size must be less than 50MB'
+      });
+      return;
+    }
+  }
+    
 
     if (result.didCancel) return;
     if (result.errorCode) return console.error('Error:', result.errorMessage);
@@ -162,7 +193,6 @@ export default function PortfolioScreen({ navigation }: any) {
   };
 
   const renderMediaItem = ({ item, index }: any) => {
-    console.log('ewhfgw', item);
     const handleVideoLoad = (meta: any) => {
       const durationInSec = meta.duration; // duration in seconds
       const minutes = Math.floor(durationInSec / 60);
@@ -173,7 +203,7 @@ export default function PortfolioScreen({ navigation }: any) {
 
     return (
       <View style={styles.mediaItem}>
-        {item.type?.startsWith('video') && (
+        {item.fileType?.startsWith('VIDEO') && (
           <View style={styles.videoDuration}>
             <Icons
               name="video"
@@ -186,11 +216,11 @@ export default function PortfolioScreen({ navigation }: any) {
             </Text>
           </View>
         )}
-        {item.type?.startsWith('image') ? (
-          <Image source={{ uri: item.uri }} style={styles.mediaImage} />
+        {item.fileType?.startsWith('IMAGE') ? (
+          <Image source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }} style={styles.mediaImage} />
         ) : (
           <Video
-            source={{ uri: item.uri }}
+            source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }}
             style={styles.mediaImage}
             // style={{ width: '100%', aspectRatio: 16 / 9 }}
             controls
@@ -216,7 +246,7 @@ export default function PortfolioScreen({ navigation }: any) {
 
   const photoCount = media.filter(m => m.type?.startsWith('image')).length;
   const videoCount = media.filter(m => m.type?.startsWith('video')).length;
-  const uploadedCountPercentage = (media?.length / 20) * 100;
+  const uploadedCountPercentage = (portfolioMedia?.length / 20) * 100;
 
   const handleAlert = () => {
     Toast.show({
@@ -232,6 +262,7 @@ export default function PortfolioScreen({ navigation }: any) {
         style={styles.logoHeaderContainer}
         showsVerticalScrollIndicator={false}
       >
+
         <View style={styles.body}>
           <LogoHeader />
           <Text style={styles.mainHeading}>Build Your Portfolio</Text>
@@ -252,20 +283,20 @@ export default function PortfolioScreen({ navigation }: any) {
               <View>
                 <Text style={styles.mediaUploadedText}>Media Uploaded</Text>
                 <View style={styles.countContainer}>
-                  <Text style={styles.countText}>{media?.length}</Text>
+                  <Text style={styles.countText}>{portfolioMedia.length}</Text>
                   <Text style={styles.countMaxText}>/ 20</Text>
                 </View>
               </View>
             </View>
-            <View style={styles.percentageTextContainer}>
+            <ImageBackground source={images.circle} style={styles.percentageTextContainer}>
               <Text style={styles.percentageText}>
                 {uploadedCountPercentage.toFixed()}%
               </Text>
-            </View>
+            </ImageBackground>
           </View>
           <View style={styles.uploadBtnContainer}>
             <CustomButton
-              title={`Photos (${photoCount})`}
+              title={`Photos (${portfolioImageCount})`}
               icon={{
                 name: 'folder-open',
                 family: 'FontAwesome6',
@@ -279,7 +310,7 @@ export default function PortfolioScreen({ navigation }: any) {
               textStyle={[styles.mediaButtonText, { color: colors.white }]}
             />
             <CustomButton
-              title={`Videos (${videoCount})`}
+              title={`Videos (${portfolioVideoCount})`}
               icon={{
                 name: 'video',
                 family: 'FontAwesome6',
@@ -310,7 +341,7 @@ export default function PortfolioScreen({ navigation }: any) {
             <Text style={styles.uploadSubText}>JPG, PNG, MP4 up to 50MB</Text>
           </View>
           <FlatList
-            data={media}
+            data={portfolioMedia}
             keyExtractor={(_, index) => index.toString()}
             scrollEnabled={false}
             renderItem={renderMediaItem}
@@ -408,8 +439,8 @@ const styles = StyleSheet.create({
     marginVertical: correctSize(24),
   },
   uploadIconContainer: {
-    height: 56,
-    width: 56,
+    height: correctSize(56),
+    width: correctSize(56),
     backgroundColor: colors.gray_3rgb,
     borderWidth: 2,
     borderRadius: 50,
@@ -424,8 +455,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   photoIcon: {
-    paddingHorizontal: correctSize(12),
-    paddingVertical: correctSize(10),
+    width: correctSize(48),
+    height: correctSize(48),
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.lightBlue_3,
     borderRadius: 12,
     marginEnd: correctSize(12),
@@ -435,6 +468,8 @@ const styles = StyleSheet.create({
   },
   countContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(3),
   },
   mediaItem: {
     width: (width - correctSize(24 * 2) - correctSize(12)) / 2, // screen padding + gap
@@ -476,17 +511,15 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
   },
   percentageTextContainer: {
-    borderWidth: 5,
-    height: 64,
-    width: 64,
+    height: correctSize(64),
+    width: correctSize(64),
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 50,
   },
   percentageText: {
     fontSize: 14,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_4,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.gray_1,
   },
   uploadMainText: {
     fontSize: 16,
