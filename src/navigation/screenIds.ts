@@ -32,7 +32,9 @@ const screenIds = {
 
     HelpCenter:'HelpCenter',
 
-    EmailVerification:'EmailVerification'
+    EmailVerification:'EmailVerification',
+    NewPassword:'NewPassword',
+    PasswordReset:'PasswordReset'
   },
 };
 export default screenIds;

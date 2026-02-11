@@ -25,8 +25,15 @@ export const authApi = createApi({
         method:"POST",
         body:payload
       })
+    }),
+    resetPassword:builder.mutation({
+      query:(payload)=>({
+        url:ROUTES.reset_password,
+        method:"POST",
+        body:payload,
+      })
     })
   }),
 });
 
-export const { useLoginUserMutation, useRegisterUserMutation,useVerifyEmailMutation } = authApi;
+export const { useLoginUserMutation, useRegisterUserMutation,useVerifyEmailMutation ,useResetPasswordMutation} = authApi;

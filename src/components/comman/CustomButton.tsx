@@ -178,6 +178,7 @@ import {
 import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import { correctSize } from '../../utils';
 
 interface CustomButtonProps {
   onPress?: () => void;

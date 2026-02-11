@@ -79,6 +79,13 @@ export const profileApi = createApi({
         }),
         
 
+   deleteMedia:builder.mutation({
+    query:(params)=>({
+      url:`${ROUTES.delete_portfolio_media}/${params.id}`,
+      method:"DELETE"
+    }),
+    invalidatesTags: ['Profile'],
+   })     
   }),
 });
 
@@ -89,5 +96,6 @@ export const {
   useFilesPresignMutation,
   useUploadBulkMediaMutation,
   useUpdateMeasurementsMutation,
-  useGetProfileQuery
+  useGetProfileQuery,
+  useDeleteMediaMutation
 } = profileApi;

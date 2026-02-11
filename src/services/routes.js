@@ -18,5 +18,9 @@ export const ROUTES = {
   project_apply:'project-apply/',
   get_applied_projects:'project-apply/applications/me',
 
-  forgot_password:'auth/forgot-password'
+  forgot_password:'auth/forgot-password',
+  reset_password:'auth/reset-password',
+
+  delete_portfolio_media:'portfolio/delete-media'
+
 };

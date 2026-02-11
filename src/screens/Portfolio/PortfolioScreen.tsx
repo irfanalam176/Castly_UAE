@@ -30,12 +30,12 @@ import { correctSize } from '../../utils';
 import Video from 'react-native-video';
 import { portfolioTips } from '../../utils/array';
 import {
+  useDeleteMediaMutation,
   useFilesPresignMutation,
   useGetProfileQuery,
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
 import { images } from '../../assets/images';
-// import { fetchUserProfile } from '../../redux/reducers/userSlice'
 
 const { width } = Dimensions.get('window');
 
@@ -44,6 +44,8 @@ type MediaType = {
   fileName: string;
   type: string;
   fileSize?: number;
+  isLocal?: boolean;
+  tempId?: string;
 };
 
 export default function PortfolioScreen({ navigation }: any) {
@@ -55,17 +57,31 @@ export default function PortfolioScreen({ navigation }: any) {
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
   const MAX_MEDIA = 20;
-  const MAX_SIZE = 50 * 1024 * 1024; 
+  const MAX_SIZE = 50 * 1024 * 1024;
   const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
-  const { data: profileData, isError } = useGetProfileQuery();
-
+  const { data: profileData, isError, refetch } = useGetProfileQuery();
+  const [deleteMedia] = useDeleteMediaMutation();
+  
   const portfolioMedia =
     profileData?.data?.media?.filter(
       (item: any) => item.type === 'PORTFOLIO',
     ) || [];
+
+  // Combine API media with local uploads for display
+  const displayMedia = [
+    ...portfolioMedia,
+    ...media.map((item, idx) => ({
+      ...item,
+      isLocal: true,
+      tempId: `local-${idx}`,
+    }))
+  ];
+
+const totalMediaCount = portfolioMedia.length + media.length;
+
 
   const portfolioImageCount = portfolioMedia.filter(
     (item: any) => item.fileType === 'IMAGE',
@@ -75,11 +91,10 @@ export default function PortfolioScreen({ navigation }: any) {
     (item: any) => item.fileType === 'VIDEO',
   ).length;
 
-
-  
-
   const pickImageOrVideo = async () => {
-    if (media?.length >= MAX_MEDIA) {
+    const totalCount = portfolioMedia.length + media.length;
+    
+    if (totalMediaCount >= MAX_MEDIA) {
       Toast.show({
         type: 'info',
         text1: `You can upload a maximum of ${MAX_MEDIA} items.`,
@@ -87,22 +102,22 @@ export default function PortfolioScreen({ navigation }: any) {
       });
       return;
     }
-    const remainingSlots = MAX_MEDIA - media.length;
+    
+    const remainingSlots = MAX_MEDIA - totalCount;
     const result = await launchImageLibrary({
-      mediaType: 'mixed', // allow both images and videos
+      mediaType: 'mixed',
       selectionLimit: remainingSlots,
     });
 
-      for (const file of result.assets || []) {
-    if ( file.fileSize&&file?.fileSize > MAX_SIZE) {
-      Toast.show({
-        type:"info",
-        text1:'File size must be less than 50MB'
-      });
-      return;
+    for (const file of result.assets || []) {
+      if (file.fileSize && file?.fileSize > MAX_SIZE) {
+        Toast.show({
+          type: 'info',
+          text1: 'File size must be less than 50MB',
+        });
+        return;
+      }
     }
-  }
-    
 
     if (result.didCancel) return;
     if (result.errorCode) return console.error('Error:', result.errorMessage);
@@ -111,7 +126,6 @@ export default function PortfolioScreen({ navigation }: any) {
     result.assets?.forEach(asset => {
       if (!asset.uri) return;
 
-      // Check size limit
       if (
         asset.type?.startsWith('image') &&
         asset.fileSize &&
@@ -140,11 +154,42 @@ export default function PortfolioScreen({ navigation }: any) {
     setMedia(prev => [...prev, ...newMedia]);
   };
 
-  const removeMedia = (index: number) => {
-    setMedia(prev => prev.filter((_, i) => i !== index));
+  const removeMedia = async (index: number, item: any) => {
+    // Check if it's a local file (newly uploaded but not saved to server)
+    if (item?.isLocal) {
+      // Remove from local state
+      const localIndex = index - portfolioMedia.length;
+      setMedia(prev => prev.filter((_, i) => i !== localIndex));
+      return;
+    }
+
+    // If it has an ID, it's from the API - delete from server
+    if (item?.id) {
+      try {
+        await deleteMedia({ id: item.id }).unwrap();
+        Toast.show({
+          type: 'success',
+          text1: 'Media deleted successfully',
+          position: 'top',
+        });
+        // RTK Query will auto-refetch due to invalidatesTags
+      } catch (error) {
+        console.error('Delete failed:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to delete media',
+          position: 'top',
+        });
+      }
+    }
   };
 
   const handleMediaUpload = async () => {
+    if (media.length === 0) {
+      navigation.navigate(stackRoutes.PaymentInfoScreen);
+      return;
+    }
+
     setLoading(true);
     const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
     try {
@@ -172,10 +217,22 @@ export default function PortfolioScreen({ navigation }: any) {
       }
 
       await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-      // await dispatch(fetchUserProfile() as any);
-
+      
+      // Clear local media after successful upload
       setMedia([]);
       setUploadProgress(0);
+      
+      // Wait a bit for the backend to process, then refetch
+      setTimeout(() => {
+        refetch();
+      }, 500);
+      
+      Toast.show({
+        type: 'success',
+        text1: 'Media uploaded successfully',
+        position: 'top',
+      });
+      
       navigation.navigate(stackRoutes.PaymentInfoScreen);
     } catch (err) {
       console.error('Upload failed:', err);
@@ -194,16 +251,26 @@ export default function PortfolioScreen({ navigation }: any) {
 
   const renderMediaItem = ({ item, index }: any) => {
     const handleVideoLoad = (meta: any) => {
-      const durationInSec = meta.duration; // duration in seconds
+      const durationInSec = meta.duration;
       const minutes = Math.floor(durationInSec / 60);
       const seconds = Math.floor(durationInSec % 60);
       const formatted = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
       setVideoDurations(prev => ({ ...prev, [index]: formatted }));
     };
 
+    // Determine if this is a local upload or API media
+    const isLocal = item.isLocal;
+    const mediaUri = isLocal ? item.uri : `${ROUTES.MEDIA_URL}${item.url}`;
+    const isVideo = isLocal
+      ? item.type?.startsWith('video')
+      : item.fileType?.startsWith('VIDEO');
+    const isImage = isLocal
+      ? item.type?.startsWith('image')
+      : item.fileType?.startsWith('IMAGE');
+
     return (
       <View style={styles.mediaItem}>
-        {item.fileType?.startsWith('VIDEO') && (
+        {isVideo && (
           <View style={styles.videoDuration}>
             <Icons
               name="video"
@@ -216,22 +283,20 @@ export default function PortfolioScreen({ navigation }: any) {
             </Text>
           </View>
         )}
-        {item.fileType?.startsWith('IMAGE') ? (
-          <Image source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }} style={styles.mediaImage} />
+        {isImage ? (
+          <Image source={{ uri: mediaUri }} style={styles.mediaImage} />
         ) : (
           <Video
-            source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }}
+            source={{ uri: mediaUri }}
             style={styles.mediaImage}
-            // style={{ width: '100%', aspectRatio: 16 / 9 }}
             controls
             resizeMode="cover"
             onLoad={handleVideoLoad}
           />
-          // {/* <Icons name="video" family="FontAwesome6" size={24} color={colors.white} /> */}
         )}
         <TouchableOpacity
           style={styles.closeBtn}
-          onPress={() => removeMedia(index)}
+          onPress={() => removeMedia(index, item)}
         >
           <Icons
             name="close"
@@ -246,7 +311,7 @@ export default function PortfolioScreen({ navigation }: any) {
 
   const photoCount = media.filter(m => m.type?.startsWith('image')).length;
   const videoCount = media.filter(m => m.type?.startsWith('video')).length;
-  const uploadedCountPercentage = (portfolioMedia?.length / 20) * 100;
+  const uploadedCountPercentage = ((portfolioMedia?.length + media?.length) / 20) * 100;
 
   const handleAlert = () => {
     Toast.show({
@@ -262,7 +327,6 @@ export default function PortfolioScreen({ navigation }: any) {
         style={styles.logoHeaderContainer}
         showsVerticalScrollIndicator={false}
       >
-
         <View style={styles.body}>
           <LogoHeader />
           <Text style={styles.mainHeading}>Build Your Portfolio</Text>
@@ -283,7 +347,7 @@ export default function PortfolioScreen({ navigation }: any) {
               <View>
                 <Text style={styles.mediaUploadedText}>Media Uploaded</Text>
                 <View style={styles.countContainer}>
-                  <Text style={styles.countText}>{portfolioMedia.length}</Text>
+                  <Text style={styles.countText}>{portfolioMedia.length + media.length}</Text>
                   <Text style={styles.countMaxText}>/ 20</Text>
                 </View>
               </View>
@@ -296,7 +360,7 @@ export default function PortfolioScreen({ navigation }: any) {
           </View>
           <View style={styles.uploadBtnContainer}>
             <CustomButton
-              title={`Photos (${portfolioImageCount})`}
+              title={`Photos (${portfolioImageCount + photoCount})`}
               icon={{
                 name: 'folder-open',
                 family: 'FontAwesome6',
@@ -310,7 +374,7 @@ export default function PortfolioScreen({ navigation }: any) {
               textStyle={[styles.mediaButtonText, { color: colors.white }]}
             />
             <CustomButton
-              title={`Videos (${portfolioVideoCount})`}
+              title={`Videos (${portfolioVideoCount + videoCount})`}
               icon={{
                 name: 'video',
                 family: 'FontAwesome6',
@@ -341,8 +405,10 @@ export default function PortfolioScreen({ navigation }: any) {
             <Text style={styles.uploadSubText}>JPG, PNG, MP4 up to 50MB</Text>
           </View>
           <FlatList
-            data={portfolioMedia}
-            keyExtractor={(_, index) => index.toString()}
+            data={displayMedia}
+            keyExtractor={(item, index) => 
+              item.id?.toString() || item.tempId || index.toString()
+            }
             scrollEnabled={false}
             renderItem={renderMediaItem}
             style={styles.flatListStyle}
@@ -378,11 +444,10 @@ export default function PortfolioScreen({ navigation }: any) {
               title="Continue"
               onPress={handleMediaUpload}
               loading={loading}
-              disabled={media?.length === 0 || loading}
+              disabled={loading || totalMediaCount<3}
               style={[
                 styles.actionButton,
                 styles.primaryButton,
-
                 { width: '47%' },
               ]}
               textStyle={[styles.actionButtonText]}
@@ -393,6 +458,7 @@ export default function PortfolioScreen({ navigation }: any) {
     </ScreenWrapper>
   );
 }
+
 
 const styles = StyleSheet.create({
   body: {
@@ -609,3 +675,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+ 

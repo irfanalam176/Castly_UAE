@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet,ScrollView } from 'react-native';
+import { View, Text, StyleSheet,ScrollView, Platform } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import LogoHeader from '../components/comman/LogoHeader';
@@ -139,20 +139,31 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(16),
   },
   inputError: {
-    borderColor: '#EF4444', // Red color for error state
+    borderColor: colors.red,
     marginBottom: correctSize(8),
   },
   errorText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Regular,
-    color: '#EF4444',
+    color: colors.red,
     marginBottom: correctSize(16),
     marginTop: correctSize(-8),
   },
   button: {
     backgroundColor: colors.primary,
-    elevation: 3,
     height: correctSize(56),
+        ...Platform.select({
+      ios: {
+        shadowColor: colors.lightBlue_10,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 1,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 6,
+        shadowColor: colors.black // black for Android
+      },
+    }),
   },
   footerText: {
     fontSize: 14,

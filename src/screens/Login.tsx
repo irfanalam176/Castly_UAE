@@ -136,7 +136,7 @@ export default function Login({ navigation }: any) {
           </View>
 
           <CustomButton
-        title="Continue with Mobile"
+        title="Continue with Phone Number"
         disabled
         style={styles.outlineButton}
         textStyle={styles.outlineButtonText}
@@ -144,7 +144,7 @@ export default function Login({ navigation }: any) {
 
          <CustomButton
         title="Continue with Google"
-        disabled
+        
         icon={{ name: 'google', family: 'FontAwesome', color: colors.black, size: 20 }}
         style={styles.outlineButton}
         textStyle={styles.outlineButtonText}

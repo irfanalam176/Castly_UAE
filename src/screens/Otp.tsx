@@ -20,12 +20,15 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useDispatch } from 'react-redux';
 import { setOtopReducer } from '../redux/reducers/forgotPasswordSlice';
 import { useNavigation } from '@react-navigation/native';
+import { stackRoutes } from '../navigation/screenIds';
 
 const Otp = () => {
   const navigation = useNavigation<any>()
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(116); // 01:56 in seconds
   const inputRefs = useRef<Array<TextInput | null>>([]);
+
+  const isOtpComplete = otp.every(digit => digit.trim() !== '');
 
   const dispatch = useDispatch<any>()
   useEffect(() => {
@@ -73,6 +76,8 @@ const Otp = () => {
   const handleVerifyCode = () => {
     const code = otp.join('');
     dispatch(setOtopReducer(code))
+
+    navigation.navigate(stackRoutes.NewPassword)
     
   };
 
@@ -152,7 +157,7 @@ const Otp = () => {
         </LinearGradient>
 
         {/* Verify Button */}
-        <CustomButton title="Reset Password" onPress={handleVerifyCode}/>
+        <CustomButton title="Reset Password" onPress={handleVerifyCode} disabled={!isOtpComplete}/>
       </ScrollView>
     </ScreenWrapper>
   );
