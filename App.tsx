@@ -7,8 +7,9 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { StatsCard } from './src/components/StatsCard';
 import Toast from 'react-native-toast-message';
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // import { GoogleSignin } from '@react-native-google-signin/google-signin';
-// import { GOOGLE_CLIENT_ID } from '@env';
+import { GOOGLE_CLIENT_ID } from '@env';
 
 // // GoogleSignin.configure({
 //   webClientId: GOOGLE_CLIENT_ID,
@@ -17,6 +18,13 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 
 
 const App = () => {
+    useEffect(() => {
+    GoogleSignin.configure({
+      webClientId:GOOGLE_CLIENT_ID,
+      offlineAccess:true 
+    });
+  }, []);
+
   return (
     <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>

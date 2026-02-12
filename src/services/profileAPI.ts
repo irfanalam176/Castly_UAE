@@ -77,6 +77,10 @@ export const profileApi = createApi({
           query: () => ROUTES.portfolio,
             providesTags: ['Profile'],
         }),
+    getPortfolio: builder.query<any, void>({
+          query: () => ROUTES.auth_profile,
+            providesTags: ['Profile'],
+        }),
         
 
    deleteMedia:builder.mutation({
@@ -97,5 +101,7 @@ export const {
   useUploadBulkMediaMutation,
   useUpdateMeasurementsMutation,
   useGetProfileQuery,
-  useDeleteMediaMutation
+  useDeleteMediaMutation,
+  useGetPortfolioQuery,
+  useLazyGetPortfolioQuery
 } = profileApi;

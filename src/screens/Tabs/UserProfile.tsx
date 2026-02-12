@@ -29,6 +29,7 @@ import { measurementsList, photosList } from '../../utils/array';
 import { stackRoutes } from '../../navigation/screenIds';
 import BankDetailsCard from '../../components/comman/BankDetailsCard';
 import HighLightCard from '../../components/comman/HighLightCard';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
@@ -42,6 +43,7 @@ const UserProfile = ({ navigation }: any) => {
 
   const handleLogin = async () => {
     dispatch(logout());
+    await GoogleSignin.signOut()
     await AsyncStorage.setItem('isAuth', '');
   };
 

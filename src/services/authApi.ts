@@ -32,8 +32,16 @@ export const authApi = createApi({
         method:"POST",
         body:payload,
       })
+    }),
+
+    googleSignin:builder.mutation({
+      query:(payload)=>({
+        url:ROUTES.googleSingin,
+        method:"POST",
+        body:payload
+      })
     })
   }),
 });
 
-export const { useLoginUserMutation, useRegisterUserMutation,useVerifyEmailMutation ,useResetPasswordMutation} = authApi;
+export const { useLoginUserMutation, useRegisterUserMutation,useVerifyEmailMutation ,useResetPasswordMutation,useGoogleSigninMutation} = authApi;

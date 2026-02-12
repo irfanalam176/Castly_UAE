@@ -35,11 +35,11 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const{data} = useGetProfileQuery()
   const bankDetailsList = data.data.userBankAccounts
   const bankDetails=bankDetailsList[bankDetailsList.length-1]
-  const [accountHolderName, setAccountHolderName] = useState(bankDetails.accountHolderName??''); 
-  const [iban, setIban] = useState(bankDetails.iban??'');
-  const [bankName, setBankName] = useState(bankDetails.bankName??'');
-  const [swiftCode, setSwiftCode] = useState(bankDetails.swiftCode??'');
-  const [isConfirmed, setIsConfirmed] = useState(bankDetails.isVerified??'');
+  const [accountHolderName, setAccountHolderName] = useState(bankDetails?.accountHolderName??''); 
+  const [iban, setIban] = useState(bankDetails?.iban??'');
+  const [bankName, setBankName] = useState(bankDetails?.bankName??'');
+  const [swiftCode, setSwiftCode] = useState(bankDetails?.swiftCode??'');
+  const [isConfirmed, setIsConfirmed] = useState(bankDetails?.isVerified??'');
 
   // Error states
   const [nameError, setNameError] = useState('');
