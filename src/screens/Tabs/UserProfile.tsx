@@ -99,6 +99,9 @@ const UserProfile = ({ navigation }: any) => {
     navigation.navigate(path);
   };
   const editNavigateTo = (path: string) => {
+    // we have to make false the completeProfile and also pass a key to 
+    // the screen so that we can apply condition to continue or 
+    // navigate back to profile after update
     navigation.getParent()?.navigate(path);
   };
 
