@@ -32,6 +32,7 @@ export interface DetailCardProps {
 
   /* Content */
   children?: React.ReactNode;
+  onEdit?:()=>void;
 }
 
 const DetailCard = ({
@@ -47,6 +48,7 @@ const DetailCard = ({
   badgeText,
   badgeTextColor,
   badgeColor,
+  onEdit
 }: DetailCardProps) => {
   return (
     <AnimatedWrapper style={styles.container}>
@@ -81,7 +83,7 @@ const DetailCard = ({
               titleColor={badgeTextColor}
             />
           ) : (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onEdit}>
               <Text style={styles.editText}>Edit</Text>
             </TouchableOpacity>
           )}

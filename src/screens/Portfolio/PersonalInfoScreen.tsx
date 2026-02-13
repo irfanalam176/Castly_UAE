@@ -163,7 +163,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
   };
 
   // Check if form is valid
-  const isFormValid = (): boolean => {
+  const isFormValid = (): any => {
     return (
       height &&
       weight &&

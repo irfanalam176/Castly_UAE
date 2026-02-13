@@ -406,7 +406,7 @@ const handleSwiftChange = (text: string) => {
             title="Continue to Verification"
             onPress={addUserPaymentDetails}
             loading={isLoading}
-            disabled={!isFormValid()}
+            disabled={isLoading}
             style={styles.button}
             textStyle={styles.buttonText}
           />

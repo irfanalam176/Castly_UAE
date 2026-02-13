@@ -4,6 +4,7 @@ import {
   View,
   StyleSheet,
   Text,
+  Platform,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -32,6 +33,8 @@ import {
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
+import { TextInput } from 'react-native-gesture-handler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 export default function Profile({ navigation }: any) {
   const [fullName, setFullName] = useState('');
@@ -39,8 +42,11 @@ export default function Profile({ navigation }: any) {
   const [dateOfBirth, setDateOfBirth] = useState<Date | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [nationality, setNationality] = useState('');
+  const [biography, setBiography] = useState('');
   const [loading, setLoading] = useState(false);
   const [ageError, setAgeError] = useState(false);
+  const [biographyError, setBiographyError] = useState(false);
+
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserData, { isLoading, error, data }] = useAddUserDataMutation();
@@ -89,6 +95,19 @@ export default function Profile({ navigation }: any) {
     return age >= 18;
   };
 
+  const BIO_REGEX = /^(?=(?:.*\S)){1,1000}(?:\s*\S+){5,}.*$/;
+
+  const validateBiography = (text: string) => {
+    if (!text.trim()) return false; // only spaces
+    if (text.length > 1000) return false;
+    return BIO_REGEX.test(text.trim());
+  };
+
+  const handleBiographyChange = (text: string) => {
+    setBiography(text);
+    setBiographyError(!validateBiography(text));
+  };
+
   const handleUserData = async () => {
     const dob = dateOfBirth?.toISOString().split('T')[0];
     try {
@@ -97,6 +116,8 @@ export default function Profile({ navigation }: any) {
         gender: gender,
         dob: dob,
         nationality: nationality,
+        description: biography,
+
       };
       const res: any = await addUserData(payload).unwrap();
       // if (res) {
@@ -136,213 +157,238 @@ export default function Profile({ navigation }: any) {
 
   return (
     <ScreenWrapper>
-      <ScrollView
-        style={styles.logoHeaderContainer}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={20}
       >
-        <View style={styles.body}>
-          <LogoHeader />
-          <Text style={styles.mainHeading}>Tell Us About You</Text>
-          <Text style={styles.subHeading}>
-            Help brands find the perfect match. Your basic information helps us
-            recommend the right opportunities.
-          </Text>
+        <ScrollView
+          style={styles.logoHeaderContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.body}>
+            <LogoHeader />
+            <Text style={styles.mainHeading}>Tell Us About You</Text>
+            <Text style={styles.subHeading}>
+              Help brands find the perfect match. Your basic information helps
+              us recommend the right opportunities.
+            </Text>
 
-          {/* Full Name Input */}
-          <CustomInput
-            label="Full Name *"
-            leftIcon={inputIcons.user}
-            containerStyle={styles.inputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
-            inputStyle={styles.inputField}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholder="Enter your full name"
-            placeholderTextColor={colors.gray_2}
-          />
+            {/* Full Name Input */}
+            <CustomInput
+              label="Full Name *"
+              leftIcon={inputIcons.user}
+              containerStyle={styles.inputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={styles.inputFieldContainer}
+              inputStyle={styles.inputField}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Enter your full name"
+              placeholderTextColor={colors.gray_2}
+            />
 
-          <Text style={styles.helperText}>
-            As it appears on your Emirates ID
-          </Text>
+            <Text style={styles.helperText}>
+              As it appears on your Emirates ID
+            </Text>
 
-          <Text style={styles.labelText}>
-            Gender <Text style={GlobalStyles.asteric}>*</Text>
-          </Text>
+            <Text style={styles.labelText}>
+              Gender <Text style={GlobalStyles.asteric}>*</Text>
+            </Text>
 
-          <View style={styles.genderContainer}>
+            <View style={styles.genderContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.IconContainer,
+                  styles.genderOption,
+                  gender === 'male' && styles.selectedGender,
+                ]}
+                onPress={() => handleGenderSelection('male')}
+              >
+                <Icons
+                  style={styles.genderIcon}
+                  family={'MaterialIcons'}
+                  name={'male'}
+                  color={colors.blue_1}
+                  size={20}
+                />
+                <Text style={styles.genderText}>Male</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.IconContainer,
+                  styles.genderOption,
+                  gender === 'female' && styles.selectedGender,
+                ]}
+                onPress={() => handleGenderSelection('female')}
+              >
+                <Icons
+                  style={styles.genderIcon}
+                  family={'MaterialIcons'}
+                  name={'female'}
+                  color={colors.pink}
+                  size={20}
+                />
+                <Text style={styles.genderText}>Female</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.IconContainer,
+                  gender === 'other' && styles.selectedGender,
+                ]}
+                onPress={() => handleGenderSelection('other')}
+              >
+                <Icons
+                  style={styles.genderIcon}
+                  family={'FontAwesome'}
+                  name={'circle-o'}
+                  color={colors.purple_1}
+                  size={12}
+                />
+                <Text style={styles.genderText}>Other</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.labelTextWithMargin}>
+              Date of Birth <Text style={GlobalStyles.asteric}>*</Text>
+            </Text>
+
             <TouchableOpacity
+              onPress={() => setShowDatePicker(true)}
               style={[
                 styles.IconContainer,
-                styles.genderOption,
-                gender === 'male' && styles.selectedGender,
+                styles.datePickerContainer,
+                ageError && styles.datePickerError,
               ]}
-              onPress={() => handleGenderSelection('male')}
             >
-              <Icons
-                style={styles.genderIcon}
-                family={'MaterialIcons'}
-                name={'male'}
-                color={colors.blue_1}
-                size={20}
-              />
-              <Text style={styles.genderText}>Male</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.IconContainer,
-                styles.genderOption,
-                gender === 'female' && styles.selectedGender,
-              ]}
-              onPress={() => handleGenderSelection('female')}
-            >
-              <Icons
-                style={styles.genderIcon}
-                family={'MaterialIcons'}
-                name={'female'}
-                color={colors.pink}
-                size={20}
-              />
-              <Text style={styles.genderText}>Female</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.IconContainer,
-                gender === 'other' && styles.selectedGender,
-              ]}
-              onPress={() => handleGenderSelection('other')}
-            >
-              <Icons
-                style={styles.genderIcon}
-                family={'FontAwesome'}
-                name={'circle-o'}
-                color={colors.purple_1}
-                size={12}
-              />
-              <Text style={styles.genderText}>Other</Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={styles.labelTextWithMargin}>
-            Date of Birth <Text style={GlobalStyles.asteric}>*</Text>
-          </Text>
-
-          <TouchableOpacity
-            onPress={() => setShowDatePicker(true)}
-            style={[
-              styles.IconContainer,
-              styles.datePickerContainer,
-              ageError && styles.datePickerError,
-            ]}
-          >
-            <View style={styles.dateContainer}>
+              <View style={styles.dateContainer}>
+                <Icons
+                  family={'FontAwesome'}
+                  name={'calendar-o'}
+                  color={colors.gray_2}
+                  size={18}
+                  style={styles.dateIcon}
+                />
+                <Text
+                  style={[
+                    styles.dateText,
+                    !dateOfBirth && styles.datePlaceholder,
+                  ]}
+                >
+                  {dateOfBirth
+                    ? dateOfBirth.toLocaleDateString()
+                    : 'mm/dd/yyyy'}
+                </Text>
+              </View>
               <Icons
                 family={'FontAwesome'}
                 name={'calendar-o'}
-                color={colors.gray_2}
+                color={colors.black}
                 size={18}
                 style={styles.dateIcon}
               />
-              <Text
-                style={[
-                  styles.dateText,
-                  !dateOfBirth && styles.datePlaceholder,
-                ]}
-              >
-                {dateOfBirth ? dateOfBirth.toLocaleDateString() : 'mm/dd/yyyy'}
+            </TouchableOpacity>
+
+            {showDatePicker && (
+              <DatePicker
+                modal
+                mode="date"
+                open={showDatePicker}
+                date={dateOfBirth || new Date()}
+                maximumDate={new Date()}
+                onConfirm={handleDateConfirm}
+                onCancel={() => setShowDatePicker(false)}
+              />
+            )}
+
+            {ageError ? (
+              <Text style={styles.errorText}>
+                You must be 18 years or older to join
               </Text>
-            </View>
-            <Icons
-              family={'FontAwesome'}
-              name={'calendar-o'}
-              color={colors.black}
-              size={18}
-              style={styles.dateIcon}
-            />
-          </TouchableOpacity>
+            ) : (
+              <Text style={styles.ageRequirementText}>
+                You must be 18 years or older to join
+              </Text>
+            )}
 
-          {showDatePicker && (
-            <DatePicker
-              modal
-              mode="date"
-              open={showDatePicker}
-              date={dateOfBirth || new Date()}
-              maximumDate={new Date()}
-              onConfirm={handleDateConfirm}
-              onCancel={() => setShowDatePicker(false)}
-            />
-          )}
-
-          {ageError ? (
-            <Text style={styles.errorText}>
-              You must be 18 years or older to join
+            <Text style={styles.labelTextWithMargin}>
+              Biography <Text style={GlobalStyles.asteric}>*</Text>
             </Text>
-          ) : (
+
+            <TextInput
+              style={styles.textArea}
+              multiline
+              placeholder="Add your biography"
+              placeholderTextColor={colors.gray_2}
+              value={biography}
+              maxLength={1000}
+              onChangeText={handleBiographyChange}
+            />
+
+            {biographyError && (
+              <Text style={styles.errorText}>
+                Biography must contain at least 5 words (max 1000 chars).
+              </Text>
+            )}
+
             <Text style={styles.ageRequirementText}>
-              You must be 18 years or older to join
+              {biography.length}/1000 characters
             </Text>
-          )}
+            <Text style={styles.labelTextWithMargin}>
+              Nationality <Text style={GlobalStyles.asteric}>*</Text>
+            </Text>
 
-          <Text style={styles.labelTextWithMargin}>
-            Nationality <Text style={GlobalStyles.asteric}>*</Text>
-          </Text>
+            <Dropdown
+              containerStyle={styles.dropdownContainer}
+              itemTextStyle={styles.dropdownItemText}
+              selectedTextStyle={styles.dropdownSelectedText}
+              style={styles.dropdown}
+              data={countries}
+              labelField="label"
+              valueField="value"
+              placeholder="Select your nationality"
+              placeholderStyle={styles.dropdownPlaceholder}
+              value={nationality}
+              onChange={item => setNationality(item?.value)}
+              iconColor={colors.black}
+              activeColor={colors.gray}
+            />
 
-          <Dropdown
-            containerStyle={styles.dropdownContainer}
-            itemTextStyle={styles.dropdownItemText}
-            selectedTextStyle={styles.dropdownSelectedText}
-            style={styles.dropdown}
-            data={countries}
-            labelField="label"
-            valueField="value"
-            placeholder="Select your nationality"
-            placeholderStyle={styles.dropdownPlaceholder}
-            value={nationality}
-            onChange={item => setNationality(item?.value)}
-            iconColor={colors.black}
-            activeColor={colors.gray}
-          />
+            <InfoBanner
+              containerbgColor={colors.lightBlue_2}
+              containerborderColor={colors.lightBlue_3}
+              containerMarginBottom={correctSize(13)}
+              headingFamily={Fonts.Inter_Medium}
+              descriptionFamily={Fonts.Inter_Regular}
+              showIcon={true}
+              svgIcon={<InfoIcon />}
+              iconPadding={10}
+              heading={'Why do we need this?'}
+              description={
+                'Brands filter talent by age, gender, and nationality for role requirements. Accurate info increases your chances of being discovered.'
+              }
+            />
+          </View>
 
-          <InfoBanner
-            containerbgColor={colors.lightBlue_2}
-            containerborderColor={colors.lightBlue_3}
-            containerMarginBottom={correctSize(13)}
-            headingFamily={Fonts.Inter_Medium}
-            descriptionFamily={Fonts.Inter_Regular}
-            showIcon={true}
-            svgIcon={<InfoIcon />}
-            iconPadding={10}
-            heading={'Why do we need this?'}
-            description={
-              'Brands filter talent by age, gender, and nationality for role requirements. Accurate info increases your chances of being discovered.'
-            }
-          />
-        </View>
+          <View style={btmContainer.bottomContainer}>
+            <CustomButton
+              title="Continue"
+              onPress={handleUserData}
+              loading={isLoading}
+              disabled={
+                !fullName || !gender || !dateOfBirth || !nationality || ageError || biographyError || !biography
+              }
+              style={[styles.primaryButton]}
+              textStyle={[styles.primaryButtonText]}
+            />
 
-        <View style={btmContainer.bottomContainer}>
-          <CustomButton
-            title="Continue"
-            onPress={handleUserData}
-            loading={isLoading}
-            disabled={
-              !fullName || !gender || !dateOfBirth || !nationality || ageError
-            }
-            style={[
-              styles.primaryButton,
-              
-            ]}
-            textStyle={[
-              styles.primaryButtonText,
-            
-            ]}
-          />
-
-          <Text style={styles.requiredFieldsText}>
-            All fields marked with <Text style={GlobalStyles.asteric}>*</Text>{' '}
-            are required
-          </Text>
-        </View>
-      </ScrollView>
+            <Text style={styles.requiredFieldsText}>
+              All fields marked with <Text style={GlobalStyles.asteric}>*</Text>{' '}
+              are required
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
@@ -516,8 +562,8 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: 12,
-    paddingVertical: 14,
-    marginBottom: 16,
+    paddingVertical: correctSize(14),
+    marginBottom: correctSize(16),
   },
   primaryButtonText: {
     fontFamily: Fonts.Inter_SemiBold,
@@ -525,5 +571,16 @@ const styles = StyleSheet.create({
     color: colors.black,
     textTransform: 'none',
     textAlign: 'center',
+  },
+  textArea: {
+    borderWidth: 2,
+    borderRadius: 12,
+    borderColor: colors.gray,
+    padding: correctSize(12),
+    fontSize: 16,
+    fontFamily: Fonts.Inter_Regular,
+    textAlignVertical: 'top',
+    color: colors.black,
+    height: correctSize(181),
   },
 });
