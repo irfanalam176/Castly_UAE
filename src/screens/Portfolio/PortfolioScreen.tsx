@@ -48,10 +48,9 @@ type MediaType = {
   tempId?: string;
 };
 
-export default function PortfolioScreen({ navigation }: any) {
+export default function PortfolioScreen({ navigation, route }: any) {
   const [data, setData] = useState<any>({});
   const [media, setMedia] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
   const [videoDurations, setVideoDurations] = useState<{
     [key: number]: string;
   }>({});
@@ -60,11 +59,13 @@ export default function PortfolioScreen({ navigation }: any) {
   const MAX_SIZE = 50 * 1024 * 1024;
   const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
-  const [uploadBulkMedia] = useUploadBulkMediaMutation();
+  const [uploadBulkMedia,{isLoading}] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
   const { data: profileData, isError, refetch } = useGetProfileQuery();
   const [deleteMedia] = useDeleteMediaMutation();
-  
+
+  const isEdit = route?.params?.status === 'EDIT';
+
   const portfolioMedia =
     profileData?.data?.media?.filter(
       (item: any) => item.type === 'PORTFOLIO',
@@ -77,11 +78,10 @@ export default function PortfolioScreen({ navigation }: any) {
       ...item,
       isLocal: true,
       tempId: `local-${idx}`,
-    }))
+    })),
   ];
 
-const totalMediaCount = portfolioMedia.length + media.length;
-
+  const totalMediaCount = portfolioMedia.length + media.length;
 
   const portfolioImageCount = portfolioMedia.filter(
     (item: any) => item.fileType === 'IMAGE',
@@ -93,7 +93,7 @@ const totalMediaCount = portfolioMedia.length + media.length;
 
   const pickImageOrVideo = async () => {
     const totalCount = portfolioMedia.length + media.length;
-    
+
     if (totalMediaCount >= MAX_MEDIA) {
       Toast.show({
         type: 'info',
@@ -102,7 +102,7 @@ const totalMediaCount = portfolioMedia.length + media.length;
       });
       return;
     }
-    
+
     const remainingSlots = MAX_MEDIA - totalCount;
     const result = await launchImageLibrary({
       mediaType: 'mixed',
@@ -186,11 +186,14 @@ const totalMediaCount = portfolioMedia.length + media.length;
 
   const handleMediaUpload = async () => {
     if (media.length === 0) {
-      navigation.navigate(stackRoutes.PaymentInfoScreen);
+      if (isEdit) {
+        navigation.goBack();
+      } else {
+        navigation.navigate(stackRoutes.PaymentInfoScreen);
+      }
       return;
     }
 
-    setLoading(true);
     const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
     try {
       for (let i = 0; i < media.length; i++) {
@@ -217,36 +220,29 @@ const totalMediaCount = portfolioMedia.length + media.length;
       }
 
       await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-      
+
       // Clear local media after successful upload
       setMedia([]);
       setUploadProgress(0);
-      
-      // Wait a bit for the backend to process, then refetch
-      setTimeout(() => {
-        refetch();
-      }, 500);
-      
+
       Toast.show({
         type: 'success',
         text1: 'Media uploaded successfully',
         position: 'top',
       });
-      
-      navigation.navigate(stackRoutes.PaymentInfoScreen);
+
+      if (isEdit) {
+        navigation.goBack();
+      } else {
+        navigation.navigate(stackRoutes.PaymentInfoScreen);
+      }
     } catch (err) {
       console.error('Upload failed:', err);
       Alert.alert(
         'Upload failed',
         'Something went wrong while uploading your media.',
       );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleNavigation = () => {
-    navigation.navigate(stackRoutes.PaymentInfoScreen);
+    } 
   };
 
   const renderMediaItem = ({ item, index }: any) => {
@@ -311,7 +307,8 @@ const totalMediaCount = portfolioMedia.length + media.length;
 
   const photoCount = media.filter(m => m.type?.startsWith('image')).length;
   const videoCount = media.filter(m => m.type?.startsWith('video')).length;
-  const uploadedCountPercentage = ((portfolioMedia?.length + media?.length) / 20) * 100;
+  const uploadedCountPercentage =
+    ((portfolioMedia?.length + media?.length) / 20) * 100;
 
   const handleAlert = () => {
     Toast.show({
@@ -347,12 +344,17 @@ const totalMediaCount = portfolioMedia.length + media.length;
               <View>
                 <Text style={styles.mediaUploadedText}>Media Uploaded</Text>
                 <View style={styles.countContainer}>
-                  <Text style={styles.countText}>{portfolioMedia.length + media.length}</Text>
+                  <Text style={styles.countText}>
+                    {portfolioMedia.length + media.length}
+                  </Text>
                   <Text style={styles.countMaxText}>/ 20</Text>
                 </View>
               </View>
             </View>
-            <ImageBackground source={images.circle} style={styles.percentageTextContainer}>
+            <ImageBackground
+              source={images.circle}
+              style={styles.percentageTextContainer}
+            >
               <Text style={styles.percentageText}>
                 {uploadedCountPercentage.toFixed()}%
               </Text>
@@ -406,7 +408,7 @@ const totalMediaCount = portfolioMedia.length + media.length;
           </View>
           <FlatList
             data={displayMedia}
-            keyExtractor={(item, index) => 
+            keyExtractor={(item, index) =>
               item.id?.toString() || item.tempId || index.toString()
             }
             scrollEnabled={false}
@@ -443,8 +445,8 @@ const totalMediaCount = portfolioMedia.length + media.length;
             <CustomButton
               title="Continue"
               onPress={handleMediaUpload}
-              loading={loading}
-              disabled={loading || totalMediaCount<3}
+              loading={isLoading}
+              disabled={isLoading || totalMediaCount < 3}
               style={[
                 styles.actionButton,
                 styles.primaryButton,
@@ -458,7 +460,6 @@ const totalMediaCount = portfolioMedia.length + media.length;
     </ScreenWrapper>
   );
 }
-
 
 const styles = StyleSheet.create({
   body: {
@@ -675,4 +676,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
- 

@@ -26,13 +26,13 @@ import {
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 
-export default function SkillsScreen({ navigation }: any) {
+export default function SkillsScreen({ navigation,route }: any) {
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation();
   const { data: profileData, isError } = useGetProfileQuery();
-
+ const isEdit = route?.params?.status === "EDIT";
   useEffect(() => {
     if (profileData.data.skills?.length > 0) {
       const existingSkillIds: string[] = [];
@@ -101,7 +101,11 @@ export default function SkillsScreen({ navigation }: any) {
     try {
       const res: any = await createBundleSkills(payload).unwrap();
       // await dispatch(fetchUserProfile() as any);
-      navigation.navigate(stackRoutes.PersonalInfoScreen);
+      if(isEdit){
+        navigation.goBack()
+      }else{
+        navigation.navigate(stackRoutes.PersonalInfoScreen);
+      }
     } catch (err: any) {
       Toast.show({
         type: 'error',

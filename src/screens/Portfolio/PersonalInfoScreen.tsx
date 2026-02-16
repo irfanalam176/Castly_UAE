@@ -26,7 +26,7 @@ import { useGetProfileQuery, useUpdateMeasurementsMutation } from '../../service
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 
-export default function PersonalInfoScreen({ navigation }: any) {
+export default function PersonalInfoScreen({ navigation,route }: any) {
   const [height, setHeight] = useState<number>(0);
   const [weight, setWeight] = useState<number>(0);
   const [shoeSize, setShoeSize] = useState<number>(0);
@@ -44,7 +44,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const { userData } = useSelector((state: any) => state.user);
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
   const { data:profileData, isError } = useGetProfileQuery();
-
+ const isEdit = route?.params?.status === "EDIT";
   useEffect(() => {
     if (profileData.data?.measurements) {
       setHeight(profileData?.data.measurements?.height);
@@ -211,7 +211,11 @@ export default function PersonalInfoScreen({ navigation }: any) {
     try {
       const res: any = await updateMeasurements(payload).unwrap();
       // await dispatch(fetchUserProfile() as any);
-      navigation.navigate(stackRoutes.PortfolioScreen);
+     if(isEdit){
+      navigation.goBack()
+     }else{
+       navigation.navigate(stackRoutes.PortfolioScreen);
+     }
     } catch (err: any) {
       Toast.show({
         type: 'error',
@@ -222,7 +226,11 @@ export default function PersonalInfoScreen({ navigation }: any) {
   };
 
   const handleNavigation = () => {
-    navigation.navigate(stackRoutes.PortfolioScreen);
+      if(isEdit){
+      navigation.goBack()
+     }else{
+       navigation.navigate(stackRoutes.PortfolioScreen);
+     }
   };
 
   return (

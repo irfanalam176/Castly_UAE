@@ -13,9 +13,6 @@ import Badge from '../comman/Badge';
 export interface DetailCardProps {
   title?: string;
   description?: string;
-
-  onPress?: () => void;
-
   /* Icon */
   icon?: string;
   iconFamily?: string;
@@ -38,7 +35,6 @@ export interface DetailCardProps {
 const DetailCard = ({
   title,
   description,
-  onPress,
   logoColor,
   icon,
   children,

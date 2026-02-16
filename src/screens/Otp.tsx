@@ -17,20 +17,30 @@ import ClockOutlineIcon from '../assets/svg/applications/ClockOutlineIcon';
 import LockIcon from '../assets/svg/applications/LockIcon';
 import CustomButton from '../components/comman/CustomButton';
 import LinearGradient from 'react-native-linear-gradient';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setOtopReducer } from '../redux/reducers/forgotPasswordSlice';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
+import {
+  useVerifyEmailMutation,
+  useVerifyOtpMutation,
+} from '../services/authApi';
+import Toast from 'react-native-toast-message';
 
 const Otp = () => {
-  const navigation = useNavigation<any>()
+  const navigation = useNavigation<any>();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [timer, setTimer] = useState(116); // 01:56 in seconds
+  const [timer, setTimer] = useState(60);
   const inputRefs = useRef<Array<TextInput | null>>([]);
+  const email = useSelector((state: any) => state?.forgotPassword?.email);
 
   const isOtpComplete = otp.every(digit => digit.trim() !== '');
-
-  const dispatch = useDispatch<any>()
+  const [
+    verifyEmail,
+    { isSuccess: isSendOtpSuccess, isLoading: isSendOtopLoading, isError },
+  ] = useVerifyEmailMutation();
+  const dispatch = useDispatch<any>();
+  const [verifyOtp, { isLoading, isSuccess }] = useVerifyOtpMutation();
   useEffect(() => {
     const interval = setInterval(() => {
       setTimer(prev => (prev > 0 ? prev - 1 : 0));
@@ -57,7 +67,7 @@ const Otp = () => {
     setOtp(newOtp);
 
     // Move to next input
-    if (text && index < otp.length-1) {
+    if (text && index < otp.length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -68,20 +78,35 @@ const Otp = () => {
     }
   };
 
-  const handleResendCode = () => {
-    setTimer(116);
-    setOtp(['', '', '', '', '', '']);
-  };
 
-  const handleVerifyCode = () => {
+  const handleVerifyCode = async () => {
     const code = otp.join('');
-    dispatch(setOtopReducer(code))
+    const payload = {
+      email: email,
+      otp: code,
+    };
+    const res: any = await verifyOtp(payload).unwrap();
+    if (isSuccess) {
+      dispatch(setOtopReducer(code));
 
-    navigation.navigate(stackRoutes.NewPassword)
-    
+      navigation.navigate(stackRoutes.NewPassword);
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalide OTP',
+      });
+    }
   };
 
-
+  async function resendEmail() {
+    setTimer(60);
+    setOtp(['', '', '', '', '', '']);
+    try {
+      const res = await verifyEmail({ email }).unwrap();
+    } catch (e) {
+      console.log(e);
+    }
+  }
 
   return (
     <ScreenWrapper>
@@ -92,7 +117,7 @@ const Otp = () => {
         <Text style={styles.title}>Verify Your Email</Text>
         <Text style={styles.subtitle}>
           We've sent a 6-digit code to{'\n'}
-          <Text style={styles.phoneNumber}>example@gmail.com</Text>
+          <Text style={styles.phoneNumber}>{email}</Text>
         </Text>
 
         {/* OTP Input */}
@@ -131,8 +156,8 @@ const Otp = () => {
         {/* Resend Code */}
         <View style={styles.resendContainer}>
           <Text style={styles.resendLabel}>Didn't receive the code?</Text>
-          <TouchableOpacity onPress={handleResendCode}>
-            <Text style={styles.resendButton}>Resend Code</Text>
+          <TouchableOpacity onPress={resendEmail} disabled={isSendOtopLoading || timer>0}> 
+            <Text style={[styles.resendButton,{color:isSendOtopLoading||timer>0?colors.gray_1:colors.purple}]}>Resend Code</Text>
           </TouchableOpacity>
         </View>
 
@@ -157,7 +182,12 @@ const Otp = () => {
         </LinearGradient>
 
         {/* Verify Button */}
-        <CustomButton title="Reset Password" onPress={handleVerifyCode} disabled={!isOtpComplete}/>
+        <CustomButton
+          title="Reset Password"
+          onPress={handleVerifyCode}
+          loading={isLoading}
+          disabled={!isOtpComplete || isLoading}
+        />
       </ScrollView>
     </ScreenWrapper>
   );

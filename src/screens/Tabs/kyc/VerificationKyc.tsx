@@ -22,13 +22,15 @@ import CustomButton from '../../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
 import { AnimatedWrapper } from '../../../components/Animation';
+import { stackRoutes } from '../../../navigation/screenIds';
 
-const VerificationKyc = () => {
+const VerificationKyc = ({navigation}:any) => {
 
     const dispatch = useDispatch()
 
     function handleApproval(){
         dispatch(setCompleteVerification(true))
+        // navigation.navigate(stackRoutes.TabNavigator)
     }
 
   return (

@@ -22,7 +22,9 @@ export const ROUTES = {
 
   forgot_password:'auth/forgot-password',
   reset_password:'auth/reset-password',
+  verify_otp:'auth/verify-otp',
 
-  delete_portfolio_media:'portfolio/delete-media'
+  delete_portfolio_media:'portfolio/delete-media',
+  update_description:'portfolio/update-description'
 
 };

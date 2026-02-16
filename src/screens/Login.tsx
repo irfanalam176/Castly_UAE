@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   },
   forgotPassword: {
     fontSize: 14,
-    color: colors.gray,
+    color: colors.darkgray_1,
     fontFamily: Fonts.Inter_Medium,
     alignSelf: 'flex-end',
     marginBottom: correctSize(16),

@@ -24,17 +24,18 @@ import { BANK_LIST } from '../../utils/array';
 import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import { useAddUserBankDetailsMutation, useGetProfileQuery } from '../../services/profileAPI';
+import { useAddUserBankDetailsMutation, useGetProfileQuery, useUpdateBankAccountMutation } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
 import { setCompleteProfile } from '../../redux/reducers/userSlice';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-export default function PaymentInfoScreen({ navigation }: any) {
+export default function PaymentInfoScreen({ navigation,route }: any) {
 
   const{data} = useGetProfileQuery()
   const bankDetailsList = data.data.userBankAccounts
   const bankDetails=bankDetailsList[bankDetailsList.length-1]
+  
   const [accountHolderName, setAccountHolderName] = useState(bankDetails?.accountHolderName??''); 
   const [iban, setIban] = useState(bankDetails?.iban??'');
   const [bankName, setBankName] = useState(bankDetails?.bankName??'');
@@ -49,8 +50,9 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
+  const [updateBankAccount,{isLoading:updateLoading}] = useUpdateBankAccountMutation()
   
-
+   const isEdit = route?.params?.status === "EDIT";
   
   // useEffect(() => {
   //   getUserData();
@@ -180,11 +182,18 @@ const handleSwiftChange = (text: string) => {
       isPrimary: true,
     };
     try {
+
+      if(isEdit){
+        const res: any = await updateBankAccount({id:bankDetails.id,payload}).unwrap();
+        navigation.goBack()
+        return
+      }
+
       const res: any = await addUserBankDetails(payload).unwrap();
       if (res?.data?.bankName) {
-        dispatch(setCompleteProfile(true));
+        // dispatch(setCompleteProfile(true));
+        handleNavigation()
       }
-      // handleNavigation()
     } catch (err: any) {
       console.log('API Error:', err);
     }
@@ -195,7 +204,7 @@ const handleSwiftChange = (text: string) => {
   };
 
   const handleNavigation = () => {
-    // navigation.navigate(stackRoutes.VerificationKyc)
+    navigation.navigate(stackRoutes.VerificationKyc)
   };
   return (
     <ScreenWrapper>
@@ -405,8 +414,8 @@ const handleSwiftChange = (text: string) => {
           <CustomButton
             title="Continue to Verification"
             onPress={addUserPaymentDetails}
-            loading={isLoading}
-            disabled={isLoading}
+            loading={isLoading || updateLoading}
+            disabled={isLoading || updateLoading || !isConfirmed}
             style={styles.button}
             textStyle={styles.buttonText}
           />

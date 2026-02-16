@@ -89,7 +89,25 @@ export const profileApi = createApi({
       method:"DELETE"
     }),
     invalidatesTags: ['Profile'],
-   })     
+   }),
+   
+   updateDescription:builder.mutation({
+    query:(payload)=>({
+      url:ROUTES.update_description,
+      method:"PUT",
+      body:payload
+    }),
+     invalidatesTags: ['Profile'] 
+   }),
+
+   updateBankAccount:builder.mutation({
+    query:({id,payload})=>({
+      url:`${ROUTES.portfolio_bank_accounts}/${id}`,
+      method:"PUT",
+      body:payload
+    }),
+     invalidatesTags: ['Profile'] 
+   })
   }),
 });
 
@@ -103,5 +121,7 @@ export const {
   useGetProfileQuery,
   useDeleteMediaMutation,
   useGetPortfolioQuery,
-  useLazyGetPortfolioQuery
+  useLazyGetPortfolioQuery,
+  useUpdateDescriptionMutation,
+  useUpdateBankAccountMutation
 } = profileApi;

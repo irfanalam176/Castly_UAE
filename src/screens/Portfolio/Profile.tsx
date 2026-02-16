@@ -51,7 +51,7 @@ export default function Profile({ navigation }: any) {
   const { userData } = useSelector((state: any) => state.user);
   const [addUserData, { isLoading, error, data }] = useAddUserDataMutation();
   const { data: profileData, isError } = useGetProfileQuery();
-
+  
   // useEffect(() => {
   //     getUserData()
   // }, [])
@@ -73,6 +73,7 @@ export default function Profile({ navigation }: any) {
         profileData?.data.dob ? new Date(profileData?.data.dob) : null,
       );
       setNationality(profileData?.data.nationality || '');
+      setBiography(profileData?.data.description)
     }
   }, [profileData]);
 
@@ -99,7 +100,7 @@ export default function Profile({ navigation }: any) {
 
   const validateBiography = (text: string) => {
     if (!text.trim()) return false; // only spaces
-    if (text.length > 1000) return false;
+    if (text?.length > 1000) return false;
     return BIO_REGEX.test(text.trim());
   };
 
@@ -332,7 +333,7 @@ export default function Profile({ navigation }: any) {
             )}
 
             <Text style={styles.ageRequirementText}>
-              {biography.length}/1000 characters
+              {biography?.length}/1000 characters
             </Text>
             <Text style={styles.labelTextWithMargin}>
               Nationality <Text style={GlobalStyles.asteric}>*</Text>
