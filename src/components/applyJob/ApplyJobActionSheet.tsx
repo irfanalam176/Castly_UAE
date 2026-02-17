@@ -25,7 +25,7 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 
-const ApplyJobActionSheet = forwardRef<ActionSheetRef>(
+const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
   ({ selectedJob }: any, ref) => {
     const navigation = useNavigation<any>();
     const [isConfirmed, setIsConfirmed] = useState(false);

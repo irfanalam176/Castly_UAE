@@ -61,7 +61,7 @@ export default function Login({ navigation }: any) {
       await AsyncStorage.setItem('isAuth', token);
       dispatch(setUserData(res?.data?.user));
       dispatch(setLoggedIn(true));
-      // await dispatch(fetchUserProfile() as any);
+
       setEmail('');
       setPassword('');
     } catch (err: any) {

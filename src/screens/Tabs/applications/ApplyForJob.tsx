@@ -66,7 +66,6 @@ const ApplyForJob = () => {
     coverLetter: '',
     availabilityStart: '',
     availabilityEnd: '',
-    portfolioUrl: '',
     resumeUrl: '',
   });
 
@@ -140,8 +139,6 @@ const ApplyForJob = () => {
     />
   );
 
-  const portfolioUrlRegex =
-    /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w-./?%&=]*)?$/i;
 
   const handleSubmit = () => {
     let hasError = false;
@@ -149,7 +146,6 @@ const ApplyForJob = () => {
       coverLetter: '',
       availabilityStart: '',
       availabilityEnd: '',
-      portfolioUrl: '',
       resumeUrl: '',
     };
 
@@ -157,10 +153,7 @@ const ApplyForJob = () => {
       newErrors.coverLetter = 'Cover letter is required';
       hasError = true;
     }
-    if (!portfolioUrlRegex.test(portfolioUrl)) {
-      newErrors.portfolioUrl = 'Please enter a valid URL';
-      hasError = true;
-    }
+
     if (!availabilityStart) {
       newErrors.availabilityStart = 'Start date is required';
       hasError = true;
@@ -428,7 +421,7 @@ const ApplyForJob = () => {
             {errors.coverLetter ? (
               <Text style={styles.errorText}>{errors.coverLetter}</Text>
             ) : null}
-            <Text style={styles.subHeading}>Portfolio Link</Text>
+            <Text style={styles.subHeading}>Portfolio Link (Optional)</Text>
             <CustomInput
               leftSvgIcon={<LinkIcon />}
               placeholder="https://yourportfolio.com"
@@ -440,9 +433,6 @@ const ApplyForJob = () => {
                 borderColor: colors.gray,
               }}
             />
-            {errors.portfolioUrl ? (
-              <Text style={styles.errorText}>{errors.portfolioUrl}</Text>
-            ) : null}
 
             <Text style={styles.subHeading}>Upload Resume</Text>
 
@@ -478,7 +468,7 @@ const ApplyForJob = () => {
                   disabled={uploading}
                 >
                   {uploading ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
+                    <ActivityIndicator size="small" color={colors.orange_3} />
                   ) : (
                     <>
                       <UploadIcon />

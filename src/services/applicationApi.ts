@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { ROUTES } from './routes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { get } from 'react-native/Libraries/NativeComponent/NativeComponentRegistry';
 
 export const applicationApi = createApi({
   reducerPath: 'applicationApi',
@@ -12,9 +11,10 @@ export const applicationApi = createApi({
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }
-      return headers;
+      return headers; 
     },
   }),
+  tagTypes: ['Applications'],
 
   endpoints: builder => ({
     getAllJobs: builder.query({
@@ -37,6 +37,7 @@ export const applicationApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags:["Applications"]
     }),
 
     getAppliedProjects: builder.query({
@@ -44,8 +45,8 @@ export const applicationApi = createApi({
         url: ROUTES.get_applied_projects,
         params,
       }),
-    }), 
-
+      providesTags:["Applications"]
+    }) 
   }),
 });
 

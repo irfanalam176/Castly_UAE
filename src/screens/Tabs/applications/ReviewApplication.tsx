@@ -37,6 +37,13 @@ import Toast from 'react-native-toast-message';
 import { stackRoutes } from '../../../navigation/screenIds';
 import DatePicker from 'react-native-date-picker';
 
+import { ActivityIndicator } from 'react-native';
+import { pick } from '@react-native-documents/picker';
+import { useFilesPresignMutation } from '../../../services/profileAPI';
+import { uploadToS3 } from '../../../utils/uploadToS3';
+import CrossIcon from '../../../components/vectorIcons/CrossIcon';
+import UploadIcon from '../../../assets/svg/applications/UploadIcon';
+
 const ReviewApplication = () => {
   const [applyToProject, { isError, isLoading, isSuccess, error }] =
     useApplyToProjectMutation();
@@ -59,7 +66,7 @@ const ReviewApplication = () => {
     applicationData.coverLetter || '',
   );
   const [portfolioUrl, setPortfolioUrl] = useState(
-    applicationData.portfolioUrl || '',
+    applicationData.portfolioUrl || null,
   );
   const [resumeUrl, setResumeUrl] = useState(applicationData.resumeUrl || '');
 
@@ -102,6 +109,13 @@ const ReviewApplication = () => {
     'start',
   );
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<{
+    fileName: string;
+    fileSize?: number;
+  } | null>(applicationData.uploadedFile || null);
+  const [filesPresign] = useFilesPresignMutation();
+
   // Format single date for display
   const formatSelectedDate = (date: Date | null) => {
     if (!date) return 'Select date';
@@ -135,7 +149,7 @@ const ReviewApplication = () => {
       // Prepare payload from current state
       const payload = {
         coverLetter,
-        portfolioUrl,
+        portfolioUrl: portfolioUrl || null,
         resumeUrl,
         availabilityStart: availabilityStart?.toISOString(),
         availabilityEnd: availabilityEnd?.toISOString(),
@@ -149,8 +163,7 @@ const ReviewApplication = () => {
         matchScore: applicationData.matchScore,
       };
 
-      console.log(payload);
-
+      console.log(payload, '====');
       const result = await applyToProject({
         projectId: selectedJob.id,
         payload: payload,
@@ -196,6 +209,64 @@ const ReviewApplication = () => {
       onCancel={() => setOpen(false)}
     />
   );
+
+  async function uploadResume() {
+    type MediaType = {
+      uri: string;
+      fileName: string;
+      type: string;
+      fileSize?: number;
+    };
+
+    try {
+      setUploading(true);
+      const [resume] = await pick({
+        type: [
+          'application/pdf',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ],
+      });
+
+      const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
+      if (resume.size && resume.size > MAX_SIZE) {
+        Toast.show({
+          type: 'error',
+          text1: 'File too large',
+          text2: 'Max file size is 10MB',
+        });
+        return;
+      }
+
+      const media: MediaType = {
+        uri: resume.uri,
+        fileName: resume.name ?? 'resume',
+        type: resume.type ?? 'application/octet-stream',
+        fileSize: resume.size ?? undefined,
+      };
+
+      const payload = {
+        fileName: media.fileName,
+        contentType: media.type,
+        size: media.fileSize,
+        acl: 'public-read',
+      };
+
+      const presignRes = await filesPresign(payload).unwrap();
+      const { uploadUrl, key } = presignRes.data;
+
+      await uploadToS3(uploadUrl, media, percent => {});
+      setResumeUrl(key);
+      setUploadedFile({
+        fileName: media.fileName,
+        fileSize: media.fileSize,
+      });
+    } catch (err) {
+      console.log('file picker error === ', err);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <ScreenWrapper>
@@ -271,40 +342,88 @@ const ReviewApplication = () => {
             </View>
           </View>
 
-          {portfolioUrl && (
-            <View style={styles.container}>
-              <EditHeader
-                title="Portfolio Link (Optional)"
-                onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
-              />
-              <CustomInput
-                editable={isEditingPortfolio}
-                leftSvgIcon={<LinkIcon />}
-                placeholder="https://yourportfolio.com"
-                value={portfolioUrl}
-                onChangeText={setPortfolioUrl}
-                inputContainerStyle={{
-                  backgroundColor: colors.lightBlue_5,
-                  borderColor: colors.gray,
-                }}
-              />
-            </View>
-          )}
+          <View style={styles.container}>
+            <EditHeader
+              title="Portfolio Link (Optional)"
+              onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
+            />
+            <CustomInput
+              editable={isEditingPortfolio}
+              leftSvgIcon={<LinkIcon />}
+              placeholder="https://yourportfolio.com"
+              value={portfolioUrl}
+              onChangeText={setPortfolioUrl}
+              inputContainerStyle={{
+                backgroundColor: colors.lightBlue_5,
+                borderColor: colors.gray,
+              }}
+            />
+          </View>
 
-          {resumeUrl && (
-            <View style={styles.container}>
-              <EditHeader
-                title="Resume"
-                onEditPress={() => setIsEditingResume(!isEditingResume)}
-              />
+          <View style={styles.container}>
+            <EditHeader
+              title="Resume"
+              onEditPress={() => setIsEditingResume(!isEditingResume)}
+            />
+
+            {isEditingResume ? (
+              // ── EDIT MODE: show upload UI ──────────────────────────────
+              <>
+                <TouchableOpacity
+                  style={styles.uploadContainer}
+                  onPress={uploadResume}
+                  disabled={uploading}
+                >
+                  {uploadedFile ? (
+                    <View style={styles.fileRow}>
+                      <Text style={styles.fileName}>
+                        {uploadedFile.fileName}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setResumeUrl('');
+                          setUploadedFile(null);
+                        }}
+                      >
+                        <CrossIcon fillColor={colors.red} />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View
+                      style={[
+                        { alignItems: 'center' },
+                        uploading && { opacity: 0.6 },
+                      ]}
+                    >
+                      {uploading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.orange_3}
+                        />
+                      ) : (
+                        <>
+                          <UploadIcon />
+                          <Text style={styles.uploadText}>Click to upload</Text>
+                          <Text style={styles.formateText}>
+                            PDF, DOC up to 10MB
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </>
+            ) : // ── VIEW MODE: show FileCard if a file exists ──────────────
+            uploadedFile ? (
               <FileCard
                 borderWidth={1}
                 icon={<PdfIcon />}
-                name={applicationData.uploadedFile?.fileName}
-                size={(
-                  applicationData.uploadedFile?.fileSize /
-                  (1024 * 1024)
-                ).toFixed(2)}
+                name={uploadedFile.fileName}
+                size={
+                  uploadedFile.fileSize
+                    ? (uploadedFile.fileSize / (1024 * 1024)).toFixed(2)
+                    : '—'
+                }
                 rightIcon={
                   <CheckCircleIcon
                     width={24}
@@ -313,8 +432,10 @@ const ReviewApplication = () => {
                   />
                 }
               />
-            </View>
-          )}
+            ) : (
+              <Text style={styles.noFileText}>No resume uploaded</Text>
+            )}
+          </View>
 
           <View style={styles.container}>
             <EditHeader
@@ -432,7 +553,7 @@ const ReviewApplication = () => {
               <CustomButton
                 title="Submit Application"
                 onPress={submitApplication}
-                disabled={coverLetter.trim().length === 0 || isLoading}
+                disabled={coverLetter.trim().length === 0 || isLoading || !resumeUrl.trim()} // Disable if cover letter is empty or resume not uploaded
                 loading={isLoading}
                 style={styles.submitButton}
                 textStyle={styles.submitButtonText}
@@ -540,7 +661,7 @@ const styles = StyleSheet.create({
     borderColor: colors.gray,
     padding: correctSize(8),
     backgroundColor: colors.lightBlue_5,
-  },
+  }, 
   textInput: {
     color: colors.darkgray,
     verticalAlign: 'top',
@@ -623,4 +744,47 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
     textAlign: 'center',
   },
+  uploadContainer: {
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: correctSize(10),
+  borderWidth: 2,
+  borderColor: colors.gray,
+  borderRadius: 12,
+  borderStyle: 'dotted',
+},
+fileRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  borderWidth: 1,
+  borderColor: colors.gray,
+  padding: 12,
+  borderRadius: 10,
+  backgroundColor: colors.white,
+  width: '100%',
+},
+fileName: {
+  fontSize: 14,
+  fontFamily: Fonts.Inter_Medium,
+  color: colors.black,
+  flex: 1,
+},
+uploadText: {
+  fontSize: 14,
+  fontFamily: Fonts.Inter_Regular,
+  color: colors.gray_1,
+  marginVertical: correctSize(12),
+},
+formateText: {
+  fontFamily: Fonts.Inter_Regular,
+  fontSize: 12,
+  color: colors.gray_3,
+},
+noFileText: {
+  fontSize: 14,
+  fontFamily: Fonts.Inter_Regular,
+  color: colors.gray_3,
+  marginTop: correctSize(8),
+},
 });

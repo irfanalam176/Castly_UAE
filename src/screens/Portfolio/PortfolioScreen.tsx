@@ -10,6 +10,7 @@ import {
   Dimensions,
   Button,
   ImageBackground,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -55,11 +56,12 @@ export default function PortfolioScreen({ navigation, route }: any) {
     [key: number]: string;
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isVideoSelecting, setIsVideoSelecting] = useState(false);
   const MAX_MEDIA = 20;
   const MAX_SIZE = 50 * 1024 * 1024;
   const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
-  const [uploadBulkMedia,{isLoading}] = useUploadBulkMediaMutation();
+  const [uploadBulkMedia, { isLoading }] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
   const { data: profileData, isError, refetch } = useGetProfileQuery();
   const [deleteMedia] = useDeleteMediaMutation();
@@ -104,54 +106,64 @@ export default function PortfolioScreen({ navigation, route }: any) {
     }
 
     const remainingSlots = MAX_MEDIA - totalCount;
-    const result = await launchImageLibrary({
-      mediaType: 'mixed',
-      selectionLimit: remainingSlots,
-    });
 
-    for (const file of result.assets || []) {
-      if (file.fileSize && file?.fileSize > MAX_SIZE) {
-        Toast.show({
-          type: 'info',
-          text1: 'File size must be less than 50MB',
-        });
-        return;
-      }
-    }
-
-    if (result.didCancel) return;
-    if (result.errorCode) return console.error('Error:', result.errorMessage);
-
-    const newMedia: MediaType[] = [];
-    result.assets?.forEach(asset => {
-      if (!asset.uri) return;
-
-      if (
-        asset.type?.startsWith('image') &&
-        asset.fileSize &&
-        asset.fileSize > 10 * 1024 * 1024
-      ) {
-        console.log('Image too large, skipping');
-        return;
-      }
-      if (
-        asset.type?.startsWith('video') &&
-        asset.fileSize &&
-        asset.fileSize > 50 * 1024 * 1024
-      ) {
-        console.log('Video too large, skipping');
-        return;
-      }
-
-      newMedia.push({
-        uri: asset.uri,
-        fileName: asset.fileName || 'Unnamed',
-        type: asset.type || 'image/jpeg',
-        fileSize: asset.fileSize,
+    try {
+      setIsVideoSelecting(true);
+      const result = await launchImageLibrary({
+        mediaType: 'mixed',
+        selectionLimit: remainingSlots,
       });
-    });
 
-    setMedia(prev => [...prev, ...newMedia]);
+      for (const file of result.assets || []) {
+        if (file.fileSize && file?.fileSize > MAX_SIZE) {
+          Toast.show({
+            type: 'info',
+            text1: 'File size must be less than 50MB',
+          });
+          return;
+        }
+      }
+
+      if (result.didCancel) return;
+      if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+      const newMedia: MediaType[] = [];
+      result.assets?.forEach(asset => {
+        if (!asset.uri) return;
+
+        if (
+          asset.type?.startsWith('image') &&
+          asset.fileSize &&
+          asset.fileSize > 10 * 1024 * 1024
+        ) {
+          return;
+        }
+        if (
+          asset.type?.startsWith('video') &&
+          asset.fileSize &&
+          asset.fileSize > 50 * 1024 * 1024
+        ) {
+          return;
+        }
+
+        newMedia.push({
+          uri: asset.uri,
+          fileName: asset.fileName || 'Unnamed',
+          type: asset.type || 'image/jpeg',
+          fileSize: asset.fileSize,
+        });
+      });
+
+      setMedia(prev => [...prev, ...newMedia]);
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to select media',
+        position: 'top',
+      });
+    } finally {
+      setIsVideoSelecting(false);
+    }
   };
 
   const removeMedia = async (index: number, item: any) => {
@@ -185,6 +197,8 @@ export default function PortfolioScreen({ navigation, route }: any) {
   };
 
   const handleMediaUpload = async () => {
+    console.log("Handle");
+    
     if (media.length === 0) {
       if (isEdit) {
         navigation.goBack();
@@ -242,7 +256,7 @@ export default function PortfolioScreen({ navigation, route }: any) {
         'Upload failed',
         'Something went wrong while uploading your media.',
       );
-    } 
+    }
   };
 
   const renderMediaItem = ({ item, index }: any) => {
@@ -395,13 +409,18 @@ export default function PortfolioScreen({ navigation, route }: any) {
             <TouchableOpacity
               style={styles.uploadIconContainer}
               onPress={() => pickImageOrVideo()}
+              disabled={isLoading || isVideoSelecting}
             >
-              <Icons
-                family={'FontAwesome6'}
-                name={'plus'}
-                color={colors.gray_1}
-                size={30}
-              />
+              {isVideoSelecting ? (
+                <ActivityIndicator size="large" color={colors.orange_3} />
+              ) : (
+                <Icons
+                  family={'FontAwesome6'}
+                  name={'plus'}
+                  color={colors.gray_1}
+                  size={30}
+                />
+              )}
             </TouchableOpacity>
             <Text style={styles.uploadMainText}>Add Photos or Videos</Text>
             <Text style={styles.uploadSubText}>JPG, PNG, MP4 up to 50MB</Text>

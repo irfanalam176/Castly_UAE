@@ -15,6 +15,7 @@ interface KycInfoCardProps {
   iconContainerStyle?: ViewStyle;
   titleStyle?: TextStyle;
   descriptionStyle?: TextStyle;
+  tagSyle?: TextStyle;
 }
 
 const KycInfoCard = ({
@@ -27,6 +28,7 @@ const KycInfoCard = ({
   style,
   titleStyle,
   descriptionStyle,
+  tagSyle,
 }: KycInfoCardProps) => {
   // Conditional wrapper: gradient or normal View
   const Container: React.ElementType = gradient ? LinearGradient : View;
@@ -45,7 +47,7 @@ const KycInfoCard = ({
       <View style={{ flex: 1 }}>
         <View style={styles.row}>
           <Text style={[styles.title, titleStyle]}>{title}</Text>
-          {tag && <Text style={styles.tag}>{tag}</Text>}
+          {tag && <Text style={[styles.tag, tagSyle]}>{tag}</Text>}
         </View>
         <Text style={[styles.description, descriptionStyle]}>
           {description}

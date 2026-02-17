@@ -1,68 +1,5 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
-import ScreenWrapper from '../components/layout/ScreenWrapper';
-import NavBar from '../components/comman/NavBar';
-import { colors } from '../utils/colors';
-import FilterBadge from '../components/comman/FilterBadge';
-import { Fonts } from '../assets/fonts';
-import { notifacationsFilterList } from '../utils/array';
-import AmountCard from '../components/notification/AmountCard';
-import Icons from '../components/vectorIcons/Icons';
-import HighLightCard from '../components/comman/HighLightCard';
-import { HorizontalFilterList } from '../components/comman/HorizontalFilterList';
-import { correctSize } from '../utils';
-import { AnimatedWrapper } from '../components/Animation';
-
-const Notifications = () => {
-  const [selectedId, setSelectedId] = useState(notifacationsFilterList[0].id);
-
-  return (
-    <ScreenWrapper>
-      <NavBar
-        title="Notifications"
-        hideLeftIcon={false}
-        showRightIcon={true}
-        rightIconName="ellipsis-vertical"
-        rightIconFamily="FontAwesome6"
-        rightIconColor={colors.black}
-        rightButtonColor={''}
-        border={false}
-        onRightPress={() => {}}
-      />
-
-      <View style={styles.filterContainer}>
-        <HorizontalFilterList
-          items={notifacationsFilterList}
-          selectedId={selectedId}
-          onSelectItem={setSelectedId}
-        />
-      </View>
-      <View>
-        <ScrollView contentContainerStyle={styles.content}>
-          <AnimatedWrapper>
-            <Text style={styles.dateText}>Today</Text>
-
-            <HighLightCard
-              title={'New Matched Role'}
-              description={`You've been matched to "Fashion Model for Luxury Brand Campaign" - 95% match`}
-              titleSize={16}
-              descriptionSize={14}
-              footer={true}
-              icon={'circle-question'}
-              iconFamily={'FontAwesome6'}
-              iconColor={colors.white}
-              iconBg={colors.gray_1}
-              bgColor={colors.white}
-              borderColor={colors.lightBlue_3}
-              status={true}
-              statusColor={colors.gray_1}
-              //   footer props
-              footerLable={'2 minutes ago'}
-              footerBtnColor={colors.primary}
-              footerBtnText={'View Role'}
-              footerBtnTextColor={colors.black}
-            />
-            <HighLightCard
+            // THESE ARE THE OTHER CARDS WILL SHOW BASED ON THE NOTIFICATION  TYPE, FOR NOW JUST SHOWING ONE CARD AS EXAMPLE
+            {/* <HighLightCard
               title={'Shortlisted'}
               description={`You've been shortlisted for "Commercial Actor - Tech Brand" by Dubai Media Productions`}
               titleSize={16}
@@ -254,26 +191,146 @@ const Notifications = () => {
               footerLable={'Dec 7, 2024'}
               footerBtnText={'Boost Now'}
               footerBtnTextColor={colors.black}
-            /> 
-          </AnimatedWrapper>
-        </ScrollView>
+            />  */}
+import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import ScreenWrapper from '../components/layout/ScreenWrapper';
+import NavBar from '../components/comman/NavBar';
+import { colors } from '../utils/colors';
+import { notifacationsFilterList } from '../utils/array';
+import HighLightCard from '../components/comman/HighLightCard';
+import { HorizontalFilterList } from '../components/comman/HorizontalFilterList';
+import { correctSize } from '../utils';
+import { AnimatedWrapper } from '../components/Animation';
+import { useGetAllNotificationsQuery } from '../services/notificationsApi';
+import { formatTime } from '../utils/formatTime';
+
+const PAGE_LIMIT = 20;
+
+const Notifications = () => {
+  const [selectedId, setSelectedId]         = useState(notifacationsFilterList[0].id);
+  const [page, setPage]                     = useState(1);
+  const [allItems, setAllItems]             = useState<any[]>([]);
+  const [hasMore, setHasMore]               = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+
+  const { isLoading, isFetching, data: notificationsResponse } = useGetAllNotificationsQuery({
+    page,
+    limit: PAGE_LIMIT,
+    unreadOnly: false,
+  });
+
+  
+  useEffect(() => {
+    const items = notificationsResponse?.data?.items ?? [];
+    const total = notificationsResponse?.data?.total ?? 0;
+
+    if (items.length > 0) {
+      setAllItems(prev => page === 1 ? items : [...prev, ...items]);
+      setHasMore(allItems.length + items.length < total);
+    } else if (page === 1) {
+      setAllItems([]);
+      setHasMore(false);
+    }
+    setIsFetchingMore(false);
+  }, [notificationsResponse]);
+
+  useEffect(() => {
+    setPage(1);
+    setAllItems([]);
+    setHasMore(true);
+  }, [selectedId]);
+
+  const loadMore = useCallback(() => {
+    if (!isFetching && !isFetchingMore && hasMore) {
+      setIsFetchingMore(true);
+      setPage(prev => prev + 1);
+    }
+  }, [isFetching, isFetchingMore, hasMore]);
+
+  return (
+    <ScreenWrapper>
+      <NavBar
+        title="Notifications"
+        hideLeftIcon={false}
+        showRightIcon={true}
+        rightIconName="ellipsis-vertical"
+        rightIconFamily="FontAwesome6"
+        rightIconColor={colors.black}
+        rightButtonColor={''}
+        border={false}
+        onRightPress={() => {}}
+      />
+
+      <View style={styles.filterContainer}>
+        <HorizontalFilterList
+          items={notifacationsFilterList}
+          selectedId={selectedId}
+          onSelectItem={setSelectedId}
+        />
       </View>
+
+      <FlatList
+        data={allItems}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.content}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.3}
+        renderItem={({ item }) => (
+          <AnimatedWrapper>
+            <HighLightCard 
+              title={item?.title}
+              description={item?.body}
+              titleSize={16}
+              descriptionSize={14}
+              footer={true}
+              icon={'circle-question'}
+              iconFamily={'FontAwesome6'}
+              iconColor={colors.white}
+              iconBg={colors.gray_1}
+              bgColor={colors.white}
+              borderColor={colors.lightBlue_3}
+              status={true}
+              statusColor={colors.gray_1}
+              //   footer props
+              footerLable={formatTime(item?.createdAt)}
+              footerBtnColor={colors.primary}
+              footerBtnText={'View Role'}
+              footerBtnTextColor={colors.black}
+            />
+          </AnimatedWrapper>
+        )}
+        ListHeaderComponent={
+          isLoading && page === 1 ? (
+            <ActivityIndicator size="large" color={colors.purple} style={styles.loader} />
+          ) : null
+        }
+        ListEmptyComponent={
+          !isLoading ? (
+            <View style={styles.centered}>
+              <Text style={styles.emptyText}>No notifications yet</Text>
+            </View>
+          ) : null
+        }
+        ListFooterComponent={
+          isFetchingMore ? (
+            <ActivityIndicator size="small" color={colors.purple} style={styles.loader} />
+          ) : null
+        }
+      />
     </ScreenWrapper>
   );
 };
 
 export default Notifications;
+
 const styles = StyleSheet.create({
   content: {
     backgroundColor: colors.lightBlue_5,
     paddingHorizontal: correctSize(24),
     paddingTop: correctSize(16),
     paddingBottom: correctSize(150),
-  },
-  rating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: correctSize(12),
+    flexGrow: 1,
   },
   filterContainer: {
     borderBottomWidth: 1,
@@ -281,12 +338,17 @@ const styles = StyleSheet.create({
     paddingBottom: 21,
     paddingHorizontal: 24,
   },
-  dateText: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Bold,
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: correctSize(60),
+  },
+  emptyText: {
+    fontSize: 14,
     color: colors.gray_3,
-    width: '100%',
-    textAlign: 'center',
-    marginBottom: correctSize(12),
+  },
+  loader: {
+    marginVertical: correctSize(16),
   },
 });

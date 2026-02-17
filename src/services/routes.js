@@ -14,6 +14,7 @@ export const ROUTES = {
   files_presign:'files/presign',
   portfolio_create_bulk_media :'portfolio/create-bulk-media',
   portfolio:'portfolio',
+  create_media:"portfolio/create-media",
   auth_profile:'auth/profile',
   all_jobs:'projects/get-all-projects',
   specific_job:'projects/',
@@ -25,6 +26,8 @@ export const ROUTES = {
   verify_otp:'auth/verify-otp',
 
   delete_portfolio_media:'portfolio/delete-media',
-  update_description:'portfolio/update-description'
+  update_description:'portfolio/update-description',
+  
+  get_notifications:'notifications/me',
 
 };

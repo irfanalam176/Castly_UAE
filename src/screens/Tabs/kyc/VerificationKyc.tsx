@@ -207,7 +207,7 @@ container:{
   contactBtn: {
     fontSize: 16,
     fontFamily: Fonts.Inter_SemiBold,
-    color: colors.primary,
+    color: colors.orange_3,
     textAlign: 'center',
   },
   footer: {

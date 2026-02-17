@@ -188,6 +188,8 @@ import EmailVerification from '../screens/EmailVerification';
 import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
 import { useGetProfileQuery } from '../services/profileAPI';
+import VerificationKycUpload from '../screens/Tabs/kyc/VerificationKycUpload';
+import { ActivityIndicator } from 'react-native';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -251,6 +253,10 @@ const OnboardingNavigator = ({ initialRoute }: { initialRoute: string }) => {
             name={stackRoutes.VerificationKyc}
             component={VerificationKyc}
           />
+         <Stack.Screen
+            name={stackRoutes.VerificationKycUpload}
+            component={VerificationKycUpload}
+          />
     </OnboardingStack.Navigator>
   );
 };
@@ -266,37 +272,39 @@ const MainNavigator = () => {
 
   // Determine which screen to show based on profile completion
   const getInitialScreen = () => {
-    if (!userData) return null;
+    if (!userData && isLoggedIn){
+        return stackRoutes.TabNavigator;
+    };
 
     // Check profile completion in order
-    if (!userData.name) {
+    if (!userData?.name) {
       return stackRoutes.Profile;
     }
-    if (!userData.media || userData.media.length === 0) {
+    if (!userData?.media || userData?.media.length === 0) {
       return stackRoutes.UploadPhoto;
     }
-    if (!userData.skills || userData.skills.length === 0) {
+    if (!userData?.skills || userData?.skills.length === 0) {
       return stackRoutes.SkillsScreen;
     }
-    if (!userData.measurements) {
+    if (!userData?.measurements) {
       return stackRoutes.PersonalInfoScreen;
     }
-    if (!userData.userBankAccounts || userData.userBankAccounts.length === 0) {
+    if (!userData?.userBankAccounts || userData?.userBankAccounts.length === 0) {
       return stackRoutes.PaymentInfoScreen;
     }
       if (!hasCompletedKyc) {   //we have to change this to api kyc logic
-      return stackRoutes.VerificationKyc;
+      return stackRoutes.VerificationKycUpload; 
     }
     
-    // Profile is complete, show main app
     return stackRoutes.TabNavigator;
+    // Profile is complete, show main app
   };
 
   const initialScreen = getInitialScreen();
 
   // Show loading state while fetching profile - MUST wait for data before rendering
-  if (isLoggedIn && (isLoading || !userData)) {
-    return null; // Or replace with a loading component
+  if (isLoggedIn && isLoading) {
+    return <ActivityIndicator/>
   }
 
   const isProfileComplete = initialScreen === stackRoutes.TabNavigator;
@@ -384,6 +392,10 @@ const MainNavigator = () => {
              <Stack.Screen
             name={stackRoutes.VerificationKyc}
             component={VerificationKyc}
+          />
+             <Stack.Screen
+            name={stackRoutes.VerificationKycUpload}
+            component={VerificationKycUpload}
           />
         </Stack.Group>
       ) : (

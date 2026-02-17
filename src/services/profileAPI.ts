@@ -107,7 +107,16 @@ export const profileApi = createApi({
       body:payload
     }),
      invalidatesTags: ['Profile'] 
-   })
+   }),
+
+   createMedia: builder.mutation({
+    query: (payload) => ({
+      url: ROUTES.create_media,
+      method: 'POST',
+      body: payload,
+    }),
+     invalidatesTags: ['Profile'],
+   }),
   }),
 });
 
@@ -123,5 +132,6 @@ export const {
   useGetPortfolioQuery,
   useLazyGetPortfolioQuery,
   useUpdateDescriptionMutation,
-  useUpdateBankAccountMutation
+  useUpdateBankAccountMutation,
+  useCreateMediaMutation,
 } = profileApi;

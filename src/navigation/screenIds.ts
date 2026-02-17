@@ -17,6 +17,7 @@ const screenIds = {
     TransactionHistory: 'TransactionHistory',
     PaymentStatus: 'PaymentStatus',
     VerificationKyc: 'VerificationKyc',
+    VerificationKycUpload: 'VerificationKycUpload',
     StackApplications: 'ApplicationsStack',
     Applications: 'Applications',
     ApplicationsDetail: 'ApplicationsDetail',
