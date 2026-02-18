@@ -29,11 +29,15 @@ import BankDetailsCard from '../../components/comman/BankDetailsCard';
 import HighLightCard from '../../components/comman/HighLightCard';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
+  useCreateMediaMutation,
+  useFilesPresignMutation,
   useGetProfileQuery,
   useUpdateDescriptionMutation,
 } from '../../services/profileAPI';
 import CustomButton from '../../components/comman/CustomButton';
-
+import { launchImageLibrary } from 'react-native-image-picker';
+import { uploadToS3 } from '../../utils/uploadToS3';
+import Toast from 'react-native-toast-message';
 const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
   // const { userData } = useSelector((state: any) => state.user);
@@ -42,10 +46,13 @@ const UserProfile = ({ navigation }: any) => {
 
   const { data, isSuccess, isError } = useGetProfileQuery();
 
+const [filesPresign] = useFilesPresignMutation();
+
+
   const [updateDescription, { isLoading }] = useUpdateDescriptionMutation();
+  const[createMedia,{isLoading: isProfileLoading}] = useCreateMediaMutation()
   const { data: userData } = data ?? {};
 
-  console.log(data);
   
 
   useEffect(() => {
@@ -113,8 +120,8 @@ const UserProfile = ({ navigation }: any) => {
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
-    const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
-    return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
+    const profile = userData?.media?.find((m: any) => m.type === 'PROFILE');
+    return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
   }, [userData]);
 
   const imageMedia = useMemo(() => {
@@ -138,6 +145,75 @@ const UserProfile = ({ navigation }: any) => {
     // dispatch(setCompleteProfile(true))
     navigation.navigate(path, { status: 'EDIT' });
   };
+
+async function uploadProfilePhoto() {
+  try {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+    });
+
+    if (result.didCancel) return;
+    if (result.errorCode) {
+      console.log(result.errorMessage);
+      return;
+    }
+
+    const asset = result.assets?.[0];
+    if (!asset?.uri) return;
+
+    if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+      Toast.show({
+        type: 'error',
+        text1: 'File too large',
+        text2: 'Please select an image under 10MB',
+      })
+      return;
+    }
+
+    // 1️⃣ Get presigned URL
+    const presignPayload = {
+      fileName: asset.fileName || 'profile.jpg',
+      contentType: asset.type || 'image/jpeg',
+      size: asset.fileSize,
+      acl: 'public-read',
+    };
+
+    const presignRes: any = await filesPresign(presignPayload).unwrap();
+    const { uploadUrl, key } = presignRes.data;
+
+    // 2️⃣ Upload to S3
+    await uploadToS3(uploadUrl, {
+      uri: asset.uri,
+      fileName: asset.fileName??"",
+      type: asset.type??"",
+      fileSize: asset.fileSize,
+    });
+
+    // 3️⃣ Save media in backend
+    await createMedia(
+        {
+          url: key,
+          type: 'PROFILE',
+          fileType: 'IMAGE',
+          step: 2,
+        },
+      ).unwrap();
+
+    Toast.show({
+      type: 'success',
+      text1: 'Profile photo updated',
+    });
+
+  } catch (error) {
+    console.log('Upload error:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Upload failed',
+      text2: 'Please try again later',
+    });
+  }
+}
 
 
   return (
@@ -164,7 +240,7 @@ const UserProfile = ({ navigation }: any) => {
             rating={userData?.rating ?? 0}
             reviews={userData?.reviewsCount ?? 0}
             image={userImage}
-            onEditPress={() => {}}
+            onEditPress={() => {uploadProfilePhoto()}}
           />
 
           <View style={{ marginTop: correctSize(16) }} />

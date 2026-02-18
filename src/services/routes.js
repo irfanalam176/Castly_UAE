@@ -18,6 +18,7 @@ export const ROUTES = {
   auth_profile:'auth/profile',
   all_jobs:'projects/get-all-projects',
   specific_job:'projects/',
+  specific_applied_job:'project-apply/applications/',
   project_apply:'project-apply/',
   get_applied_projects:'project-apply/applications/me',
 

@@ -27,8 +27,7 @@ const Pending = () => {
     isLoading,
     isError,
     data: jobResponse,
-  } = useGetAppliedProjectsQuery(params);
-
+  } = useGetAppliedProjectsQuery(params,{refetchOnFocus:true});
   
   const items = jobResponse?.data?.items ?? [];
   useEffect(() => {
@@ -65,7 +64,7 @@ const Pending = () => {
           <ApplicationCard
             item={item}
             onPress={() =>
-              navigation.navigate(screenIds.stack.ApplicationsDetail)
+              navigation.navigate(screenIds.stack.ApplicationsDetail,{id:item.id})
             }
           />
         </AnimatedWrapper>

@@ -359,7 +359,7 @@ export default function UploadPhoto({ navigation }: any) {
               if (uploadedCount > 0) {
                 setUploadedCount(prev => prev - 1);
               } else {
-                navigation.goBack();
+                navigation.navigate(stackRoutes.Profile);
               }
             }}
           />

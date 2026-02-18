@@ -39,9 +39,9 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
     const toggleConfirm = useCallback(() => {
       setIsConfirmed(prev => !prev);
     }, []);
-
+    
     const handleConfirmApplication = useCallback(() => {
-      navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
+      navigation.navigate(stackRoutes.ApplyForJob, {id:selectedJob?.id });
     }, [navigation, selectedJob]);
 
     // Calculate baseRate more efficiently

@@ -26,8 +26,12 @@ export const applicationApi = createApi({
 
     getSpecificJobs: builder.query({
       query: params => ({
-        url: ROUTES.all_jobs,
-        params,
+        url: `${ROUTES.specific_job}${params.id}`,
+      }),
+    }),
+    getSpecificAppliedJobs: builder.query({
+      query: params => ({
+        url: `${ROUTES.specific_applied_job}${params.id}`,
       }),
     }),
 
@@ -50,4 +54,4 @@ export const applicationApi = createApi({
   }),
 });
 
-export const { useGetAllJobsQuery,useApplyToProjectMutation,useGetAppliedProjectsQuery} = applicationApi;
+export const { useGetAllJobsQuery,useApplyToProjectMutation,useGetAppliedProjectsQuery,useGetSpecificJobsQuery,useGetSpecificAppliedJobsQuery} = applicationApi;

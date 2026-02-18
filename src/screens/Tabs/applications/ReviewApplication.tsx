@@ -31,8 +31,11 @@ import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CustomButton from '../../../components/comman/CustomButton';
 import CalendarFillIcon from '../../../assets/svg/Home/CalendarFillIcon';
 import HorizontalDots from '../../../assets/svg/applications/HorizontalDots';
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { useApplyToProjectMutation } from '../../../services/applicationApi';
+import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import {
+  useApplyToProjectMutation,
+  useGetSpecificJobsQuery,
+} from '../../../services/applicationApi';
 import Toast from 'react-native-toast-message';
 import { stackRoutes } from '../../../navigation/screenIds';
 import DatePicker from 'react-native-date-picker';
@@ -47,11 +50,17 @@ import UploadIcon from '../../../assets/svg/applications/UploadIcon';
 const ReviewApplication = () => {
   const [applyToProject, { isError, isLoading, isSuccess, error }] =
     useApplyToProjectMutation();
-  const route = useRoute();
+  const route = useRoute<RouteProp<{ params: { id: string } }>>();
 
   const navigation = useNavigation<any>();
-  const { applicationData, selectedJob }: any = route.params;
+  const { applicationData, id }: any = route.params;
 
+  const params = {
+    id: id,
+  };
+
+  const { data } = useGetSpecificJobsQuery(params);
+  const selectedJob = data?.data || {};
   // Individual editing states for each section
   const [isEditingCoverLetter, setIsEditingCoverLetter] = useState(false);
   const [isEditingPortfolio, setIsEditingPortfolio] = useState(false);
@@ -83,7 +92,7 @@ const ReviewApplication = () => {
   );
 
   const [expectedRate, setExpectedRate] = useState(
-    `${applicationData.currency} ${applicationData.expectedRate}` || '',
+    `${applicationData?.currency} ${applicationData?.expectedRate}` || '',
   );
 
   const [xpLevel, setXpLevel] = useState(() => {
@@ -163,9 +172,9 @@ const ReviewApplication = () => {
         matchScore: applicationData.matchScore,
       };
 
-      console.log(payload, '====');
+
       const result = await applyToProject({
-        projectId: selectedJob.id,
+        projectId: selectedJob?.id,
         payload: payload,
       }).unwrap();
 
@@ -292,8 +301,8 @@ const ReviewApplication = () => {
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.container}>
             <JobHeader
-              title={selectedJob.title}
-              brand={selectedJob.user.companyName}
+              title={selectedJob?.title}
+              brand={selectedJob?.user?.companyName}
             >
               <View style={styles.row}>
                 <View style={styles.rating}>
@@ -351,6 +360,7 @@ const ReviewApplication = () => {
               editable={isEditingPortfolio}
               leftSvgIcon={<LinkIcon />}
               placeholder="https://yourportfolio.com"
+              placeholderTextColor={colors.gray_3}
               value={portfolioUrl}
               onChangeText={setPortfolioUrl}
               inputContainerStyle={{
@@ -553,7 +563,11 @@ const ReviewApplication = () => {
               <CustomButton
                 title="Submit Application"
                 onPress={submitApplication}
-                disabled={coverLetter.trim().length === 0 || isLoading || !resumeUrl.trim()} // Disable if cover letter is empty or resume not uploaded
+                disabled={
+                  coverLetter.trim().length === 0 ||
+                  isLoading ||
+                  !resumeUrl.trim()
+                } // Disable if cover letter is empty or resume not uploaded
                 loading={isLoading}
                 style={styles.submitButton}
                 textStyle={styles.submitButtonText}
@@ -564,7 +578,7 @@ const ReviewApplication = () => {
                 title="Go Back to Edit"
                 style={styles.draftButton}
                 textStyle={styles.draftButtonText}
-                onPress={() => console.log('Save as Draft')}
+                onPress={() => navigation.goBack()} // Just go back to edit, no need to save as draft since data is in local state
               />
               <Text style={styles.footerText}>
                 By applying, you agree to our Terms & Conditions
@@ -661,7 +675,7 @@ const styles = StyleSheet.create({
     borderColor: colors.gray,
     padding: correctSize(8),
     backgroundColor: colors.lightBlue_5,
-  }, 
+  },
   textInput: {
     color: colors.darkgray,
     verticalAlign: 'top',
@@ -745,46 +759,46 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   uploadContainer: {
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: correctSize(10),
-  borderWidth: 2,
-  borderColor: colors.gray,
-  borderRadius: 12,
-  borderStyle: 'dotted',
-},
-fileRow: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  borderWidth: 1,
-  borderColor: colors.gray,
-  padding: 12,
-  borderRadius: 10,
-  backgroundColor: colors.white,
-  width: '100%',
-},
-fileName: {
-  fontSize: 14,
-  fontFamily: Fonts.Inter_Medium,
-  color: colors.black,
-  flex: 1,
-},
-uploadText: {
-  fontSize: 14,
-  fontFamily: Fonts.Inter_Regular,
-  color: colors.gray_1,
-  marginVertical: correctSize(12),
-},
-formateText: {
-  fontFamily: Fonts.Inter_Regular,
-  fontSize: 12,
-  color: colors.gray_3,
-},
-noFileText: {
-  fontSize: 14,
-  fontFamily: Fonts.Inter_Regular,
-  color: colors.gray_3,
-  marginTop: correctSize(8),
-},
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: correctSize(10),
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    borderStyle: 'dotted',
+  },
+  fileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: colors.gray,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    width: '100%',
+  },
+  fileName: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.black,
+    flex: 1,
+  },
+  uploadText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_1,
+    marginVertical: correctSize(12),
+  },
+  formateText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 12,
+    color: colors.gray_3,
+  },
+  noFileText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+    marginTop: correctSize(8),
+  },
 });

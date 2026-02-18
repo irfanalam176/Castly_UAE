@@ -21,7 +21,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { countries, PANTS_SIZES } from '../../utils/array';
 import DatePicker from 'react-native-date-picker';
 import { useDispatch, useSelector } from 'react-redux';
-import { setProfile } from '../../redux/reducers/userSlice';
+import { logout, setProfile } from '../../redux/reducers/userSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ROUTES } from '../../services/routes';
 import { inputIcons } from '../../utils/iconConfig';
@@ -35,6 +35,7 @@ import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { TextInput } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 export default function Profile({ navigation }: any) {
   const [fullName, setFullName] = useState('');
@@ -168,7 +169,10 @@ export default function Profile({ navigation }: any) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.body}>
-            <LogoHeader />
+            <LogoHeader onGoback={async()=>{
+              dispatch(logout())
+              await GoogleSignin.signOut();
+            }}/>
             <Text style={styles.mainHeading}>Tell Us About You</Text>
             <Text style={styles.subHeading}>
               Help brands find the perfect match. Your basic information helps

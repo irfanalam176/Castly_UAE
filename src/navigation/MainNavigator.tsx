@@ -264,13 +264,10 @@ const OnboardingNavigator = ({ initialRoute }: { initialRoute: string }) => {
 const MainNavigator = () => {
   const { isLoggedIn,hasCompletedKyc } = useSelector((state: any) => state.user);
 
-  const { data, isLoading, isFetching } = useGetProfileQuery(undefined, {
-    skip: !isLoggedIn,
-  });
   
-  const userData = data?.data;
+  const userData = useSelector((state: any) => state.userData);
 
-  // Determine which screen to show based on profile completion
+  
   const getInitialScreen = () => {
     if (!userData && isLoggedIn){
         return stackRoutes.TabNavigator;
@@ -302,10 +299,6 @@ const MainNavigator = () => {
 
   const initialScreen = getInitialScreen();
 
-  // Show loading state while fetching profile - MUST wait for data before rendering
-  if (isLoggedIn && isLoading) {
-    return <ActivityIndicator/>
-  }
 
   const isProfileComplete = initialScreen === stackRoutes.TabNavigator;
 
