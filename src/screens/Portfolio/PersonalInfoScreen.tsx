@@ -26,7 +26,7 @@ import { useGetProfileQuery, useUpdateMeasurementsMutation } from '../../service
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 
-export default function PersonalInfoScreen({ navigation }: any) {
+export default function PersonalInfoScreen({ navigation,route }: any) {
   const [height, setHeight] = useState<number>(0);
   const [weight, setWeight] = useState<number>(0);
   const [shoeSize, setShoeSize] = useState<number>(0);
@@ -44,7 +44,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
   const { userData } = useSelector((state: any) => state.user);
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
   const { data:profileData, isError } = useGetProfileQuery();
-
+ const isEdit = route?.params?.status === "EDIT";
   useEffect(() => {
     if (profileData.data?.measurements) {
       setHeight(profileData?.data.measurements?.height);
@@ -163,7 +163,7 @@ export default function PersonalInfoScreen({ navigation }: any) {
   };
 
   // Check if form is valid
-  const isFormValid = (): boolean => {
+  const isFormValid = (): any => {
     return (
       height &&
       weight &&
@@ -211,7 +211,11 @@ export default function PersonalInfoScreen({ navigation }: any) {
     try {
       const res: any = await updateMeasurements(payload).unwrap();
       // await dispatch(fetchUserProfile() as any);
-      navigation.navigate(stackRoutes.PortfolioScreen);
+     if(isEdit){
+      navigation.goBack()
+     }else{
+       navigation.navigate(stackRoutes.PortfolioScreen);
+     }
     } catch (err: any) {
       Toast.show({
         type: 'error',
@@ -222,7 +226,11 @@ export default function PersonalInfoScreen({ navigation }: any) {
   };
 
   const handleNavigation = () => {
-    navigation.navigate(stackRoutes.PortfolioScreen);
+      if(isEdit){
+      navigation.goBack()
+     }else{
+       navigation.navigate(stackRoutes.PortfolioScreen);
+     }
   };
 
   return (
@@ -450,14 +458,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom: correctSize(40),
+    marginBottom:correctSize(16)
   },
   recommendedText: {
     fontSize: 16,
     color: colors.darkBrown_1,
     fontFamily: Fonts.Inter_Regular,
     marginLeft: 8,
-    lineHeight: 20
+    // lineHeight: 20
   },
   // Input Styles
   inputContainer: {
@@ -594,13 +602,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightYellow,
     alignItems: 'center',
     flexDirection: 'row',
-    height: 38,
     borderWidth: 1,
     borderColor: colors.yellow,
     borderRadius: 50,
     paddingHorizontal: correctSize(17),
     paddingVertical: correctSize(9),
-    marginTop: 16,
+    // marginTop: 16,
     marginBottom: 33
   },
   recommendedIconContainer: {

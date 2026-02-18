@@ -27,7 +27,7 @@ const UserInfoCard = ({
         <View style={styles.container}>
             {/* Avatar Section */}
             <View style={styles.avatarContainer}>
-                <Avatar uri={null} name={name} size={90} />
+                <Avatar uri={image} name={name} size={90} />
 
                 {/* Edit Button Overlay */}
                 <TouchableOpacity

@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { ROUTES } from './routes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { get } from 'react-native/Libraries/NativeComponent/NativeComponentRegistry';
 
 export const applicationApi = createApi({
   reducerPath: 'applicationApi',
@@ -12,9 +11,10 @@ export const applicationApi = createApi({
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }
-      return headers;
+      return headers; 
     },
   }),
+  tagTypes: ['Applications'],
 
   endpoints: builder => ({
     getAllJobs: builder.query({
@@ -26,8 +26,12 @@ export const applicationApi = createApi({
 
     getSpecificJobs: builder.query({
       query: params => ({
-        url: ROUTES.all_jobs,
-        params,
+        url: `${ROUTES.specific_job}${params.id}`,
+      }),
+    }),
+    getSpecificAppliedJobs: builder.query({
+      query: params => ({
+        url: `${ROUTES.specific_applied_job}${params.id}`,
       }),
     }),
 
@@ -37,6 +41,7 @@ export const applicationApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags:["Applications"]
     }),
 
     getAppliedProjects: builder.query({
@@ -44,9 +49,9 @@ export const applicationApi = createApi({
         url: ROUTES.get_applied_projects,
         params,
       }),
-    }), 
-
+      providesTags:["Applications"]
+    }) 
   }),
 });
 
-export const { useGetAllJobsQuery,useApplyToProjectMutation,useGetAppliedProjectsQuery} = applicationApi;
+export const { useGetAllJobsQuery,useApplyToProjectMutation,useGetAppliedProjectsQuery,useGetSpecificJobsQuery,useGetSpecificAppliedJobsQuery} = applicationApi;

@@ -16,7 +16,7 @@ import StarIcon from '../../../assets/svg/applications/StarIcon';
 import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
 import JobHeader from '../../../components/applications/JobHeader';
 import JobInfoBadge from '../../../components/applications/JobInfoBadge';
-import { jobInfoList, timelineList } from '../../../utils/array';
+import { timelineList } from '../../../utils/array';
 import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
 import ShieldIcon from '../../../assets/svg/applications/ShieldIcon';
 import ArrowRight from '../../../assets/svg/applications/ArrowRight';
@@ -26,12 +26,50 @@ import TimelineRow from '../../../components/applications/TimelineRow';
 import CustomButton from '../../../components/comman/CustomButton';
 import ChatIcon from '../../../assets/svg/applications/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { correctSize } from '../../../utils';
 import screenIds from '../../../navigation/screenIds';
+import { useGetSpecificAppliedJobsQuery } from '../../../services/applicationApi';
+import CalendarIcon2 from '../../../assets/svg/applications/CalendarIcon2';
+import ClockOutlineIcon from '../../../assets/svg/applications/ClockOutlineIcon';
+import PinIcon2 from '../../../assets/svg/applications/PinIcon2';
+import CashIcon from '../../../assets/svg/applications/CashIcon';
+import { formatDate } from '../../../utils/formatDate';
+import { formatTime } from '../../../utils/formatTime';
 
 const ApplicationsDetail = () => {
   const navigation = useNavigation<any>();
+  const route = useRoute<RouteProp<{ params: { id: string } }>>();
+  const params = {
+    id: route.params?.id,
+  };
+  const { data, isLoading, isError } = useGetSpecificAppliedJobsQuery(params);
+  const { data: projectData } = data || {};
+  const { project } = projectData || {};
+  const { application } = projectData || {};
+
+  const jobInfoList = [
+    {
+      id: 1,
+      label: 'Shoot Date',
+      value: formatDate(project?.startDate),
+      icon: <CalendarIcon2 />,
+    },
+    { id: 2, label: 'Duration', value: '4 Hours', icon: <ClockOutlineIcon /> },
+    {
+      id: 3,
+      label: 'Location',
+      value: project?.specifyLocation,
+      icon: <PinIcon2 />,
+    },
+    {
+      id: 4,
+      label: 'Payment',
+      value: `${application?.currency} ${application?.expectedRate}`,
+      icon: <CashIcon />,
+      withGradient: true,
+    },
+  ];
 
   return (
     <ScreenWrapper>
@@ -74,8 +112,8 @@ const ApplicationsDetail = () => {
 
           <View style={styles.container}>
             <JobHeader
-              title="Fashion Model for Summer Campaign"
-              brand="Luxury Fashion Brand LLC"
+              title={project?.title}
+              brand={project?.user?.companyName}
               icon={<BriefCaseIcon fillColor={colors.white} />}
             >
               <View style={styles.row}>
@@ -84,7 +122,9 @@ const ApplicationsDetail = () => {
                   <Text style={styles.ratingText}>4.8</Text>
                 </View>
                 <View style={styles.dot} />
-                <Text style={styles.locationText}>Dubai Marina</Text>
+                <Text style={styles.locationText}>
+                  {project?.specifyLocation}
+                </Text>
               </View>
             </JobHeader>
 
@@ -129,7 +169,10 @@ const ApplicationsDetail = () => {
 
             <View style={styles.jobFooter}>
               <Text style={styles.smText}>Applied on</Text>
-              <Text style={styles.dateTime}>March 15, 2024 at 2:30 PM</Text>
+              <Text style={styles.dateTime}>
+                {formatDate(application?.createdAt)} at{' '}
+                {formatTime(application?.createdAt)}
+              </Text>
             </View>
           </View>
 
@@ -162,7 +205,7 @@ const ApplicationsDetail = () => {
             <Text style={styles.mainHeading}>About the Brand</Text>
 
             <AboutBrandCard
-              title="Luxury Fashion Brand LLC"
+              title={project?.user?.companyName}
               rating={4.8}
               jobCount={89}
             />

@@ -14,8 +14,21 @@ import { Fonts } from '../../assets/fonts';
 import { helpResourcesList, popularTopicsList } from '../../utils/array';
 import ActionCard from '../../components/HelpCenter/ActionCard';
 import ResourceCard from '../../components/HelpCenter/ResourceCard';
+import CustomAccordion from '../../components/HelpCenter/CustomAccordian';
+import HelpCard from '../../components/HelpCenter/HelpCard';
+import { AnimatedWrapper } from '../../components/Animation';
 
 const HelpCenter = () => {
+
+  const SECTIONS = [
+  { title: 'How long does it take to get verified?t', content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.` },
+  { title: 'When do I receive payment after a job?', content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.` },
+  { title: 'Can I cancel an accepted job?', content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.` },
+  { title: 'How does AI matching work?', content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.` },
+  { title: 'Are there any fees for talent?', content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.` },
+  { title: `What if a brand doesn't pay?`, content: `Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.`  },
+];
+
   return (
     <ScreenWrapper>
       <LinearGradient
@@ -45,6 +58,7 @@ const HelpCenter = () => {
           />
         </View>
         <ScrollView contentContainerStyle={styles.body}>
+          <AnimatedWrapper>
           <Text style={styles.heading}>Quick Actions</Text>
 
           <View style={styles.quickActionRow}>
@@ -75,7 +89,7 @@ const HelpCenter = () => {
               descriptionColor={colors.gray_4}
             />
           </View>
-
+ 
           <Text style={styles.heading}>Popular Topics</Text>
 
           {popularTopicsList.map(item => (
@@ -88,17 +102,25 @@ const HelpCenter = () => {
             />
           ))}
 
+        <Text style={[styles.heading,styles.heading2]}>Frequently Asked</Text>
+          <CustomAccordion
+          data={SECTIONS} 
+          />
+
           <Text style={[styles.heading,styles.heading2]}>Resources</Text>
 
           {
             helpResourcesList.map((item)=>(
-                <ResourceCard
-                title={item.title}
-                icon={item.icon}
-                key={item.id}
-                />
+              <ResourceCard
+              title={item.title}
+              icon={item.icon}
+              key={item.id}
+              />
             ))
           }
+          
+          <HelpCard/>
+       </AnimatedWrapper>
         </ScrollView>
       </LinearGradient>
     </ScreenWrapper>
@@ -132,6 +154,7 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(16),
   },
   heading2:{
-    fontFamily:Fonts.InriaSerif_Bold
+    fontFamily:Fonts.InriaSerif_Bold,
+    marginTop:correctSize(20)
   }
 });

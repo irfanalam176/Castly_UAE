@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -29,6 +30,7 @@ import {
 } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
+import Toast from 'react-native-toast-message';
 
 type MediaType = {
   uri: string;
@@ -42,13 +44,13 @@ export default function UploadPhoto({ navigation }: any) {
   const [uploadedCount, setUploadedCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const[isVideoSelecting,setIsVideoSelecting] = useState(false)
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const TOTAL_PHOTOS = 3;
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const { data: profileData, isError } = useGetProfileQuery();
-  console.log(profileData?.data?.media);
 
   useEffect(() => {
     if (profileData) {
@@ -62,7 +64,7 @@ export default function UploadPhoto({ navigation }: any) {
         const casualCount = profileData.data.media.filter(
           (item: any) => item.type === 'CASUAL',
         );
-        console.log(casualCount);
+       
 
         if (casualCount.length > 0) {
           setUploadedCount(3);
@@ -119,7 +121,10 @@ export default function UploadPhoto({ navigation }: any) {
       result.assets?.forEach(asset => {
         if (!asset.uri) return;
         if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-          Alert.alert('File too large', 'Photo must be 10MB or less.');
+          Toast.show({
+            type: 'info',
+            text1: 'Photo must be 10MB or less.',
+          });
           return; // 10MB limit
         }
         newPhotos.push({
@@ -132,11 +137,15 @@ export default function UploadPhoto({ navigation }: any) {
 
       setSelectedMedia(prev => [...prev, ...newPhotos]);
     } else {
-      // Pick video
+      try{
+         setIsVideoSelecting(true)
+         // Pick video
       const result = await launchImageLibrary({
         mediaType: 'video',
         selectionLimit: 1,
+
       });
+
 
       if (result.didCancel) return;
       if (result.errorCode) return console.error('Error:', result.errorMessage);
@@ -145,7 +154,10 @@ export default function UploadPhoto({ navigation }: any) {
       if (asset) {
         // Check video size (50MB)
         if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
-          Alert.alert('File too large', 'Video must be 50MB or less.');
+          Toast.show({
+            type: 'info',
+            text1: 'Video must be 50MB or less.',
+          });
           return;
         }
         const media: MediaType = {
@@ -156,6 +168,14 @@ export default function UploadPhoto({ navigation }: any) {
         };
 
         setSelectedMedia([media]);
+      }
+      }catch(err){
+           Toast.show({
+            type: 'error',
+            text1: 'Error while selecting media. Please try again.',
+          });
+      }finally{
+        setIsVideoSelecting(false)
       }
     }
   };
@@ -184,7 +204,7 @@ export default function UploadPhoto({ navigation }: any) {
         };
 
         setSelectedMedia(prev => [...prev, media]);
-        console.log('Captured photo:', asset);
+     
       }
     } else {
       const result = await launchCamera({
@@ -208,7 +228,7 @@ export default function UploadPhoto({ navigation }: any) {
         };
 
         setSelectedMedia([media]);
-        console.log('Recorded video:', asset);
+      
       }
     }
   };
@@ -334,7 +354,15 @@ export default function UploadPhoto({ navigation }: any) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <LogoHeader />
+          <LogoHeader
+            onGoback={() => {
+              if (uploadedCount > 0) {
+                setUploadedCount(prev => prev - 1);
+              } else {
+                navigation.navigate(stackRoutes.Profile);
+              }
+            }}
+          />
           <Text style={styles.mainHeading}>Upload Your Photos</Text>
           <Text style={styles.subHeading}>
             Add professional photos to help brands discover you. High-quality
@@ -432,7 +460,7 @@ export default function UploadPhoto({ navigation }: any) {
                 headingFamily={Fonts.Inter_Medium}
                 descriptionFamily={Fonts.Inter_Regular}
                 showIcon={true}
-                svgIcon={<InfoIcon width={10} height={10}/>}
+                svgIcon={<InfoIcon width={10} height={10} />}
                 iconHeight={20}
                 iconWidth={20}
                 description={
@@ -443,12 +471,12 @@ export default function UploadPhoto({ navigation }: any) {
             )}
             <View style={styles.uploadContainer}>
               <View style={styles.uploadIconContainer}>
-                <Icons
+               {isVideoSelecting?<ActivityIndicator size="large" color={colors.orange_3} />:<Icons
                   family={'FontAwesome'}
                   name={'cloud-upload'}
                   color={colors.gray_3}
                   size={30}
-                />
+                />}
               </View>
               <Text style={styles.uploadMainText}>
                 {uploadedCount === 3
@@ -489,6 +517,7 @@ export default function UploadPhoto({ navigation }: any) {
               </View>
               <View style={styles.uploadBtnContainer}>
                 <CustomButton
+                disabled={loading || isVideoSelecting}
                   title="Browse"
                   icon={{
                     name: 'folder-open',
@@ -509,6 +538,7 @@ export default function UploadPhoto({ navigation }: any) {
 
                 {/* Camera / Record Button */}
                 <CustomButton
+                disabled={loading || isVideoSelecting}
                   title={uploadedCount === 3 ? 'Record' : 'Camera'}
                   icon={{
                     name: uploadedCount === 3 ? 'video' : 'camera',
@@ -580,14 +610,8 @@ export default function UploadPhoto({ navigation }: any) {
             disabled={
               (selectedMedia?.length < 1 && uploadedCount < 3) || loading
             }
-            style={[
-              styles.primaryButton,
-             
-            ]}
-            textStyle={[
-              styles.primaryButtonText,
-             
-            ]}
+            style={[styles.primaryButton]}
+            textStyle={[styles.primaryButtonText]}
           />
         </View>
       </ScrollView>
@@ -840,10 +864,10 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.primary,
   },
-    primaryButtonText: {
+  primaryButtonText: {
     color: colors.black,
-    fontSize:16,
-    fontFamily:Fonts.Inter_Bold
+    fontSize: 16,
+    fontFamily: Fonts.Inter_Bold,
   },
   outlineButton: {
     backgroundColor: colors.white,
@@ -854,7 +878,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray,
     opacity: 0.7,
   },
-
 });
 
 // const handleMediaUpload = async () => {

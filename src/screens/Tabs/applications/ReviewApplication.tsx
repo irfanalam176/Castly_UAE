@@ -31,20 +31,36 @@ import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CustomButton from '../../../components/comman/CustomButton';
 import CalendarFillIcon from '../../../assets/svg/Home/CalendarFillIcon';
 import HorizontalDots from '../../../assets/svg/applications/HorizontalDots';
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { useApplyToProjectMutation } from '../../../services/applicationApi';
+import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
+import {
+  useApplyToProjectMutation,
+  useGetSpecificJobsQuery,
+} from '../../../services/applicationApi';
 import Toast from 'react-native-toast-message';
 import { stackRoutes } from '../../../navigation/screenIds';
 import DatePicker from 'react-native-date-picker';
 
+import { ActivityIndicator } from 'react-native';
+import { pick } from '@react-native-documents/picker';
+import { useFilesPresignMutation } from '../../../services/profileAPI';
+import { uploadToS3 } from '../../../utils/uploadToS3';
+import CrossIcon from '../../../components/vectorIcons/CrossIcon';
+import UploadIcon from '../../../assets/svg/applications/UploadIcon';
+
 const ReviewApplication = () => {
   const [applyToProject, { isError, isLoading, isSuccess, error }] =
     useApplyToProjectMutation();
-  const route = useRoute();
+  const route = useRoute<RouteProp<{ params: { id: string } }>>();
 
   const navigation = useNavigation<any>();
-  const { applicationData, selectedJob }: any = route.params;
+  const { applicationData, id }: any = route.params;
 
+  const params = {
+    id: id,
+  };
+
+  const { data } = useGetSpecificJobsQuery(params);
+  const selectedJob = data?.data || {};
   // Individual editing states for each section
   const [isEditingCoverLetter, setIsEditingCoverLetter] = useState(false);
   const [isEditingPortfolio, setIsEditingPortfolio] = useState(false);
@@ -59,7 +75,7 @@ const ReviewApplication = () => {
     applicationData.coverLetter || '',
   );
   const [portfolioUrl, setPortfolioUrl] = useState(
-    applicationData.portfolioUrl || '',
+    applicationData.portfolioUrl || null,
   );
   const [resumeUrl, setResumeUrl] = useState(applicationData.resumeUrl || '');
 
@@ -76,7 +92,7 @@ const ReviewApplication = () => {
   );
 
   const [expectedRate, setExpectedRate] = useState(
-    `${applicationData.currency} ${applicationData.expectedRate}` || '',
+    `${applicationData?.currency} ${applicationData?.expectedRate}` || '',
   );
 
   const [xpLevel, setXpLevel] = useState(() => {
@@ -101,6 +117,13 @@ const ReviewApplication = () => {
   const [datePickerMode, setDatePickerMode] = useState<'start' | 'end'>(
     'start',
   );
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState<{
+    fileName: string;
+    fileSize?: number;
+  } | null>(applicationData.uploadedFile || null);
+  const [filesPresign] = useFilesPresignMutation();
 
   // Format single date for display
   const formatSelectedDate = (date: Date | null) => {
@@ -135,7 +158,7 @@ const ReviewApplication = () => {
       // Prepare payload from current state
       const payload = {
         coverLetter,
-        portfolioUrl,
+        portfolioUrl: portfolioUrl || null,
         resumeUrl,
         availabilityStart: availabilityStart?.toISOString(),
         availabilityEnd: availabilityEnd?.toISOString(),
@@ -149,10 +172,9 @@ const ReviewApplication = () => {
         matchScore: applicationData.matchScore,
       };
 
-      console.log(payload);
 
       const result = await applyToProject({
-        projectId: selectedJob.id,
+        projectId: selectedJob?.id,
         payload: payload,
       }).unwrap();
 
@@ -197,6 +219,64 @@ const ReviewApplication = () => {
     />
   );
 
+  async function uploadResume() {
+    type MediaType = {
+      uri: string;
+      fileName: string;
+      type: string;
+      fileSize?: number;
+    };
+
+    try {
+      setUploading(true);
+      const [resume] = await pick({
+        type: [
+          'application/pdf',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ],
+      });
+
+      const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+
+      if (resume.size && resume.size > MAX_SIZE) {
+        Toast.show({
+          type: 'error',
+          text1: 'File too large',
+          text2: 'Max file size is 10MB',
+        });
+        return;
+      }
+
+      const media: MediaType = {
+        uri: resume.uri,
+        fileName: resume.name ?? 'resume',
+        type: resume.type ?? 'application/octet-stream',
+        fileSize: resume.size ?? undefined,
+      };
+
+      const payload = {
+        fileName: media.fileName,
+        contentType: media.type,
+        size: media.fileSize,
+        acl: 'public-read',
+      };
+
+      const presignRes = await filesPresign(payload).unwrap();
+      const { uploadUrl, key } = presignRes.data;
+
+      await uploadToS3(uploadUrl, media, percent => {});
+      setResumeUrl(key);
+      setUploadedFile({
+        fileName: media.fileName,
+        fileSize: media.fileSize,
+      });
+    } catch (err) {
+      console.log('file picker error === ', err);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   return (
     <ScreenWrapper>
       {datePicker()}
@@ -221,8 +301,8 @@ const ReviewApplication = () => {
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.container}>
             <JobHeader
-              title={selectedJob.title}
-              brand={selectedJob.user.companyName}
+              title={selectedJob?.title}
+              brand={selectedJob?.user?.companyName}
             >
               <View style={styles.row}>
                 <View style={styles.rating}>
@@ -271,37 +351,89 @@ const ReviewApplication = () => {
             </View>
           </View>
 
-          {portfolioUrl && (
-            <View style={styles.container}>
-              <EditHeader
-                title="Portfolio Link (Optional)"
-                onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
-              />
-              <CustomInput
-                editable={isEditingPortfolio}
-                leftSvgIcon={<LinkIcon />}
-                placeholder="https://yourportfolio.com"
-                value={portfolioUrl}
-                onChangeText={setPortfolioUrl}
-                inputContainerStyle={{
-                  backgroundColor: colors.lightBlue_5,
-                  borderColor: colors.gray,
-                }}
-              />
-            </View>
-          )}
+          <View style={styles.container}>
+            <EditHeader
+              title="Portfolio Link (Optional)"
+              onEditPress={() => setIsEditingPortfolio(!isEditingPortfolio)}
+            />
+            <CustomInput
+              editable={isEditingPortfolio}
+              leftSvgIcon={<LinkIcon />}
+              placeholder="https://yourportfolio.com"
+              placeholderTextColor={colors.gray_3}
+              value={portfolioUrl}
+              onChangeText={setPortfolioUrl}
+              inputContainerStyle={{
+                backgroundColor: colors.lightBlue_5,
+                borderColor: colors.gray,
+              }}
+            />
+          </View>
 
-          {resumeUrl && (
-            <View style={styles.container}>
-              <EditHeader
-                title="Resume"
-                onEditPress={() => setIsEditingResume(!isEditingResume)}
-              />
+          <View style={styles.container}>
+            <EditHeader
+              title="Resume"
+              onEditPress={() => setIsEditingResume(!isEditingResume)}
+            />
+
+            {isEditingResume ? (
+              // ── EDIT MODE: show upload UI ──────────────────────────────
+              <>
+                <TouchableOpacity
+                  style={styles.uploadContainer}
+                  onPress={uploadResume}
+                  disabled={uploading}
+                >
+                  {uploadedFile ? (
+                    <View style={styles.fileRow}>
+                      <Text style={styles.fileName}>
+                        {uploadedFile.fileName}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setResumeUrl('');
+                          setUploadedFile(null);
+                        }}
+                      >
+                        <CrossIcon fillColor={colors.red} />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View
+                      style={[
+                        { alignItems: 'center' },
+                        uploading && { opacity: 0.6 },
+                      ]}
+                    >
+                      {uploading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={colors.orange_3}
+                        />
+                      ) : (
+                        <>
+                          <UploadIcon />
+                          <Text style={styles.uploadText}>Click to upload</Text>
+                          <Text style={styles.formateText}>
+                            PDF, DOC up to 10MB
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </>
+            ) : // ── VIEW MODE: show FileCard if a file exists ──────────────
+            uploadedFile ? (
               <FileCard
                 borderWidth={1}
                 icon={<PdfIcon />}
-                name="Resume_2024.pdf"
-                size={2.4}
+                name={uploadedFile.fileName}
+                size={
+                  uploadedFile.fileSize
+                    ? (uploadedFile.fileSize / (1024 * 1024)).toFixed(2)
+                    : '—'
+                }
                 rightIcon={
                   <CheckCircleIcon
                     width={24}
@@ -310,8 +442,10 @@ const ReviewApplication = () => {
                   />
                 }
               />
-            </View>
-          )}
+            ) : (
+              <Text style={styles.noFileText}>No resume uploaded</Text>
+            )}
+          </View>
 
           <View style={styles.container}>
             <EditHeader
@@ -429,7 +563,12 @@ const ReviewApplication = () => {
               <CustomButton
                 title="Submit Application"
                 onPress={submitApplication}
-                disabled={coverLetter.trim().length === 0}
+                disabled={
+                  coverLetter.trim().length === 0 ||
+                  isLoading ||
+                  !resumeUrl.trim()
+                } // Disable if cover letter is empty or resume not uploaded
+                loading={isLoading}
                 style={styles.submitButton}
                 textStyle={styles.submitButtonText}
               />
@@ -439,7 +578,7 @@ const ReviewApplication = () => {
                 title="Go Back to Edit"
                 style={styles.draftButton}
                 textStyle={styles.draftButtonText}
-                onPress={() => console.log('Save as Draft')}
+                onPress={() => navigation.goBack()} // Just go back to edit, no need to save as draft since data is in local state
               />
               <Text style={styles.footerText}>
                 By applying, you agree to our Terms & Conditions
@@ -618,5 +757,48 @@ const styles = StyleSheet.create({
     color: colors.black,
     textTransform: 'capitalize',
     textAlign: 'center',
+  },
+  uploadContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: correctSize(10),
+    borderWidth: 2,
+    borderColor: colors.gray,
+    borderRadius: 12,
+    borderStyle: 'dotted',
+  },
+  fileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: colors.gray,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    width: '100%',
+  },
+  fileName: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.black,
+    flex: 1,
+  },
+  uploadText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_1,
+    marginVertical: correctSize(12),
+  },
+  formateText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 12,
+    color: colors.gray_3,
+  },
+  noFileText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+    marginTop: correctSize(8),
   },
 });

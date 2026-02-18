@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, {useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,13 +7,12 @@ import {
   Image,
   TouchableOpacity,
   Text,
-  Dimensions,
+  TextInput,
 } from 'react-native';
 import { colors } from '../../utils/colors';
-import CustomButton from '../../components/comman/CustomButton.js';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
-import { logout } from '../../redux/reducers/userSlice';
+import { logout, setCompleteProfile } from '../../redux/reducers/userSlice';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import NavBar from '../../components/comman/NavBar';
 import UserInfoCard from '../../components/profile/UserInfoCard';
@@ -25,29 +24,197 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DetailCard from '../../components/profile/DetailsCard';
 import Icons from '../../components/vectorIcons/Icons';
 import InfoBanner from '../../components/comman/InfoBanner';
-import { measurementsList, photosList } from '../../utils/array';
 import { stackRoutes } from '../../navigation/screenIds';
 import BankDetailsCard from '../../components/comman/BankDetailsCard';
 import HighLightCard from '../../components/comman/HighLightCard';
-
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import {
+  useCreateMediaMutation,
+  useFilesPresignMutation,
+  useGetProfileQuery,
+  useUpdateDescriptionMutation,
+} from '../../services/profileAPI';
+import CustomButton from '../../components/comman/CustomButton';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { uploadToS3 } from '../../utils/uploadToS3';
+import Toast from 'react-native-toast-message';
 const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
-  const { userData } = useSelector((state: any) => state.user);
+  // const { userData } = useSelector((state: any) => state.user);
+  const [isEditingBio, setIsEditingBio] = useState(false);
+  const [bioText, setBioText] = useState('');
+
+  const { data, isSuccess, isError } = useGetProfileQuery();
+
+const [filesPresign] = useFilesPresignMutation();
+
+
+  const [updateDescription, { isLoading }] = useUpdateDescriptionMutation();
+  const[createMedia,{isLoading: isProfileLoading}] = useCreateMediaMutation()
+  const { data: userData } = data ?? {};
+
+  
+
+  useEffect(() => {
+    if (userData?.description) {
+      setBioText(userData.description);
+    }
+  }, [userData]);
+
+  const handleBioEdit = () => {
+    setIsEditingBio(true);
+  };
+
+  const handleCancelBio = () => {
+    setBioText(userData?.description || '');
+    setIsEditingBio(false);
+  };
+
+  const handleSaveBio = async () => {
+    const payload = {
+      description: bioText,
+    };
+
+    await updateDescription(payload).unwrap();
+
+    setIsEditingBio(false);
+  };
+
+  const measurementData = useMemo(() => {
+    const m = userData?.measurements;
+    if (!m) return [];
+
+    return [
+      {
+        id: 'height',
+        label: 'Height',
+        value: `${m.height || '-'} ${m.heightUnit || ''}`,
+      },
+      {
+        id: 'weight',
+        label: 'Weight',
+        value: `${m.weight || '-'} ${m.weightUnit || ''}`,
+      },
+      {
+        id: 'dressSize',
+        label: 'Dress Size',
+        value: `${m.dressSize || '-'} ${m.dressSizeUnit || ''}`,
+      },
+      {
+        id: 'shirtTopSize',
+        label: 'Shirt/Top',
+        value: `${m.shirtTopSize || '-'} ${m.shirtTopSizeUnit || ''}`,
+      },
+      {
+        id: 'pantsSize',
+        label: 'Pants Size',
+        value: `${m.pantsSize || '-'} ${m.pantsSizeUnit || ''}`,
+      },
+      {
+        id: 'shoeSize',
+        label: 'Shoe Size',
+        value: `${m.shoeSize || '-'} ${m.shoeSizeUnit || ''}`,
+      },
+    ];
+  }, [userData]);
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
-    const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
-    return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
+    const profile = userData?.media?.find((m: any) => m.type === 'PROFILE');
+    return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
+  }, [userData]);
+
+  const imageMedia = useMemo(() => {
+    return userData?.media?.filter((m: any) => m.fileType === 'IMAGE') || [];
   }, [userData]);
 
   const handleLogin = async () => {
     dispatch(logout());
+    await GoogleSignin.signOut();
     await AsyncStorage.setItem('isAuth', '');
+
   };
 
   const navigateTo = (path: string) => {
     navigation.navigate(path);
   };
+  const editNavigateTo = (path: string) => {
+    // we have to make false the completeProfile and also pass a key to
+    // the screen so that we can apply condition to continue or
+    // navigate back to profile after update
+    // dispatch(setCompleteProfile(true))
+    navigation.navigate(path, { status: 'EDIT' });
+  };
+
+async function uploadProfilePhoto() {
+  try {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+    });
+
+    if (result.didCancel) return;
+    if (result.errorCode) {
+      console.log(result.errorMessage);
+      return;
+    }
+
+    const asset = result.assets?.[0];
+    if (!asset?.uri) return;
+
+    if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+      Toast.show({
+        type: 'error',
+        text1: 'File too large',
+        text2: 'Please select an image under 10MB',
+      })
+      return;
+    }
+
+    // 1️⃣ Get presigned URL
+    const presignPayload = {
+      fileName: asset.fileName || 'profile.jpg',
+      contentType: asset.type || 'image/jpeg',
+      size: asset.fileSize,
+      acl: 'public-read',
+    };
+
+    const presignRes: any = await filesPresign(presignPayload).unwrap();
+    const { uploadUrl, key } = presignRes.data;
+
+    // 2️⃣ Upload to S3
+    await uploadToS3(uploadUrl, {
+      uri: asset.uri,
+      fileName: asset.fileName??"",
+      type: asset.type??"",
+      fileSize: asset.fileSize,
+    });
+
+    // 3️⃣ Save media in backend
+    await createMedia(
+        {
+          url: key,
+          type: 'PROFILE',
+          fileType: 'IMAGE',
+          step: 2,
+        },
+      ).unwrap();
+
+    Toast.show({
+      type: 'success',
+      text1: 'Profile photo updated',
+    });
+
+  } catch (error) {
+    console.log('Upload error:', error);
+    Toast.show({
+      type: 'error',
+      text1: 'Upload failed',
+      text2: 'Please try again later',
+    });
+  }
+}
+
 
   return (
     <ScreenWrapper>
@@ -70,29 +237,35 @@ const UserProfile = ({ navigation }: any) => {
           <UserInfoCard
             name={userData?.name || 'User Name'}
             role={userData?.role || 'Talent'}
-            rating={4.8}
-            reviews={24}
+            rating={userData?.rating ?? 0}
+            reviews={userData?.reviewsCount ?? 0}
             image={userImage}
-            onEditPress={() => {}}
+            onEditPress={() => {uploadProfilePhoto()}}
           />
 
           <View style={{ marginTop: correctSize(16) }} />
 
           <DetailCard
             title="Photos & Portfolio"
-            description={'8 photos uploaded'}
+            description={`${imageMedia.length} photos uploaded`}
             icon={'images'}
             iconFamily={'FontAwesome6'}
             iconColor={colors.darkgray_1}
             logoColor={colors.lightBlue_3}
+            onEdit={() => editNavigateTo(stackRoutes.PortfolioScreen)}
+            
           >
             <View style={styles.photosContainer}>
-              {photosList.map(item => (
+              {imageMedia.slice(0, 3).map((item: any) => (
                 <View style={styles.photoItem} key={item.id}>
-                  <Image source={item.img} style={styles.photoImage} />
+                  <Image
+                    source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }}
+                    style={styles.photoImage}
+                  />
                 </View>
               ))}
-              <TouchableOpacity style={styles.addBtn}>
+
+              <TouchableOpacity style={styles.addBtn} onPress={()=>editNavigateTo(stackRoutes.PortfolioScreen)}>
                 <Icons
                   name="plus"
                   size={24}
@@ -110,24 +283,51 @@ const UserProfile = ({ navigation }: any) => {
             iconFamily={'FontAwesome6'}
             iconColor={colors.purple}
             logoColor={colors.purple_2}
+            onEdit={handleBioEdit}
           >
             <View style={styles.description}>
-              <Text style={styles.bioText}>
-                Lorem Ipsum is simply dummy text of the printing and typesetting
-                industry. Lorem Ipsum has been the industry's standard dummy
-                text ever since the 1500s, when an unknown printer took a galley
-                of type and scrambled it to make a type specimen book. It has
-                survived not only five centuries, but also the leap into
-                electronic typesetting, remaining essentially unchanged. It was
-                popularised i
-              </Text>
+              {isEditingBio ? (
+                <>
+                  <TextInput
+                    value={bioText}
+                    onChangeText={setBioText}
+                    multiline
+                    style={styles.bioText}
+                  />
+
+                  <View
+                    style={{ flexDirection: 'row', marginTop: 10, gap: 10 }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <CustomButton
+                        title="Cancel"
+                        style={[styles.outlineBtn]}
+                        onPress={handleCancelBio}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <CustomButton
+                        title="Edit"
+                        onPress={handleSaveBio}
+                        disabled={isLoading}
+                        loading={isLoading}
+                      />
+                    </View>
+                  </View>
+                </>
+              ) : (
+                <Text style={styles.bioText}>{bioText || 'No bio added'}</Text>
+              )}
             </View>
           </DetailCard>
 
           <View>
             <SkillsCard
               skills={userData?.skills || []}
-              onEditPress={() => {}}
+              onEditPress={() => {
+                editNavigateTo(stackRoutes.SkillsScreen);
+              }}
             />
           </View>
 
@@ -137,15 +337,16 @@ const UserProfile = ({ navigation }: any) => {
             icon={'ruler-vertical'}
             iconColor={colors.orange}
             logoColor={colors.yellow_2}
+            onEdit={() => editNavigateTo(stackRoutes.PersonalInfoScreen)}
           >
             <FlatList
               numColumns={3}
               scrollEnabled={false}
               columnWrapperStyle={styles.measurementRow}
-              data={measurementsList}
+              data={measurementData}
               renderItem={({ item }) => (
                 <View style={styles.measurmentBadge}>
-                  <Text style={styles.measurementLabel}>{item.lable}</Text>
+                  <Text style={styles.measurementLabel}>{item.label}</Text>
                   <Text style={styles.measurementValue}>{item.value}</Text>
                 </View>
               )}
@@ -159,10 +360,19 @@ const UserProfile = ({ navigation }: any) => {
             icon={'landmark'}
             iconColor={colors.darkGreen3}
             logoColor={colors.lightGreen_1}
+            onEdit={() => editNavigateTo(stackRoutes.PaymentInfoScreen)}
           >
             <BankDetailsCard
-              title="Emirates NBD"
-              description="•••• •••• •••• 4582"
+              title={
+                userData?.userBankAccounts[
+                  userData?.userBankAccounts?.length - 1
+                ]?.bankName
+              }
+              description={
+                userData?.userBankAccounts[
+                  userData?.userBankAccounts?.length - 1
+                ]?.iban
+              }
             />
 
             <InfoBanner
@@ -241,7 +451,9 @@ const UserProfile = ({ navigation }: any) => {
               subtitle="Get assistance"
               iconName="help-circle"
               iconFamily="Ionicons"
-              onPress={() => {navigateTo(stackRoutes.HelpCenter)}}
+              onPress={() => {
+                navigateTo(stackRoutes.HelpCenter);
+              }}
             />
           </View>
 
@@ -265,6 +477,11 @@ const UserProfile = ({ navigation }: any) => {
 export default UserProfile;
 
 const styles = StyleSheet.create({
+  outlineBtn: {
+    backgroundColor: colors.white,
+    borderColor: colors.gray,
+    borderWidth: 1,
+  },
   body: {
     backgroundColor: colors.lightBlue_5,
   },

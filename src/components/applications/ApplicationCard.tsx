@@ -55,7 +55,7 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
   }
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.8}>
       <View style={styles.header}>
         <Tags items={tagData} />
         <TouchableOpacity
@@ -105,7 +105,7 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
         style={styles.button}
         textStyle={styles.buttonText}
       />
-    </View>
+    </TouchableOpacity>
   );
 };
 

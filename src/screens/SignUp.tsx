@@ -1,29 +1,46 @@
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
-import ScreenWrapper from '../components/layout/ScreenWrapper'
-import LogoHeader from '../components/comman/LogoHeader'
-import { colors } from '../utils/colors'
-import { Fonts } from '../assets/fonts'
-import CustomInput from '../components/comman/CustomInput'
-import CustomButton from '../components/comman/CustomButton'
-import { stackRoutes } from '../navigation/screenIds'
-import { btmContainer } from '../utils/layout'
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, { useState } from 'react';
+import ScreenWrapper from '../components/layout/ScreenWrapper';
+import LogoHeader from '../components/comman/LogoHeader';
+import { colors } from '../utils/colors';
+import { Fonts } from '../assets/fonts';
+import CustomInput from '../components/comman/CustomInput';
+import CustomButton from '../components/comman/CustomButton';
+import { stackRoutes } from '../navigation/screenIds';
+import { btmContainer } from '../utils/layout';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import Toast from 'react-native-toast-message'
-import { font } from '../utils/font'
-import { inputIcons } from '../utils/iconConfig'
-import { useRegisterUserMutation } from '../services/authApi'
-import { correctSize } from '../utils'
-
+import Toast from 'react-native-toast-message';
+import { font } from '../utils/font';
+import { inputIcons } from '../utils/iconConfig';
+import {
+  useGoogleSigninMutation,
+  useRegisterUserMutation,
+} from '../services/authApi';
+import { correctSize } from '../utils';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLazyGetPortfolioQuery } from '../services/profileAPI';
+import { useDispatch } from 'react-redux';
+import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';
 export default function SignUp({ navigation }: any) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [mobileNumber, setMobileNumber] = useState('')
-  const [emailError, setEmailError] = useState('')
-  const [passwordError, setPasswordError] = useState('')
-  const [mobileNumberError, setMobileNumberError] = useState('')
-  const [registerUser, { isLoading, error, data }] = useRegisterUserMutation()
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [mobileNumberError, setMobileNumberError] = useState('');
+  const [registerUser, { isLoading, error, data }] = useRegisterUserMutation();
+  const [getPortfolio] = useLazyGetPortfolioQuery();
+  const [googleSignin, { isLoading: isGoogleLoading, isSuccess }] =
+    useGoogleSigninMutation();
 
+  const dispatch = useDispatch();
   const ValidateEmail = (mail: any) => {
     const regex =
       /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
@@ -32,7 +49,7 @@ export default function SignUp({ navigation }: any) {
     } else {
       return false;
     }
-  }
+  };
 
   const validatePassword = (pass: string) => {
     const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
@@ -51,14 +68,16 @@ export default function SignUp({ navigation }: any) {
       return setEmailError('*Invalid email');
     }
     if (!validatePassword(password)) {
-      return setPasswordError('Password must be at least 8 characters with letters and numbers')
+      return setPasswordError(
+        'Password must be at least 8 characters with letters and numbers',
+      );
     }
     try {
       const payload = {
         email: trimmedEmail.toLowerCase(),
         password: password,
-        role: "TALENT",
-        provider: provider //"EMAIL"
+        role: 'TALENT',
+        provider: provider, //"EMAIL"
       };
       const res: any = await registerUser(payload).unwrap();
       Toast.show({
@@ -66,41 +85,63 @@ export default function SignUp({ navigation }: any) {
         text1: res?.data?.message || 'Please check your email',
       });
       setTimeout(() => {
-        navigation.navigate(stackRoutes.Login)
-        setEmail('')
-        setPassword('')
+        navigation.navigate(stackRoutes.Login);
+        setEmail('');
+        setPassword('');
       }, 200);
-    }catch (err: any) {
-          console.log('API Error:', err);
-          Toast.show({
-            type: 'error',
-            text1: 'SignUp Failed',
-            text2: err?.data?.message || err?.error || err.message,
-          });
-        }
-  };
-
-  const handleGoogleSignIn = async () => {
-    try {
-      await GoogleSignin.hasPlayServices();
-      const userInfo = await GoogleSignin.signIn();
-      console.log("Google Token:", userInfo);
-    } catch (error) {
-      console.log("Google Login Error:", error);
+    } catch (err: any) {
+      console.log('API Error:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'SignUp Failed',
+        text2: err?.data?.message || err?.error || err.message,
+      });
     }
   };
 
-  const handleNavigation = () => {
-    navigation.navigate(stackRoutes.Login)
+  async function handleGoogleLogin() {
+    try {
+      await GoogleSignin.hasPlayServices();
+      const { data } = await GoogleSignin.signIn();
+
+      const payload = {
+        provider: 'GOOGLE',
+        token: data?.idToken,
+        role: 'TALENT',
+      };
+
+      const response = await googleSignin(payload).unwrap();
+
+      const token = response?.data?.token;
+      if (!token) throw new Error('Token not found');
+
+      await AsyncStorage.setItem('isAuth', token);
+
+      const { data: userData } = await getPortfolio().unwrap();
+      dispatch(setUserData(userData));
+      dispatch(setLoggedIn(true));
+    } catch (error) {
+      console.log('Google login error:', error);
+    }
   }
+
+  const handleNavigation = () => {
+    navigation.navigate(stackRoutes.Login);
+  };
 
   return (
     <ScreenWrapper>
-      <ScrollView style={styles.logoHeaderContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.logoHeaderContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.body}>
           <LogoHeader />
           <Text style={styles.mainHeading}>Create Your Account</Text>
-          <Text style={styles.subHeading}>Join Castly and get discovered by top brands in the UAE. No agents, no fees— just direct opportunities.</Text>
+          <Text style={styles.subHeading}>
+            Join Castly and get discovered by top brands in the UAE. No agents,
+            no fees— just direct opportunities.
+          </Text>
 
           {/* Email Input */}
           <CustomInput
@@ -145,34 +186,37 @@ export default function SignUp({ navigation }: any) {
             keyboardType="default"
           />
 
-          <Text style={styles.passwordHint}>Must be at least 8 characters with letters and numbers</Text>
+          <Text style={styles.passwordHint}>
+            Must be at least 8 characters with letters and numbers
+          </Text>
 
-            <CustomButton
-        title="Continue with Email"
-        onPress={() => handeleSignUp('EMAIL')}
-        loading={isLoading}
-        style={styles.primaryButton}
-        textStyle={styles.primaryButtonText}
-      />
+          <CustomButton
+            title="Continue with Email"
+            onPress={() => handeleSignUp('EMAIL')}
+            loading={isLoading}
+            style={styles.primaryButton}
+            textStyle={styles.primaryButtonText}
+          />
           {error && (
             <Text style={styles.signUpError}>
-              {('data' in error && (error.data as any)?.message) || 'SignUp failed'}
+              {('data' in error && (error.data as any)?.message) ||
+                'SignUp failed'}
             </Text>
           )}
 
-          <View style={styles.lineContainer}>
+          {/* <View style={styles.lineContainer}>
             <View style={styles.line} />
             <Text style={styles.orText}>OR</Text>
             <View style={styles.line} />
-          </View>
+          </View> */}
 
-           <CustomButton
-        title="Continue with Mobile"
-        onPress={() => Alert.alert('This feature will implement later')}
-        disabled
-        style={styles.outlineButton}
-        textStyle={styles.outlineButtonText}
-      />
+          {/* <CustomButton
+            title="Continue with Mobile"
+            onPress={() => Alert.alert('This feature will implement later')}
+            disabled
+            style={styles.outlineButton}
+            textStyle={styles.outlineButtonText}
+          />
 
           <Text style={styles.mobileLabel}>Mobile Number</Text>
 
@@ -184,7 +228,10 @@ export default function SignUp({ navigation }: any) {
             <CustomInput
               leftIcon={inputIcons.phone}
               containerStyle={styles.mobileInputContainer}
-              inputContainerStyle={[styles.inputFieldContainer, styles.mobileInputField]}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                styles.mobileInputField,
+              ]}
               inputStyle={styles.inputField}
               value={mobileNumber}
               onChangeText={setMobileNumber}
@@ -193,7 +240,7 @@ export default function SignUp({ navigation }: any) {
               errorStyle={styles.errorText}
               placeholderTextColor={colors.gray_2}
             />
-          </View>
+          </View> */}
 
           <View style={styles.lineContainer}>
             <View style={styles.line} />
@@ -202,25 +249,39 @@ export default function SignUp({ navigation }: any) {
           </View>
 
           <CustomButton
-        title="Continue with Google"
-        icon={{ name: 'google', family: 'FontAwesome', color: colors.black, size: 20 }}
-        onPress={() => Alert.alert('This feature will implement later')}
-        disabled
-        style={styles.outlineButton}
-        textStyle={styles.outlineButtonText}
-      />
+            title="Continue with Google"
+            icon={{
+              name: 'google',
+              family: 'FontAwesome',
+              color: colors.black,
+              size: 20,
+            }}
+            onPress={() => handleGoogleLogin()}
+            style={styles.outlineButton}
+            textStyle={styles.outlineButtonText}
+          />
 
-          <CustomButton
-        title="Continue with Facebook"
-        icon={{ name: 'logo-facebook', family: 'Ionicons', color: colors.white, size: 20 }}
-        onPress={() => Alert.alert('This feature will implement later')}
-        disabled
-        style={styles.facebookButton}
-        textStyle={styles.facebookButtonText}
-      />
+          {/* <CustomButton
+            title="Continue with Facebook"
+            icon={{
+              name: 'logo-facebook',
+              family: 'Ionicons',
+              color: colors.white,
+              size: 20,
+            }}
+            onPress={() => Alert.alert('This feature will implement later')}
+            disabled
+            style={styles.facebookButton}
+            textStyle={styles.facebookButtonText}
+          /> */}
 
-          <Text style={styles.agreementText}>By continuing, you agree to Castly's</Text>
-          <Text style={styles.termsText}>Terms of Service <Text style={styles.andText}>and </Text>Privacy Policy</Text>
+          <Text style={styles.agreementText}>
+            By continuing, you agree to Castly's
+          </Text>
+          <Text style={styles.termsText}>
+            Terms of Service <Text style={styles.andText}>and </Text>Privacy
+            Policy
+          </Text>
         </View>
 
         <View style={btmContainer.bottomContainer}>
@@ -231,20 +292,20 @@ export default function SignUp({ navigation }: any) {
         </View>
       </ScrollView>
     </ScreenWrapper>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-    signUpError: {
+  signUpError: {
     fontSize: 10,
     fontFamily: Fonts.Inter_Bold,
-    color: colors.red
+    color: colors.red,
   },
   body: {
-    paddingHorizontal: correctSize(24)
+    paddingHorizontal: correctSize(24),
   },
   logoHeaderContainer: {
-    marginTop: correctSize(20)
+    marginTop: correctSize(20),
   },
   mainHeading: {
     fontSize: 36,
@@ -252,30 +313,30 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.InriaSerif_Bold,
     marginTop: correctSize(55),
     lineHeight: 40,
-    marginBottom: correctSize(12)
+    marginBottom: correctSize(12),
   },
   subHeading: {
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
     lineHeight: 30,
-    marginBottom: correctSize(41)
+    marginBottom: correctSize(41),
   },
   // Input Styles
   emailInputContainer: {
-    marginBottom: correctSize(19)
+    marginBottom: correctSize(19),
   },
   passwordInputContainer: {
-    marginBottom: correctSize(6)
+    marginBottom: correctSize(6),
   },
   mobileInputContainer: {
-    width: '75%'
+    width: '75%',
   },
   inputLabel: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,
     marginBottom: correctSize(4),
-    color: colors.black
+    color: colors.black,
   },
   inputFieldContainer: {
     height: 56,
@@ -283,21 +344,21 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.white,
     borderWidth: 2,
-    paddingHorizontal: correctSize(16)
+    paddingHorizontal: correctSize(16),
   },
   mobileInputField: {
-    width: '100%'
+    width: '100%',
   },
   inputField: {
     fontSize: 16,
-    color: colors.black
+    color: colors.black,
   },
 
   // Error Styles
   errorText: {
     fontSize: 10,
     fontFamily: Fonts.Inter_Bold,
-    color: colors.red
+    color: colors.red,
   },
   // Other Styles
   passwordHint: {
@@ -305,7 +366,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     marginBottom: correctSize(20),
-    alignSelf: 'center'
+    alignSelf: 'center',
   },
   lineContainer: {
     flexDirection: 'row',
@@ -318,7 +379,7 @@ const styles = StyleSheet.create({
     height: 1,
     borderWidth: 1,
     borderColor: colors.gray,
-    flex: 1
+    flex: 1,
   },
   orText: {
     alignSelf: 'center',
@@ -326,16 +387,16 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
     marginLeft: correctSize(16),
-    marginRight: correctSize(16)
+    marginRight: correctSize(16),
   },
   mobileLabel: {
     fontSize: 14,
     color: colors.darkgray_1,
     fontFamily: Fonts?.Inter_Medium,
-    marginBottom: correctSize(7)
+    marginBottom: correctSize(7),
   },
   numberContainer: {
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   numberFormat: {
     height: 56,
@@ -344,13 +405,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     borderWidth: 2,
     borderColor: colors.gray,
-    borderRadius:12,
-    marginEnd:correctSize(10)
+    borderRadius: 12,
+    marginEnd: correctSize(10),
   },
   countryCode: {
     fontSize: 14,
     color: colors.darkgray_1,
-    fontFamily: Fonts?.Inter_Medium
+    fontFamily: Fonts?.Inter_Medium,
   },
   orSignUpText: {
     alignSelf: 'center',
@@ -358,29 +419,29 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     fontFamily: Fonts?.Inter_Medium,
     marginLeft: correctSize(16),
-    marginRight: correctSize(16)
+    marginRight: correctSize(16),
   },
   agreementText: {
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     alignSelf: 'center',
-    marginBottom: correctSize(3)
+    marginBottom: correctSize(3),
   },
   termsText: {
     color: colors.purple,
     textAlign: 'center',
     ...font(16, 500),
-    marginVertical: correctSize(4)
+    marginVertical: correctSize(4),
   },
   andText: {
-    color: colors.black_1
+    color: colors.black_1,
   },
   haveAccountText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_1,
-    alignSelf: 'center'
+    alignSelf: 'center',
   },
   loginLink: {
     fontSize: 16,
@@ -388,9 +449,9 @@ const styles = StyleSheet.create({
     color: colors.purple,
     alignSelf: 'center',
     marginBottom: correctSize(16),
-    marginTop: correctSize(6)
+    marginTop: correctSize(6),
   },
-   primaryButton: {
+  primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
@@ -439,4 +500,4 @@ const styles = StyleSheet.create({
     textTransform: 'none',
     textAlign: 'center',
   },
-})
+});

@@ -42,11 +42,13 @@ const Avatar = ({
 
     if (uri) {
         return (
-            <Image
+           <View>
+             <Image
                 source={{ uri }}
                 style={[dynamicStyle, styles.image, imageStyle, containerStyle]}
                 resizeMode="cover"
             />
+           </View>
         );
     }
 
@@ -68,6 +70,7 @@ const styles = StyleSheet.create({
     },
     image: {
         backgroundColor: colors.gray_1,
+        
     },
     text: {
         ...font(16, 600, 'Inter'),

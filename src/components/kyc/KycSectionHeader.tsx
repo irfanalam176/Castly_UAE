@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TextStyle } from 'react-native';
 import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
@@ -7,14 +7,18 @@ import { correctSize } from '../../utils';
 
 interface KycSectionHeaderProps {
   title?: string;
+  tag?: string;
+  icon?: React.ReactNode;
+  style?:TextStyle,
+  tagTextStyle?:TextStyle
 }
-const KycSectionHeader = ({ title }: KycSectionHeaderProps) => {
+const KycSectionHeader = ({ title,icon,style ,tag,tagTextStyle}: KycSectionHeaderProps) => {
   return (
     <View style={styles.header}>
       <Text style={styles.heading}>{title}</Text>
-      <View style={styles.tag}>
-        <CheckIcon width={10.5} height={12} color={colors.green_5} />
-        <Text style={styles.tagText}>UPLOADED</Text>
+      <View style={[styles.tag,style]}>
+        {icon??<CheckIcon width={10.5} height={12} color={colors.green_5} />}
+        <Text style={[styles.tagText,tagTextStyle]}>{tag??'UPLOADED'}</Text>
       </View>
     </View>
   );

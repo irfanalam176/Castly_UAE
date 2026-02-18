@@ -13,9 +13,6 @@ import Badge from '../comman/Badge';
 export interface DetailCardProps {
   title?: string;
   description?: string;
-
-  onPress?: () => void;
-
   /* Icon */
   icon?: string;
   iconFamily?: string;
@@ -32,12 +29,12 @@ export interface DetailCardProps {
 
   /* Content */
   children?: React.ReactNode;
+  onEdit?:()=>void;
 }
 
 const DetailCard = ({
   title,
   description,
-  onPress,
   logoColor,
   icon,
   children,
@@ -47,6 +44,7 @@ const DetailCard = ({
   badgeText,
   badgeTextColor,
   badgeColor,
+  onEdit
 }: DetailCardProps) => {
   return (
     <AnimatedWrapper style={styles.container}>
@@ -81,7 +79,7 @@ const DetailCard = ({
               titleColor={badgeTextColor}
             />
           ) : (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onEdit}>
               <Text style={styles.editText}>Edit</Text>
             </TouchableOpacity>
           )}

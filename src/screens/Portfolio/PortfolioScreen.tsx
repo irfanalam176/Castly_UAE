@@ -8,6 +8,9 @@ import {
   StyleSheet,
   Text,
   Dimensions,
+  Button,
+  ImageBackground,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -28,11 +31,12 @@ import { correctSize } from '../../utils';
 import Video from 'react-native-video';
 import { portfolioTips } from '../../utils/array';
 import {
+  useDeleteMediaMutation,
   useFilesPresignMutation,
   useGetProfileQuery,
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
-// import { fetchUserProfile } from '../../redux/reducers/userSlice'
+import { images } from '../../assets/images';
 
 const { width } = Dimensions.get('window');
 
@@ -41,25 +45,58 @@ type MediaType = {
   fileName: string;
   type: string;
   fileSize?: number;
+  isLocal?: boolean;
+  tempId?: string;
 };
 
-export default function PortfolioScreen({ navigation }: any) {
+export default function PortfolioScreen({ navigation, route }: any) {
   const [data, setData] = useState<any>({});
   const [media, setMedia] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
   const [videoDurations, setVideoDurations] = useState<{
     [key: number]: string;
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isVideoSelecting, setIsVideoSelecting] = useState(false);
   const MAX_MEDIA = 20;
+  const MAX_SIZE = 50 * 1024 * 1024;
   const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
-  const [uploadBulkMedia] = useUploadBulkMediaMutation();
+  const [uploadBulkMedia, { isLoading }] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
-  const { data: profileData, isError } = useGetProfileQuery();
+  const { data: profileData, isError, refetch } = useGetProfileQuery();
+  const [deleteMedia] = useDeleteMediaMutation();
+
+  const isEdit = route?.params?.status === 'EDIT';
+
+  const portfolioMedia =
+    profileData?.data?.media?.filter(
+      (item: any) => item.type === 'PORTFOLIO',
+    ) || [];
+
+  // Combine API media with local uploads for display
+  const displayMedia = [
+    ...portfolioMedia,
+    ...media.map((item, idx) => ({
+      ...item,
+      isLocal: true,
+      tempId: `local-${idx}`,
+    })),
+  ];
+
+  const totalMediaCount = portfolioMedia.length + media.length;
+
+  const portfolioImageCount = portfolioMedia.filter(
+    (item: any) => item.fileType === 'IMAGE',
+  ).length;
+
+  const portfolioVideoCount = portfolioMedia.filter(
+    (item: any) => item.fileType === 'VIDEO',
+  ).length;
 
   const pickImageOrVideo = async () => {
-    if (media?.length >= MAX_MEDIA) {
+    const totalCount = portfolioMedia.length + media.length;
+
+    if (totalMediaCount >= MAX_MEDIA) {
       Toast.show({
         type: 'info',
         text1: `You can upload a maximum of ${MAX_MEDIA} items.`,
@@ -67,54 +104,110 @@ export default function PortfolioScreen({ navigation }: any) {
       });
       return;
     }
-    const remainingSlots = MAX_MEDIA - media.length;
-    const result = await launchImageLibrary({
-      mediaType: 'mixed', // allow both images and videos
-      selectionLimit: remainingSlots,
-    });
 
-    if (result.didCancel) return;
-    if (result.errorCode) return console.error('Error:', result.errorMessage);
+    const remainingSlots = MAX_MEDIA - totalCount;
 
-    const newMedia: MediaType[] = [];
-    result.assets?.forEach(asset => {
-      if (!asset.uri) return;
-
-      // Check size limit
-      if (
-        asset.type?.startsWith('image') &&
-        asset.fileSize &&
-        asset.fileSize > 10 * 1024 * 1024
-      ) {
-        console.log('Image too large, skipping');
-        return;
-      }
-      if (
-        asset.type?.startsWith('video') &&
-        asset.fileSize &&
-        asset.fileSize > 50 * 1024 * 1024
-      ) {
-        console.log('Video too large, skipping');
-        return;
-      }
-
-      newMedia.push({
-        uri: asset.uri,
-        fileName: asset.fileName || 'Unnamed',
-        type: asset.type || 'image/jpeg',
-        fileSize: asset.fileSize,
+    try {
+      setIsVideoSelecting(true);
+      const result = await launchImageLibrary({
+        mediaType: 'mixed',
+        selectionLimit: remainingSlots,
       });
-    });
 
-    setMedia(prev => [...prev, ...newMedia]);
+      for (const file of result.assets || []) {
+        if (file.fileSize && file?.fileSize > MAX_SIZE) {
+          Toast.show({
+            type: 'info',
+            text1: 'File size must be less than 50MB',
+          });
+          return;
+        }
+      }
+
+      if (result.didCancel) return;
+      if (result.errorCode) return console.error('Error:', result.errorMessage);
+
+      const newMedia: MediaType[] = [];
+      result.assets?.forEach(asset => {
+        if (!asset.uri) return;
+
+        if (
+          asset.type?.startsWith('image') &&
+          asset.fileSize &&
+          asset.fileSize > 10 * 1024 * 1024
+        ) {
+          return;
+        }
+        if (
+          asset.type?.startsWith('video') &&
+          asset.fileSize &&
+          asset.fileSize > 50 * 1024 * 1024
+        ) {
+          return;
+        }
+
+        newMedia.push({
+          uri: asset.uri,
+          fileName: asset.fileName || 'Unnamed',
+          type: asset.type || 'image/jpeg',
+          fileSize: asset.fileSize,
+        });
+      });
+
+      setMedia(prev => [...prev, ...newMedia]);
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to select media',
+        position: 'top',
+      });
+    } finally {
+      setIsVideoSelecting(false);
+    }
   };
 
-  const removeMedia = (index: number) => {
-    setMedia(prev => prev.filter((_, i) => i !== index));
+  const removeMedia = async (index: number, item: any) => {
+    // Check if it's a local file (newly uploaded but not saved to server)
+    if (item?.isLocal) {
+      // Remove from local state
+      const localIndex = index - portfolioMedia.length;
+      setMedia(prev => prev.filter((_, i) => i !== localIndex));
+      return;
+    }
+
+    // If it has an ID, it's from the API - delete from server
+    if (item?.id) {
+      try {
+        await deleteMedia({ id: item.id }).unwrap();
+        Toast.show({
+          type: 'success',
+          text1: 'Media deleted successfully',
+          position: 'top',
+        });
+        // RTK Query will auto-refetch due to invalidatesTags
+      } catch (error) {
+        console.error('Delete failed:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to delete media',
+          position: 'top',
+        });
+      }
+    }
   };
 
   const handleMediaUpload = async () => {
-    setLoading(true);
+    console.log("Handle");
+    
+    if (media.length === 0) {
+      if (isEdit) {
+        navigation.goBack();
+      } else {
+        navigation.navigate(stackRoutes.PaymentInfoScreen);
+      }
+      return;
+    }
+
     const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
     try {
       for (let i = 0; i < media.length; i++) {
@@ -141,39 +234,53 @@ export default function PortfolioScreen({ navigation }: any) {
       }
 
       await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-      // await dispatch(fetchUserProfile() as any);
 
+      // Clear local media after successful upload
       setMedia([]);
       setUploadProgress(0);
-      navigation.navigate(stackRoutes.PaymentInfoScreen);
+
+      Toast.show({
+        type: 'success',
+        text1: 'Media uploaded successfully',
+        position: 'top',
+      });
+
+      if (isEdit) {
+        navigation.goBack();
+      } else {
+        navigation.navigate(stackRoutes.PaymentInfoScreen);
+      }
     } catch (err) {
       console.error('Upload failed:', err);
       Alert.alert(
         'Upload failed',
         'Something went wrong while uploading your media.',
       );
-    } finally {
-      setLoading(false);
     }
   };
 
-  const handleNavigation = () => {
-    navigation.navigate(stackRoutes.PaymentInfoScreen);
-  };
-
   const renderMediaItem = ({ item, index }: any) => {
-    console.log('ewhfgw', item);
     const handleVideoLoad = (meta: any) => {
-      const durationInSec = meta.duration; // duration in seconds
+      const durationInSec = meta.duration;
       const minutes = Math.floor(durationInSec / 60);
       const seconds = Math.floor(durationInSec % 60);
       const formatted = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
       setVideoDurations(prev => ({ ...prev, [index]: formatted }));
     };
 
+    // Determine if this is a local upload or API media
+    const isLocal = item.isLocal;
+    const mediaUri = isLocal ? item.uri : `${ROUTES.MEDIA_URL}${item.url}`;
+    const isVideo = isLocal
+      ? item.type?.startsWith('video')
+      : item.fileType?.startsWith('VIDEO');
+    const isImage = isLocal
+      ? item.type?.startsWith('image')
+      : item.fileType?.startsWith('IMAGE');
+
     return (
       <View style={styles.mediaItem}>
-        {item.type?.startsWith('video') && (
+        {isVideo && (
           <View style={styles.videoDuration}>
             <Icons
               name="video"
@@ -186,22 +293,20 @@ export default function PortfolioScreen({ navigation }: any) {
             </Text>
           </View>
         )}
-        {item.type?.startsWith('image') ? (
-          <Image source={{ uri: item.uri }} style={styles.mediaImage} />
+        {isImage ? (
+          <Image source={{ uri: mediaUri }} style={styles.mediaImage} />
         ) : (
           <Video
-            source={{ uri: item.uri }}
+            source={{ uri: mediaUri }}
             style={styles.mediaImage}
-            // style={{ width: '100%', aspectRatio: 16 / 9 }}
             controls
             resizeMode="cover"
             onLoad={handleVideoLoad}
           />
-          // {/* <Icons name="video" family="FontAwesome6" size={24} color={colors.white} /> */}
         )}
         <TouchableOpacity
           style={styles.closeBtn}
-          onPress={() => removeMedia(index)}
+          onPress={() => removeMedia(index, item)}
         >
           <Icons
             name="close"
@@ -216,7 +321,8 @@ export default function PortfolioScreen({ navigation }: any) {
 
   const photoCount = media.filter(m => m.type?.startsWith('image')).length;
   const videoCount = media.filter(m => m.type?.startsWith('video')).length;
-  const uploadedCountPercentage = (media?.length / 20) * 100;
+  const uploadedCountPercentage =
+    ((portfolioMedia?.length + media?.length) / 20) * 100;
 
   const handleAlert = () => {
     Toast.show({
@@ -252,20 +358,25 @@ export default function PortfolioScreen({ navigation }: any) {
               <View>
                 <Text style={styles.mediaUploadedText}>Media Uploaded</Text>
                 <View style={styles.countContainer}>
-                  <Text style={styles.countText}>{media?.length}</Text>
+                  <Text style={styles.countText}>
+                    {portfolioMedia.length + media.length}
+                  </Text>
                   <Text style={styles.countMaxText}>/ 20</Text>
                 </View>
               </View>
             </View>
-            <View style={styles.percentageTextContainer}>
+            <ImageBackground
+              source={images.circle}
+              style={styles.percentageTextContainer}
+            >
               <Text style={styles.percentageText}>
                 {uploadedCountPercentage.toFixed()}%
               </Text>
-            </View>
+            </ImageBackground>
           </View>
           <View style={styles.uploadBtnContainer}>
             <CustomButton
-              title={`Photos (${photoCount})`}
+              title={`Photos (${portfolioImageCount + photoCount})`}
               icon={{
                 name: 'folder-open',
                 family: 'FontAwesome6',
@@ -279,7 +390,7 @@ export default function PortfolioScreen({ navigation }: any) {
               textStyle={[styles.mediaButtonText, { color: colors.white }]}
             />
             <CustomButton
-              title={`Videos (${videoCount})`}
+              title={`Videos (${portfolioVideoCount + videoCount})`}
               icon={{
                 name: 'video',
                 family: 'FontAwesome6',
@@ -298,20 +409,27 @@ export default function PortfolioScreen({ navigation }: any) {
             <TouchableOpacity
               style={styles.uploadIconContainer}
               onPress={() => pickImageOrVideo()}
+              disabled={isLoading || isVideoSelecting}
             >
-              <Icons
-                family={'FontAwesome6'}
-                name={'plus'}
-                color={colors.gray_1}
-                size={30}
-              />
+              {isVideoSelecting ? (
+                <ActivityIndicator size="large" color={colors.orange_3} />
+              ) : (
+                <Icons
+                  family={'FontAwesome6'}
+                  name={'plus'}
+                  color={colors.gray_1}
+                  size={30}
+                />
+              )}
             </TouchableOpacity>
             <Text style={styles.uploadMainText}>Add Photos or Videos</Text>
             <Text style={styles.uploadSubText}>JPG, PNG, MP4 up to 50MB</Text>
           </View>
           <FlatList
-            data={media}
-            keyExtractor={(_, index) => index.toString()}
+            data={displayMedia}
+            keyExtractor={(item, index) =>
+              item.id?.toString() || item.tempId || index.toString()
+            }
             scrollEnabled={false}
             renderItem={renderMediaItem}
             style={styles.flatListStyle}
@@ -346,12 +464,11 @@ export default function PortfolioScreen({ navigation }: any) {
             <CustomButton
               title="Continue"
               onPress={handleMediaUpload}
-              loading={loading}
-              disabled={media?.length === 0 || loading}
+              loading={isLoading}
+              disabled={isLoading || totalMediaCount < 3}
               style={[
                 styles.actionButton,
                 styles.primaryButton,
-
                 { width: '47%' },
               ]}
               textStyle={[styles.actionButtonText]}
@@ -408,8 +525,8 @@ const styles = StyleSheet.create({
     marginVertical: correctSize(24),
   },
   uploadIconContainer: {
-    height: 56,
-    width: 56,
+    height: correctSize(56),
+    width: correctSize(56),
     backgroundColor: colors.gray_3rgb,
     borderWidth: 2,
     borderRadius: 50,
@@ -424,8 +541,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   photoIcon: {
-    paddingHorizontal: correctSize(12),
-    paddingVertical: correctSize(10),
+    width: correctSize(48),
+    height: correctSize(48),
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.lightBlue_3,
     borderRadius: 12,
     marginEnd: correctSize(12),
@@ -435,6 +554,8 @@ const styles = StyleSheet.create({
   },
   countContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(3),
   },
   mediaItem: {
     width: (width - correctSize(24 * 2) - correctSize(12)) / 2, // screen padding + gap
@@ -476,17 +597,15 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
   },
   percentageTextContainer: {
-    borderWidth: 5,
-    height: 64,
-    width: 64,
+    height: correctSize(64),
+    width: correctSize(64),
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 50,
   },
   percentageText: {
     fontSize: 14,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_4,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.gray_1,
   },
   uploadMainText: {
     fontSize: 16,

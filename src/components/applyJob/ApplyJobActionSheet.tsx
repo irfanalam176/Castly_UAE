@@ -25,7 +25,7 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 
-const ApplyJobActionSheet = forwardRef<ActionSheetRef>(
+const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
   ({ selectedJob }: any, ref) => {
     const navigation = useNavigation<any>();
     const [isConfirmed, setIsConfirmed] = useState(false);
@@ -39,9 +39,9 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef>(
     const toggleConfirm = useCallback(() => {
       setIsConfirmed(prev => !prev);
     }, []);
-
+    
     const handleConfirmApplication = useCallback(() => {
-      navigation.navigate(stackRoutes.ApplyForJob, { selectedJob });
+      navigation.navigate(stackRoutes.ApplyForJob, {id:selectedJob?.id });
     }, [navigation, selectedJob]);
 
     // Calculate baseRate more efficiently

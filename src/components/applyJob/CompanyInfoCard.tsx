@@ -32,7 +32,7 @@ const CompanyInfoCard = ({
           <View style={styles.iconContainer}>
             <BuildingIcon />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.title}>{title || 'N/A'}</Text>
             <Text style={styles.description}>{companyName || 'N/A'}</Text>
             <View style={styles.locationRow}>
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: correctSize(16),
+    justifyContent: 'flex-start',
   },
   locationRow: {
     flexDirection: 'row',

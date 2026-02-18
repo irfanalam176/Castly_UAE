@@ -4,6 +4,7 @@ import Icons from '../vectorIcons/Icons'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import { correctSize } from '../../utils'
+import { maskIBAN } from '../../utils/maskIBAN'
 
 type BankDetailsCardProps={
   title?:string,
@@ -24,7 +25,7 @@ const BankDetailsCard = ({title,description}:BankDetailsCardProps) => {
               </View>
               <View>
                 <Text style={styles.bankName}>{title}</Text>
-                <Text style={styles.accountNumber}>{description}</Text>
+                <Text style={styles.accountNumber}>{maskIBAN(description)}</Text>
                 </View>
               </View>
 

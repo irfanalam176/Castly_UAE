@@ -1,5 +1,5 @@
 import { View, Text, FlatList, StyleSheet } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import ApplicationCard from '../../../components/applications/ApplicationCard';
 import { applicationsList } from '../../../utils/array';
 import { useNavigation } from '@react-navigation/native';
@@ -11,6 +11,8 @@ import { workInProgressLottie } from '../../../assets/lottieFiles';
 import { font } from '../../../utils/font';
 import { colors } from '../../../utils/colors';
 import { AnimatedWrapper } from '../../../components/Animation';
+import { useDispatch } from 'react-redux';
+import { setPendingCount } from '../../../redux/reducers/applicationSlice';
 
 const Pending = () => {
   const params = {
@@ -18,23 +20,26 @@ const Pending = () => {
     limit: 20,
     status: 'APPLIED',
   };
-
+  const dispatch = useDispatch();
   const navigation = useNavigation<any>();
 
   const {
     isLoading,
     isError,
     data: jobResponse,
-  } = useGetAppliedProjectsQuery(params);
-
+  } = useGetAppliedProjectsQuery(params,{refetchOnFocus:true});
+  
   const items = jobResponse?.data?.items ?? [];
+  useEffect(() => {
+    if (!isLoading && !isError && jobResponse) {
+      dispatch(setPendingCount(items.length));
+    }
+  }, [isLoading, isError, jobResponse]);
 
   if (isLoading) {
     return (
       <ScreenWrapper>
-        <View
-          style={{ justifyContent: 'center', alignItems: 'center' }}
-        >
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <LottieAnimate
             customStyle={{ width: '80%', height: '80%' }}
             lottiePath={workInProgressLottie}
@@ -55,14 +60,14 @@ const Pending = () => {
     <FlatList
       data={items}
       renderItem={({ item }) => (
-       <AnimatedWrapper>
-         <ApplicationCard
-          item={item}
-          onPress={() =>
-            navigation.navigate(screenIds.stack.ApplicationsDetail)
-          }
-        />
-       </AnimatedWrapper>
+        <AnimatedWrapper>
+          <ApplicationCard
+            item={item}
+            onPress={() =>
+              navigation.navigate(screenIds.stack.ApplicationsDetail,{id:item.id})
+            }
+          />
+        </AnimatedWrapper>
       )}
       keyExtractor={item => item.id.toString()}
       ListEmptyComponent={<Text>No applications found</Text>}

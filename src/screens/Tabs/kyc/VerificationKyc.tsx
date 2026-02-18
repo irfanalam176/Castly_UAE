@@ -21,13 +21,16 @@ import TimeLine from '../../../components/kyc/TimeLine';
 import CustomButton from '../../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
+import { AnimatedWrapper } from '../../../components/Animation';
+import { stackRoutes } from '../../../navigation/screenIds';
 
-const VerificationKyc = () => {
+const VerificationKyc = ({navigation}:any) => {
 
     const dispatch = useDispatch()
 
     function handleApproval(){
         dispatch(setCompleteVerification(true))
+        // navigation.navigate(stackRoutes.TabNavigator)
     }
 
   return (
@@ -39,6 +42,9 @@ const VerificationKyc = () => {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.body}>
+          <AnimatedWrapper>
+
+          
           <View style={styles.container}>
             <View style={styles.iconContainer}>
               <ShieldIcon width={24} height={24} color={colors.white} />
@@ -140,6 +146,8 @@ const VerificationKyc = () => {
 
             <Text style={styles.contactBtn}>Contact Support</Text>
           </View>
+
+          </AnimatedWrapper>
         </ScrollView>
       </LinearGradient>
     </ScreenWrapper>
@@ -199,7 +207,7 @@ container:{
   contactBtn: {
     fontSize: 16,
     fontFamily: Fonts.Inter_SemiBold,
-    color: colors.primary,
+    color: colors.orange_3,
     textAlign: 'center',
   },
   footer: {

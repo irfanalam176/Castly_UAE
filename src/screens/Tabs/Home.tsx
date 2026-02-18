@@ -105,20 +105,6 @@ const Home = () => {
   return (
     <ScreenWrapper>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
-
-      {/* <ActionSheet ref={actionSheetRef}>
-        <View style={{ padding: 20 }}>
-          <Text style={{ fontSize: 18, marginBottom: 10 }}>
-            Hello from Action Sheet 👋
-          </Text>
-
-          <Button
-            title="Close"
-            onPress={() => actionSheetRef.current?.hide()}
-          />
-        </View>
-      </ActionSheet> */}
-
       <View>
         {renderHeader()}
         <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
@@ -129,7 +115,7 @@ const Home = () => {
               }}
             />
           </View>
-          {/* MATCHING CARD - TO DO CHANGE IT TO PROPER COMOPONENT IN FUTURE */}
+
           <AnimatedWrapper style={styles.matchingCard}>
             <Banner />
           </AnimatedWrapper>

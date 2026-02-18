@@ -201,10 +201,15 @@ const styles = StyleSheet.create({
   },
   item:{
     flexDirection:'row',
+    flex:1,
+    alignItems:"flex-start",
   },
   pointText:{
-     color: colors.gray_1, fontSize: 14, marginLeft: 8,
+     color: colors.gray_1,
+     fontSize: 14,
+     marginLeft: 8,
      marginBottom:6,
      lineHeight:20,
+     flexShrink:1
   }
 });

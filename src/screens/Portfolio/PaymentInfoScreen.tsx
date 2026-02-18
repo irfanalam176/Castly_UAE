@@ -5,6 +5,8 @@ import {
   View,
   StyleSheet,
   Text,
+  TextInput,
+  Platform,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -17,23 +19,28 @@ import CustomButton from '../../components/comman/CustomButton';
 import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../components/vectorIcons/Icons';
-import { BANK_LIST, SHIRT_SIZES } from '../../utils/array';
+import { BANK_LIST } from '../../utils/array';
 // import { logout, fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
-import { formatIban } from '../../utils/validateIBAN';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import { useAddUserBankDetailsMutation } from '../../services/profileAPI';
+import { useAddUserBankDetailsMutation, useGetProfileQuery, useUpdateBankAccountMutation } from '../../services/profileAPI';
 import { correctSize } from '../../utils';
 import { setCompleteProfile } from '../../redux/reducers/userSlice';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-export default function PaymentInfoScreen({ navigation }: any) {
-  const [accountHolderName, setAccountHolderName] = useState('');
-  const [iban, setIban] = useState('');
-  const [bankName, setBankName] = useState('');
-  const [swiftCode, setSwiftCode] = useState('');
-  const [isConfirmed, setIsConfirmed] = useState(false);
+export default function PaymentInfoScreen({ navigation,route }: any) {
+
+  const{data} = useGetProfileQuery()
+  const bankDetailsList = data.data.userBankAccounts
+  const bankDetails=bankDetailsList[bankDetailsList.length-1]
+  
+  const [accountHolderName, setAccountHolderName] = useState(bankDetails?.accountHolderName??''); 
+  const [iban, setIban] = useState(bankDetails?.iban??'');
+  const [bankName, setBankName] = useState(bankDetails?.bankName??'');
+  const [swiftCode, setSwiftCode] = useState(bankDetails?.swiftCode??'');
+  const [isConfirmed, setIsConfirmed] = useState(bankDetails?.isVerified??'');
 
   // Error states
   const [nameError, setNameError] = useState('');
@@ -43,7 +50,10 @@ export default function PaymentInfoScreen({ navigation }: any) {
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
-
+  const [updateBankAccount,{isLoading:updateLoading}] = useUpdateBankAccountMutation()
+  
+   const isEdit = route?.params?.status === "EDIT";
+  
   // useEffect(() => {
   //   getUserData();
   // }, []);
@@ -119,17 +129,26 @@ export default function PaymentInfoScreen({ navigation }: any) {
     validateName(value);
   };
 
-  const handleIbanChange = (value: string) => {
-    const formatted = formatIban(value);
-    setIban(formatted);
-    validateIban(formatted);
-  };
+const handleIbanChange = (text: string) => {
+  const clean = text.replace(/[^A-Za-z0-9]/g, '');
 
-  const handleSwiftChange = (value: string) => {
-    const upper = value.toUpperCase();
-    setSwiftCode(upper);
-    validateSwift(upper);
-  };
+  const formatted = clean.replace(/(.{4})/g, '$1 ').trim();
+
+  setIban(formatted);
+  // validateIban(clean); 
+};
+
+
+const handleSwiftChange = (text: string) => {
+  
+  const clean = text.replace(/[^A-Za-z0-9]/g, '');
+
+  setSwiftCode(clean);
+
+};
+
+
+
 
   // Check if form is valid
   const isFormValid = (): boolean => {
@@ -163,26 +182,37 @@ export default function PaymentInfoScreen({ navigation }: any) {
       isPrimary: true,
     };
     try {
+
+      if(isEdit){
+        const res: any = await updateBankAccount({id:bankDetails.id,payload}).unwrap();
+        navigation.goBack()
+        return
+      }
+
       const res: any = await addUserBankDetails(payload).unwrap();
       if (res?.data?.bankName) {
-        dispatch(setCompleteProfile(true));
+        // dispatch(setCompleteProfile(true));
+        handleNavigation()
       }
-      console.log('bank ', res);
-      // handleNavigation()
     } catch (err: any) {
       console.log('API Error:', err);
     }
   };
 
   const toggleConfirm = () => {
-    setIsConfirmed(prev => !prev);
+    setIsConfirmed((prev:boolean) => !prev);
   };
 
   const handleNavigation = () => {
-    // navigation.navigate(stackRoutes.VerificationKyc)
+    navigation.navigate(stackRoutes.VerificationKyc)
   };
   return (
     <ScreenWrapper>
+       <KeyboardAvoidingView
+              style={{ flex: 1 }}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={20}
+            >
       <ScrollView
         style={styles.logoHeaderContainer}
         showsVerticalScrollIndicator={false}
@@ -235,7 +265,6 @@ export default function PaymentInfoScreen({ navigation }: any) {
               Must match the name on your bank account
             </Text>
           )}
-
           {/* IBAN Number Input */}
           <CustomInput
             label="IBAN Number"
@@ -251,6 +280,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             onChangeText={handleIbanChange}
             placeholder="AE07 0331 2345 6789 0123 456"
             placeholderTextColor={colors.gray_2}
+            autoCapitalize='characters'
           />
 
           {ibanError ? (
@@ -301,6 +331,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
             onChangeText={handleSwiftChange}
             placeholder="e.g., EBILAEAD"
             placeholderTextColor={colors.gray_2}
+              autoCapitalize='characters'
           />
           {swiftError ? (
             <Text style={styles.errorText}>{swiftError}</Text>
@@ -383,8 +414,8 @@ export default function PaymentInfoScreen({ navigation }: any) {
           <CustomButton
             title="Continue to Verification"
             onPress={addUserPaymentDetails}
-            loading={isLoading}
-            disabled={!isFormValid()}
+            loading={isLoading || updateLoading}
+            disabled={isLoading || updateLoading || !isConfirmed}
             style={styles.button}
             textStyle={styles.buttonText}
           />
@@ -393,6 +424,7 @@ export default function PaymentInfoScreen({ navigation }: any) {
           </Text>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
