@@ -36,6 +36,7 @@ import PinIcon2 from '../../../assets/svg/applications/PinIcon2';
 import CashIcon from '../../../assets/svg/applications/CashIcon';
 import { formatDate } from '../../../utils/formatDate';
 import { formatTime } from '../../../utils/formatTime';
+import { formatDateRange } from '../../../utils/formatDateRange';
 
 const ApplicationsDetail = () => {
   const navigation = useNavigation<any>();
@@ -45,9 +46,9 @@ const ApplicationsDetail = () => {
   };
   const { data, isLoading, isError } = useGetSpecificAppliedJobsQuery(params);
   const { data: projectData } = data || {};
-  const { project } = projectData || {};
   const { application } = projectData || {};
-
+  const { project } = application || {};
+  
   const jobInfoList = [
     {
       id: 1,
@@ -55,7 +56,7 @@ const ApplicationsDetail = () => {
       value: formatDate(project?.startDate),
       icon: <CalendarIcon2 />,
     },
-    { id: 2, label: 'Duration', value: '4 Hours', icon: <ClockOutlineIcon /> },
+    { id: 2, label: 'Duration', value: formatDateRange(project?.startDate, project?.endDate), icon: <ClockOutlineIcon /> },
     {
       id: 3,
       label: 'Location',
@@ -88,7 +89,8 @@ const ApplicationsDetail = () => {
       <View style={styles.wrapper}>
         <ScrollView>
           <View style={styles.container}>
-            <TimelineRow />
+
+            <TimelineRow status={application?.status}/>
 
             <InfoBanner
               containerborderColor={colors.lightBlue_3}
@@ -207,24 +209,15 @@ const ApplicationsDetail = () => {
             <AboutBrandCard
               title={project?.user?.companyName}
               rating={4.8}
-              jobCount={89}
+              jobCount={project?.user?.jobPosted || 0}
             />
           </View>
 
           <View style={styles.container}>
             <Text style={styles.mainHeading}>Application Timeline</Text>
 
-            {timelineList.map(item => (
-              <TimelineCard
-                title={item.title}
-                description={item.description}
-                time={item.time}
-                icon={item.icon}
-                isShortlisted={item.isShortlisted}
-                id={item.id}
-                key={item.id}
-              />
-            ))}
+          <TimelineCard status={application?.status || 'SHORTLISTED'}/>
+
           </View>
           <View style={[styles.container, styles.footer]}>
             <View style={styles.footerButton}>

@@ -12,7 +12,6 @@ import LockIcon from '../../../assets/svg/applications/LockIcon';
 import KycSectionHeader from '../../../components/kyc/KycSectionHeader';
 import KycVerificationCard from '../../../components/kyc/KycVerificationCard';
 import FrontIdCard from '../../../assets/svg/kyc/FrontIdCard';
-import { images } from '../../../assets/images';
 import BackIdIcon from '../../../assets/svg/kyc/BackIdIcon';
 import CameraIcon from '../../../assets/svg/applications/CameraIcon';
 import KycRequirementCard from '../../../components/kyc/KycRequirementCard';
@@ -22,16 +21,44 @@ import CustomButton from '../../../components/comman/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
 import { AnimatedWrapper } from '../../../components/Animation';
-import { stackRoutes } from '../../../navigation/screenIds';
+import { useGetProfileQuery } from '../../../services/profileAPI';
+import { ROUTES } from '../../../services/routes';
+import { ImageSourcePropType } from 'react-native';
 
-const VerificationKyc = ({navigation}:any) => {
+// ─── Helper ───────────────────────────────────────────────────────────────────
 
-    const dispatch = useDispatch()
+/** Safely converts an S3 key string to ImageSourcePropType, or returns undefined */
+const toImageSource = (key?: string): ImageSourcePropType | undefined =>
+  key ? { uri: `${ROUTES.MEDIA_URL}${key}` } : undefined;
 
-    function handleApproval(){
-        dispatch(setCompleteVerification(true))
-        // navigation.navigate(stackRoutes.TabNavigator)
-    }
+// ─── Component ────────────────────────────────────────────────────────────────
+
+const VerificationKyc = ({ navigation }: any) => {
+  const { data, isLoading } = useGetProfileQuery();
+  const media: any[] = data?.data?.media || [];
+
+  const dispatch = useDispatch();
+
+  // ── Find KYC media items by type ─────────────────────────────────────────
+  const frontIdMedia = media.find((m) => m.type === 'KYC_FRONT_ID');
+  const backIdMedia  = media.find((m) => m.type === 'KYC_BACK_ID');
+  const selfieMedia  = media.find((m) => m.type === 'KYC_SELFIE');
+
+  // Typed as ImageSourcePropType | undefined — directly usable as the image prop
+  const frontIdSource = toImageSource(frontIdMedia?.url);
+  const backIdSource  = toImageSource(backIdMedia?.url);
+  const selfieSource  = toImageSource(selfieMedia?.url);
+
+  // Derive readable file names from the last segment of the S3 key
+  const frontIdName = frontIdMedia?.url?.split('-').slice(-1)[0] ?? 'ID_Front.jpg';
+  const backIdName  = backIdMedia?.url?.split('-').slice(-1)[0]  ?? 'ID_Back.jpg';
+  const selfieName  = selfieMedia?.url?.split('-').slice(-1)[0]  ?? 'Selfie.jpg';
+
+  console.log(frontIdSource);
+  
+  function handleApproval() {
+    dispatch(setCompleteVerification(true));
+  }
 
   return (
     <ScreenWrapper>
@@ -43,110 +70,110 @@ const VerificationKyc = ({navigation}:any) => {
       >
         <ScrollView contentContainerStyle={styles.body}>
           <AnimatedWrapper>
+            <View style={styles.container}>
 
-          
-          <View style={styles.container}>
-            <View style={styles.iconContainer}>
-              <ShieldIcon width={24} height={24} color={colors.white} />
+              {/* ── Header ── */}
+              <View style={styles.iconContainer}>
+                <ShieldIcon width={24} height={24} color={colors.white} />
+              </View>
+              <Text style={styles.mainHeading}>Verify Your Identity</Text>
+              <Text style={styles.mainText}>
+                We need to verify your identity to ensure a safe and trusted
+                platform for everyone. This is a one-time process.
+              </Text>
+
+              {/* ── Status Banner ── */}
+              <KycInfoCard
+                icon={<ClockFill width={20} height={20} color={colors.white} />}
+                title="KYC In Review"
+                description={`Your documents are being reviewed by our team. This usually takes 24-48 hours. We'll notify you once approved.`}
+                tag="pending"
+                iconContainerStyle={{ backgroundColor: colors.orange_3 }}
+                titleStyle={{ fontSize: 18 }}
+                descriptionStyle={{ color: colors.darkgray }}
+                style={{
+                  backgroundColor: colors.lightYellow,
+                  borderColor: colors.yellow,
+                }}
+              />
+
+              {/* ── Emirates ID Section ── */}
+              <KycSectionHeader title="Emirates ID" />
+
+              <KycVerificationCard
+                icon={<FrontIdCard />}
+                title="Front Side"
+                name={frontIdName}
+                image={frontIdSource}
+              />
+
+              <KycVerificationCard
+                icon={<BackIdIcon />}
+                title="Back Side"
+                name={backIdName}
+                image={backIdSource}
+              />
+
+              <KycRequirementCard
+                items={kycRequirementList}
+                title="Requirements:"
+                titleColor={colors.blue_2}
+                labelColor={colors.blue_8}
+                checkIconColor={colors.blue_2}
+                infoIconColor={colors.gray_1}
+                style={{
+                  backgroundColor: colors.lightBlue_7,
+                  borderColor: colors.lightBlue_6,
+                }}
+              />
+
+              {/* ── Selfie Section ── */}
+              <KycSectionHeader title="Selfie Verification" />
+
+              <KycVerificationCard
+                icon={<CameraIcon width={18} height={15.8} color={colors.gray_1} />}
+                iconContainerStyle={{ backgroundColor: colors.purple_2 }}
+                title="Live Selfie"
+                name={selfieName}
+                image={selfieSource}
+              />
+
+              <KycRequirementCard
+                items={kycGuidelineList}
+                title="Selfie Guidelines:"
+                titleColor={colors.purple_3}
+                labelColor={colors.purple_4}
+                checkIconColor={colors.purple_5}
+                infoIconColor={colors.purple_5}
+                style={{
+                  backgroundColor: colors.lightBlue_4,
+                  borderColor: colors.lightBlue_11,
+                }}
+              />
+
+              {/* ── Timeline ── */}
+              <Text style={styles.heading}>Verification Timeline</Text>
+              <TimeLine />
+
+              {/* ── Security Banner ── */}
+              <KycInfoCard
+                gradient
+                icon={<LockIcon width={17.5} height={20} color={colors.white} />}
+                title="Your Data is Secure"
+                description={`All documents are encrypted and stored securely. We never share your information with third parties without your consent.`}
+                iconContainerStyle={{ backgroundColor: colors.gray_1 }}
+                titleStyle={{ fontSize: 16 }}
+                descriptionStyle={{ color: colors.gray_1 }}
+                style={{ borderColor: colors.lightBlue_3 }}
+              />
             </View>
 
-            <Text style={styles.mainHeading}>Verify Your Identity</Text>
-            <Text style={styles.mainText}>
-              We need to verify your identity to ensure a safe and trusted
-              platform for everyone. This is a one-time process.
-            </Text>
-
-            <KycInfoCard
-              icon={<ClockFill width={20} height={20} color={colors.white} />}
-              title="KYC In Review"
-              description={`Your documents are being reviewed by our team. This usually takes 24-48 hours. We'll notify you once approved.`}
-              tag="pending"
-              iconContainerStyle={{ backgroundColor: colors.orange_3 }}
-              titleStyle={{ fontSize: 18 }}
-              descriptionStyle={{ color: colors.darkgray }}
-              style={{
-                backgroundColor: colors.lightYellow,
-                borderColor: colors.yellow,
-              }}
-            />
-            <KycSectionHeader title="Emirates ID" />
-
-            <KycVerificationCard
-              icon={<FrontIdCard />}
-              title="Front Side"
-              name="ID_Front_12345.jpg"
-              image={images.frontCard}
-            />
-
-            <KycVerificationCard
-              icon={<BackIdIcon />}
-              title="Back Side"
-              name="ID_Back_12345.jpg"
-              image={images.backCard}
-            />
-
-            <KycRequirementCard
-              items={kycRequirementList}
-              title="Requirements:"
-              titleColor={colors.blue_2}
-              labelColor={colors.blue_8}
-              checkIconColor={colors.blue_2}
-              infoIconColor={colors.gray_1}
-              style={{
-                backgroundColor: colors.lightBlue_7,
-                borderColor: colors.lightBlue_6,
-              }}
-            />
-
-            <KycSectionHeader title="Selfie Verification" />
-            <KycVerificationCard
-              icon={
-                <CameraIcon width={18} height={15.8} color={colors.gray_1} />
-              }
-              iconContainerStyle={{ backgroundColor: colors.purple_2 }}
-              title="Live Selfie"
-              name="Selfie_Verify_12345.jpg"
-              image={images.selfie}
-            />
-
-            <KycRequirementCard
-              items={kycGuidelineList}
-              title="Selfie Guidelines:"
-              titleColor={colors.purple_3}
-              labelColor={colors.purple_4}
-              checkIconColor={colors.purple_5}
-              infoIconColor={colors.purple_5}
-              style={{
-                backgroundColor: colors.lightBlue_4,
-                borderColor: colors.lightBlue_11,
-              }}
-            />
-
-            <Text style={styles.heading}>Verification Timeline</Text>
-
-            <TimeLine />
-
-            <KycInfoCard
-              gradient
-              icon={<LockIcon width={17.5} height={20} color={colors.white} />}
-              title="Your Data is Secure"
-              description={`All documents are encrypted and stored securely. We never share your information with third parties without your consent.`}
-              iconContainerStyle={{ backgroundColor: colors.gray_1 }}
-              titleStyle={{ fontSize: 16 }}
-              descriptionStyle={{ color: colors.gray_1 }}
-              style={{
-                borderColor: colors.lightBlue_3,
-              }}
-            />
-          </View>
-
-          <View style={styles.footer}>
-            <CustomButton title="Waiting for Approval" onPress={handleApproval}/>
-            <Text style={styles.helpText}>Need help?</Text>
-
-            <Text style={styles.contactBtn}>Contact Support</Text>
-          </View>
-
+            {/* ── Footer ── */}
+            <View style={styles.footer}>
+              <CustomButton title="Waiting for Approval" onPress={handleApproval} />
+              <Text style={styles.helpText}>Need help?</Text>
+              <Text style={styles.contactBtn}>Contact Support</Text>
+            </View>
           </AnimatedWrapper>
         </ScrollView>
       </LinearGradient>
@@ -155,13 +182,16 @@ const VerificationKyc = ({navigation}:any) => {
 };
 
 export default VerificationKyc;
+
+// ─── Styles ──────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   body: {
     paddingVertical: correctSize(32),
     flexGrow: 1,
-},
-container:{
-      paddingHorizontal: correctSize(24),
+  },
+  container: {
+    paddingHorizontal: correctSize(24),
   },
   iconContainer: {
     width: correctSize(64),
@@ -170,7 +200,6 @@ container:{
     backgroundColor: colors.gray_1,
     alignItems: 'center',
     justifyContent: 'center',
-
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,

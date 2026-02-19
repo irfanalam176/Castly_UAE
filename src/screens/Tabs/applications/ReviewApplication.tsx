@@ -307,9 +307,9 @@ const ReviewApplication = () => {
               <View style={styles.row}>
                 <View style={styles.rating}>
                   <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>4.8</Text>
+                  <Text style={styles.ratingText}>{selectedJob?.user?.rating || 0}</Text>
                 </View>
-                <Text style={styles.locationText}> (124 reviews)</Text>
+                <Text style={styles.locationText}> ({selectedJob?.user?.receivedRatings?.length || 0} reviews)</Text>
               </View>
             </JobHeader>
           </View>
