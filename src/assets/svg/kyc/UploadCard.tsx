@@ -10,8 +10,9 @@ interface UploadCardProps {
     description?:string;
     icon?:React.ReactNode;
     buttonText?:string;
+    onPress?:()=>void;
 }
-const UploadCard = ({title, description, icon, buttonText}:UploadCardProps) => {
+const UploadCard = ({title, description, icon, buttonText, onPress}:UploadCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
@@ -21,7 +22,7 @@ const UploadCard = ({title, description, icon, buttonText}:UploadCardProps) => {
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>
 
-      <TouchableOpacity style={styles.button} activeOpacity={0.8}>
+      <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={onPress}>
         <CameraIcon width={16} height={14} color={colors.white}/>
         <Text style={styles.buttonText}>{buttonText || "Upload Photo"}</Text>
       </TouchableOpacity>

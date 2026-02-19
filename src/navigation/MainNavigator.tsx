@@ -290,7 +290,7 @@ const MainNavigator = () => {
       return stackRoutes.PaymentInfoScreen;
     }
       if (!hasCompletedKyc) {   //we have to change this to api kyc logic
-      return stackRoutes.VerificationKycUpload; 
+      return stackRoutes.VerificationKyc; 
     }
     
     return stackRoutes.TabNavigator;

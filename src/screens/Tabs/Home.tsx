@@ -29,19 +29,22 @@ import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 import { useGetAllJobsQuery } from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
+import Toast from 'react-native-toast-message';
 
 const Home = () => {
   const navigation = useNavigation<any>();
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const [page, setPage] = useState(1);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+
   const params = {
-    page: 1,
+    page,
     limit: 20,
-    // q: 'design',
     status: 'ACTIVE',
-    // budgetType: 'FIXED',
     isPublished: true,
-    // sort: 'newest',
   };
+
   const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
 
   const allJobsData = jobResponse?.data?.items;
@@ -73,6 +76,32 @@ const Home = () => {
   function handleQuickActions(path: string) {
     navigation.navigate(path);
   }
+
+  useEffect(() => {
+    if (jobResponse?.data?.items) {
+      if (page === 1) {
+        setJobs(jobResponse.data.items);
+      } else {
+        setJobs((prev: any) => [...prev, ...jobResponse.data.items]);
+        setIsFetchingMore(false);
+      }
+    }
+  }, [jobResponse]);
+
+  const handleLoadMore = () => {
+    if (!isFetchingMore) {
+      
+      if(jobResponse?.data?.items?.length ==0){
+        Toast.show({
+          type: 'info',
+          text1: 'No more jobs to load',
+        })
+        return;
+      }
+      setIsFetchingMore(true);
+      setPage(prev => prev + 1);
+    }
+  };
 
   const renderHeader = () => (
     <>
@@ -132,7 +161,7 @@ const Home = () => {
             <ActivityIndicator color={colors.primary} size={30} />
           ) : (
             <FlatList
-              data={allJobsData}
+              data={jobs}
               keyExtractor={item => item.id.toString()}
               renderItem={({ item, index }) => (
                 <JobCard
@@ -150,13 +179,17 @@ const Home = () => {
               contentContainerStyle={styles.listContent}
               ListFooterComponent={() => (
                 <View style={{ paddingHorizontal: correctSize(20) }}>
-                  <CustomButton
-                    title="Load More Jobs"
-                    onPress={() => console.log('Load More Jobs')}
-                    style={styles.button}
-                    textStyle={styles.buttonText}
-                  />
-                </View>
+                  {isFetchingMore ? (
+                    <ActivityIndicator color={colors.primary} size={24} />
+                  ) : (
+                    <CustomButton
+                      title="Load More Jobs"
+                      onPress={handleLoadMore}
+                      style={styles.button}
+                      textStyle={styles.buttonText}
+                    />
+                  )}
+                </View> 
               )}
             />
           )}

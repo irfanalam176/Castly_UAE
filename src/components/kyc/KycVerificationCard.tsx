@@ -43,7 +43,7 @@ const KycVerificationCard = ({
         </TouchableOpacity>
       </View>
 
-      <Image source={image} style={styles.image}/>
+      <Image source={image} style={styles.image} resizeMode='cover'/>
     </View>
   );
 };
@@ -96,6 +96,7 @@ const styles = StyleSheet.create({
   image:{
     resizeMode:"cover",
     width:"100%",
-    borderRadius:12
+    borderRadius:12,
+    aspectRatio:1
   }
 });

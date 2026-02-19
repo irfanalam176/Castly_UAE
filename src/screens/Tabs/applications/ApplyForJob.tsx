@@ -77,6 +77,8 @@ const ApplyForJob = () => {
   
   const{data,isLoading,isError} = useGetSpecificJobsQuery(params)
   const selectedJob = data?.data || {};
+  console.log(selectedJob);
+  
   const [xpLevel, setXpLevel] = useState(1);
 
   const [open, setOpen] = useState(false);
@@ -298,9 +300,9 @@ const ApplyForJob = () => {
               <View style={styles.row}>
                 <View style={styles.rating}>
                   <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>5</Text>
+                  <Text style={styles.ratingText}>{selectedJob?.user?.rating || 0}</Text>
                 </View>
-                <Text style={styles.locationText}> (0 reviews)</Text>
+                <Text style={styles.locationText}> ({selectedJob?.user?.receivedRatings?.length || 0} reviews)</Text>
               </View>
             </JobHeader>
             <View style={styles.badgeContainer}>
