@@ -52,7 +52,7 @@ export default function Profile({ navigation }: any) {
   const { userData } = useSelector((state: any) => state.user);
   const [addUserData, { isLoading, error, data }] = useAddUserDataMutation();
   const { data: profileData, isError } = useGetProfileQuery();
-  
+
   // useEffect(() => {
   //     getUserData()
   // }, [])
@@ -160,7 +160,7 @@ export default function Profile({ navigation }: any) {
   return (
     <ScreenWrapper>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flexGrow: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={20}
       >
@@ -169,10 +169,10 @@ export default function Profile({ navigation }: any) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.body}>
-            <LogoHeader onGoback={async()=>{
+            <LogoHeader onGoback={async () => {
               dispatch(logout())
               await GoogleSignin.signOut();
-            }}/>
+            }} />
             <Text style={styles.mainHeading}>Tell Us About You</Text>
             <Text style={styles.subHeading}>
               Help brands find the perfect match. Your basic information helps
@@ -357,6 +357,8 @@ export default function Profile({ navigation }: any) {
               onChange={item => setNationality(item?.value)}
               iconColor={colors.black}
               activeColor={colors.gray}
+              dropdownPosition="top"
+              maxHeight={220}
             />
 
             <InfoBanner
@@ -527,7 +529,7 @@ const styles = StyleSheet.create({
     marginTop: correctSize(8),
   },
   dropdown: {
-    height: 56,
+    height: correctSize(56),
     borderColor: colors.gray,
     borderWidth: 1,
     borderRadius: 12,
@@ -535,17 +537,22 @@ const styles = StyleSheet.create({
     paddingLeft: correctSize(12),
     paddingVertical: correctSize(12),
     backgroundColor: colors.white,
-    marginBottom: correctSize(20),
+    marginBottom: correctSize(16),
   },
   dropdownContainer: {
     backgroundColor: colors.white,
     borderColor: colors.gray,
     borderWidth: 1,
     borderRadius: 12,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 6,
+    overflow: 'hidden',
   },
   dropdownItemText: {
     color: colors.darkgray_1,
-    textTransform: 'capitalize',
   },
   dropdownSelectedText: {
     color: colors.darkgray_1,

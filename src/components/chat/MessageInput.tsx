@@ -8,11 +8,11 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 
 interface MessageInputProps {
-    onChangeText?:()=>void;
-    onSend?:()=>void;
+  onChangeText?: () => void;
+  onSend?: () => void;
 }
 
-const MessageInput = ({onChangeText,onSend}:MessageInputProps) => {
+const MessageInput = ({ onChangeText, onSend }: MessageInputProps) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.fileBtn}>
@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color:colors.black_1
+    color: colors.black_1
   },
 });

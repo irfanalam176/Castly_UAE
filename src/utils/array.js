@@ -1103,36 +1103,36 @@ export const popularTopicsList = [
     id: 1,
     title: 'Payments & Escrow',
     description: 'How payments work',
-    icon: <WalletIcon width={correctSize(18)} height={correctSize(18)} fillColor={colors.purple}/>,
+    icon: <WalletIcon width={correctSize(18)} height={correctSize(18)} fillColor={colors.purple} />,
     iconBg: colors.lightBlue_2
   },
   {
-    id:2,
+    id: 2,
     title: 'Profile & Verification',
     description: 'KYC and profile setup',
-    icon: <FrontIdCard width={20.25} height={18} color={colors.purple_5}/>,
+    icon: <FrontIdCard width={20.25} height={18} color={colors.purple_5} />,
     iconBg: colors.lightBlue_4
   },
   {
-    id:3,
+    id: 3,
     title: 'Finding Jobs',
     description: 'How to apply and get hired',
-    icon: <BriefCaseIcon width={18} height={18} color={colors.red_4}/>,
+    icon: <BriefCaseIcon width={18} height={18} color={colors.red_4} />,
     iconBg: colors.light_red1
   },
   {
-    id:4,
+    id: 4,
     title: 'Ratings & Reviews',
     description: 'How reviews work',
-    icon: <StarIcon width={20.25} height={18} color={colors.green}/>,
+    icon: <StarIcon width={20.25} height={18} color={colors.green} />,
     iconBg: colors.green_1
   },
-  
+
 ];
 
-export const helpResourcesList=[
-  {id:1,title:"User Guide",icon:<BookIcon/>},
-  {id:2,title:"Safety Guidelines",icon:<ShieldIcon width={18} height={18} color={colors.purple}/>},
-  {id:3,title:"Terms of Service",icon:<FileIcon width={13.5} height={18} color={colors.purple}/>},
-  {id:4,title:"Privacy Policy",icon:<LockIcon width={15.75} height={18} color={colors.purple}/>}
+export const helpResourcesList = [
+  { id: 1, title: "User Guide", icon: <BookIcon /> },
+  { id: 2, title: "Safety Guidelines", icon: <ShieldIcon width={18} height={18} color={colors.purple} /> },
+  { id: 3, title: "Terms of Service", icon: <FileIcon width={13.5} height={18} color={colors.purple} /> },
+  { id: 4, title: "Privacy Policy", icon: <LockIcon width={15.75} height={18} color={colors.purple} /> }
 ]

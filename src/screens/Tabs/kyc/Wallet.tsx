@@ -31,7 +31,7 @@ const Wallet = () => {
     <ScreenWrapper>
       <NavBar
         title="My Wallet"
-        hideLeftIcon={false}
+        hideLeftIcon={true}
         showRightIcon={true}
         svgIcon={<VerticalDots color={colors.white} />}
         rightIconFamily="FontAwesome6"
@@ -42,71 +42,71 @@ const Wallet = () => {
         border={false}
         bgColor={colors.gray_1}
         titleColor={colors.white}
-        onRightPress={() => {}}
+        onRightPress={() => { }}
       />
 
       <ScrollView contentContainerStyle={styles.body}>
 
-      <AnimatedWrapper>
-         <View style={styles.header}>
-          <WalletBanner 
-          amount='12,450'
-          points='.00'
-          statusData='+18.5%'
-          />
-        </View>
-
-        <View style={styles.container}>
-          <View style={styles.earningContainer}>
-            <EarningCard
-              icon={<ChartIcon />}
-              title="Total Earnings"
-              amount="24,890"
-              unit="AED"
-            />
-            <EarningCard
-              icon={<ClockFill width={18} height={18} color={colors.gray_1} />}
-              title="Pending Escrow"
-              amount="3,200"
-              unit="AED"
-              onPress={()=>navigation.navigate(stackRoutes.PaymentStatus)}
+        <AnimatedWrapper>
+          <View style={styles.header}>
+            <WalletBanner
+              amount='12,450'
+              points='.00'
+              statusData='+18.5%'
             />
           </View>
 
-          <QuickActions />
+          <View style={styles.container}>
+            <View style={styles.earningContainer}>
+              <EarningCard
+                icon={<ChartIcon />}
+                title="Total Earnings"
+                amount="24,890"
+                unit="AED"
+              />
+              <EarningCard
+                icon={<ClockFill width={18} height={18} color={colors.gray_1} />}
+                title="Pending Escrow"
+                amount="3,200"
+                unit="AED"
+                onPress={() => navigation.navigate(stackRoutes.PaymentStatus)}
+              />
+            </View>
 
-          <OverviewChart/>
+            <QuickActions />
+
+            <OverviewChart />
 
 
-          <BankCard
-            bankName="Emirates NBD"
-            acountEnding="4829"
-            isVerified={true}
-          />
+            <BankCard
+              bankName="Emirates NBD"
+              acountEnding="4829"
+              isVerified={true}
+            />
 
-          <View style={styles.mainHeading}>
-            <Text style={styles.heading}>Recent Transactions</Text>
-            <TouchableOpacity>
-              <Text style={styles.viewAll}>View All</Text>
-            </TouchableOpacity>
-          </View>
+            <View style={styles.mainHeading}>
+              <Text style={styles.heading}>Recent Transactions</Text>
+              <TouchableOpacity>
+                <Text style={styles.viewAll}>View All</Text>
+              </TouchableOpacity>
+            </View>
 
-          {
-            dummyTransactions.map((item)=>(
-                <RecentTransactionCard 
-                title={item.title}
-                detail={item.detail}
-                date={item.date}
-                status={item.status}
-                amount={item.amount}
+            {
+              dummyTransactions.map((item) => (
+                <RecentTransactionCard
+                  title={item.title}
+                  detail={item.detail}
+                  date={item.date}
+                  status={item.status}
+                  amount={item.amount}
 
-                key={item.id}
+                  key={item.id}
                 />
-            ))
-          }
-        </View>
-      </AnimatedWrapper>
-       
+              ))
+            }
+          </View>
+        </AnimatedWrapper>
+
       </ScrollView>
     </ScreenWrapper>
   );
@@ -121,9 +121,9 @@ const styles = StyleSheet.create({
   },
   body: {
     // flex: 1,
-    flexGrow:1,
+    flexGrow: 1,
     backgroundColor: colors.lightBlue_5,
-    paddingBottom:correctSize(50)
+    paddingBottom: correctSize(50)
   },
   container: {
     paddingHorizontal: correctSize(24),

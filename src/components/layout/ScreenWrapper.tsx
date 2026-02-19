@@ -38,7 +38,7 @@ interface containerProps {
 const ScreenWrapper: React.FC<containerProps> = ({ children, style, scrollable = false }) => {
     const inset = useSafeAreaInsets()
     return (
-        <SafeAreaView style={[styles.safeArea]} edges={["top"]}>
+        <SafeAreaView style={[styles.safeArea, { paddingBottom: inset.bottom }]} edges={["top"]}>
             <StatusBar backgroundColor={colors.white} barStyle={'dark-content'} />
             {scrollable ? (
                 <ScrollView contentContainerStyle={[styles.container, style]} showsVerticalScrollIndicator={false}>

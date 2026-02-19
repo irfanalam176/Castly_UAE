@@ -14,9 +14,9 @@ import {
 
 const ChatScreen = () => {
 
-    function handleSend(){
-        Keyboard.dismiss()
-    }
+  function handleSend() {
+    Keyboard.dismiss()
+  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}>
