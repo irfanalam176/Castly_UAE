@@ -31,6 +31,7 @@ import {
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import Toast from 'react-native-toast-message';
+import FastImage from 'react-native-fast-image';
 
 type MediaType = {
   uri: string;
@@ -491,10 +492,10 @@ export default function UploadPhoto({ navigation }: any) {
               <View style={styles.selectedMediaContainer}>
                 {selectedMedia.map((media, index) => (
                   <View key={index} style={styles.mediaInfo}>
-                    <Image
+                    <FastImage
                       source={{ uri: media.uri }}
                       style={styles.mediaImage}
-                      resizeMode="cover"
+                      resizeMode={FastImage.resizeMode.cover}
                     />
                     <View style={styles.mediaTextContainer}>
                       <Text style={styles.mediaFileName}>

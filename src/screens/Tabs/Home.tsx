@@ -110,7 +110,7 @@ const Home = () => {
         userImage={userImage}
         notificationCount={1}
         onSearch={handleSearch}
-        onFilterPress={() => console.log('Filter Pressed')}
+        onFilterPress={() => navigation.navigate(stackRoutes.Filter)}
         onNotificationPress={() => handleNotificationPress()}
         onProfilePress={() => handleProfilePress()}
       />

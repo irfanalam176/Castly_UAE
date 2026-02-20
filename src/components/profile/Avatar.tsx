@@ -3,13 +3,14 @@ import { View, StyleSheet, Image, Text, ViewStyle, ImageStyle, TextStyle } from 
 import { colors } from '../../utils/colors';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
+import FastImage,{ImageStyle as FastImageStyle } from 'react-native-fast-image';
 
 interface AvatarProps {
     uri?: string | null;
     name?: string;
     size?: number;
-    containerStyle?: ImageStyle;
-    imageStyle?: ImageStyle;
+    containerStyle?: FastImageStyle;
+    imageStyle?: FastImageStyle;
     textStyle?: TextStyle;
     backgroundColor?: string;
     textColor?: string;
@@ -43,10 +44,10 @@ const Avatar = ({
     if (uri) {
         return (
            <View>
-             <Image
+             <FastImage
                 source={{ uri }}
                 style={[dynamicStyle, styles.image, imageStyle, containerStyle]}
-                resizeMode="cover"
+                resizeMode={FastImage.resizeMode.cover}
             />
            </View>
         );

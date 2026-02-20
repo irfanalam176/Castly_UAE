@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux'
 import { useDispatch } from 'react-redux'
 import { logout } from '../../redux/reducers/userSlice'
 import { useNavigation } from '@react-navigation/native'
-
+import FastImage from 'react-native-fast-image'
 
 interface LogoHeaderProps {
   showClose?: boolean;
@@ -27,7 +27,7 @@ export default function LogoHeader({ showClose = true , onGoback}: LogoHeaderPro
 
   return (
     <View style={styles.container}>
-      <Image source={images.logo} style={styles.imgStyle} />
+      <FastImage source={images.logo} style={styles.imgStyle} />
 
       {showClose && <TouchableOpacity
         onPress={() => {

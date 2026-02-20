@@ -7,6 +7,7 @@ import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import { correctSize } from '../../utils'
 import { useNavigation } from '@react-navigation/native'
+import FastImage from 'react-native-fast-image'
 
 interface ChatHeaderProps {
     name?: string;
@@ -23,7 +24,7 @@ const ChatHeader = ({ name, status = false }: ChatHeaderProps) => {
 
             <View style={styles.row}>
                 <View style={styles.imageContainer}>
-                    <Image source={images.user} style={styles.image} />
+                    <FastImage source={images.user} style={styles.image} />
                     <View style={[styles.statusDot, { backgroundColor: status ? colors.green : colors.gray_2 }]} />
                 </View>
                 <View>

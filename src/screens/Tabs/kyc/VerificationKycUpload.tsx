@@ -1,4 +1,13 @@
-import { View, Text, ScrollView, StyleSheet, Alert, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
 import React, { useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { correctSize } from '../../../utils';
@@ -28,6 +37,7 @@ import {
 } from '../../../services/profileAPI';
 import Toast from 'react-native-toast-message';
 import Icons from '../../../components/vectorIcons/Icons';
+import FastImage from 'react-native-fast-image';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -74,7 +84,10 @@ const VerificationKycUpload = ({ navigation }: any) => {
     if (result.didCancel) return null;
     if (result.errorCode) {
       console.error('Camera error:', result.errorMessage);
-      Toast.show({ type: 'error', text1: result.errorMessage || 'Camera error' });
+      Toast.show({
+        type: 'error',
+        text1: result.errorMessage || 'Camera error',
+      });
       return null;
     }
 
@@ -159,7 +172,10 @@ const VerificationKycUpload = ({ navigation }: any) => {
 
       await uploadBulkMedia({ media: uploadedMedia }).unwrap();
 
-      Toast.show({ type: 'success', text1: 'Documents uploaded successfully!' });
+      Toast.show({
+        type: 'success',
+        text1: 'Documents uploaded successfully!',
+      });
       navigation.navigate(stackRoutes.VerificationKyc);
     } catch (err) {
       console.error('KYC upload failed:', err);
@@ -185,14 +201,28 @@ const VerificationKycUpload = ({ navigation }: any) => {
     onRetake: () => void;
   }) => (
     <View style={styles.previewContainer}>
-      <Image source={{ uri: item.uri }} style={styles.previewImage} resizeMode="cover" />
+      <FastImage
+        source={{ uri: item.uri }}
+        style={styles.previewImage}
+        resizeMode={FastImage.resizeMode.cover}
+      />
       <View style={styles.previewActions}>
         <TouchableOpacity style={styles.retakeBtn} onPress={onRetake}>
-          <Icons family="FontAwesome6" name="camera-rotate" size={14} color={colors.black} />
+          <Icons
+            family="FontAwesome6"
+            name="camera-rotate"
+            size={14}
+            color={colors.black}
+          />
           <Text style={styles.retakeBtnText}>Retake</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.removeBtn} onPress={onRemove}>
-          <Icons family="FontAwesome" name="close" size={14} color={colors.red} />
+          <Icons
+            family="FontAwesome"
+            name="close"
+            size={14}
+            color={colors.red}
+          />
         </TouchableOpacity>
       </View>
     </View>
@@ -255,7 +285,13 @@ const VerificationKycUpload = ({ navigation }: any) => {
                 />
               ) : (
                 <UploadCard
-                  icon={<FrontIdCard width={27} height={24} color={colors.primary} />}
+                  icon={
+                    <FrontIdCard
+                      width={27}
+                      height={24}
+                      color={colors.primary}
+                    />
+                  }
                   title="Take Front Side Photo"
                   description={`Take a clear photo of the front of your\nEmirates ID`}
                   buttonText="Open Camera"
@@ -272,7 +308,9 @@ const VerificationKycUpload = ({ navigation }: any) => {
                 />
               ) : (
                 <UploadCard
-                  icon={<BackIdIcon width={27} height={24} color={colors.primary} />}
+                  icon={
+                    <BackIdIcon width={27} height={24} color={colors.primary} />
+                  }
                   title="Take Back Side Photo"
                   description={`Take a clear photo of the back of your\nEmirates ID`}
                   buttonText="Open Camera"
@@ -310,7 +348,9 @@ const VerificationKycUpload = ({ navigation }: any) => {
                 />
               ) : (
                 <UploadCard
-                  icon={<CameraIcon width={27} height={24} color={colors.primary} />}
+                  icon={
+                    <CameraIcon width={27} height={24} color={colors.primary} />
+                  }
                   title="Take a Selfie"
                   description={`Hold your Emirates ID next to your face and\ntake a selfie`}
                   buttonText="Take Selfie"
@@ -334,7 +374,9 @@ const VerificationKycUpload = ({ navigation }: any) => {
               {/* Security banner */}
               <KycInfoCard
                 gradient
-                icon={<LockIcon width={17.5} height={20} color={colors.white} />}
+                icon={
+                  <LockIcon width={17.5} height={20} color={colors.white} />
+                }
                 title="Your Data is Secure"
                 description={`All documents are encrypted and stored securely. We never share your information with third parties without your consent.`}
                 iconContainerStyle={{ backgroundColor: colors.gray_1 }}

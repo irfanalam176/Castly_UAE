@@ -35,7 +35,9 @@ const screenIds = {
 
     EmailVerification:'EmailVerification',
     NewPassword:'NewPassword',
-    PasswordReset:'PasswordReset'
+    PasswordReset:'PasswordReset',
+
+    Filter:'Filter',
   },
 };
 export default screenIds;

@@ -38,12 +38,13 @@ import CustomButton from '../../components/comman/CustomButton';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { uploadToS3 } from '../../utils/uploadToS3';
 import Toast from 'react-native-toast-message';
+import FastImage from 'react-native-fast-image';
 const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
   // const { userData } = useSelector((state: any) => state.user);
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState('');
-
+  const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
   const { data, isSuccess, isError } = useGetProfileQuery();
 
 const [filesPresign] = useFilesPresignMutation();
@@ -53,13 +54,20 @@ const [filesPresign] = useFilesPresignMutation();
   const[createMedia,{isLoading: isProfileLoading}] = useCreateMediaMutation()
   const { data: userData } = data ?? {};
 
-  
-
   useEffect(() => {
     if (userData?.description) {
       setBioText(userData.description);
     }
   }, [userData]);
+
+  useEffect(() => { 
+  if (isError) {
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to load profile',
+    });
+  }
+}, [isError]);
 
   const handleBioEdit = () => {
     setIsEditingBio(true);
@@ -170,8 +178,7 @@ async function uploadProfilePhoto() {
       })
       return;
     }
-
-    // 1️⃣ Get presigned URL
+    setIsUploadingProfileImage(true);
     const presignPayload = {
       fileName: asset.fileName || 'profile.jpg',
       contentType: asset.type || 'image/jpeg',
@@ -182,15 +189,12 @@ async function uploadProfilePhoto() {
     const presignRes: any = await filesPresign(presignPayload).unwrap();
     const { uploadUrl, key } = presignRes.data;
 
-    // 2️⃣ Upload to S3
     await uploadToS3(uploadUrl, {
       uri: asset.uri,
       fileName: asset.fileName??"",
       type: asset.type??"",
       fileSize: asset.fileSize,
     });
-
-    // 3️⃣ Save media in backend
     await createMedia(
         {
           url: key,
@@ -212,6 +216,8 @@ async function uploadProfilePhoto() {
       text1: 'Upload failed',
       text2: 'Please try again later',
     });
+  }finally{
+    setIsUploadingProfileImage(false);
   }
 }
 
@@ -240,6 +246,7 @@ async function uploadProfilePhoto() {
             rating={userData?.rating ?? 0}
             reviews={userData?.reviewsCount ?? 0}
             image={userImage}
+            isLoading={isUploadingProfileImage}
             onEditPress={() => {uploadProfilePhoto()}}
           />
 
@@ -258,7 +265,7 @@ async function uploadProfilePhoto() {
             <View style={styles.photosContainer}>
               {imageMedia.slice(0, 3).map((item: any) => (
                 <View style={styles.photoItem} key={item.id}>
-                  <Image
+                  <FastImage
                     source={{ uri: `${ROUTES.MEDIA_URL}${item.url}` }}
                     style={styles.photoImage}
                   />

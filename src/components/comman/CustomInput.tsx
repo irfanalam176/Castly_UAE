@@ -15,6 +15,7 @@ import Icons from '../vectorIcons/Icons';
 import { Fonts } from '../../assets/fonts';
 import { GlobalStyles } from '../../utils/globalStyles';
 import { correctSize } from '../../utils';
+import FastImage,{ImageStyle as FastImageStyle} from 'react-native-fast-image';
 
 interface IconProps {
   family?: string;
@@ -54,7 +55,7 @@ interface CustomInputProps {
   errorStyle?: TextStyle;
   leftIconContainerStyle?: ViewStyle;
   rightIconContainerStyle?: ViewStyle;
-  leftImageStyle?: ImageStyle;
+  leftImageStyle?: FastImageStyle;
 
   // Other
   placeholderTextColor?: string;
@@ -154,7 +155,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         )}
 
         {leftImageSource && (
-          <Image
+          <FastImage
             source={leftImageSource}
             style={[styles.leftIconImage, leftImageStyle]}
           />

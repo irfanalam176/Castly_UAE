@@ -190,6 +190,7 @@ import PasswordReset from '../screens/PasswordReset';
 import { useGetProfileQuery } from '../services/profileAPI';
 import VerificationKycUpload from '../screens/Tabs/kyc/VerificationKycUpload';
 import { ActivityIndicator } from 'react-native';
+import Filter from '../screens/Tabs/Filter';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = createNativeStackNavigator();
@@ -354,6 +355,10 @@ const MainNavigator = () => {
           <Stack.Screen
             name={stackRoutes.PaymentStatus}
             component={PaymentStatus}
+          />
+          <Stack.Screen
+            name={stackRoutes.Filter}
+            component={Filter}
           />
           <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
           

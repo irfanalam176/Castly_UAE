@@ -37,6 +37,7 @@ import {
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
 import { images } from '../../assets/images';
+import FastImage from 'react-native-fast-image';
 
 const { width } = Dimensions.get('window');
 
@@ -294,7 +295,7 @@ export default function PortfolioScreen({ navigation, route }: any) {
           </View>
         )}
         {isImage ? (
-          <Image source={{ uri: mediaUri }} style={styles.mediaImage} />
+          <FastImage source={{ uri: mediaUri }} style={styles.mediaImage} />
         ) : (
           <Video
             source={{ uri: mediaUri }}
