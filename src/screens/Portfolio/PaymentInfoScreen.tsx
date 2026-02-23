@@ -5,7 +5,6 @@ import {
   View,
   StyleSheet,
   Text,
-  TextInput,
   Platform,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
@@ -20,55 +19,67 @@ import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../components/vectorIcons/Icons';
 import { BANK_LIST } from '../../utils/array';
-// import { logout, fetchUserProfile } from '../../redux/reducers/userSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import { useAddUserBankDetailsMutation, useGetProfileQuery, useUpdateBankAccountMutation } from '../../services/profileAPI';
+import {
+  useAddUserBankDetailsMutation,
+  useGetProfileQuery,
+  useUpdateBankAccountMutation,
+} from '../../services/profileAPI';
 import { correctSize } from '../../utils';
-import { setCompleteProfile } from '../../redux/reducers/userSlice';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 
-export default function PaymentInfoScreen({ navigation,route }: any) {
+export default function PaymentInfoScreen({ navigation, route }: any) {
+  const { data } = useGetProfileQuery();
 
-  const{data} = useGetProfileQuery()
-  const bankDetailsList = data.data.userBankAccounts
-  const bankDetails=bankDetailsList[bankDetailsList.length-1]
-  
-  const [accountHolderName, setAccountHolderName] = useState(bankDetails?.accountHolderName??''); 
-  const [iban, setIban] = useState(bankDetails?.iban??'');
-  const [bankName, setBankName] = useState(bankDetails?.bankName??'');
-  const [swiftCode, setSwiftCode] = useState(bankDetails?.swiftCode??'');
-  const [isConfirmed, setIsConfirmed] = useState(bankDetails?.isVerified??'');
+  // ── Safe fallbacks so nothing crashes when data is loading/empty ─────────
+  const bankDetailsList: any[] = data?.data?.userBankAccounts ?? [];
+  const bankDetails =
+    bankDetailsList.length > 0
+      ? bankDetailsList[bankDetailsList.length - 1]
+      : null;
 
-  // Error states
+  const [accountHolderName, setAccountHolderName] = useState<string>(
+    bankDetails?.accountHolderName ?? '',
+  );
+  const [iban, setIban] = useState<string>(bankDetails?.iban ?? '');
+  const [bankName, setBankName] = useState<string>(bankDetails?.bankName ?? '');
+  const [swiftCode, setSwiftCode] = useState<string>(
+    bankDetails?.swiftCode ?? '',
+  );
+  const [isConfirmed, setIsConfirmed] = useState<boolean>(
+    bankDetails?.isVerified ?? false,
+  );
+
+  // Sync state when profile data loads (initial load is async)
+  useEffect(() => {
+    if (bankDetails) {
+      setAccountHolderName(bankDetails.accountHolderName ?? '');
+      setIban(bankDetails.iban ?? '');
+      setBankName(bankDetails.bankName ?? '');
+      setSwiftCode(bankDetails.swiftCode ?? '');
+      setIsConfirmed(bankDetails.isVerified ?? false);
+    }
+  }, [data]);
+
+  // ── Error states ─────────────────────────────────────────────────────────
   const [nameError, setNameError] = useState('');
   const [ibanError, setIbanError] = useState('');
   const [swiftError, setSwiftError] = useState('');
 
   const dispatch = useDispatch();
-  const { userData } = useSelector((state: any) => state.user);
+  const currentUserData = useSelector((state: any) => state.userData);
+
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
-  const [updateBankAccount,{isLoading:updateLoading}] = useUpdateBankAccountMutation()
-  
-   const isEdit = route?.params?.status === "EDIT";
-  
-  // useEffect(() => {
-  //   getUserData();
-  // }, []);
+  const [updateBankAccount, { isLoading: updateLoading }] =
+    useUpdateBankAccountMutation();
 
-  // const getUserData = async () => {
-  //   if (userData?.userBankAccounts[0]?.accountHolderName) {
-  //     const data = userData?.userBankAccounts[0];
-  //     setAccountHolderName(data?.accountHolderName);
-  //     setIban(data?.accountHolderName);
-  //     setBankName(data?.bankName);
-  //     setSwiftCode(data?.swiftCode);
-  //   }
-  // };
+  const isEdit = route?.params?.status === 'EDIT';
 
-  // Validation functions
+  // ── Validation ───────────────────────────────────────────────────────────
   const validateName = (value: string): boolean => {
     if (!value) {
       setNameError('');
@@ -87,16 +98,16 @@ export default function PaymentInfoScreen({ navigation,route }: any) {
   };
 
   const validateIban = (value: string): boolean => {
-    const cleanIban = value.replace(/\s/g, '');
+    const clean = value.replace(/\s/g, '');
     if (!value) {
       setIbanError('');
       return true;
     }
-    if (!cleanIban.startsWith('AE')) {
+    if (!clean.startsWith('AE')) {
       setIbanError('UAE IBAN must start with AE');
       return false;
     }
-    if (cleanIban.length !== 23) {
+    if (clean.length !== 23) {
       setIbanError('UAE IBAN must be 23 characters (AE + 21 digits)');
       return false;
     }
@@ -123,36 +134,24 @@ export default function PaymentInfoScreen({ navigation,route }: any) {
     return true;
   };
 
-  // Handle input changes with validation
+  // ── Input handlers ───────────────────────────────────────────────────────
   const handleNameChange = (value: string) => {
     setAccountHolderName(value);
     validateName(value);
   };
 
-const handleIbanChange = (text: string) => {
-  const clean = text.replace(/[^A-Za-z0-9]/g, '');
+  const handleIbanChange = (text: string) => {
+    const clean = text.replace(/[^A-Za-z0-9]/g, '');
+    const formatted = clean.replace(/(.{4})/g, '$1 ').trim();
+    setIban(formatted);
+  };
 
-  const formatted = clean.replace(/(.{4})/g, '$1 ').trim();
+  const handleSwiftChange = (text: string) => {
+    setSwiftCode(text.replace(/[^A-Za-z0-9]/g, ''));
+  };
 
-  setIban(formatted);
-  // validateIban(clean); 
-};
-
-
-const handleSwiftChange = (text: string) => {
-  
-  const clean = text.replace(/[^A-Za-z0-9]/g, '');
-
-  setSwiftCode(clean);
-
-};
-
-
-
-
-  // Check if form is valid
-  const isFormValid = (): boolean => {
-    return (
+  const isFormValid = (): boolean =>
+    !!(
       accountHolderName &&
       iban &&
       bankName &&
@@ -162,268 +161,276 @@ const handleSwiftChange = (text: string) => {
       !ibanError &&
       !swiftError
     );
-  };
 
+  // ── Submit ───────────────────────────────────────────────────────────────
   const addUserPaymentDetails = async () => {
-    // Final validation before submission
     const isNameValid = validateName(accountHolderName);
     const isIbanValid = validateIban(iban);
     const isSwiftValid = validateSwift(swiftCode);
-
-    if (!isNameValid || !isIbanValid || !isSwiftValid) {
-      return;
-    }
+    if (!isNameValid || !isIbanValid || !isSwiftValid) return;
 
     const payload = {
-      accountHolderName: accountHolderName,
-      iban: iban,
-      bankName: bankName,
-      swiftCode: swiftCode,
+      accountHolderName,
+      iban,
+      bankName,
+      swiftCode,
       isPrimary: true,
     };
-    try {
 
-      if(isEdit){
-        const res: any = await updateBankAccount({id:bankDetails.id,payload}).unwrap();
-        navigation.goBack()
-        return
+    try {
+      if (isEdit) {
+        await updateBankAccount({ id: bankDetails?.id, payload }).unwrap();
+        navigation.goBack();
+        return;
       }
 
       const res: any = await addUserBankDetails(payload).unwrap();
       if (res?.data?.bankName) {
-        // dispatch(setCompleteProfile(true));
-        handleNavigation()
+        dispatch(setUserProfileData({ ...currentUserData, bankDetails: true }));
+        navigation.navigate(stackRoutes.VerificationKyc);
       }
     } catch (err: any) {
       console.log('API Error:', err);
+      Alert.alert(
+        'Error',
+        err?.data?.message ?? 'Something went wrong. Please try again.',
+      );
     }
   };
 
-  const toggleConfirm = () => {
-    setIsConfirmed((prev:boolean) => !prev);
-  };
-
-  const handleNavigation = () => {
-    navigation.navigate(stackRoutes.VerificationKyc)
-  };
+  // ─── Render ──────────────────────────────────────────────────────────────
   return (
     <ScreenWrapper>
-       <KeyboardAvoidingView
-              style={{ flex: 1 }}
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={20}
-            >
-      <ScrollView
-        style={styles.logoHeaderContainer}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={20}
       >
-        <View style={styles.body}>
-          <LogoHeader />
-          <Text style={styles.titleText}>Payment Details</Text>
-          <Text style={styles.subtitleText}>
-            Add your bank details to receive payments securely. Your information
-            is encrypted and protected.
-          </Text>
-          <InfoBanner
-            containerbgColor={colors.lightBlue_2}
-            containerborderColor={colors.green_2}
-            gradient={true}
-            gradientColor={[colors.green_3, colors.green_1]}
-            containerMarginBottom={correctSize(13)}
-            headingFamily={Fonts.Inter_Bold}
-            descriptionFamily={Fonts.Inter_Regular}
-            iconPadding={10}
-            icon={'lock'}
-            iconBg={colors.darkGreen_2}
-            heading={'Bank-Level Security'}
-            headingColor={colors.darkGreen}
-            description={
-              'Your banking information is encrypted with 256-bit SSL and never shared with brands. Payments are processed through secure escrow.'
-            }
-            descriptionColor={colors.darkGreen_1}
-          />
-          <CustomInput
-            label="Account Holder Name"
-            leftIcon={inputIcons.userProfile}
-            containerStyle={styles.inputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={[
-              styles.inputFieldContainer,
-              nameError && styles.inputFieldError,
-            ]}
-            inputStyle={styles.inputField}
-            value={accountHolderName}
-            onChangeText={handleNameChange}
-            placeholder="Enter full name as per Emirates ID"
-            placeholderTextColor={colors.gray_2}
-          />
-
-          {nameError ? (
-            <Text style={styles.errorText}>{nameError}</Text>
-          ) : (
-            <Text style={styles.hintText}>
-              Must match the name on your bank account
-            </Text>
-          )}
-          {/* IBAN Number Input */}
-          <CustomInput
-            label="IBAN Number"
-            leftIcon={inputIcons.bank}
-            containerStyle={styles.inputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={[
-              styles.inputFieldContainer,
-              ibanError && styles.inputFieldError,
-            ]}
-            inputStyle={styles.inputField}
-            value={iban}
-            onChangeText={handleIbanChange}
-            placeholder="AE07 0331 2345 6789 0123 456"
-            placeholderTextColor={colors.gray_2}
-            autoCapitalize='characters'
-          />
-
-          {ibanError ? (
-            <Text style={styles.errorText}>{ibanError}</Text>
-          ) : (
-            <Text style={styles.hintText}>
-              UAE IBAN starts with AE followed by 21 digits
-            </Text>
-          )}
-
-          <Text style={styles.labelText}>Bank Name</Text>
-          <Dropdown
-            containerStyle={{
-              backgroundColor: colors.white,
-              borderColor: colors.gray,
-              borderWidth: 1,
-              borderRadius: 12,
-            }}
-            itemTextStyle={{
-              color: colors.darkgray_1,
-              textTransform: 'capitalize',
-            }}
-            selectedTextStyle={{ color: colors.darkgray_1 }}
-            style={styles.dropdown}
-            data={BANK_LIST}
-            labelField="label"
-            valueField="value"
-            placeholder="Select your bank"
-            placeholderStyle={{ color: colors.darkgray_1 }}
-            value={bankName}
-            onChange={i => setBankName(i?.value)}
-            iconColor={colors.black}
-            activeColor={colors.gray}
-          />
-
-          {/* SWIFT/BIC Code Input */}
-          <CustomInput
-            label="SWIFT/BIC Code"
-            leftIcon={inputIcons.globe}
-            containerStyle={styles.inputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={[
-              styles.inputFieldContainer,
-              swiftError && styles.inputFieldError,
-            ]}
-            inputStyle={styles.inputField}
-            value={swiftCode}
-            onChangeText={handleSwiftChange}
-            placeholder="e.g., EBILAEAD"
-            placeholderTextColor={colors.gray_2}
-              autoCapitalize='characters'
-          />
-          {swiftError ? (
-            <Text style={styles.errorText}>{swiftError}</Text>
-          ) : (
-            <Text style={styles.hintText}>
-              Required for international transfer
-            </Text>
-          )}
-
-          <InfoBanner
-            containerbgColor={colors.lightBlue_7}
-            containerborderColor={colors.lightBlue_6}
-            containerMarginBottom={correctSize(13)}
-            headingFamily={Fonts.Inter_SemiBold}
-            descriptionFamily={Fonts.Inter_Regular}
-            iconPadding={10}
-            showIcon={true}
-            svgIcon={<InfoIcon width={7} height={15} />}
-            iconBg={colors.blue_1}
-            heading={'How Payments Work'}
-            headingColor={colors.blue_2}
-            description={
-              "Brands pay upfront into secure escrow. Once you complete the job and it's confirmed, funds are released to your account within 2-3 business days."
-            }
-            descriptionColor={colors.blue_3}
-          />
-          <InfoBanner
-            containerbgColor={colors.lightYellow}
-            containerborderColor={colors.yellow}
-            containerMarginBottom={correctSize(13)}
-            headingFamily={Fonts.Inter_SemiBold}
-            descriptionFamily={Fonts.Inter_Regular}
-            iconPadding={10}
-            icon={'shield-halved'}
-            iconBg={colors.orange}
-            heading={'Your Money is Protected'}
-            headingColor={colors.darkBrown}
-            description={
-              'We never share your bank details with brands. All transactions are processed through our licensed payment partner with full PCI-DSS compliance.'
-            }
-            descriptionColor={colors.darkBrown_1}
-          />
-          <InfoBanner
-            containerbgColor={colors.lightBlue_5}
-            containerborderColor={colors.gray_5}
-            containerMarginBottom={correctSize(13)}
-            headingFamily={Fonts.Inter_SemiBold}
-            descriptionFamily={Fonts.Inter_Regular}
-            iconPadding={10}
-            icon={'shield-halved'}
-            heading={'Verification Required'}
-            headingColor={colors.darkgray_1}
-            description={
-              "We'll verify your bank details with a small test deposit (AED 1) that will be refunded immediately. This ensures your account is active and ready."
-            }
-            descriptionColor={colors.gray_1}
-          />
-          <View style={styles.termContainer}>
-            <TouchableOpacity
-              style={styles.leftContainer}
-              onPress={() => toggleConfirm()}
-            >
-              <Icons
-                family={'MaterialIcons'}
-                name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
-                color={isConfirmed ? colors.darkGreen_2 : colors.black}
-                size={20}
+        <ScrollView
+          style={styles.logoHeaderContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.body}>
+            {isEdit ? (
+              <LogoHeader />
+            ) : (
+              <LogoHeader
+                onGoback={() =>
+                  navigation.navigate(stackRoutes.PortfolioScreen)
+                }
               />
-            </TouchableOpacity>
-            <View style={styles.rightContainer}>
-              <Text style={styles.confirmationText}>
-                I confirm that the bank account details provided are accurate
-                and belong to me. I understand that incorrect information may
-                delay payments.
+            )}
+            <Text style={styles.titleText}>Payment Details</Text>
+            <Text style={styles.subtitleText}>
+              Add your bank details to receive payments securely. Your
+              information is encrypted and protected.
+            </Text>
+
+            <InfoBanner
+              containerbgColor={colors.lightBlue_2}
+              containerborderColor={colors.green_2}
+              gradient={true}
+              gradientColor={[colors.green_3, colors.green_1]}
+              containerMarginBottom={correctSize(13)}
+              headingFamily={Fonts.Inter_Bold}
+              descriptionFamily={Fonts.Inter_Regular}
+              iconPadding={10}
+              icon={'lock'}
+              iconBg={colors.darkGreen_2}
+              heading={'Bank-Level Security'}
+              headingColor={colors.darkGreen}
+              description={
+                'Your banking information is encrypted with 256-bit SSL and never shared with brands. Payments are processed through secure escrow.'
+              }
+              descriptionColor={colors.darkGreen_1}
+            />
+
+            {/* Account Holder Name */}
+            <CustomInput
+              label="Account Holder Name"
+              leftIcon={inputIcons.userProfile}
+              containerStyle={styles.inputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                nameError ? styles.inputFieldError : null,
+              ]}
+              inputStyle={styles.inputField}
+              value={accountHolderName}
+              onChangeText={handleNameChange}
+              placeholder="Enter full name as per Emirates ID"
+              placeholderTextColor={colors.gray_2}
+            />
+            {nameError ? (
+              <Text style={styles.errorText}>{nameError}</Text>
+            ) : (
+              <Text style={styles.hintText}>
+                Must match the name on your bank account
               </Text>
+            )}
+
+            {/* IBAN */}
+            <CustomInput
+              label="IBAN Number"
+              leftIcon={inputIcons.bank}
+              containerStyle={styles.inputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                ibanError ? styles.inputFieldError : null,
+              ]}
+              inputStyle={styles.inputField}
+              value={iban}
+              onChangeText={handleIbanChange}
+              placeholder="AE07 0331 2345 6789 0123 456"
+              placeholderTextColor={colors.gray_2}
+              autoCapitalize="characters"
+            />
+            {ibanError ? (
+              <Text style={styles.errorText}>{ibanError}</Text>
+            ) : (
+              <Text style={styles.hintText}>
+                UAE IBAN starts with AE followed by 21 digits
+              </Text>
+            )}
+
+            {/* Bank Name Dropdown */}
+            <Text style={styles.labelText}>Bank Name</Text>
+            <Dropdown
+              containerStyle={{
+                backgroundColor: colors.white,
+                borderColor: colors.gray,
+                borderWidth: 1,
+                borderRadius: 12,
+              }}
+              itemTextStyle={{
+                color: colors.darkgray_1,
+                textTransform: 'capitalize',
+              }}
+              selectedTextStyle={{ color: colors.darkgray_1 }}
+              style={styles.dropdown}
+              data={BANK_LIST}
+              labelField="label"
+              valueField="value"
+              placeholder="Select your bank"
+              placeholderStyle={{ color: colors.darkgray_1 }}
+              value={bankName}
+              onChange={i => setBankName(i?.value)}
+              iconColor={colors.black}
+              activeColor={colors.gray}
+            />
+
+            {/* SWIFT Code */}
+            <CustomInput
+              label="SWIFT/BIC Code"
+              leftIcon={inputIcons.globe}
+              containerStyle={styles.inputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={[
+                styles.inputFieldContainer,
+                swiftError ? styles.inputFieldError : null,
+              ]}
+              inputStyle={styles.inputField}
+              value={swiftCode}
+              onChangeText={handleSwiftChange}
+              placeholder="e.g., EBILAEAD"
+              placeholderTextColor={colors.gray_2}
+              autoCapitalize="characters"
+            />
+            {swiftError ? (
+              <Text style={styles.errorText}>{swiftError}</Text>
+            ) : (
+              <Text style={styles.hintText}>
+                Required for international transfer
+              </Text>
+            )}
+
+            <InfoBanner
+              containerbgColor={colors.lightBlue_7}
+              containerborderColor={colors.lightBlue_6}
+              containerMarginBottom={correctSize(13)}
+              headingFamily={Fonts.Inter_SemiBold}
+              descriptionFamily={Fonts.Inter_Regular}
+              iconPadding={10}
+              showIcon={true}
+              svgIcon={<InfoIcon width={7} height={15} />}
+              iconBg={colors.blue_1}
+              heading={'How Payments Work'}
+              headingColor={colors.blue_2}
+              description={
+                "Brands pay upfront into secure escrow. Once you complete the job and it's confirmed, funds are released to your account within 2-3 business days."
+              }
+              descriptionColor={colors.blue_3}
+            />
+            <InfoBanner
+              containerbgColor={colors.lightYellow}
+              containerborderColor={colors.yellow}
+              containerMarginBottom={correctSize(13)}
+              headingFamily={Fonts.Inter_SemiBold}
+              descriptionFamily={Fonts.Inter_Regular}
+              iconPadding={10}
+              icon={'shield-halved'}
+              iconBg={colors.orange}
+              heading={'Your Money is Protected'}
+              headingColor={colors.darkBrown}
+              description={
+                'We never share your bank details with brands. All transactions are processed through our licensed payment partner with full PCI-DSS compliance.'
+              }
+              descriptionColor={colors.darkBrown_1}
+            />
+            <InfoBanner
+              containerbgColor={colors.lightBlue_5}
+              containerborderColor={colors.gray_5}
+              containerMarginBottom={correctSize(13)}
+              headingFamily={Fonts.Inter_SemiBold}
+              descriptionFamily={Fonts.Inter_Regular}
+              iconPadding={10}
+              icon={'shield-halved'}
+              heading={'Verification Required'}
+              headingColor={colors.darkgray_1}
+              description={
+                "We'll verify your bank details with a small test deposit (AED 1) that will be refunded immediately. This ensures your account is active and ready."
+              }
+              descriptionColor={colors.gray_1}
+            />
+
+            {/* Confirmation checkbox */}
+            <View style={styles.termContainer}>
+              <TouchableOpacity
+                style={styles.leftContainer}
+                onPress={() => setIsConfirmed(prev => !prev)}
+              >
+                <Icons
+                  family={'MaterialIcons'}
+                  name={isConfirmed ? 'check-box' : 'check-box-outline-blank'}
+                  color={isConfirmed ? colors.darkGreen_2 : colors.black}
+                  size={20}
+                />
+              </TouchableOpacity>
+              <View style={styles.rightContainer}>
+                <Text style={styles.confirmationText}>
+                  I confirm that the bank account details provided are accurate
+                  and belong to me. I understand that incorrect information may
+                  delay payments.
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
-        <View style={btmContainer.bottomContainer}>
-          <CustomButton
-            title="Continue to Verification"
-            onPress={addUserPaymentDetails}
-            loading={isLoading || updateLoading}
-            disabled={isLoading || updateLoading || !isConfirmed}
-            style={styles.button}
-            textStyle={styles.buttonText}
-          />
-          <Text style={styles.footerText}>
-            You can update these details anytime in Settings
-          </Text>
-        </View>
-      </ScrollView>
+
+          <View style={btmContainer.bottomContainer}>
+            <CustomButton
+              title="Continue to Verification"
+              onPress={addUserPaymentDetails}
+              loading={isLoading || updateLoading}
+              disabled={isLoading || updateLoading || !isConfirmed}
+              style={styles.button}
+              textStyle={styles.buttonText}
+            />
+            <Text style={styles.footerText}>
+              You can update these details anytime in Settings
+            </Text>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </ScreenWrapper>
   );
@@ -459,7 +466,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: colors.red || '#FF0000',
+    color: colors.red,
     fontFamily: Fonts.Inter_Medium,
     marginBottom: correctSize(24),
   },
@@ -503,8 +510,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: correctSize(12),
   },
-
-  // Input Styles
   inputContainer: {
     marginBottom: correctSize(8),
   },
@@ -523,29 +528,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   inputFieldError: {
-    borderColor: colors.red || '#FF0000',
+    borderColor: colors.red,
   },
   inputField: {
     fontSize: 16,
     color: colors.black,
-  },
-
-  // Dropdown Styles
-  dropdownContainer: {
-    backgroundColor: colors.white,
-    borderColor: colors.gray,
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  dropdownItemText: {
-    color: colors.darkgray_1,
-    textTransform: 'capitalize',
-  },
-  dropdownSelectedText: {
-    color: colors.darkgray_1,
-  },
-  dropdownPlaceholder: {
-    color: colors.darkgray_1,
   },
   buttonText: {
     fontSize: 16,

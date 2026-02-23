@@ -11,7 +11,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GOOGLE_CLIENT_ID } from '@env';
 import { useGetProfileQuery } from './src/services/profileAPI';
-import { setUserProfileData } from './src/redux/reducers/userDataSlice';
+import { setUserProfileData, UserDataState } from './src/redux/reducers/userDataSlice';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors } from './src/utils/colors';
 
@@ -54,6 +54,21 @@ import { colors } from './src/utils/colors';
 // };
 
 // export default App;
+
+
+// Inner component — lives INSIDE the Provider
+const AppContent = () => {
+  const data = useSelector((state: any) => state.userData);
+  console.log(data);
+
+  return (
+    <PersistGate persistor={persistor}>
+      <RootNavigator />
+    </PersistGate>
+  );
+};
+
+// Outer component — sets up Provider and GoogleSignin
 const App = () => {
   useEffect(() => {
     GoogleSignin.configure({
@@ -66,40 +81,12 @@ const App = () => {
     <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
-          <PersistGate persistor={persistor}>
-            <AppContent />
-          </PersistGate>
+          <AppContent />
         </Provider>
         <Toast />
       </GestureHandlerRootView>
     </KeyboardProvider>
   );
-};
-
-// Separate component inside Provider so hooks work
-const AppContent = () => {
-  const dispatch = useDispatch();
-  const { isLoggedIn } = useSelector((state: any) => state.user);
-
-  const { data, isLoading } = useGetProfileQuery(undefined, {
-    skip: !isLoggedIn,
-  });
-
-  useEffect(() => {
-    if (data) {
-      dispatch(setUserProfileData(data.data));
-    }
-  }, [data]);
-
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1,backgroundColor:colors.primary, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={colors.white} />
-      </View>
-    );
-  }
-
-  return <RootNavigator />;
 };
 
 export default App;

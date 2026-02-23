@@ -38,6 +38,7 @@ import {
 } from '../../services/profileAPI';
 import { images } from '../../assets/images';
 import FastImage from 'react-native-fast-image';
+import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 
 const { width } = Dimensions.get('window');
 
@@ -196,11 +197,18 @@ export default function PortfolioScreen({ navigation, route }: any) {
       }
     }
   };
-
+  const currentUserData = useSelector((state: any) => state.userData);
   const handleMediaUpload = async () => {
-    console.log("Handle");
-    
+    console.log('Handle');
+
     if (media.length === 0) {
+      dispatch(
+        setUserProfileData({
+          ...currentUserData,
+          portfolio: true,
+        }),
+      );
+
       if (isEdit) {
         navigation.goBack();
       } else {
@@ -235,6 +243,13 @@ export default function PortfolioScreen({ navigation, route }: any) {
       }
 
       await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+
+      dispatch(
+        setUserProfileData({
+          ...currentUserData,
+          portfolio: true,
+        }),
+      );
 
       // Clear local media after successful upload
       setMedia([]);
@@ -340,7 +355,15 @@ export default function PortfolioScreen({ navigation, route }: any) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <LogoHeader />
+          {isEdit ? (
+            <LogoHeader />
+          ) : (
+            <LogoHeader
+              onGoback={() =>
+                navigation.navigate(stackRoutes.PersonalInfoScreen)
+              }
+            />
+          )}
           <Text style={styles.mainHeading}>Build Your Portfolio</Text>
           <Text style={styles.subHeading}>
             Showcase your best work. Upload up to 20 high-quality images and

@@ -24,6 +24,8 @@ import { AnimatedWrapper } from '../../../components/Animation';
 import { useGetProfileQuery } from '../../../services/profileAPI';
 import { ROUTES } from '../../../services/routes';
 import { ImageSourcePropType } from 'react-native';
+import { Source } from 'react-native-fast-image';
+import { stackRoutes } from '../../../navigation/screenIds';
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 
@@ -54,10 +56,12 @@ const VerificationKyc = ({ navigation }: any) => {
   const backIdName  = backIdMedia?.url?.split('-').slice(-1)[0]  ?? 'ID_Back.jpg';
   const selfieName  = selfieMedia?.url?.split('-').slice(-1)[0]  ?? 'Selfie.jpg';
 
-  console.log(frontIdSource);
-  
   function handleApproval() {
     dispatch(setCompleteVerification(true));
+     navigation.reset({
+    index: 0,
+    routes: [{ name: stackRoutes.TabNavigator }],
+  });
   }
 
   return (
@@ -104,14 +108,14 @@ const VerificationKyc = ({ navigation }: any) => {
                 icon={<FrontIdCard />}
                 title="Front Side"
                 name={frontIdName}
-                image={frontIdSource}
+                image={frontIdSource as Source}
               />
 
               <KycVerificationCard
                 icon={<BackIdIcon />}
                 title="Back Side"
                 name={backIdName}
-                image={backIdSource}
+                 image={backIdSource as Source}
               />
 
               <KycRequirementCard
@@ -135,7 +139,7 @@ const VerificationKyc = ({ navigation }: any) => {
                 iconContainerStyle={{ backgroundColor: colors.purple_2 }}
                 title="Live Selfie"
                 name={selfieName}
-                image={selfieSource}
+                image={selfieSource as Source}
               />
 
               <KycRequirementCard

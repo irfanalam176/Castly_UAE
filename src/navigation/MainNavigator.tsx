@@ -187,223 +187,93 @@ import HelpCenter from '../screens/HelpCenter/HelpCenter';
 import EmailVerification from '../screens/EmailVerification';
 import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
-import { useGetProfileQuery } from '../services/profileAPI';
 import VerificationKycUpload from '../screens/Tabs/kyc/VerificationKycUpload';
-import { ActivityIndicator } from 'react-native';
 import Filter from '../screens/Tabs/Filter';
+import AppFlow from './AppFlow';
+import AuthNavigator from './AuthNavigator';
 
 const Stack = createNativeStackNavigator();
-const AuthStack = createNativeStackNavigator();
-const OnboardingStack = createNativeStackNavigator();
 
-const AuthNavigator = () => {
-  return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-      <AuthStack.Screen name={stackRoutes.Login} component={Login} />
-      <AuthStack.Screen name={stackRoutes.SignUp} component={SignUp} />
-      <AuthStack.Screen name={stackRoutes.Otp} component={Otp} />
+// const MainNavigator = () => {
+//   const { isLoggedIn, hasCompletedKyc } = useSelector((state: any) => state.user);
+//   const userData = useSelector((state: any) => state.userData);
 
-      <AuthStack.Screen
-        name={stackRoutes.EmailVerification}
-        component={EmailVerification}
-      />
-      <AuthStack.Screen
-        name={stackRoutes.NewPassword}
-        component={NewPassword}
-      />
-      <AuthStack.Screen
-        name={stackRoutes.PasswordReset}
-        component={PasswordReset}
-      />
-      
-    </AuthStack.Navigator>
-  );
-};
+//   const getInitialScreen = (): string => {
+//     if (!isLoggedIn) return 'Auth';
+//     if (!userData.profile) return stackRoutes.Profile;
+//     if (!userData.headShot || !userData.fullBody || !userData.casual) return stackRoutes.UploadPhoto;
+//     if (!userData.skills) return stackRoutes.SkillsScreen;
+//     if (!userData.measurements) return stackRoutes.PersonalInfoScreen;
+//     if (!userData.portfolio) return stackRoutes.PortfolioScreen;
+//     if (!userData.bankDetails) return stackRoutes.PaymentInfoScreen;
+//     if (!hasCompletedKyc) return stackRoutes.VerificationKyc;
+//     return stackRoutes.TabNavigator;
+//   };
 
-const OnboardingNavigator = ({ initialRoute }: { initialRoute: string }) => {
-  return (
-    <OnboardingStack.Navigator 
-      screenOptions={{ headerShown: false, gestureEnabled: false }}
-      initialRouteName={initialRoute}
-    >
-      <OnboardingStack.Screen 
-        name={stackRoutes.Profile} 
-        component={Profile}
-      />
-      <OnboardingStack.Screen
-        name={stackRoutes.UploadPhoto}
-        component={UploadPhoto}
-      />
-      <OnboardingStack.Screen
-        name={stackRoutes.SkillsScreen}
-        component={SkillsScreen}
-      />
-      <OnboardingStack.Screen
-        name={stackRoutes.PersonalInfoScreen}
-        component={PersonalInfoScreen}
-      />
-      <OnboardingStack.Screen
-        name={stackRoutes.PortfolioScreen}
-        component={PortfolioScreen}
-      />
-      <OnboardingStack.Screen
-        name={stackRoutes.PaymentInfoScreen}
-        component={PaymentInfoScreen}
-      />
-         <Stack.Screen
-            name={stackRoutes.VerificationKyc}
-            component={VerificationKyc}
-          />
-         <Stack.Screen
-            name={stackRoutes.VerificationKycUpload}
-            component={VerificationKycUpload}
-          />
-    </OnboardingStack.Navigator>
-  );
-};
+//   const initialScreen = getInitialScreen();
 
+//   return (
+//     // key forces remount when initial screen changes (e.g. login/logout)
+//     <Stack.Navigator
+//       key={initialScreen}
+//       initialRouteName={initialScreen}
+//       screenOptions={{ headerShown: false }}
+//     >
+//       {/* Auth Screens */}
+//       <Stack.Screen name="Auth" component={AuthNavigator} />
+
+//       {/* Onboarding Screens */}
+//       <Stack.Screen name={stackRoutes.Profile} component={Profile} />
+//       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
+//       <Stack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
+//       <Stack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
+//       <Stack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
+//       <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
+
+//       {/* KYC Screens */}
+//       <Stack.Screen name={stackRoutes.VerificationKyc} component={VerificationKyc} />
+//       <Stack.Screen name={stackRoutes.VerificationKycUpload} component={VerificationKycUpload} />
+
+//       {/* Main App Screens */}
+//       <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+//       <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
+//       <Stack.Screen name={stackRoutes.ApplicationsDetail} component={ApplicationsDetail} />
+//       <Stack.Screen name={stackRoutes.ApplicationStatus} component={ApplicationStatus} />
+//       <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
+//       <Stack.Screen name={stackRoutes.BookingRequest} component={BookingRequest} />
+//       <Stack.Screen name={stackRoutes.ApplyForJob} component={ApplyForJob} />
+//       <Stack.Screen name={stackRoutes.ReviewApplication} component={ReviewApplication} />
+//       <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
+//       <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
+//       <Stack.Screen name={stackRoutes.TransactionHistory} component={TransactionHistory} />
+//       <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} />
+//       <Stack.Screen name={stackRoutes.Filter} component={Filter} />
+//       <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
+//     </Stack.Navigator>
+//   );
+// };
+
+// // Kept as a local component since it's only used here
+// const AuthStack = createNativeStackNavigator();
+// const AuthNavigator = () => {
+//   return (
+//     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+//       <AuthStack.Screen name={stackRoutes.Login} component={Login} />
+//       <AuthStack.Screen name={stackRoutes.SignUp} component={SignUp} />
+//       <AuthStack.Screen name={stackRoutes.Otp} component={Otp} />
+//       <AuthStack.Screen name={stackRoutes.EmailVerification} component={EmailVerification} />
+//       <AuthStack.Screen name={stackRoutes.NewPassword} component={NewPassword} />
+//       <AuthStack.Screen name={stackRoutes.PasswordReset} component={PasswordReset} />
+//     </AuthStack.Navigator>
+//   );
+// };
 const MainNavigator = () => {
-  const { isLoggedIn,hasCompletedKyc } = useSelector((state: any) => state.user);
-
-  
-  const userData = useSelector((state: any) => state.userData);
-
-  
-  const getInitialScreen = () => {
-    if (!userData && isLoggedIn){
-        return stackRoutes.TabNavigator;
-    };
-
-    // Check profile completion in order
-    if (!userData?.name) {
-      return stackRoutes.Profile;
-    }
-    if (!userData?.media || userData?.media.length === 0) {
-      return stackRoutes.UploadPhoto;
-    }
-    if (!userData?.skills || userData?.skills.length === 0) {
-      return stackRoutes.SkillsScreen;
-    }
-    if (!userData?.measurements) {
-      return stackRoutes.PersonalInfoScreen;
-    }
-    if (!userData?.userBankAccounts || userData?.userBankAccounts.length === 0) {
-      return stackRoutes.PaymentInfoScreen;
-    }
-      if (!hasCompletedKyc) {   //we have to change this to api kyc logic
-      return stackRoutes.VerificationKyc; 
-    }
-    
-    return stackRoutes.TabNavigator;
-    // Profile is complete, show main app
-  };
-
-  const initialScreen = getInitialScreen();
-
-
-  const isProfileComplete = initialScreen === stackRoutes.TabNavigator;
+  const { isLoggedIn } = useSelector((state: any) => state.user);
 
   return (
-    <Stack.Navigator 
-      key={isProfileComplete ? 'complete' : 'incomplete'}
-      screenOptions={{ headerShown: false }}
-    >
-      {!isLoggedIn ? (
-        // Auth Stack
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-      ) : isProfileComplete ? (
-        // Main App - Profile Complete
-        <Stack.Group>
-          <Stack.Screen
-            name={stackRoutes.TabNavigator}
-            component={TabNavigator}
-          />
-          <Stack.Screen
-            name={stackRoutes.Notifications}
-            component={Notifications}
-          />
-          <Stack.Screen
-            name={stackRoutes.ApplicationsDetail}
-            component={ApplicationsDetail}
-          />
-          <Stack.Screen
-            name={stackRoutes.ApplicationStatus}
-            component={ApplicationStatus}
-          />
-          <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />
-          <Stack.Screen
-            name={stackRoutes.BookingRequest}
-            component={BookingRequest}
-          />
-          <Stack.Screen
-            name={stackRoutes.ApplyForJob}
-            component={ApplyForJob}
-          />
-          <Stack.Screen
-            name={stackRoutes.ReviewApplication}
-            component={ReviewApplication}
-          />
-          <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
-          <Stack.Screen
-            name={stackRoutes.WithDrawMoney}
-            component={WithDrawMoney}
-          />
-          <Stack.Screen
-            name={stackRoutes.TransactionHistory}
-            component={TransactionHistory}
-          />
-          <Stack.Screen
-            name={stackRoutes.PaymentStatus}
-            component={PaymentStatus}
-          />
-          <Stack.Screen
-            name={stackRoutes.Filter}
-            component={Filter}
-          />
-          <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
-          
-          {/* Onboarding screens accessible for editing */}
-          <Stack.Screen 
-            name={stackRoutes.Profile} 
-            component={Profile}
-          />
-          <Stack.Screen
-            name={stackRoutes.UploadPhoto}
-            component={UploadPhoto}
-          />
-          <Stack.Screen
-            name={stackRoutes.SkillsScreen}
-            component={SkillsScreen}
-          />
-          <Stack.Screen
-            name={stackRoutes.PersonalInfoScreen}
-            component={PersonalInfoScreen}
-          />
-          <Stack.Screen
-            name={stackRoutes.PortfolioScreen}
-            component={PortfolioScreen}
-          />
-          <Stack.Screen
-            name={stackRoutes.PaymentInfoScreen}
-            component={PaymentInfoScreen}
-          />
-             <Stack.Screen
-            name={stackRoutes.VerificationKyc}
-            component={VerificationKyc}
-          />
-             <Stack.Screen
-            name={stackRoutes.VerificationKycUpload}
-            component={VerificationKycUpload}
-          />
-        </Stack.Group>
-      ) : (
-        // Onboarding Flow - Profile Incomplete
-        <Stack.Screen 
-          name="Onboarding" 
-          children={() => <OnboardingNavigator initialRoute={initialScreen || stackRoutes.Profile} />}
-        />
-      )}
-    </Stack.Navigator>
+
+    isLoggedIn? <AppFlow/>:
+     <AuthNavigator/> 
   );
 };
 

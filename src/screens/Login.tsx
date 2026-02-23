@@ -26,6 +26,7 @@ import {
 import { correctSize } from '../utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useLazyGetPortfolioQuery } from '../services/profileAPI';
+import { setUserProfileDataFromApi } from '../redux/reducers/userDataSlice';
 
 export default function Login({ navigation }: any) {
   const [email, setEmail] = useState('');
@@ -61,7 +62,7 @@ export default function Login({ navigation }: any) {
       await AsyncStorage.setItem('isAuth', token);
       dispatch(setUserData(res?.data?.user));
       dispatch(setLoggedIn(true));
-
+      dispatch(setUserProfileDataFromApi(res?.data?.user))
       setEmail('');
       setPassword('');
     } catch (err: any) {

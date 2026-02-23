@@ -22,18 +22,22 @@ import LogoHeader from '../../components/comman/LogoHeader';
 import CustomInput from '../../components/comman/CustomInput';
 import Icons from '../../components/vectorIcons/Icons';
 import FrameIcon from '../../assets/svg/Profile/FrameIcon';
-import { useGetProfileQuery, useUpdateMeasurementsMutation } from '../../services/profileAPI';
+import {
+  useGetProfileQuery,
+  useUpdateMeasurementsMutation,
+} from '../../services/profileAPI';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
+import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 
-export default function PersonalInfoScreen({ navigation,route }: any) {
+export default function PersonalInfoScreen({ navigation, route }: any) {
   const [height, setHeight] = useState<number>(0);
   const [weight, setWeight] = useState<number>(0);
   const [shoeSize, setShoeSize] = useState<number>(0);
   const [shirtSize, setShirtSize] = useState('');
   const [pantsSize, setPantsSize] = useState('');
   const [dressSize, setDressSize] = useState<number>(0);
-  
+
   // Error states
   const [heightError, setHeightError] = useState('');
   const [weightError, setWeightError] = useState('');
@@ -42,9 +46,9 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
 
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
-  const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation()
-  const { data:profileData, isError } = useGetProfileQuery();
- const isEdit = route?.params?.status === "EDIT";
+  const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation();
+  const { data: profileData, isError } = useGetProfileQuery();
+  const isEdit = route?.params?.status === 'EDIT';
   useEffect(() => {
     if (profileData.data?.measurements) {
       setHeight(profileData?.data.measurements?.height);
@@ -60,13 +64,15 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
       const pantsOption = PANTS_SIZES.find(
         item =>
           item.label.toString().toUpperCase() ===
-          (profileData?.data.measurements?.pantsSize?.toString() || '').toUpperCase(),
+          (
+            profileData?.data.measurements?.pantsSize?.toString() || ''
+          ).toUpperCase(),
       );
       setPantsSize(pantsOption ? pantsOption.label : '');
 
       setDressSize(profileData?.data.measurements?.dressSize);
     }
-  },[profileData])
+  }, [profileData]);
 
   // Validation functions
   const validateHeight = (value: number): boolean => {
@@ -178,6 +184,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
     );
   };
 
+  const currentUserData = useSelector((state: any) => state.userData);
   const updateUserInfo = async () => {
     // Final validation before submission
     const isHeightValid = validateHeight(height);
@@ -185,7 +192,12 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
     const isShoeSizeValid = validateShoeSize(shoeSize);
     const isDressSizeValid = validateDressSize(dressSize);
 
-    if (!isHeightValid || !isWeightValid || !isShoeSizeValid || !isDressSizeValid) {
+    if (
+      !isHeightValid ||
+      !isWeightValid ||
+      !isShoeSizeValid ||
+      !isDressSizeValid
+    ) {
       Toast.show({
         type: 'error',
         text1: 'Invalid Measurements',
@@ -211,11 +223,17 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
     try {
       const res: any = await updateMeasurements(payload).unwrap();
       // await dispatch(fetchUserProfile() as any);
-     if(isEdit){
-      navigation.goBack()
-     }else{
-       navigation.navigate(stackRoutes.PortfolioScreen);
-     }
+      dispatch(
+        setUserProfileData({
+          ...currentUserData,
+          measurements: true,
+        }),
+      );
+      if (isEdit) {
+        navigation.goBack();
+      } else {
+        navigation.navigate(stackRoutes.PortfolioScreen);
+      }
     } catch (err: any) {
       Toast.show({
         type: 'error',
@@ -226,11 +244,18 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
   };
 
   const handleNavigation = () => {
-      if(isEdit){
-      navigation.goBack()
-     }else{
-       navigation.navigate(stackRoutes.PortfolioScreen);
-     }
+    dispatch(
+      setUserProfileData({
+        ...currentUserData,
+        measurements: true,
+      }),
+    );
+
+    if (isEdit) {
+      navigation.goBack();
+    } else {
+      navigation.navigate(stackRoutes.PortfolioScreen);
+    }
   };
 
   return (
@@ -240,7 +265,13 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <LogoHeader />
+          {isEdit ? (
+            <LogoHeader />
+          ) : (
+            <LogoHeader
+              onGoback={() => navigation.navigate(stackRoutes.SkillsScreen)}
+            />
+          )}
           <Text style={styles.titleText}>Your Measurements</Text>
           <Text style={styles.subtitleText}>
             Help brands find the perfect fit. These details increase your
@@ -250,9 +281,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
             <View style={styles.recommendedIconContainer}>
               <FrameIcon height={14} width={14} />
             </View>
-            <Text style={styles.recommendedText}>
-              Optional but recommended
-            </Text>
+            <Text style={styles.recommendedText}>Optional but recommended</Text>
           </View>
 
           {/* Height Input */}
@@ -264,7 +293,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
               labelStyle={styles.inputLabel}
               inputContainerStyle={[
                 styles.inputFieldContainer,
-                heightError && styles.inputFieldError
+                heightError && styles.inputFieldError,
               ]}
               inputStyle={styles.inputField}
               value={height ? height.toString() : ''}
@@ -282,7 +311,12 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
           ) : null}
 
           {/* Weight Input */}
-          <View style={[styles.inputContainer, heightError && { marginTop: correctSize(8) }]}>
+          <View
+            style={[
+              styles.inputContainer,
+              heightError && { marginTop: correctSize(8) },
+            ]}
+          >
             <CustomInput
               label="Weight"
               leftIcon={inputIcons.weightScale}
@@ -290,7 +324,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
               labelStyle={styles.inputLabel}
               inputContainerStyle={[
                 styles.inputFieldContainer,
-                weightError && styles.inputFieldError
+                weightError && styles.inputFieldError,
               ]}
               inputStyle={styles.inputField}
               value={weight ? weight.toString() : ''}
@@ -321,7 +355,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
                 labelStyle={styles.inputLabel}
                 inputContainerStyle={[
                   styles.inputFieldContainer,
-                  shoeSizeError && styles.inputFieldError
+                  shoeSizeError && styles.inputFieldError,
                 ]}
                 inputStyle={styles.inputField}
                 value={shoeSize ? shoeSize.toString() : ''}
@@ -386,7 +420,7 @@ export default function PersonalInfoScreen({ navigation,route }: any) {
               labelStyle={styles.inputLabel}
               inputContainerStyle={[
                 styles.inputFieldContainer,
-                dressSizeError && styles.inputFieldError
+                dressSizeError && styles.inputFieldError,
               ]}
               inputStyle={styles.inputField}
               value={dressSize ? dressSize.toString() : ''}
@@ -458,7 +492,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.gray_1,
     fontFamily: Fonts.Inter_Regular,
-    marginBottom:correctSize(16)
+    marginBottom: correctSize(16),
   },
   recommendedText: {
     fontSize: 16,
@@ -530,7 +564,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: correctSize(20),
     paddingLeft: correctSize(12),
-    paddingVertical:correctSize(12),
+    paddingVertical: correctSize(12),
     backgroundColor: colors.white,
   },
   dropdownContainer: {
@@ -593,10 +627,10 @@ const styles = StyleSheet.create({
     marginTop: correctSize(26),
   },
   dressInputContainer: {
-    marginBottom: correctSize(8)
+    marginBottom: correctSize(8),
   },
   fullWidthContainer: {
-    width: '100%'
+    width: '100%',
   },
   recommendedTextContainer: {
     backgroundColor: colors.lightYellow,
@@ -608,7 +642,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(17),
     paddingVertical: correctSize(9),
     // marginTop: 16,
-    marginBottom: 33
+    marginBottom: 33,
   },
   recommendedIconContainer: {
     height: 20,
@@ -616,6 +650,6 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: colors.orange_1,
     alignItems: 'center',
-    justifyContent: 'center'
-  }
+    justifyContent: 'center',
+  },
 });

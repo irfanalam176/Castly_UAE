@@ -39,6 +39,8 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { uploadToS3 } from '../../utils/uploadToS3';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
+import { resetUserProfileData } from '../../redux/reducers/userDataSlice';
+import { CommonActions } from '@react-navigation/native';
 const UserProfile = ({ navigation }: any) => {
   const dispatch = useDispatch();
   // const { userData } = useSelector((state: any) => state.user);
@@ -138,8 +140,15 @@ const [filesPresign] = useFilesPresignMutation();
 
   const handleLogin = async () => {
     dispatch(logout());
+    dispatch(resetUserProfileData())
     await GoogleSignin.signOut();
     await AsyncStorage.setItem('isAuth', '');
+      navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Auth' }],
+      })
+    );
 
   };
 
