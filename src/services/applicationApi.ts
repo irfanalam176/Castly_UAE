@@ -41,7 +41,8 @@ export const applicationApi = createApi({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags:["Applications"]
+      invalidatesTags:["Applications"],
+      
     }),
 
     getAppliedProjects: builder.query({

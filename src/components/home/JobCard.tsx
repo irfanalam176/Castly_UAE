@@ -200,7 +200,7 @@ const JobCard = ({
             />
 
             <Text style={styles.priceText}>
-              {` ${item.currency} ${getTotalBudgetPerMember(item.roles)}/day`}
+              {` ${item.currency} ${item.subtotal}/day`}
             </Text>
           </View>
         </View>

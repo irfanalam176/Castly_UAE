@@ -14,7 +14,7 @@ import { useGetProfileQuery } from './src/services/profileAPI';
 import { setUserProfileData, UserDataState } from './src/redux/reducers/userDataSlice';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors } from './src/utils/colors';
-
+import SplashScreen from 'react-native-splash-screen';
 // // // GoogleSignin.configure({
 // //   webClientId: GOOGLE_CLIENT_ID,
 // //   // offlineAccess: true,
@@ -58,12 +58,10 @@ import { colors } from './src/utils/colors';
 
 // Inner component — lives INSIDE the Provider
 const AppContent = () => {
-  const data = useSelector((state: any) => state.userData);
-  console.log(data);
-
+const [isReady, setIsReady] = React.useState(false);
   return (
-    <PersistGate persistor={persistor}>
-      <RootNavigator />
+    <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
+      {isReady && <RootNavigator onReady={() => SplashScreen.hide()} />}
     </PersistGate>
   );
 };

@@ -4,7 +4,7 @@ import { NavigationContainer, useNavigationContainerRef } from '@react-navigatio
 import MainNavigator from './MainNavigator';
 import Toast from 'react-native-toast-message';
 
-const RootNavigator = () => {
+const RootNavigator = ({ onReady }: { onReady?: () => void }) => {
   const navigationRef = useNavigationContainerRef();
   const [lastBackPress, setLastBackPress] = useState(0);
 
@@ -45,7 +45,7 @@ const RootNavigator = () => {
   }, [lastBackPress, navigationRef]);
 
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} onReady={onReady}>
       <MainNavigator />
     </NavigationContainer>
   );

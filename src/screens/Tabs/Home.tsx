@@ -1,13 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   StyleSheet,
   FlatList,
   Text,
-  Image,
   ScrollView,
-  Button,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
@@ -24,36 +23,35 @@ import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
 import { recomendedJobs } from '../../utils/array';
 import { HorizontalFilterList } from '../../components/comman/HorizontalFilterList';
-import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 import { useGetAllJobsQuery } from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
+import JobCardSkeleton from '../../components/home/JobCardSkeleton';
 
 const Home = () => {
   const navigation = useNavigation<any>();
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const scrollRef = useRef<ScrollView>(null);
+
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
+  const [selectedJob, setSelectedJob] = useState(null);
 
-  const params = {
-    page,
-    limit: 20,
-    status: 'ACTIVE',
-    isPublished: true,
-  };
+  const { userData } = useSelector((state: any) => state.user);
+
+  const params = useMemo(
+    () => ({ page, limit: 20, status: 'ACTIVE', isPublished: true }),
+    [page],
+  );
 
   const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
 
-  const allJobsData = jobResponse?.data?.items;
-  const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
-  const [selectedJob, setSelectedJob] = useState(null);
-  // SELECTORS
-  const { userData } = useSelector((state: any) => state.user);
-  // REFS
-  const scrollRef = useRef<ScrollView>(null);
+  // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const userImage = useMemo(() => {
     if (userData?.imageUrl) return userData.imageUrl;
@@ -61,88 +59,145 @@ const Home = () => {
     return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
   }, [userData]);
 
-  const handleSearch = (text: string) => {
+  // ─── Handlers (useCallback prevents recreation on every render) ────────────
+
+  const handleSearch = useCallback((text: string) => {
     console.log('Search:', text);
-  };
+  }, []);
 
-  function handleNotificationPress() {
+  const handleNotificationPress = useCallback(() => {
     navigation.navigate(stackRoutes.Notifications);
-  }
+  }, [navigation]);
 
-  function handleProfilePress() {
+  const handleProfilePress = useCallback(() => {
     navigation.navigate(stackRoutes.UserProfile);
-  }
+  }, [navigation]);
 
-  function handleQuickActions(path: string) {
-    navigation.navigate(path);
-  }
+  const handleFilterPress = useCallback(() => {
+    navigation.navigate(stackRoutes.Filter);
+  }, [navigation]);
+
+  const handleQuickActions = useCallback(
+    (path: string) => {
+      navigation.navigate(path);
+    },
+    [navigation],
+  );
+
+  const handleApplyJob = useCallback((item: any) => {
+    setSelectedJob(item);
+    requestAnimationFrame(() => {
+      actionSheetRef.current?.show();
+    });
+  }, []);
+
+  const handleLoadMore = useCallback(() => {
+    if (!isFetchingMore) {
+      if (jobResponse?.data?.items?.length === 0) {
+        Toast.show({ type: 'info', text1: 'No more jobs to load' });
+        return;
+      }
+      setIsFetchingMore(true);
+      setPage(prev => prev + 1);
+    }
+  }, [isFetchingMore, jobResponse]);
+
+  // ─── Effects ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
     if (jobResponse?.data?.items) {
       if (page === 1) {
         setJobs(jobResponse.data.items);
       } else {
-        setJobs((prev: any) => [...prev, ...jobResponse.data.items]);
+        setJobs(prev => [...prev, ...jobResponse.data.items]);
         setIsFetchingMore(false);
       }
     }
   }, [jobResponse]);
 
-  const handleLoadMore = () => {
-    if (!isFetchingMore) {
-      
-      if(jobResponse?.data?.items?.length ==0){
-        Toast.show({
-          type: 'info',
-          text1: 'No more jobs to load',
-        })
-        return;
-      }
-      setIsFetchingMore(true);
-      setPage(prev => prev + 1);
-    }
-  };
+  // ─── FlatList Render Functions ─────────────────────────────────────────────
 
-  const renderHeader = () => (
-    <>
-      <HomeHeader
-        userName={userData?.name?.split(' ')[0] || 'User'}
-        userImage={userImage}
-        notificationCount={1}
-        onSearch={handleSearch}
-        onFilterPress={() => navigation.navigate(stackRoutes.Filter)}
-        onNotificationPress={() => handleNotificationPress()}
-        onProfilePress={() => handleProfilePress()}
+  // useCallback so FlatList doesn't re-render rows unnecessarily
+  const renderItem = useCallback(
+    ({ item, index }: { item: any; index: number }) => (
+      <JobCard
+        item={item}
+        index={index}
+        onBookmark={() => console.log('Bookmark', item.id)}
+        onPress={() => handleApplyJob(item)}
+        onShare={() => console.log('Share', item.id)}
       />
-    </>
+    ),
+    [handleApplyJob],
   );
 
-  const renderListHeader = () => (
-    <View style={styles.listHeader}>
-      <Text style={styles.listHeaderText}>Recommended for You</Text>
-      <Text style={styles.listHeaderSubText}>See All</Text>
+  const keyExtractor = useCallback((item: any) => item.id.toString(), []);
+
+  // useMemo so the header/footer elements are not recreated on every render
+  const renderListHeader = useMemo(
+    () => (
+      <View style={styles.listHeader}>
+        <Text style={styles.listHeaderText}>Recommended for You</Text>
+        <Text style={styles.listHeaderSubText}>See All</Text>
+      </View>
+    ),
+    [],
+  );
+
+  const renderListFooter = useMemo(
+    () => (
+      <View style={{ paddingHorizontal: correctSize(20) }}>
+        {isFetchingMore ? (
+          <ActivityIndicator color={colors.primary} size={24} />
+        ) : (
+          <CustomButton
+            title="Load More Jobs"
+            onPress={handleLoadMore}
+            style={styles.button}
+            textStyle={styles.buttonText}
+          />
+        )}
+      </View>
+    ),
+    [isFetchingMore, handleLoadMore],
+  );
+
+  // ──────────────────────────────────────────────────────────────────────────
+
+const { height } = useMemo(() => Dimensions.get('window'), []);
+  const SKELETON_COUNT = 5; 
+
+const renderSkeleton = useMemo(
+  () => (
+    <View style={[styles.listContent, { minHeight: height }]}>
+      <View style={styles.listHeader}>
+        <View style={{ width: '50%', height: 20, backgroundColor: colors.gray, borderRadius: 6 }} />
+        <View style={{ width: '15%', height: 14, backgroundColor: colors.gray, borderRadius: 6 }} />
+      </View>
+      {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+        <JobCardSkeleton key={i} />
+      ))}
     </View>
-  );
-
-  const handleApplyJob = (item: any) => {
-    setSelectedJob(item);
-    requestAnimationFrame(() => {
-      actionSheetRef.current?.show();
-    });
-  };
+  ),
+  [height],
+);
 
   return (
     <ScreenWrapper>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
       <View>
-        {renderHeader()}
+        <HomeHeader
+          userName={userData?.name?.split(' ')[0] || 'User'}
+          userImage={userImage}
+          notificationCount={1}
+          onSearch={handleSearch}
+          onFilterPress={handleFilterPress}
+          onNotificationPress={handleNotificationPress}
+          onProfilePress={handleProfilePress}
+        />
         <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
           <View style={styles.quickActions}>
-            <QuickActions
-              onQuickActionPress={(route: string) => {
-                handleQuickActions(route);
-              }}
-            />
+            <QuickActions onQuickActionPress={handleQuickActions} />
           </View>
 
           <AnimatedWrapper style={styles.matchingCard}>
@@ -157,42 +212,19 @@ const Home = () => {
             />
           </View>
 
-          {isLoading ? (
-            <ActivityIndicator color={colors.primary} size={30} />
-          ) : (
+          {isLoading || jobs.length==0 ? 
+            renderSkeleton 
+          : 
             <FlatList
               data={jobs}
-              keyExtractor={item => item.id.toString()}
-              renderItem={({ item, index }) => (
-                <JobCard
-                  item={item}
-                  index={index}
-                  onBookmark={() => console.log('Bookmark', item.id)}
-                  onPress={() => {
-                    handleApplyJob(item);
-                  }}
-                  onShare={() => console.log('Share', item.id)}
-                />
-              )}
-              ListHeaderComponent={() => renderListHeader()}
+              keyExtractor={keyExtractor}
+              renderItem={renderItem}
+              ListHeaderComponent={() => renderListHeader}
+              ListFooterComponent={() => renderListFooter}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
-              ListFooterComponent={() => (
-                <View style={{ paddingHorizontal: correctSize(20) }}>
-                  {isFetchingMore ? (
-                    <ActivityIndicator color={colors.primary} size={24} />
-                  ) : (
-                    <CustomButton
-                      title="Load More Jobs"
-                      onPress={handleLoadMore}
-                      style={styles.button}
-                      textStyle={styles.buttonText}
-                    />
-                  )}
-                </View> 
-              )}
             />
-          )}
+          }
         </ScrollView>
       </View>
     </ScreenWrapper>
@@ -231,9 +263,6 @@ const styles = StyleSheet.create({
   quickActions: {
     paddingHorizontal: correctSize(24),
   },
-  matchingCardImage: {
-    width: '100%',
-  },
   filterBadgeContainer: {
     paddingTop: correctSize(16),
     paddingHorizontal: correctSize(24),
@@ -257,4 +286,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Home;
+export default Home; 

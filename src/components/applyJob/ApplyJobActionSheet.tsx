@@ -45,7 +45,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
     }, [navigation, selectedJob]);
 
     // Calculate baseRate more efficiently
-    const baseRate = getTotalBudgetPerMember(selectedJob?.roles);
+
 
     // Pre-calculate all job data - this runs BEFORE the sheet opens
     const jobData = useMemo(() => {
@@ -61,6 +61,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
         currencyType: selectedJob?.currency,
         platformFee: selectedJob?.platformFee,
         position: selectedJob?.user?.role,
+        baseRate:selectedJob?.subtotal
       };
     }, [selectedJob]);
 
@@ -108,7 +109,7 @@ const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
               <PaymentSummaryCard
                 currencyType={jobData.currencyType}
                 platformFee={jobData.platformFee}
-                baseRate={baseRate}
+                baseRate={jobData.baseRate}
               />
 
               <RequirementsCard

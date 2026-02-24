@@ -93,7 +93,7 @@ const ApplyForJob = () => {
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [resumeUrl, setResumeUrl] = useState('');
 
-  const [expectedRate, setExpectedRate] = useState(`${selectedJob?.currency} ${selectedJob?.subtotal}` || '');
+  const [expectedRate, setExpectedRate] = useState(`${selectedJob?.subtotal}` || '');
 
   const [uploading, setUploading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<uploadFileInfo | null>();
@@ -186,7 +186,7 @@ const ApplyForJob = () => {
       availabilityStart: availabilityStart?.toISOString(),
       availabilityEnd: availabilityEnd?.toISOString(),
       expectedRate: parseInt(expectedRate?.replace(/[^0-9]/g, '')) || 0,
-      currency: expectedRate?.split(' ')[0] || 'AED',
+      currency: selectedJob?.currency,
       experienceLevel:
         LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
       shareContactDetails,
@@ -550,13 +550,16 @@ const ApplyForJob = () => {
               value={expectedRate}
               onChangeText={setExpectedRate}
               keyboardType="numeric"
+              leftText={selectedJob?.currency}
+              leftIconContainerStyle={styles.expectedRate}
+              inputStyle={styles.expectedRateInput}
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
               }}
             />
             <Text style={styles.suggestText}>
-              Suggested: {expectedRate}/day
+              Suggested: {selectedJob?.currency}{" "}{expectedRate}/day
             </Text>
 
             <View style={styles.titleHeader}>
@@ -613,6 +616,16 @@ const ApplyForJob = () => {
 export default ApplyForJob;
 
 const styles = StyleSheet.create({
+  expectedRate:{
+    flexDirection:"row",
+    alignItems:"center",
+    gap:correctSize(16)
+  },
+  expectedRateInput:{
+    fontSize:18,
+    fontFamily:Fonts.Inter_Regular,
+    color:colors.darkgray
+  },
   fileRow: {
     flexDirection: 'row',
     alignItems: 'center',

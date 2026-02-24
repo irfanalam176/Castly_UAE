@@ -60,6 +60,7 @@ interface CustomInputProps {
   // Other
   placeholderTextColor?: string;
   editable?: boolean;
+  leftText?:string
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -90,6 +91,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   leftImageStyle,
   editable = true,
   placeholderTextColor = colors.black,
+  leftText,
   ...props
 }) => {
   const [hidePass, setHidePass] = useState(secureTextEntry);
@@ -141,6 +143,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         {leftSvgIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             {leftSvgIcon}
+            {leftText&&<Text style={styles.leftText}>{leftText}</Text>}
           </View>
         )}
         {leftIcon && (
@@ -197,6 +200,11 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     // marginBottom: 10,
+  },
+  leftText:{
+      fontSize:18,
+    fontFamily:Fonts.Inter_Regular,
+    color:colors.darkgray
   },
   label: {
     color: colors.black,

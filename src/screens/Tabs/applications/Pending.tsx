@@ -1,78 +1,131 @@
 import { View, Text, FlatList, StyleSheet } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import ApplicationCard from '../../../components/applications/ApplicationCard';
-import { applicationsList } from '../../../utils/array';
 import { useNavigation } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
 import { useGetAppliedProjectsQuery } from '../../../services/applicationApi';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import LottieAnimate from '../../../components/Animation/Lottie';
-import { workInProgressLottie } from '../../../assets/lottieFiles';
-import { font } from '../../../utils/font';
 import { colors } from '../../../utils/colors';
 import { AnimatedWrapper } from '../../../components/Animation';
 import { useDispatch } from 'react-redux';
 import { setPendingCount } from '../../../redux/reducers/applicationSlice';
+import JobCardSkeleton from '../../../components/home/JobCardSkeleton';
+import { correctSize } from '../../../utils';
+import { Fonts } from '../../../assets/fonts';
+
+const SKELETON_COUNT = 5;
 
 const Pending = () => {
-  const params = {
-    page: 1,
-    limit: 20,
-    status: 'APPLIED',
-  };
+  const params = useMemo(
+    () => ({ page: 1, limit: 20, status: 'APPLIED' }),
+    [],
+  );
+
   const dispatch = useDispatch();
   const navigation = useNavigation<any>();
 
   const {
-    isLoading,
+    isFetching,
     isError,
     data: jobResponse,
-  } = useGetAppliedProjectsQuery(params,{refetchOnFocus:true});
-  
+  } = useGetAppliedProjectsQuery(params, { refetchOnFocus: true });
+
   const items = jobResponse?.data?.items ?? [];
+
   useEffect(() => {
-    if (!isLoading && !isError && jobResponse) {
+    if (!isFetching && !isError && jobResponse) {
       dispatch(setPendingCount(items.length));
     }
-  }, [isLoading, isError, jobResponse]);
+  }, [isFetching, isError, jobResponse]);
 
-  if (isLoading) {
+
+  const renderSkeleton = useMemo(
+    () => (
+      <View style={styles.skeletonContainer}>
+        {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+          <JobCardSkeleton key={i} />
+        ))}
+      </View>
+    ),
+    [],
+  );
+
+
+  const renderItem = useCallback(
+    ({ item }: { item: any }) => (
+      <AnimatedWrapper>
+        <ApplicationCard
+          item={item}
+          onPress={() =>
+            navigation.navigate(screenIds.stack.ApplicationsDetail, {
+              id: item.id,
+            })
+          }
+        />
+      </AnimatedWrapper>
+    ),
+    [navigation],
+  );
+
+  const keyExtractor = useCallback((item: any) => item.id.toString(), []);
+
+  const renderEmpty = useMemo(
+    () => (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>No applications found</Text>
+      </View>
+    ),
+    [],
+  );
+
+
+  if (isError) {
     return (
       <ScreenWrapper>
-        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-          <LottieAnimate
-            customStyle={{ width: '80%', height: '80%' }}
-            lottiePath={workInProgressLottie}
-          />
-          <Text style={{ ...font(16, 700), color: colors.gray_1 }}>
-            Loading Application...
-          </Text>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>Something went wrong</Text>
         </View>
       </ScreenWrapper>
     );
   }
 
-  if (isError) {
-    return <Text>Something went wrong</Text>;
-  }
-
   return (
-    <FlatList
-      data={items}
-      renderItem={({ item }) => (
-        <AnimatedWrapper>
-          <ApplicationCard
-            item={item}
-            onPress={() =>
-              navigation.navigate(screenIds.stack.ApplicationsDetail,{id:item.id})
-            }
-          />
-        </AnimatedWrapper>
+    <ScreenWrapper>
+      {isFetching && items.length === 0 ? (
+        renderSkeleton
+      ) : (
+        <FlatList
+          data={items}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          ListEmptyComponent={renderEmpty}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
       )}
-      keyExtractor={item => item.id.toString()}
-      ListEmptyComponent={<Text>No applications found</Text>}
-    />
+    </ScreenWrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  skeletonContainer: {
+    flexGrow: 1,
+  },
+  listContent: {
+    flexGrow: 1,
+    paddingHorizontal: correctSize(24),
+    paddingBottom: correctSize(120),
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize:16,
+    fontFamily:Fonts.Inter_Medium,
+    color: colors.gray_1,
+  },
+});
 
 export default Pending;
