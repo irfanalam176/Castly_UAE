@@ -15,6 +15,7 @@ import Icons from '../vectorIcons/Icons';
 import { Fonts } from '../../assets/fonts';
 import { GlobalStyles } from '../../utils/globalStyles';
 import { correctSize } from '../../utils';
+import FastImage,{ImageStyle as FastImageStyle} from 'react-native-fast-image';
 
 interface IconProps {
   family?: string;
@@ -54,11 +55,12 @@ interface CustomInputProps {
   errorStyle?: TextStyle;
   leftIconContainerStyle?: ViewStyle;
   rightIconContainerStyle?: ViewStyle;
-  leftImageStyle?: ImageStyle;
+  leftImageStyle?: FastImageStyle;
 
   // Other
   placeholderTextColor?: string;
   editable?: boolean;
+  leftText?:string
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -89,6 +91,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   leftImageStyle,
   editable = true,
   placeholderTextColor = colors.black,
+  leftText,
   ...props
 }) => {
   const [hidePass, setHidePass] = useState(secureTextEntry);
@@ -140,6 +143,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         {leftSvgIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             {leftSvgIcon}
+            {leftText&&<Text style={styles.leftText}>{leftText}</Text>}
           </View>
         )}
         {leftIcon && (
@@ -154,7 +158,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
         )}
 
         {leftImageSource && (
-          <Image
+          <FastImage
             source={leftImageSource}
             style={[styles.leftIconImage, leftImageStyle]}
           />
@@ -196,6 +200,11 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     // marginBottom: 10,
+  },
+  leftText:{
+      fontSize:18,
+    fontFamily:Fonts.Inter_Regular,
+    color:colors.darkgray
   },
   label: {
     color: colors.black,

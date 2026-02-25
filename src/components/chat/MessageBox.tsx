@@ -8,6 +8,7 @@ import FileCard from '../comman/FileCard';
 import PdfIcon from '../../assets/svg/applications/PdfIcon';
 import DownloadIcon from '../../assets/svg/chat/DownloadIcon';
 import Typing from './Typing';
+import FastImage from 'react-native-fast-image';
 
 type MessageStatus = string;
 
@@ -43,7 +44,7 @@ const MessageBox = ({ item }: ChatProps) => {
       ]}
     >
       <View style={styles.imageContainer}>
-        <Image source={{ uri: item?.avatar }} style={styles.image} />
+        <FastImage source={{ uri: item?.avatar }} style={styles.image} />
       </View>
 
       {item?.isTyping ? (

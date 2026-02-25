@@ -13,6 +13,7 @@ import { Fonts } from '../../assets/fonts';
 import Icons from '../vectorIcons/Icons';
 import { images } from '../../assets/images';
 import { correctSize, isIOS } from '../../utils';
+import FastImage from 'react-native-fast-image';
 
 interface HomeHeaderProps {
   userName: string;
@@ -37,7 +38,7 @@ const HomeHeader = ({
     <View style={styles.container}>
       {/* Top Bar: Logo & Actions */}
       <View style={styles.topBar}>
-        <Image source={images.logo} style={styles.logo} resizeMode="contain" />
+        <FastImage source={images.logo} style={styles.logo} resizeMode={FastImage.resizeMode.contain} />
 
         <View style={styles.actionsContainer}>
           <TouchableOpacity
@@ -64,7 +65,7 @@ const HomeHeader = ({
             style={styles.profileButton}
           >
             {userImage ? (
-              <Image source={{ uri: userImage }} style={styles.profileImage} />
+              <FastImage source={{ uri: userImage }} style={styles.profileImage} />
             ) : (
               <View
                 style={[

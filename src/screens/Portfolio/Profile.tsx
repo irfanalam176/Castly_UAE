@@ -36,6 +36,11 @@ import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { TextInput } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import {
+  resetUserProfileData,
+  setUserProfileData,
+} from '../../redux/reducers/userDataSlice';
+import { CommonActions } from '@react-navigation/native';
 
 export default function Profile({ navigation }: any) {
   const [fullName, setFullName] = useState('');
@@ -74,7 +79,7 @@ export default function Profile({ navigation }: any) {
         profileData?.data.dob ? new Date(profileData?.data.dob) : null,
       );
       setNationality(profileData?.data.nationality || '');
-      setBiography(profileData?.data.description)
+      setBiography(profileData?.data.description);
     }
   }, [profileData]);
 
@@ -110,6 +115,7 @@ export default function Profile({ navigation }: any) {
     setBiographyError(!validateBiography(text));
   };
 
+  const currentUserData = useSelector((state: any) => state.userData);
   const handleUserData = async () => {
     const dob = dateOfBirth?.toISOString().split('T')[0];
     try {
@@ -119,13 +125,17 @@ export default function Profile({ navigation }: any) {
         dob: dob,
         nationality: nationality,
         description: biography,
-
       };
       const res: any = await addUserData(payload).unwrap();
-      // if (res) {
-      // await dispatch(fetchUserProfile() as any);
+
+      dispatch(
+        setUserProfileData({
+          ...currentUserData,
+          profile: true,
+        }),
+      );
       navigation.navigate(stackRoutes.UploadPhoto);
-      dispatch(setProfile(false));
+      // dispatch(setProfile(false));
       // }
     } catch (err: any) {
       console.log('API Error:', err);
@@ -139,10 +149,6 @@ export default function Profile({ navigation }: any) {
 
   const handleGenderSelection = (selectedItem: any) => {
     setGender(selectedItem);
-  };
-
-  const handleNavigation = () => {
-    navigation.navigate(stackRoutes.UploadPhoto);
   };
 
   const handleDateConfirm = (date: Date) => {
@@ -169,10 +175,19 @@ export default function Profile({ navigation }: any) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.body}>
-            <LogoHeader onGoback={async () => {
-              dispatch(logout())
-              await GoogleSignin.signOut();
-            }} />
+            <LogoHeader
+              onGoback={async () => {
+                dispatch(logout());
+                dispatch(resetUserProfileData());
+                await GoogleSignin.signOut();
+                navigation.dispatch(
+                  CommonActions.reset({
+                    index: 0,
+                    routes: [{ name: 'Auth' }],
+                  }),
+                );
+              }}
+            />
             <Text style={styles.mainHeading}>Tell Us About You</Text>
             <Text style={styles.subHeading}>
               Help brands find the perfect match. Your basic information helps
@@ -383,7 +398,13 @@ export default function Profile({ navigation }: any) {
               onPress={handleUserData}
               loading={isLoading}
               disabled={
-                !fullName || !gender || !dateOfBirth || !nationality || ageError || biographyError || !biography
+                !fullName ||
+                !gender ||
+                !dateOfBirth ||
+                !nationality ||
+                ageError ||
+                biographyError ||
+                !biography
               }
               style={[styles.primaryButton]}
               textStyle={[styles.primaryButtonText]}

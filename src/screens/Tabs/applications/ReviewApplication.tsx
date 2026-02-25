@@ -92,7 +92,7 @@ const ReviewApplication = () => {
   );
 
   const [expectedRate, setExpectedRate] = useState(
-    `${applicationData?.currency} ${applicationData?.expectedRate}` || '',
+    `${applicationData?.expectedRate}` || '',
   );
 
   const [xpLevel, setXpLevel] = useState(() => {
@@ -518,13 +518,16 @@ const ReviewApplication = () => {
               value={expectedRate}
               onChangeText={setExpectedRate}
               keyboardType="numeric"
+              leftText={applicationData?.currency}
+              leftIconContainerStyle={styles.expectedRate}
+              inputStyle={styles.expectedRateInput}
               inputContainerStyle={{
                 backgroundColor: colors.lightBlue_5,
                 borderColor: colors.gray,
               }}
             />
             <Text style={styles.suggestText}>
-              Suggested: {expectedRate}/day
+              Suggested: {applicationData?.currency}{" "}{expectedRate}/day
             </Text>
           </View>
 
@@ -594,6 +597,16 @@ const ReviewApplication = () => {
 export default ReviewApplication;
 
 const styles = StyleSheet.create({
+   expectedRate:{
+      flexDirection:"row",
+      alignItems:"center",
+      gap:correctSize(16)
+    },
+    expectedRateInput:{
+      fontSize:18,
+      fontFamily:Fonts.Inter_Regular,
+      color:colors.darkgray
+    },
   dateLabel: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Medium,

@@ -18,6 +18,7 @@ type FilterBadgeProps = {
   lableColor?: string;
   lableSize?: number;
   fontFamily?: string;
+  icon?: React.ReactNode;
 };
 
 const FilterBadge = ({
@@ -27,9 +28,11 @@ const FilterBadge = ({
   lableColor,
   lableSize,
   fontFamily,
+  icon
 }: FilterBadgeProps) => {
   return (
     <TouchableOpacity
+    activeOpacity={0.8}
       onPress={onPress}
       style={[
         styles.badge,
@@ -40,7 +43,7 @@ const FilterBadge = ({
       ]}
     >
       <View style={styles.badgeContainer}>
-        {item?.icon}
+        {item?.icon || icon}
         <Text
           style={{
             fontSize: lableSize,

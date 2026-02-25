@@ -125,6 +125,8 @@ const userSlice = createSlice({
       // state.hasCompleteProfile = !!(action.payload?.name && action.payload?.dob);
     },
     setCompleteVerification: (state, action: PayloadAction<boolean>) => {
+      console.log(action.payload);
+      
       state.hasCompletedKyc = action.payload;
       
     },
@@ -140,6 +142,9 @@ const userSlice = createSlice({
     logout: (state) => {
       state.userData = null;
       state.isLoggedIn = false;
+
+      console.log(state.isLoggedIn,"==-==");
+      
       state.isProfileCreate = false;
       state.hasCompleteProfile = false;
       state.hasCompletedKyc=false;

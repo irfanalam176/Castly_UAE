@@ -33,6 +33,7 @@ import { images } from '../../../assets/images';
 import { useNavigation } from '@react-navigation/native';
 import screenIds from '../../../navigation/screenIds';
 import { AnimatedWrapper } from '../../../components/Animation';
+import FastImage from 'react-native-fast-image';
 
 const JobStart = () => {
   const navigation = useNavigation<any>();
@@ -154,7 +155,7 @@ const JobStart = () => {
                 <Text style={styles.directionLabel}>Get Directions</Text>
               </View>
 
-              <Image
+              <FastImage
                 source={images.map}
                 style={{ marginBottom: correctSize(16) }}
               />

@@ -25,14 +25,15 @@ import {
 } from '../../services/profileAPI';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
+import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 
-export default function SkillsScreen({ navigation,route }: any) {
+export default function SkillsScreen({ navigation, route }: any) {
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const dispatch = useDispatch();
   const { userData } = useSelector((state: any) => state.user);
   const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation();
   const { data: profileData, isError } = useGetProfileQuery();
- const isEdit = route?.params?.status === "EDIT";
+  const isEdit = route?.params?.status === 'EDIT';
   useEffect(() => {
     if (profileData.data.skills?.length > 0) {
       const existingSkillIds: string[] = [];
@@ -81,6 +82,7 @@ export default function SkillsScreen({ navigation,route }: any) {
     });
   };
 
+  const currentUserData = useSelector((state: any) => state.userData);
   const sendSelectedSkills = async () => {
     const selectedSkillObjects: any = [];
 
@@ -101,9 +103,15 @@ export default function SkillsScreen({ navigation,route }: any) {
     try {
       const res: any = await createBundleSkills(payload).unwrap();
       // await dispatch(fetchUserProfile() as any);
-      if(isEdit){
-        navigation.goBack()
-      }else{
+      dispatch(
+        setUserProfileData({
+          ...currentUserData,
+          skills: true,
+        }),
+      );
+      if (isEdit) {
+        navigation.goBack();
+      } else {
         navigation.navigate(stackRoutes.PersonalInfoScreen);
       }
     } catch (err: any) {
@@ -126,7 +134,15 @@ export default function SkillsScreen({ navigation,route }: any) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.body}>
-          <LogoHeader />
+            {isEdit ? (
+                        <LogoHeader />
+                      ) : (
+                        <LogoHeader
+                          onGoback={() =>
+                            navigation.navigate(stackRoutes.UploadPhoto)
+                          }
+                        />
+                      )}
           <Text style={styles.mainHeading}>What Are Your Skills?</Text>
           <Text style={styles.subHeading}>
             Select all the skills and talents you have. This helps brands find

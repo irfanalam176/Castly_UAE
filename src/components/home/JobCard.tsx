@@ -10,6 +10,7 @@ import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { formatDateRange } from '../../utils/formatDateRange';
 import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
+import FastImage from 'react-native-fast-image';
 
 export interface Job {
   id: string | number;
@@ -60,7 +61,7 @@ const JobCard = ({
             ]}
           >
             {item.logo ? (
-              <Image source={{ uri: item.logo }} style={styles.logo} />
+              <FastImage source={{ uri: item.logo }} style={styles.logo} />
             ) : (
               <Text style={styles.logoInitial}>{item.user.companyName[0]}</Text>
             )}
@@ -199,7 +200,7 @@ const JobCard = ({
             />
 
             <Text style={styles.priceText}>
-              {` ${item.currency} ${getTotalBudgetPerMember(item.roles)}/day`}
+              {` ${item.currency} ${item.subtotal}/day`}
             </Text>
           </View>
         </View>

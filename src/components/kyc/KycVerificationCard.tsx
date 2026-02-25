@@ -12,6 +12,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import CrossIcon from '../vectorIcons/CrossIcon';
 import { Fonts } from '../../assets/fonts';
+import FastImage,{Source} from 'react-native-fast-image';
 
 interface KycVerificationCardProps {
   icon?: React.ReactNode;
@@ -19,7 +20,7 @@ interface KycVerificationCardProps {
   name?: string;
   onClose?: () => void;
   iconContainerStyle?: ViewStyle;
-  image?: ImageSourcePropType;
+  image?: Source;
 }
 const KycVerificationCard = ({
   icon,
@@ -43,7 +44,7 @@ const KycVerificationCard = ({
         </TouchableOpacity>
       </View>
 
-      <Image source={image} style={styles.image} resizeMode='cover'/>
+      <FastImage source={image} style={styles.image} resizeMode={FastImage.resizeMode.cover}/>
     </View>
   );
 };
