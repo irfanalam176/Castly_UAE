@@ -29,8 +29,13 @@ import {
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
 
-export default function PersonalInfoScreen({ navigation, route }: any) {
+export default function PersonalInfoScreen() {
+  const navigation = useNavigation<NavProp>();
+  const route = useRoute<any>();
   const [height, setHeight] = useState<number>(0);
   const [weight, setWeight] = useState<number>(0);
   const [shoeSize, setShoeSize] = useState<number>(0);
@@ -45,10 +50,20 @@ export default function PersonalInfoScreen({ navigation, route }: any) {
   const [dressSizeError, setDressSizeError] = useState('');
 
   const dispatch = useDispatch();
-  const { userData } = useSelector((state: any) => state.user);
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation();
   const { data: profileData, isError } = useGetProfileQuery();
+
   const isEdit = route?.params?.status === 'EDIT';
+
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile',
+      });
+    }
+  }, [isError]);
+
   useEffect(() => {
     if (profileData.data?.measurements) {
       setHeight(profileData?.data.measurements?.height);
@@ -184,7 +199,7 @@ export default function PersonalInfoScreen({ navigation, route }: any) {
     );
   };
 
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
   const updateUserInfo = async () => {
     // Final validation before submission
     const isHeightValid = validateHeight(height);

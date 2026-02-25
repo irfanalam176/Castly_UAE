@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import NavBar from '../../../components/comman/NavBar';
 import { colors } from '../../../utils/colors';
@@ -31,7 +31,7 @@ import {
 import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import DotIcon from '../../../assets/svg/applications/DotIcon';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import CustomInput from '../../../components/comman/CustomInput';
 import LinkIcon from '../../../assets/svg/applications/LinkIcon';
 import UploadIcon from '../../../assets/svg/applications/UploadIcon';
@@ -52,17 +52,17 @@ import { useFilesPresignMutation } from '../../../services/profileAPI';
 import { uploadToS3 } from '../../../utils/uploadToS3';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
+import ApplyForJobSkeleton from '../../../components/applyJob/ApplyForJobSkeleton';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 const ApplyForJob = () => {
-
-  
-  type uploadFileInfo={
+  type uploadFileInfo = {
     fileName: string;
     fileSize?: number;
-  }
+  };
 
   const navigation = useNavigation<any>();
   const [filesPresign] = useFilesPresignMutation();
-  const route = useRoute<RouteProp<{params: {id: string}}>>();
+  const route = useRoute<RouteProp<{ params: { id: string } }>>();
 
   const [errors, setErrors] = useState({
     coverLetter: '',
@@ -71,14 +71,14 @@ const ApplyForJob = () => {
     resumeUrl: '',
   });
 
-  const params={
-    id:route.params?.id
-  }
-  
-  const{data,isLoading,isError} = useGetSpecificJobsQuery(params)
+  const params = {
+    id: route.params?.id,
+  };
+
+  const { data, isLoading, isError } = useGetSpecificJobsQuery(params);
   const selectedJob = data?.data || {};
   console.log(selectedJob);
-  
+
   const [xpLevel, setXpLevel] = useState(1);
 
   const [open, setOpen] = useState(false);
@@ -93,7 +93,7 @@ const ApplyForJob = () => {
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [resumeUrl, setResumeUrl] = useState('');
 
-  const [expectedRate, setExpectedRate] = useState(`${selectedJob?.subtotal}` || '');
+  const [expectedRate, setExpectedRate] = useState('');
 
   const [uploading, setUploading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<uploadFileInfo | null>();
@@ -143,7 +143,6 @@ const ApplyForJob = () => {
       onCancel={() => setOpen(false)}
     />
   );
-
 
   const handleSubmit = () => {
     let hasError = false;
@@ -260,8 +259,8 @@ const ApplyForJob = () => {
       await uploadToS3(uploadUrl, media, percent => {});
       setResumeUrl(key);
       setUploadedFile({
-        fileName:media.fileName,
-        fileSize:media.fileSize,
+        fileName: media.fileName,
+        fileSize: media.fileSize,
       });
     } catch (err) {
       console.log('file picker error === ', err);
@@ -270,345 +269,381 @@ const ApplyForJob = () => {
     }
   }
 
-  return (
-    <ScreenWrapper>
-      {datePicker()}
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 40}
-      >
+  useEffect(() => {
+    if (selectedJob?.subtotal) {
+      setExpectedRate(`${selectedJob.subtotal}`);
+    }
+  }, [selectedJob?.subtotal]); 
+
+  if (isLoading) {
+    return (
+      <ScreenWrapper>
         <NavBar
           title="Apply for Job"
           hideLeftIcon={false}
-          showRightIcon={true}
-          svgIcon={<ShareIcon />}
-          rightIconName="ellipsis-vertical"
-          rightIconFamily="FontAwesome6"
-          rightIconColor={colors.black}
-          rightButtonColor={colors.white_1}
+          showRightIcon={false}
           border={false}
-          onRightPress={() => {}}
         />
+        <ApplyForJobSkeleton />
+      </ScreenWrapper>
+    );
+  }
 
-        <ScrollView contentContainerStyle={styles.mainBody}>
-          <View style={[styles.container, styles.header]}>
-            <JobHeader
-              title={selectedJob?.title}
-              brand={selectedJob?.user?.companyName}
-            >
-              <View style={styles.row}>
-                <View style={styles.rating}>
-                  <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>{selectedJob?.user?.rating || 0}</Text>
+  return (
+    <ScreenWrapper>
+      {datePicker()}
+    
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 40}
+        >
+          <NavBar
+            title="Apply for Job"
+            hideLeftIcon={false}
+            showRightIcon={true}
+            svgIcon={<ShareIcon />}
+            rightIconName="ellipsis-vertical"
+            rightIconFamily="FontAwesome6"
+            rightIconColor={colors.black}
+            rightButtonColor={colors.white_1}
+            border={false}
+            onRightPress={() => {}}
+          />
+
+          <ScrollView contentContainerStyle={styles.mainBody}>
+            <View style={[styles.container, styles.header]}>
+              <JobHeader
+                title={selectedJob?.title}
+                brand={selectedJob?.user?.companyName}
+              >
+                <View style={styles.row}>
+                  <View style={styles.rating}>
+                    <StarIcon color={colors.orange} />
+                    <Text style={styles.ratingText}>
+                      {selectedJob?.user?.rating || 0}
+                    </Text>
+                  </View>
+                  <Text style={styles.locationText}>
+                    {' '}
+                    ({selectedJob?.user?.receivedRatings?.length || 0} reviews)
+                  </Text>
                 </View>
-                <Text style={styles.locationText}> ({selectedJob?.user?.receivedRatings?.length || 0} reviews)</Text>
-              </View>
-            </JobHeader>
-            <View style={styles.badgeContainer}>
-              <SquareBadge
-                title="100% Match"
-                bgColor={colors.lightBlue_2}
-                titleColor={colors.blue_5}
-                titleFamily={Fonts.Inter_SemiBold}
-              />
-
-              {JobStatusList.map(item => (
+              </JobHeader>
+              <View style={styles.badgeContainer}>
                 <SquareBadge
-                  title={
-                    item.isVerified ? 'Verified' : item.isUrgent ? 'Urgent' : ''
-                  }
-                  bgColor={
-                    item.isVerified
-                      ? colors.green_1
-                      : item.isUrgent
-                      ? colors.light_red2
-                      : ''
-                  }
-                  titleColor={
-                    item.isVerified
-                      ? colors.green_5
-                      : item.isUrgent
-                      ? colors.red_2
-                      : ''
-                  }
+                  title="100% Match"
+                  bgColor={colors.lightBlue_2}
+                  titleColor={colors.blue_5}
                   titleFamily={Fonts.Inter_SemiBold}
-                  icon={
-                    item.isVerified ? (
-                      <CheckCircleIcon
-                        width={14}
-                        height={12}
-                        color={colors.green_5}
-                      />
-                    ) : item.isUrgent ? (
-                      <ClockFill width={12} height={12} />
-                    ) : (
-                      ''
-                    )
-                  }
-                  key={item.id}
                 />
-              ))}
-            </View>
 
-            <View>
-              <View style={[styles.row, styles.jobInfoRow]}>
-                <PinIcon width={15.75} color={colors.darkgray} />
-                <Text style={styles.infoText}>
-                  {selectedJob?.specifyLocation || 'N/A'}
-                </Text>
+                {JobStatusList.map(item => (
+                  <SquareBadge
+                    title={
+                      item.isVerified
+                        ? 'Verified'
+                        : item.isUrgent
+                        ? 'Urgent'
+                        : ''
+                    }
+                    bgColor={
+                      item.isVerified
+                        ? colors.green_1
+                        : item.isUrgent
+                        ? colors.light_red2
+                        : ''
+                    }
+                    titleColor={
+                      item.isVerified
+                        ? colors.green_5
+                        : item.isUrgent
+                        ? colors.red_2
+                        : ''
+                    }
+                    titleFamily={Fonts.Inter_SemiBold}
+                    icon={
+                      item.isVerified ? (
+                        <CheckCircleIcon
+                          width={14}
+                          height={12}
+                          color={colors.green_5}
+                        />
+                      ) : item.isUrgent ? (
+                        <ClockFill width={12} height={12} />
+                      ) : (
+                        ''
+                      )
+                    }
+                    key={item.id}
+                  />
+                ))}
               </View>
-              <View style={[styles.row, styles.jobInfoRow]}>
-                <CalendarIcon width={15.75} color={colors.darkgray} />
 
-                <Text style={styles.infoText}>
-                  {formatDateRange(selectedJob?.startDate, selectedJob?.endDate)}
-                </Text>
-              </View>
-              <View style={[styles.row, styles.jobInfoRow]}>
-                <CashIcon width={15.75} color={colors.darkgray} />
-
-                <Text style={styles.priceText}>
-                  {` ${selectedJob?.currency} ${selectedJob.subtotal}/day`}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={[styles.container, styles.header]}>
-            <View style={styles.titleHeader}>
-              <Text style={styles.heading}>Requirements</Text>
-            </View>
-
-            <RequirementsCard
-              data={applyRequirementList}
-              borderWidth={0}
-              padding={0}
-              iconColor={colors.green_5}
-            />
-          </View>
-
-          <View style={styles.body}>
-            <MatchScoreCard percentage={98} />
-
-            <View style={styles.titleHeader}>
-              <View style={styles.iconContainer}>
-                <CheckIcon color={colors.darkgray_1} />
-              </View>
-              <Text style={styles.heading}>Apply for Position</Text>
-            </View>
-
-            <RequirementsCard
-              data={applicationTipsList}
-              title="Application Tips"
-              iconColor={colors.purple}
-              borderWidth={1}
-              listIcon={<DotIcon width={8} height={8} color={colors.primary} />}
-            />
-
-            <Text style={styles.subHeading}>Cover Letter</Text>
-
-            <TextInput
-              multiline
-              maxLength={500}
-              numberOfLines={7}
-              placeholder={`Tell us why you're perfect for this role...`}
-              style={styles.textArea}
-              placeholderTextColor={colors.gray_3}
-              value={coverLetter}
-              onChangeText={setCoverLetter}
-            />
-            <Text style={styles.countText}>
-              {coverLetter?.length}/500 characters
-            </Text>
-            {errors.coverLetter ? (
-              <Text style={styles.errorText}>{errors.coverLetter}</Text>
-            ) : null}
-            <Text style={styles.subHeading}>Portfolio Link (Optional)</Text>
-            <CustomInput
-              leftSvgIcon={<LinkIcon />}
-              placeholder="https://yourportfolio.com"
-              placeholderTextColor={colors.gray_3}
-              value={portfolioUrl}
-              onChangeText={setPortfolioUrl}
-              inputContainerStyle={{
-                backgroundColor: colors.lightBlue_5,
-                borderColor: colors.gray,
-              }}
-            />
-
-            <Text style={styles.subHeading}>Upload Resume</Text>
-
-            <TouchableOpacity
-              style={styles.uploadContainer}
-              onPress={() => {
-                uploadResume();
-              }}
-              disabled={uploading}
-            >
-              {uploadedFile ? (
-                // ✅ Uploaded file view
-                <View style={styles.fileRow}>
-                  <Text style={styles.fileName}>{uploadedFile.fileName}</Text>
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      setResumeUrl('');
-                      setUploadedFile(null);
-                    }}
-                  >
-                    <CrossIcon fillColor={colors.red} />
-                  </TouchableOpacity>
+              <View>
+                <View style={[styles.row, styles.jobInfoRow]}>
+                  <PinIcon width={15.75} color={colors.darkgray} />
+                  <Text style={styles.infoText}>
+                    {selectedJob?.specifyLocation || 'N/A'}
+                  </Text>
                 </View>
-              ) : (
-                // ✅ Upload button
+                <View style={[styles.row, styles.jobInfoRow]}>
+                  <CalendarIcon width={15.75} color={colors.darkgray} />
+
+                  <Text style={styles.infoText}>
+                    {formatDateRange(
+                      selectedJob?.startDate,
+                      selectedJob?.endDate,
+                    )}
+                  </Text>
+                </View>
+                <View style={[styles.row, styles.jobInfoRow]}>
+                  <CashIcon width={15.75} color={colors.darkgray} />
+
+                  <Text style={styles.priceText}>
+                    {` ${selectedJob?.currency} ${selectedJob.subtotal}/day`}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={[styles.container, styles.header]}>
+              <View style={styles.titleHeader}>
+                <Text style={styles.heading}>Requirements</Text>
+              </View>
+
+              <RequirementsCard
+                data={applyRequirementList}
+                borderWidth={0}
+                padding={0}
+                iconColor={colors.green_5}
+              />
+            </View>
+
+            <View style={styles.body}>
+              <MatchScoreCard percentage={98} />
+
+              <View style={styles.titleHeader}>
+                <View style={styles.iconContainer}>
+                  <CheckIcon color={colors.darkgray_1} />
+                </View>
+                <Text style={styles.heading}>Apply for Position</Text>
+              </View>
+
+              <RequirementsCard
+                data={applicationTipsList}
+                title="Application Tips"
+                iconColor={colors.purple}
+                borderWidth={1}
+                listIcon={
+                  <DotIcon width={8} height={8} color={colors.primary} />
+                }
+              />
+
+              <Text style={styles.subHeading}>Cover Letter</Text>
+
+              <TextInput
+                multiline
+                maxLength={500}
+                numberOfLines={7}
+                placeholder={`Tell us why you're perfect for this role...`}
+                style={styles.textArea}
+                placeholderTextColor={colors.gray_3}
+                value={coverLetter}
+                onChangeText={setCoverLetter}
+              />
+              <Text style={styles.countText}>
+                {coverLetter?.length}/500 characters
+              </Text>
+              {errors.coverLetter ? (
+                <Text style={styles.errorText}>{errors.coverLetter}</Text>
+              ) : null}
+              <Text style={styles.subHeading}>Portfolio Link (Optional)</Text>
+              <CustomInput
+                leftSvgIcon={<LinkIcon />}
+                placeholder="https://yourportfolio.com"
+                placeholderTextColor={colors.gray_3}
+                value={portfolioUrl}
+                onChangeText={setPortfolioUrl}
+                inputContainerStyle={{
+                  backgroundColor: colors.lightBlue_5,
+                  borderColor: colors.gray,
+                }}
+              />
+
+              <Text style={styles.subHeading}>Upload Resume</Text>
+
+              <TouchableOpacity
+                style={styles.uploadContainer}
+                onPress={() => {
+                  uploadResume();
+                }}
+                disabled={uploading}
+              >
+                {uploadedFile ? (
+                  // ✅ Uploaded file view
+                  <View style={styles.fileRow}>
+                    <Text style={styles.fileName}>{uploadedFile.fileName}</Text>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        setResumeUrl('');
+                        setUploadedFile(null);
+                      }}
+                    >
+                      <CrossIcon fillColor={colors.red} />
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  // ✅ Upload button
+                  <TouchableOpacity
+                    style={[
+                      { alignItems: 'center' },
+                      uploading && { opacity: 0.6 },
+                    ]}
+                    onPress={uploadResume}
+                    disabled={uploading}
+                  >
+                    {uploading ? (
+                      <ActivityIndicator size="small" color={colors.orange_3} />
+                    ) : (
+                      <>
+                        <UploadIcon />
+                        <Text style={styles.uploadText}>Click to upload</Text>
+                        <Text style={styles.formateText}>
+                          PDF, DOC up to 10MB
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                )}
+              </TouchableOpacity>
+
+              {errors.resumeUrl ? (
+                <Text style={styles.errorText}>{errors.resumeUrl}</Text>
+              ) : null}
+
+              <View style={styles.titleHeader}>
+                <Text style={styles.heading}>Availability</Text>
+              </View>
+
+              {/* Start Date */}
+              <Text style={styles.dateLabel}>Start Date</Text>
+              <View style={styles.datePickerRow}>
+                <Text style={styles.dateText}>
+                  {formatSelectedDate(availabilityStart)}
+                </Text>
+
                 <TouchableOpacity
-                  style={[
-                    { alignItems: 'center' },
-                    uploading && { opacity: 0.6 },
-                  ]}
-                  onPress={uploadResume}
-                  disabled={uploading}
+                  style={styles.datePickerBtn}
+                  onPress={() => {
+                    setDatePickerMode('start');
+                    setOpen(true);
+                  }}
                 >
-                  {uploading ? (
-                    <ActivityIndicator size="small" color={colors.orange_3} />
-                  ) : (
-                    <>
-                      <UploadIcon />
-                      <Text style={styles.uploadText}>Click to upload</Text>
-                      <Text style={styles.formateText}>
-                        PDF, DOC up to 10MB
-                      </Text>
-                    </>
-                  )}
+                  <CalendarFillIcon
+                    color={colors.black_1}
+                    width={17}
+                    height={18}
+                  />
                 </TouchableOpacity>
-              )}
-            </TouchableOpacity>
+              </View>
+              {errors.availabilityStart ? (
+                <Text style={styles.errorText}>{errors.availabilityStart}</Text>
+              ) : null}
+              {/* End Date */}
+              <Text style={styles.dateLabel}>End Date</Text>
+              <View style={styles.datePickerRow}>
+                <Text style={styles.dateText}>
+                  {formatSelectedDate(availabilityEnd)}
+                </Text>
 
-            {errors.resumeUrl ? (
-              <Text style={styles.errorText}>{errors.resumeUrl}</Text>
-            ) : null}
-
-            <View style={styles.titleHeader}>
-              <Text style={styles.heading}>Availability</Text>
-            </View>
-
-            {/* Start Date */}
-            <Text style={styles.dateLabel}>Start Date</Text>
-            <View style={styles.datePickerRow}>
-              <Text style={styles.dateText}>
-                {formatSelectedDate(availabilityStart)}
+                <TouchableOpacity
+                  style={styles.datePickerBtn}
+                  onPress={() => {
+                    setDatePickerMode('end');
+                    setOpen(true);
+                  }}
+                >
+                  <CalendarFillIcon
+                    color={colors.black_1}
+                    width={17}
+                    height={18}
+                  />
+                </TouchableOpacity>
+              </View>
+              {errors.availabilityEnd ? (
+                <Text style={styles.errorText}>{errors.availabilityEnd}</Text>
+              ) : null}
+              <View style={styles.titleHeader}>
+                <Text style={styles.heading}>Expected Rate</Text>
+              </View>
+              <CustomInput
+                leftSvgIcon={<CoinsIcon color={colors.gray_3} />}
+                placeholder={`AED 2,500`}
+                value={expectedRate}
+                onChangeText={setExpectedRate}
+                keyboardType="numeric"
+                leftText={selectedJob?.currency}
+                leftIconContainerStyle={styles.expectedRate}
+                inputStyle={styles.expectedRateInput}
+                inputContainerStyle={{
+                  backgroundColor: colors.lightBlue_5,
+                  borderColor: colors.gray,
+                }}
+              />
+              <Text style={styles.suggestText}>
+                Suggested: {selectedJob?.currency} {expectedRate}/day
               </Text>
 
-              <TouchableOpacity
-                style={styles.datePickerBtn}
-                onPress={() => {
-                  setDatePickerMode('start');
-                  setOpen(true);
-                }}
-              >
-                <CalendarFillIcon
-                  color={colors.black_1}
-                  width={17}
-                  height={18}
-                />
-              </TouchableOpacity>
-            </View>
-            {errors.availabilityStart ? (
-              <Text style={styles.errorText}>{errors.availabilityStart}</Text>
-            ) : null}
-            {/* End Date */}
-            <Text style={styles.dateLabel}>End Date</Text>
-            <View style={styles.datePickerRow}>
-              <Text style={styles.dateText}>
-                {formatSelectedDate(availabilityEnd)}
-              </Text>
+              <View style={styles.titleHeader}>
+                <Text style={styles.heading}>Experience Level</Text>
+              </View>
 
-              <TouchableOpacity
-                style={styles.datePickerBtn}
-                onPress={() => {
-                  setDatePickerMode('end');
-                  setOpen(true);
-                }}
-              >
-                <CalendarFillIcon
-                  color={colors.black_1}
-                  width={17}
-                  height={18}
-                />
-              </TouchableOpacity>
-            </View>
-            {errors.availabilityEnd ? (
-              <Text style={styles.errorText}>{errors.availabilityEnd}</Text>
-            ) : null}
-            <View style={styles.titleHeader}>
-              <Text style={styles.heading}>Expected Rate</Text>
-            </View>
-            <CustomInput
-              leftSvgIcon={<CoinsIcon color={colors.gray_3} />}
-              placeholder={`AED 2,500`}
-              value={expectedRate}
-              onChangeText={setExpectedRate}
-              keyboardType="numeric"
-              leftText={selectedJob?.currency}
-              leftIconContainerStyle={styles.expectedRate}
-              inputStyle={styles.expectedRateInput}
-              inputContainerStyle={{
-                backgroundColor: colors.lightBlue_5,
-                borderColor: colors.gray,
-              }}
-            />
-            <Text style={styles.suggestText}>
-              Suggested: {selectedJob?.currency}{" "}{expectedRate}/day
-            </Text>
+              <View style={styles.levelRow}>
+                {LevelsList.map(item => (
+                  <LevelRadio
+                    label={item.label}
+                    isActive={item.id === xpLevel}
+                    key={item.id}
+                    onPress={() => setXpLevel(item.id)}
+                  />
+                ))}
+              </View>
 
-            <View style={styles.titleHeader}>
-              <Text style={styles.heading}>Experience Level</Text>
-            </View>
-
-            <View style={styles.levelRow}>
-              {LevelsList.map(item => (
-                <LevelRadio
-                  label={item.label}
-                  isActive={item.id === xpLevel}
-                  key={item.id}
-                  onPress={() => setXpLevel(item.id)}
-                />
-              ))}
-            </View>
-
-            <OptionsCard
-              options={optionsList}
-              title="Additional Information"
-              values={optionsValues}
-              onValueChange={handleOptionsChange}
-            />
-
-            <View>
-              {/* Submit Application Button */}
-              <CustomButton
-                title="Submit Application"
-                onPress={handleSubmit}
-                disabled={coverLetter.trim().length === 0}
-                style={styles.submitButton}
-                textStyle={styles.submitButtonText}
+              <OptionsCard
+                options={optionsList}
+                title="Additional Information"
+                values={optionsValues}
+                onValueChange={handleOptionsChange}
               />
 
-              {/* Save as Draft Button */}
-              <CustomButton
-                title="Save as Draft"
-                style={styles.draftButton}
-                textStyle={styles.draftButtonText}
-                onPress={() => console.log('Save as Draft')}
-              />
+              <View>
+                {/* Submit Application Button */}
+                <CustomButton
+                  title="Submit Application"
+                  onPress={handleSubmit}
+                  disabled={coverLetter.trim().length === 0}
+                  style={styles.submitButton}
+                  textStyle={styles.submitButtonText}
+                />
 
-              <Text style={styles.footerText}>
-                By applying, you agree to our Terms & Conditions
-              </Text>
+                {/* Save as Draft Button */}
+                <CustomButton
+                  title="Save as Draft"
+                  style={styles.draftButton}
+                  textStyle={styles.draftButtonText}
+                  onPress={() => console.log('Save as Draft')}
+                />
+
+                <Text style={styles.footerText}>
+                  By applying, you agree to our Terms & Conditions
+                </Text>
+              </View>
             </View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+
     </ScreenWrapper>
   );
 };
@@ -616,15 +651,16 @@ const ApplyForJob = () => {
 export default ApplyForJob;
 
 const styles = StyleSheet.create({
-  expectedRate:{
-    flexDirection:"row",
-    alignItems:"center",
-    gap:correctSize(16)
+  screenHeight: { flexGrow: 1 },
+  expectedRate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(16),
   },
-  expectedRateInput:{
-    fontSize:18,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.darkgray
+  expectedRateInput: {
+    fontSize: 18,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray,
   },
   fileRow: {
     flexDirection: 'row',

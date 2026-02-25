@@ -27,8 +27,11 @@ import { correctSize } from '../utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useLazyGetPortfolioQuery } from '../services/profileAPI';
 import { setUserProfileDataFromApi } from '../redux/reducers/userDataSlice';
+import { useNavigation } from '@react-navigation/native';
+import { AuthProps } from '../navigation/navigationTypes';
 
-export default function Login({ navigation }: any) {
+export default function Login() {
+  const navigation = useNavigation<AuthProps>()
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState('');

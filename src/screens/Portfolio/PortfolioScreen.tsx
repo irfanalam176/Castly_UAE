@@ -39,6 +39,9 @@ import {
 import { images } from '../../assets/images';
 import FastImage from 'react-native-fast-image';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
 
 const { width } = Dimensions.get('window');
 
@@ -51,8 +54,9 @@ type MediaType = {
   tempId?: string;
 };
 
-export default function PortfolioScreen({ navigation, route }: any) {
-  const [data, setData] = useState<any>({});
+export default function PortfolioScreen() {
+     const navigation = useNavigation<NavProp>()
+     const route = useRoute<any>()
   const [media, setMedia] = useState<any[]>([]);
   const [videoDurations, setVideoDurations] = useState<{
     [key: number]: string;
@@ -61,7 +65,6 @@ export default function PortfolioScreen({ navigation, route }: any) {
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
   const MAX_MEDIA = 20;
   const MAX_SIZE = 50 * 1024 * 1024;
-  const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia, { isLoading }] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
@@ -197,7 +200,7 @@ export default function PortfolioScreen({ navigation, route }: any) {
       }
     }
   };
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
   const handleMediaUpload = async () => {
     console.log('Handle');
 
@@ -293,6 +296,15 @@ export default function PortfolioScreen({ navigation, route }: any) {
     const isImage = isLocal
       ? item.type?.startsWith('image')
       : item.fileType?.startsWith('IMAGE');
+
+      useEffect(()=>{
+        if(isError){
+        Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile',
+      });
+        }
+      },[isError])
 
     return (
       <View style={styles.mediaItem}>

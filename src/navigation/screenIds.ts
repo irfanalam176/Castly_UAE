@@ -38,7 +38,7 @@ const screenIds = {
     PasswordReset:'PasswordReset',
 
     Filter:'Filter',
-  },
-};
+  } ,
+} as const;
 export default screenIds;
 export const stackRoutes = screenIds.stack;

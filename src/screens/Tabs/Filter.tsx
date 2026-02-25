@@ -23,6 +23,7 @@ import CrownIcon from '../../assets/svg/filter/CrownIcon';
 import RangeSelector from '../../components/filter/RangeSelector';
 import { useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/comman/CustomButton';
+import { NavProp } from '../../navigation/navigationTypes';
 
 const jobTypeList = [
   { id: 1, label: 'All Jobs' },
@@ -61,7 +62,7 @@ const formatDate = (date: Date) =>
   });
 
 const Filter = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
 
   // ── Badge selections (multi-select) ──────────────────────────────────────
   const [selectedJobTypes, setSelectedJobTypes] = useState<number[]>([]);

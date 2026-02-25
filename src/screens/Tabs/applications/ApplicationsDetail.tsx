@@ -37,9 +37,10 @@ import CashIcon from '../../../assets/svg/applications/CashIcon';
 import { formatDate } from '../../../utils/formatDate';
 import { formatTime } from '../../../utils/formatTime';
 import { formatDateRange } from '../../../utils/formatDateRange';
+import { NavProp } from '../../../navigation/navigationTypes';
 
 const ApplicationsDetail = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
   const route = useRoute<RouteProp<{ params: { id: string } }>>();
   const params = {
     id: route.params?.id,

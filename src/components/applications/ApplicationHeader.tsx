@@ -5,7 +5,10 @@ import { colors } from '../../utils/colors';
 import FilterIcon from '../../assets/svg/applications/FilterIcon';
 import { correctSize } from '../../utils';
 
-const ApplicationHeader = () => {
+interface ApplicationHeaderProps{
+  onRightPress?:()=>void
+}
+const ApplicationHeader = ({onRightPress}:ApplicationHeaderProps) => {
   return (
     <View style={styles.container}>
       <View>
@@ -15,8 +18,8 @@ const ApplicationHeader = () => {
 
         <TouchableOpacity
           style={styles.iconButton}
-          
           activeOpacity={0.7}
+          onPress={onRightPress}
         >
          <FilterIcon/>
         </TouchableOpacity>

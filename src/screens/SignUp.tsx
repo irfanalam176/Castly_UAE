@@ -28,13 +28,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLazyGetPortfolioQuery } from '../services/profileAPI';
 import { useDispatch } from 'react-redux';
 import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';
-export default function SignUp({ navigation }: any) {
+import { useNavigation } from '@react-navigation/native';
+import { AuthProps } from '../navigation/navigationTypes';
+export default function SignUp() {
+  const navigation = useNavigation<AuthProps>()
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
-  const [mobileNumberError, setMobileNumberError] = useState('');
   const [registerUser, { isLoading, error, data }] = useRegisterUserMutation();
   const [getPortfolio] = useLazyGetPortfolioQuery();
   const [googleSignin, { isLoading: isGoogleLoading, isSuccess }] =

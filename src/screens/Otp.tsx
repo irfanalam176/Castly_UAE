@@ -26,20 +26,22 @@ import {
   useVerifyOtpMutation,
 } from '../services/authApi';
 import Toast from 'react-native-toast-message';
+import { AuthProps } from '../navigation/navigationTypes';
+import { RootState } from '../redux/stores/store';
 
 const Otp = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<AuthProps>();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(60);
   const inputRefs = useRef<Array<TextInput | null>>([]);
-  const email = useSelector((state: any) => state?.forgotPassword?.email);
+  const email = useSelector((state: RootState) => state?.forgotPassword?.email);
 
   const isOtpComplete = otp.every(digit => digit.trim() !== '');
   const [
     verifyEmail,
     { isSuccess: isSendOtpSuccess, isLoading: isSendOtopLoading, isError },
   ] = useVerifyEmailMutation();
-  const dispatch = useDispatch<any>();
+  const dispatch = useDispatch();
   const [verifyOtp, { isLoading, isSuccess }] = useVerifyOtpMutation();
   useEffect(() => {
     const interval = setInterval(() => {

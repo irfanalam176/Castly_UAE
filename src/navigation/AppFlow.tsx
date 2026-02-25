@@ -82,12 +82,13 @@ import TransactionHistory from '../screens/Tabs/kyc/TransactionHistory';
 import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
 import HelpCenter from '../screens/HelpCenter/HelpCenter';
 import Filter from '../screens/Tabs/Filter';
+import { RootState } from '../redux/stores/store';
 
 const Stack = createNativeStackNavigator();
 
 const AppFlow = () => {
-  const { hasCompletedKyc } = useSelector((state: any) => state.user);
-  const userData = useSelector((state: any) => state.userData);
+  const { hasCompletedKyc } = useSelector((state: RootState) => state.user);
+  const userData = useSelector((state: RootState) => state.userData);
 
   const getInitialRoute = () => {
     if (!userData.profile) return stackRoutes.Profile;

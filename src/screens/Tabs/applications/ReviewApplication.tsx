@@ -1,7 +1,6 @@
 import {
   View,
   Text,
-  KeyboardAvoidingView,
   Platform,
   StyleSheet,
   ScrollView,
@@ -46,13 +45,15 @@ import { useFilesPresignMutation } from '../../../services/profileAPI';
 import { uploadToS3 } from '../../../utils/uploadToS3';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import UploadIcon from '../../../assets/svg/applications/UploadIcon';
+import { NavProp } from '../../../navigation/navigationTypes';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const ReviewApplication = () => {
   const [applyToProject, { isError, isLoading, isSuccess, error }] =
     useApplyToProjectMutation();
   const route = useRoute<RouteProp<{ params: { id: string } }>>();
 
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
   const { applicationData, id }: any = route.params;
 
   const params = {
@@ -163,7 +164,7 @@ const ReviewApplication = () => {
         availabilityStart: availabilityStart?.toISOString(),
         availabilityEnd: availabilityEnd?.toISOString(),
         expectedRate: parseInt(expectedRate.replace(/[^0-9]/g, '')) || 0,
-        currency: expectedRate.split(' ')[0] || 'AED',
+        currency: applicationData.currency || 'AED',
         experienceLevel:
           LevelsList.find(l => l.id === xpLevel)?.value || 'INTERMEDIATE',
         shareContactDetails,
@@ -177,7 +178,7 @@ const ReviewApplication = () => {
         projectId: selectedJob?.id,
         payload: payload,
       }).unwrap();
-
+      
       Toast.show({ text1: 'Application submitted successfully' });
       navigation.navigate(stackRoutes.TabNavigator, {
         screen: stackRoutes.StackApplications,

@@ -18,6 +18,10 @@ import Shortlisted from './Shortlisted';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import { useSelector } from 'react-redux';
+import { stackRoutes } from '../../../navigation/screenIds';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../../navigation/navigationTypes';
+import { RootState } from '../../../redux/stores/store';
 
 const { width } = Dimensions.get('window');
 
@@ -31,13 +35,13 @@ const Applications = () => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const pendingCount = useSelector(
-    (state: any) => state.application.pendingCount,
+    (state: RootState) => state.application.pendingCount,
   );
   const shortlistedCount = useSelector(
-    (state: any) => state.application.shortlistedCount,
+    (state: RootState) => state.application.shortlistedCount,
   );
   const confirmedCount = useSelector(
-    (state: any) => state.application.confirmedCount,
+    (state: RootState) => state.application.confirmedCount,
   );
 
   const counts = {
@@ -70,9 +74,10 @@ const Applications = () => {
     }
   };
 
+  const navigation = useNavigation<NavProp>()
   return (
     <ScreenWrapper>
-      <ApplicationHeader />
+      <ApplicationHeader onRightPress={()=>navigation.navigate(stackRoutes.Filter)}/>
 
       {/* Tab Bar */}
       <View style={styles.tabBar}>
@@ -175,6 +180,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: correctSize(24),
+    paddingBottom:0,
     backgroundColor: colors.lightBlue_5,
   },
 });

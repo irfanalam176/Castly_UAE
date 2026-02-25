@@ -162,6 +162,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 import AppFlow from './AppFlow';
 import AuthNavigator from './AuthNavigator';
+import { RootState } from '../redux/stores/store';
 
 const Stack = createNativeStackNavigator();
 
@@ -239,7 +240,7 @@ const Stack = createNativeStackNavigator();
 //   );
 // };
 const MainNavigator = () => {
-  const { isLoggedIn } = useSelector((state: any) => state.user);
+  const { isLoggedIn } = useSelector((state: RootState) => state.user);
 
   return (
 

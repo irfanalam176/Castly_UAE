@@ -907,6 +907,9 @@ import FastImage from 'react-native-fast-image';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 import { ROUTES } from '../../services/routes';
 import Video from 'react-native-video';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -938,7 +941,8 @@ const TOTAL_PHOTOS = 3;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function UploadPhoto({ navigation }: any) {
+export default function UploadPhoto() {
+  const navigation = useNavigation<NavProp>()
   const [selectedMedia, setSelectedMedia] = useState<MediaType[]>([]);
   const [uploadedCount, setUploadedCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -946,7 +950,7 @@ export default function UploadPhoto({ navigation }: any) {
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
 
   const dispatch = useDispatch();
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
 
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();

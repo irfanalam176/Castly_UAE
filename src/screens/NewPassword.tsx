@@ -17,6 +17,8 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
 import { useResetPasswordMutation } from '../services/authApi';
 import Toast from 'react-native-toast-message';
+import { AuthProps } from '../navigation/navigationTypes';
+import { RootState } from '../redux/stores/store';
 
 const NewPassword = () => {
   const [newPassword, setNewPassword] = useState('');
@@ -24,8 +26,8 @@ const NewPassword = () => {
 
   const [passwordError, setPasswordError] = useState('');
   const [confirmPasswordError, setConfirmPasswordError] = useState('');
-  const navigation = useNavigation<any>();
-  const { email, otp } = useSelector((state: any) => state.forgotPassword);
+  const navigation = useNavigation<AuthProps>();
+  const { email, otp } = useSelector((state: RootState) => state.forgotPassword);
 
   const [resetPassword, { isLoading, isSuccess, isError }] =
     useResetPasswordMutation();
@@ -88,6 +90,14 @@ const NewPassword = () => {
         otp,
         newPassword,
       }).unwrap();
+
+      if(isError){
+        Toast.show({
+          type:"error",
+          text1:"Cannot reset, something went wrong"
+        })
+        return
+      }
 
       navigation.navigate(stackRoutes.PasswordReset);
     } catch (e: any) {
