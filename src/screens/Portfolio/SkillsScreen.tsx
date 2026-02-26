@@ -39,7 +39,7 @@ export default function SkillsScreen() {
   const { data: profileData, isError } = useGetProfileQuery();
   const isEdit = route?.params?.status === 'EDIT';
   useEffect(() => {
-    if (profileData.data.skills?.length > 0) {
+    if (profileData?.data.skills?.length > 0) {
       const existingSkillIds: string[] = [];
 
       skills.forEach(category => {

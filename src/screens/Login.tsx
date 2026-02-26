@@ -31,7 +31,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AuthProps } from '../navigation/navigationTypes';
 
 export default function Login() {
-  const navigation = useNavigation<AuthProps>()
+  const navigation = useNavigation<AuthProps>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -49,8 +49,23 @@ export default function Login() {
     if (!trimmedEmail) {
       return setEmailError('Please Enter Email*');
     }
+
+    const emailRegex =
+      /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
+    if (!emailRegex.test(trimmedEmail)) {
+      return setEmailError('*Invalid email');
+    }
+
     if (!password) {
       return setPasswordError('Please Enter Password*');
+    } else if (password.length < 8) {
+      return setPasswordError('Must be at least 8 characters');
+    } else if (!/[A-Z]/.test(password)) {
+      return setPasswordError('Must contain one uppercase letter');
+    } else if (!/\d/.test(password)) {
+      return setPasswordError('Must contain one number');
+    } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      return setPasswordError('Must contain one special character');
     }
     const payload = {
       email: trimmedEmail.toLowerCase(),
@@ -65,7 +80,7 @@ export default function Login() {
       await AsyncStorage.setItem('isAuth', token);
       dispatch(setUserData(res?.data?.user));
       dispatch(setLoggedIn(true));
-      dispatch(setUserProfileDataFromApi(res?.data?.user))
+      dispatch(setUserProfileDataFromApi(res?.data?.user));
       setEmail('');
       setPassword('');
     } catch (err: any) {

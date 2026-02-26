@@ -42,6 +42,7 @@ import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 import { RootState } from '../../redux/stores/store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
+import { requestPhotoLibraryPermission } from '../../utils/permissions';
 
 const { width } = Dimensions.get('window');
 
@@ -55,14 +56,15 @@ type MediaType = {
 };
 
 export default function PortfolioScreen() {
-     const navigation = useNavigation<NavProp>()
-     const route = useRoute<any>()
+  const navigation = useNavigation<NavProp>();
+  const route = useRoute<any>();
   const [media, setMedia] = useState<any[]>([]);
   const [videoDurations, setVideoDurations] = useState<{
     [key: number]: string;
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const MAX_MEDIA = 20;
   const MAX_SIZE = 50 * 1024 * 1024;
   const [filesPresign] = useFilesPresignMutation();
@@ -99,6 +101,8 @@ export default function PortfolioScreen() {
   ).length;
 
   const pickImageOrVideo = async () => {
+    const hasPermission = await requestPhotoLibraryPermission();
+    if (!hasPermission) return;
     const totalCount = portfolioMedia.length + media.length;
 
     if (totalMediaCount >= MAX_MEDIA) {
@@ -136,13 +140,6 @@ export default function PortfolioScreen() {
       result.assets?.forEach(asset => {
         if (!asset.uri) return;
 
-        if (
-          asset.type?.startsWith('image') &&
-          asset.fileSize &&
-          asset.fileSize > 10 * 1024 * 1024
-        ) {
-          return;
-        }
         if (
           asset.type?.startsWith('video') &&
           asset.fileSize &&
@@ -202,8 +199,6 @@ export default function PortfolioScreen() {
   };
   const currentUserData = useSelector((state: RootState) => state.userData);
   const handleMediaUpload = async () => {
-    console.log('Handle');
-
     if (media.length === 0) {
       dispatch(
         setUserProfileData({
@@ -219,7 +214,7 @@ export default function PortfolioScreen() {
       }
       return;
     }
-
+    setUploading(true);
     const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
     try {
       for (let i = 0; i < media.length; i++) {
@@ -275,6 +270,8 @@ export default function PortfolioScreen() {
         'Upload failed',
         'Something went wrong while uploading your media.',
       );
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -296,15 +293,6 @@ export default function PortfolioScreen() {
     const isImage = isLocal
       ? item.type?.startsWith('image')
       : item.fileType?.startsWith('IMAGE');
-
-      useEffect(()=>{
-        if(isError){
-        Toast.show({
-        type: 'error',
-        text1: 'Failed to load profile',
-      });
-        }
-      },[isError])
 
     return (
       <View style={styles.mediaItem}>
@@ -352,14 +340,14 @@ export default function PortfolioScreen() {
   const uploadedCountPercentage =
     ((portfolioMedia?.length + media?.length) / 20) * 100;
 
-  const handleAlert = () => {
-    Toast.show({
-      type: 'info',
-      text1: 'In progress',
-      position: 'top',
-    });
-  };
-
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile',
+      });
+    }
+  }, [isError]);
   return (
     <ScreenWrapper>
       <ScrollView
@@ -500,8 +488,8 @@ export default function PortfolioScreen() {
             <CustomButton
               title="Continue"
               onPress={handleMediaUpload}
-              loading={isLoading}
-              disabled={isLoading || totalMediaCount < 3}
+              loading={uploading || isLoading}
+              disabled={isLoading || uploading || totalMediaCount < 3}
               style={[
                 styles.actionButton,
                 styles.primaryButton,

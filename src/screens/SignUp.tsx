@@ -31,7 +31,7 @@ import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';
 import { useNavigation } from '@react-navigation/native';
 import { AuthProps } from '../navigation/navigationTypes';
 export default function SignUp() {
-  const navigation = useNavigation<AuthProps>()
+  const navigation = useNavigation<AuthProps>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -42,36 +42,29 @@ export default function SignUp() {
     useGoogleSigninMutation();
 
   const dispatch = useDispatch();
-  const ValidateEmail = (mail: any) => {
-    const regex =
-      /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-    if (regex.test(mail)) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  const validatePassword = (pass: string) => {
-    const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
-    return regex.test(pass);
-  };
 
   const handeleSignUp = async (provider: any) => {
     const trimmedEmail = email.trim();
     if (trimmedEmail.length === 0) {
       return setEmailError('Please Enter Email*');
     }
-    if (!password) {
-      return setPasswordError('Please Enter Password*');
-    }
-    if (!ValidateEmail(trimmedEmail)) {
+
+    const emailRegex =
+      /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
+    if (!emailRegex.test(trimmedEmail)) {
       return setEmailError('*Invalid email');
     }
-    if (!validatePassword(password)) {
-      return setPasswordError(
-        'Password must be at least 8 characters with letters and numbers',
-      );
+
+    if (!password) {
+      return setPasswordError('Please Enter Password*');
+    } else if (password.length < 8) {
+      return setPasswordError('Must be at least 8 characters');
+    } else if (!/[A-Z]/.test(password)) {
+      return setPasswordError('Must contain one uppercase letter');
+    } else if (!/\d/.test(password)) {
+      return setPasswordError('Must contain one number');
+    } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      return setPasswordError('Must contain one special character');
     }
     try {
       const payload = {
@@ -188,7 +181,7 @@ export default function SignUp() {
           />
 
           <Text style={styles.passwordHint}>
-            Must be at least 8 characters with letters and numbers
+            Must contain at least 8 characters, including uppercase, lowercase, a number, and a special character
           </Text>
 
           <CustomButton
@@ -367,7 +360,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
     marginBottom: correctSize(20),
-    alignSelf: 'center',
+    textAlign: 'center',
   },
   lineContainer: {
     flexDirection: 'row',
