@@ -198,82 +198,63 @@ export default function PortfolioScreen() {
     }
   };
   const currentUserData = useSelector((state: RootState) => state.userData);
-  const handleMediaUpload = async () => {
-    if (media.length === 0) {
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          portfolio: true,
-        }),
-      );
+const handleMediaUpload = async () => {
+  if (media.length === 0) {
+    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
+    navigation.navigate(isEdit ? (stackRoutes.Profile as never) : stackRoutes.PaymentInfoScreen);
+    return;
+  }
 
-      if (isEdit) {
-        navigation.goBack();
-      } else {
-        navigation.navigate(stackRoutes.PaymentInfoScreen);
-      }
-      return;
-    }
-    setUploading(true);
-    const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
-    try {
-      for (let i = 0; i < media.length; i++) {
-        const updatedMedia = media[i];
-        const payload = {
-          fileName: updatedMedia.fileName,
-          contentType: updatedMedia.type,
-          size: updatedMedia.fileSize,
+  setUploading(true);
+
+  try {
+    // ── Step 1: get all presign URLs in parallel ──────────────────────
+    const presignResults = await Promise.all(
+      media.map(item =>
+        filesPresign({
+          fileName: item.fileName,
+          contentType: item.type,
+          size: item.fileSize,
           acl: 'public-read',
-        };
+        }).unwrap(),
+      ),
+    );
 
-        const presignRes: any = await filesPresign(payload).unwrap();
-        const { uploadUrl, key } = presignRes.data;
+    // ── Step 2: upload all files to S3 in parallel ───────────────────
+    await Promise.all(
+      media.map((item, i) => {
+        const { uploadUrl } = presignResults[i].data;
+        return uploadToS3(uploadUrl, item, () => {});
+      }),
+    );
 
-        await uploadToS3(uploadUrl, updatedMedia, percent => {});
+    // ── Step 3: bulk register with backend in one call ───────────────
+    const uploadedMedia = media.map((item, i) => ({
+      url: presignResults[i].data.key,
+      type: 'PORTFOLIO',
+      fileType: item.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+    }));
 
-        const sendType = 'PORTFOLIO';
+    await uploadBulkMedia({ media: uploadedMedia }).unwrap();
 
-        uploadedMedia.push({
-          url: key,
-          type: sendType,
-          fileType: updatedMedia.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-        });
-      }
+    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
+    setMedia([]);
+    setUploadProgress(0);
 
-      await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+    Toast.show({ type: 'success', text1: 'Media uploaded successfully', position: 'top' });
 
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          portfolio: true,
-        }),
-      );
-
-      // Clear local media after successful upload
-      setMedia([]);
-      setUploadProgress(0);
-
-      Toast.show({
-        type: 'success',
-        text1: 'Media uploaded successfully',
-        position: 'top',
-      });
-
-      if (isEdit) {
-        navigation.goBack();
-      } else {
-        navigation.navigate(stackRoutes.PaymentInfoScreen);
-      }
-    } catch (err) {
-      console.error('Upload failed:', err);
-      Alert.alert(
-        'Upload failed',
-        'Something went wrong while uploading your media.',
-      );
-    } finally {
-      setUploading(false);
+    if (isEdit) {
+      navigation.goBack();
+    } else {
+      navigation.navigate(stackRoutes.PaymentInfoScreen);
     }
-  };
+  } catch (err) {
+    console.error('Upload failed:', err);
+    Alert.alert('Upload failed', 'Something went wrong while uploading your media.');
+  } finally {
+    setUploading(false);
+  }
+};
 
   const renderMediaItem = ({ item, index }: any) => {
     const handleVideoLoad = (meta: any) => {

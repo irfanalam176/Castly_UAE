@@ -65,7 +65,7 @@ export default function PersonalInfoScreen() {
   }, [isError]);
 
   useEffect(() => {
-    if (profileData.data?.measurements) {
+    if (profileData?.data?.measurements) {
       setHeight(profileData?.data.measurements?.height);
       setWeight(profileData?.data.measurements?.weight);
       setShoeSize(profileData?.data.measurements?.shoeSize);

@@ -910,10 +910,12 @@ import { RootState } from '../../redux/stores/store';
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 import {
+  requestCameraAndMicPermission,
   requestCameraPermission,
   requestMicrophonePermission,
   requestPhotoLibraryPermission,
 } from '../../utils/permissions';
+import UploadPhotoSkeleton from '../../components/profile/UploadPhotoSkeleton';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -955,12 +957,12 @@ export default function UploadPhoto() {
 
   const dispatch = useDispatch();
   const currentUserData = useSelector((state: RootState) => state.userData);
-
+  const [isInitialized, setIsInitialized] = useState(false);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const [deleteMedia, { isLoading: deleteLoading }] = useDeleteMediaMutation();
   const [deletingId, setDeletingId] = useState<number | null>(null);
-  const { data: profileData } = useGetProfileQuery();
+  const { data: profileData, isLoading: profileLoading } = useGetProfileQuery();
 
   // ── Derive existing media per step from profile ──────────────────────────
   const allMedia: ExistingMedia[] = profileData?.data?.media ?? [];
@@ -999,6 +1001,7 @@ export default function UploadPhoto() {
       } else {
         setUploadedCount(0);
       }
+      setIsInitialized(true);
       return;
     }
 
@@ -1013,6 +1016,10 @@ export default function UploadPhoto() {
       return prev; // don't change
     });
   }, [profileData]);
+
+  if (profileLoading || !isInitialized) {
+    return <UploadPhotoSkeleton />;
+  }
 
   // ── Step labels ───────────────────────────────────────────────────────────
   const stepTitle =
@@ -1084,6 +1091,15 @@ export default function UploadPhoto() {
         setSelectedMedia(prev => [...prev, ...newPhotos]);
       } else {
         // Video step
+        const totalVideoCount = selectedMedia.length + existingForStep.length;
+        if (totalVideoCount >= 1) {
+          Toast.show({
+            type: 'info',
+            text1:
+              'You can only upload one video. Please remove the existing video first.',
+          });
+          return;
+        }
         setIsVideoSelecting(true);
 
         const result = await launchImageLibrary({
@@ -1163,7 +1179,18 @@ export default function UploadPhoto() {
         ]);
       } else {
         // Video step
-        const hasMicPermission = await requestMicrophonePermission();
+
+        const totalVideoCount = selectedMedia.length + existingForStep.length;
+        if (totalVideoCount >= 1) {
+          Toast.show({
+            type: 'info',
+            text1:
+              'You can only upload one video. Please remove the existing video first.',
+          });
+          return;
+        }
+
+        const hasMicPermission = await requestCameraAndMicPermission();
         if (!hasMicPermission) return;
         const result = await launchCamera({
           mediaType: 'video',
@@ -1211,6 +1238,18 @@ export default function UploadPhoto() {
       setDeletingId(item.id);
       await deleteMedia({ id: item.id }).unwrap();
       Toast.show({ type: 'success', text1: 'Media deleted successfully.' });
+      const isLast = allMedia.filter(m => m.type === item.type).length === 1;
+
+      if (isLast) {
+        dispatch(
+          setUserProfileData({
+            headShot: item.type === 'HEADSHOT' ? false : true,
+            fullBody: item.type === 'FULL_BODY' ? false : true,
+            casual: item.type === 'CASUAL' ? false : true,
+            shortVideo: item.type === 'FULL_VIDEO' ? false : true,
+          }),
+        );
+      }
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to delete media.' });
     } finally {
@@ -1492,7 +1531,7 @@ export default function UploadPhoto() {
                       </View>
                       <TouchableOpacity
                         onPress={() => removeExistingMedia(item)}
-                        style={styles.removeIconContainer} 
+                        style={styles.removeIconContainer}
                         disabled={deleteLoading}
                       >
                         {deletingId === item.id ? (

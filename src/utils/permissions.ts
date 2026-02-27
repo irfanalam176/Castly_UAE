@@ -25,33 +25,47 @@ const showSettingsAlert = (permissionName: string) => {
 // ─── Camera ───────────────────────────────────────────────────────────────────
 
 export const requestCameraPermission = async (): Promise<boolean> => {
-  const permission = Platform.select({
+  const cameraPermission = Platform.select({
     ios: PERMISSIONS.IOS.CAMERA,
     android: PERMISSIONS.ANDROID.CAMERA,
   });
 
-  if (!permission) return false;
+  if (!cameraPermission) return false;
 
-  const currentStatus = await check(permission);
+  const currentStatus = await check(cameraPermission);
+  if (currentStatus === RESULTS.BLOCKED) { showSettingsAlert('Camera'); return false; }
 
-  if (currentStatus === RESULTS.GRANTED) return true;
+  const result = currentStatus === RESULTS.GRANTED
+    ? RESULTS.GRANTED
+    : await request(cameraPermission);
 
-  // Only block on BLOCKED — show Settings alert
-  if (currentStatus === RESULTS.BLOCKED) {
-    showSettingsAlert('Camera');
-    return false;
+  if (result === RESULTS.BLOCKED) { showSettingsAlert('Camera'); return false; }
+  if (result !== RESULTS.GRANTED) return false;
+
+  // ── Also request storage on Android ≤ 12 so saveToPhotos works ──
+  if (Platform.OS === 'android') {
+    const apiLevel = Number(Platform.Version);
+
+    if (apiLevel >= 33) {
+      // Android 13+ — request media permissions
+      const mediaResults = await requestMultiple([
+        PERMISSIONS.ANDROID.READ_MEDIA_IMAGES,
+        PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
+      ]);
+      const allGranted = Object.values(mediaResults).every(r => r === RESULTS.GRANTED);
+      if (!allGranted) showSettingsAlert('Media Library');
+      // Don't block camera if media denied — saveToPhotos just won't save
+    } else {
+      // Android ≤ 12 — request write storage
+      const writeStatus = await check(PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE);
+      if (writeStatus !== RESULTS.GRANTED) {
+        const writeResult = await request(PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE);
+        if (writeResult === RESULTS.BLOCKED) showSettingsAlert('Storage');
+      }
+    }
   }
 
-  // UNDETERMINED or DENIED — show system dialog
-  const result = await request(permission);
-  if (result === RESULTS.GRANTED) return true;
-
-  // After requesting, if still denied/blocked → Settings
-  if (result === RESULTS.BLOCKED) {
-    showSettingsAlert('Camera');
-  }
-
-  return false;
+  return true;
 };
 
 // ─── Microphone ───────────────────────────────────────────────────────────────
@@ -150,4 +164,31 @@ export const requestCameraAndMicPermission = async (): Promise<boolean> => {
   }
 
   return false;
+};
+export const requestDocumentPickerPermission = async (): Promise<boolean> => {
+  // Android 13+ uses system picker — no permission needed
+  if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
+    return true;
+  }
+
+  // Android ≤ 12 needs READ_EXTERNAL_STORAGE
+  if (Platform.OS === 'android') {
+    const permission = PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+    const currentStatus = await check(permission);
+
+    if (currentStatus === RESULTS.GRANTED) return true;
+
+    if (currentStatus === RESULTS.BLOCKED) {
+      showSettingsAlert('Storage');
+      return false;
+    }
+
+    const result = await request(permission);
+    if (result === RESULTS.GRANTED) return true;
+
+    if (result === RESULTS.BLOCKED) showSettingsAlert('Storage');
+    return false;
+  }
+
+  return true; // iOS — no permission needed for document picker
 };

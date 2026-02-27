@@ -1,5 +1,6 @@
 import {
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -30,6 +31,7 @@ import { useDispatch } from 'react-redux';
 import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';
 import { useNavigation } from '@react-navigation/native';
 import { AuthProps } from '../navigation/navigationTypes';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 export default function SignUp() {
   const navigation = useNavigation<AuthProps>();
   const [email, setEmail] = useState('');
@@ -125,86 +127,92 @@ export default function SignUp() {
 
   return (
     <ScreenWrapper>
-      <ScrollView
-        style={styles.logoHeaderContainer}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={20}
       >
-        <View style={styles.body}>
-          <LogoHeader />
-          <Text style={styles.mainHeading}>Create Your Account</Text>
-          <Text style={styles.subHeading}>
-            Join Castly and get discovered by top brands in the UAE. No agents,
-            no fees— just direct opportunities.
-          </Text>
-
-          {/* Email Input */}
-          <CustomInput
-            label="Email"
-            leftIcon={inputIcons.email}
-            containerStyle={styles.emailInputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
-            inputStyle={styles.inputField}
-            value={email}
-            onChangeText={(val: any) => {
-              setEmail(val);
-              setEmailError('');
-            }}
-            secureTextEntry={false}
-            placeholder="you@example.com"
-            errorMessage={emailError}
-            errorStyle={styles.errorText}
-            placeholderTextColor={colors.gray_2}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-
-          {/* Password Input */}
-          <CustomInput
-            label="Password"
-            leftIcon={inputIcons.lock}
-            containerStyle={styles.passwordInputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
-            inputStyle={styles.inputField}
-            value={password}
-            onChangeText={(val: any) => {
-              setPassword(val);
-              setPasswordError('');
-            }}
-            secureTextEntry={true}
-            placeholder="Create a strong password"
-            errorMessage={passwordError}
-            errorStyle={styles.errorText}
-            placeholderTextColor={colors.gray_2}
-            keyboardType="default"
-          />
-
-          <Text style={styles.passwordHint}>
-            Must contain at least 8 characters, including uppercase, lowercase, a number, and a special character
-          </Text>
-
-          <CustomButton
-            title="Continue with Email"
-            onPress={() => handeleSignUp('EMAIL')}
-            loading={isLoading}
-            style={styles.primaryButton}
-            textStyle={styles.primaryButtonText}
-          />
-          {error && (
-            <Text style={styles.signUpError}>
-              {('data' in error && (error.data as any)?.message) ||
-                'SignUp failed'}
+        <ScrollView
+          style={styles.logoHeaderContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.body}>
+            <LogoHeader />
+            <Text style={styles.mainHeading}>Create Your Account</Text>
+            <Text style={styles.subHeading}>
+              Join Castly and get discovered by top brands in the UAE. No
+              agents, no fees— just direct opportunities.
             </Text>
-          )}
 
-          {/* <View style={styles.lineContainer}>
+            {/* Email Input */}
+            <CustomInput
+              label="Email"
+              leftIcon={inputIcons.email}
+              containerStyle={styles.emailInputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={styles.inputFieldContainer}
+              inputStyle={styles.inputField}
+              value={email}
+              onChangeText={(val: any) => {
+                setEmail(val);
+                setEmailError('');
+              }}
+              secureTextEntry={false}
+              placeholder="you@example.com"
+              errorMessage={emailError}
+              errorStyle={styles.errorText}
+              placeholderTextColor={colors.gray_2}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+
+            {/* Password Input */}
+            <CustomInput
+              label="Password"
+              leftIcon={inputIcons.lock}
+              containerStyle={styles.passwordInputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={styles.inputFieldContainer}
+              inputStyle={styles.inputField}
+              value={password}
+              onChangeText={(val: any) => {
+                setPassword(val);
+                setPasswordError('');
+              }}
+              secureTextEntry={true}
+              placeholder="Create a strong password"
+              errorMessage={passwordError}
+              errorStyle={styles.errorText}
+              placeholderTextColor={colors.gray_2}
+              keyboardType="default"
+            />
+
+            <Text style={styles.passwordHint}>
+              Must contain at least 8 characters, including uppercase, a number,
+              and a special character
+            </Text>
+
+            <CustomButton
+              title="Continue with Email"
+              onPress={() => handeleSignUp('EMAIL')}
+              loading={isLoading}
+              style={styles.primaryButton}
+              textStyle={styles.primaryButtonText}
+            />
+            {error && (
+              <Text style={styles.signUpError}>
+                {('data' in error && (error.data as any)?.message) ||
+                  'SignUp failed'}
+              </Text>
+            )}
+
+            {/* <View style={styles.lineContainer}>
             <View style={styles.line} />
             <Text style={styles.orText}>OR</Text>
             <View style={styles.line} />
           </View> */}
 
-          {/* <CustomButton
+            {/* <CustomButton
             title="Continue with Mobile"
             onPress={() => Alert.alert('This feature will implement later')}
             disabled
@@ -236,26 +244,26 @@ export default function SignUp() {
             />
           </View> */}
 
-          <View style={styles.lineContainer}>
-            <View style={styles.line} />
-            <Text style={styles.orSignUpText}>OR SIGN UP WITH</Text>
-            <View style={styles.line} />
-          </View>
+            <View style={styles.lineContainer}>
+              <View style={styles.line} />
+              <Text style={styles.orSignUpText}>OR SIGN UP WITH</Text>
+              <View style={styles.line} />
+            </View>
 
-          <CustomButton
-            title="Continue with Google"
-            icon={{
-              name: 'google',
-              family: 'FontAwesome',
-              color: colors.black,
-              size: 20,
-            }}
-            onPress={() => handleGoogleLogin()}
-            style={styles.outlineButton}
-            textStyle={styles.outlineButtonText}
-          />
+            <CustomButton
+              title="Continue with Google"
+              icon={{
+                name: 'google',
+                family: 'FontAwesome',
+                color: colors.black,
+                size: 20,
+              }}
+              onPress={() => handleGoogleLogin()}
+              style={styles.outlineButton}
+              textStyle={styles.outlineButtonText}
+            />
 
-          {/* <CustomButton
+            {/* <CustomButton
             title="Continue with Facebook"
             icon={{
               name: 'logo-facebook',
@@ -269,22 +277,23 @@ export default function SignUp() {
             textStyle={styles.facebookButtonText}
           /> */}
 
-          <Text style={styles.agreementText}>
-            By continuing, you agree to Castly's
-          </Text>
-          <Text style={styles.termsText}>
-            Terms of Service <Text style={styles.andText}>and </Text>Privacy
-            Policy
-          </Text>
-        </View>
+            <Text style={styles.agreementText}>
+              By continuing, you agree to Castly's
+            </Text>
+            <Text style={styles.termsText}>
+              Terms of Service <Text style={styles.andText}>and </Text>Privacy
+              Policy
+            </Text>
+          </View>
 
-        <View style={btmContainer.bottomContainer}>
-          <Text style={styles.haveAccountText}>Already have an account?</Text>
-          <TouchableOpacity onPress={() => handleNavigation()}>
-            <Text style={styles.loginLink}>Log In</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+          <View style={btmContainer.bottomContainer}>
+            <Text style={styles.haveAccountText}>Already have an account?</Text>
+            <TouchableOpacity onPress={() => handleNavigation()}>
+              <Text style={styles.loginLink}>Log In</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }

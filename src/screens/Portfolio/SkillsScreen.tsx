@@ -44,7 +44,7 @@ export default function SkillsScreen() {
 
       skills.forEach(category => {
         category.subItem.forEach(sub => {
-          if (profileData.data.skills.some((s: any) => s.skill === sub.title)) {
+          if (profileData?.data.skills.some((s: any) => s.skill === sub.title)) {
             existingSkillIds.push(sub.id);
           }
         });
