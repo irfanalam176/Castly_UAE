@@ -38,6 +38,8 @@ import {
 import Toast from 'react-native-toast-message';
 import Icons from '../../../components/vectorIcons/Icons';
 import FastImage from 'react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../../navigation/navigationTypes';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -56,7 +58,8 @@ type KycMediaState = {
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-const VerificationKycUpload = ({ navigation }: any) => {
+const VerificationKycUpload = () => {
+  const navigation = useNavigation<NavProp>()
   const [media, setMedia] = useState<KycMediaState>({
     frontId: null,
     backId: null,

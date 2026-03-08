@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import NavBar from '../../../components/comman/NavBar';
 import { colors } from '../../../utils/colors';
@@ -31,7 +31,7 @@ import {
 import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import DotIcon from '../../../assets/svg/applications/DotIcon';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import CustomInput from '../../../components/comman/CustomInput';
 import LinkIcon from '../../../assets/svg/applications/LinkIcon';
 import UploadIcon from '../../../assets/svg/applications/UploadIcon';
@@ -52,33 +52,36 @@ import { useFilesPresignMutation } from '../../../services/profileAPI';
 import { uploadToS3 } from '../../../utils/uploadToS3';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
+import ApplyForJobSkeleton from '../../../components/applyJob/ApplyForJobSkeleton';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { requestDocumentPickerPermission } from '../../../utils/permissions';
+import { isValidUrl } from '../../../utils/urlValidation';
 const ApplyForJob = () => {
-
-  
-  type uploadFileInfo={
+  type uploadFileInfo = {
     fileName: string;
     fileSize?: number;
-  }
+  };
 
   const navigation = useNavigation<any>();
   const [filesPresign] = useFilesPresignMutation();
-  const route = useRoute<RouteProp<{params: {id: string}}>>();
+  const route = useRoute<RouteProp<{ params: { id: string } }>>();
 
   const [errors, setErrors] = useState({
     coverLetter: '',
     availabilityStart: '',
     availabilityEnd: '',
     resumeUrl: '',
+    portfolioUrl: '',
   });
 
-  const params={
-    id:route.params?.id
-  }
-  
-  const{data,isLoading,isError} = useGetSpecificJobsQuery(params)
+  const params = {
+    id: route.params?.id,
+  };
+
+  const { data, isLoading, isError } = useGetSpecificJobsQuery(params);
   const selectedJob = data?.data || {};
   console.log(selectedJob);
-  
+
   const [xpLevel, setXpLevel] = useState(1);
 
   const [open, setOpen] = useState(false);
@@ -93,7 +96,7 @@ const ApplyForJob = () => {
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [resumeUrl, setResumeUrl] = useState('');
 
-  const [expectedRate, setExpectedRate] = useState(`${selectedJob?.subtotal}` || '');
+  const [expectedRate, setExpectedRate] = useState('');
 
   const [uploading, setUploading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<uploadFileInfo | null>();
@@ -144,7 +147,6 @@ const ApplyForJob = () => {
     />
   );
 
-
   const handleSubmit = () => {
     let hasError = false;
     const newErrors = {
@@ -152,6 +154,7 @@ const ApplyForJob = () => {
       availabilityStart: '',
       availabilityEnd: '',
       resumeUrl: '',
+      portfolioUrl: '',
     };
 
     if (!coverLetter.trim()) {
@@ -170,6 +173,11 @@ const ApplyForJob = () => {
     }
     if (!resumeUrl.trim()) {
       newErrors.resumeUrl = 'Resume File is required';
+      hasError = true;
+    }
+    if (portfolioUrl.trim() && !isValidUrl(portfolioUrl.trim())) {
+      newErrors.portfolioUrl =
+        'Please enter a valid URL (e.g. https://yourportfolio.com)';
       hasError = true;
     }
 
@@ -220,6 +228,9 @@ const ApplyForJob = () => {
       fileSize?: number;
     };
 
+    const hasPermission = await requestDocumentPickerPermission();
+    if (!hasPermission) return;
+
     try {
       setUploading(true);
       const [resume] = await pick({
@@ -260,8 +271,8 @@ const ApplyForJob = () => {
       await uploadToS3(uploadUrl, media, percent => {});
       setResumeUrl(key);
       setUploadedFile({
-        fileName:media.fileName,
-        fileSize:media.fileSize,
+        fileName: media.fileName,
+        fileSize: media.fileSize,
       });
     } catch (err) {
       console.log('file picker error === ', err);
@@ -270,9 +281,30 @@ const ApplyForJob = () => {
     }
   }
 
+  useEffect(() => {
+    if (selectedJob?.subtotal) {
+      setExpectedRate(`${selectedJob.subtotal}`);
+    }
+  }, [selectedJob?.subtotal]);
+
+  if (isLoading) {
+    return (
+      <ScreenWrapper>
+        <NavBar
+          title="Apply for Job"
+          hideLeftIcon={false}
+          showRightIcon={false}
+          border={false}
+        />
+        <ApplyForJobSkeleton />
+      </ScreenWrapper>
+    );
+  }
+
   return (
     <ScreenWrapper>
       {datePicker()}
+
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -300,9 +332,14 @@ const ApplyForJob = () => {
               <View style={styles.row}>
                 <View style={styles.rating}>
                   <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>{selectedJob?.user?.rating || 0}</Text>
+                  <Text style={styles.ratingText}>
+                    {selectedJob?.user?.rating || 0}
+                  </Text>
                 </View>
-                <Text style={styles.locationText}> ({selectedJob?.user?.receivedRatings?.length || 0} reviews)</Text>
+                <Text style={styles.locationText}>
+                  {' '}
+                  ({selectedJob?.user?.receivedRatings?.length || 0} reviews)
+                </Text>
               </View>
             </JobHeader>
             <View style={styles.badgeContainer}>
@@ -362,7 +399,10 @@ const ApplyForJob = () => {
                 <CalendarIcon width={15.75} color={colors.darkgray} />
 
                 <Text style={styles.infoText}>
-                  {formatDateRange(selectedJob?.startDate, selectedJob?.endDate)}
+                  {formatDateRange(
+                    selectedJob?.startDate,
+                    selectedJob?.endDate,
+                  )}
                 </Text>
               </View>
               <View style={[styles.row, styles.jobInfoRow]}>
@@ -436,7 +476,9 @@ const ApplyForJob = () => {
                 borderColor: colors.gray,
               }}
             />
-
+            {errors.portfolioUrl ? (
+              <Text style={styles.errorText}>{errors.portfolioUrl}</Text>
+            ) : null}
             <Text style={styles.subHeading}>Upload Resume</Text>
 
             <TouchableOpacity
@@ -559,7 +601,7 @@ const ApplyForJob = () => {
               }}
             />
             <Text style={styles.suggestText}>
-              Suggested: {selectedJob?.currency}{" "}{expectedRate}/day
+              Suggested: {selectedJob?.currency} {expectedRate}/day
             </Text>
 
             <View style={styles.titleHeader}>
@@ -616,15 +658,16 @@ const ApplyForJob = () => {
 export default ApplyForJob;
 
 const styles = StyleSheet.create({
-  expectedRate:{
-    flexDirection:"row",
-    alignItems:"center",
-    gap:correctSize(16)
+  screenHeight: { flexGrow: 1 },
+  expectedRate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(16),
   },
-  expectedRateInput:{
-    fontSize:18,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.darkgray
+  expectedRateInput: {
+    fontSize: 18,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray,
   },
   fileRow: {
     flexDirection: 'row',

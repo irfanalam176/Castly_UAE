@@ -26,21 +26,25 @@ import {
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
 
-export default function SkillsScreen({ navigation, route }: any) {
+export default function SkillsScreen() {
+  const navigation = useNavigation<NavProp>()
+  const route = useRoute<any>()
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const dispatch = useDispatch();
-  const { userData } = useSelector((state: any) => state.user);
   const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation();
   const { data: profileData, isError } = useGetProfileQuery();
   const isEdit = route?.params?.status === 'EDIT';
   useEffect(() => {
-    if (profileData.data.skills?.length > 0) {
+    if (profileData?.data.skills?.length > 0) {
       const existingSkillIds: string[] = [];
 
       skills.forEach(category => {
         category.subItem.forEach(sub => {
-          if (profileData.data.skills.some((s: any) => s.skill === sub.title)) {
+          if (profileData?.data.skills.some((s: any) => s.skill === sub.title)) {
             existingSkillIds.push(sub.id);
           }
         });
@@ -49,6 +53,14 @@ export default function SkillsScreen({ navigation, route }: any) {
       setSelectedSkills(existingSkillIds);
     }
   }, []);
+    useEffect(() => {
+      if (isError) {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to load profile',
+        });
+      }
+    }, [isError]);
 
   // useEffect(() => {
   //     getUserData()
@@ -82,7 +94,7 @@ export default function SkillsScreen({ navigation, route }: any) {
     });
   };
 
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
   const sendSelectedSkills = async () => {
     const selectedSkillObjects: any = [];
 

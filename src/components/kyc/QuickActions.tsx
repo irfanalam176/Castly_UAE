@@ -9,6 +9,7 @@ import HistoryIcon from '../../assets/svg/kyc/HistoryIcon';
 import GearIcon from '../../assets/svg/kyc/GearIcon';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
+import { NavProp } from '../../navigation/navigationTypes';
 
 // Helper function for shadow
 const getShadow = (
@@ -25,7 +26,7 @@ const getShadow = (
 });
 
 const QuickActions = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
   const actionsList = [
     {
       id: 1,

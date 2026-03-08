@@ -31,8 +31,13 @@ import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
 
-export default function PaymentInfoScreen({ navigation, route }: any) {
+export default function PaymentInfoScreen() {
+  const navigation = useNavigation<NavProp>()
+  const route = useRoute<any>()
   const { data } = useGetProfileQuery();
 
   // ── Safe fallbacks so nothing crashes when data is loading/empty ─────────
@@ -71,7 +76,7 @@ export default function PaymentInfoScreen({ navigation, route }: any) {
   const [swiftError, setSwiftError] = useState('');
 
   const dispatch = useDispatch();
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
 
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
   const [updateBankAccount, { isLoading: updateLoading }] =

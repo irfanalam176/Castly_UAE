@@ -37,9 +37,11 @@ import CashIcon from '../../../assets/svg/applications/CashIcon';
 import { formatDate } from '../../../utils/formatDate';
 import { formatTime } from '../../../utils/formatTime';
 import { formatDateRange } from '../../../utils/formatDateRange';
+import { NavProp } from '../../../navigation/navigationTypes';
+import ApplicationsDetailSkeleton from '../../../components/applications/ApplicationsDetailSkeleton';
 
 const ApplicationsDetail = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
   const route = useRoute<RouteProp<{ params: { id: string } }>>();
   const params = {
     id: route.params?.id,
@@ -48,7 +50,7 @@ const ApplicationsDetail = () => {
   const { data: projectData } = data || {};
   const { application } = projectData || {};
   const { project } = application || {};
-  
+
   const jobInfoList = [
     {
       id: 1,
@@ -56,7 +58,12 @@ const ApplicationsDetail = () => {
       value: formatDate(project?.startDate),
       icon: <CalendarIcon2 />,
     },
-    { id: 2, label: 'Duration', value: formatDateRange(project?.startDate, project?.endDate), icon: <ClockOutlineIcon /> },
+    {
+      id: 2,
+      label: 'Duration',
+      value: formatDateRange(project?.startDate, project?.endDate),
+      icon: <ClockOutlineIcon />,
+    },
     {
       id: 3,
       label: 'Location',
@@ -71,6 +78,25 @@ const ApplicationsDetail = () => {
       withGradient: true,
     },
   ];
+
+  if (isLoading) {
+    return (
+      <ScreenWrapper>
+        <NavBar
+          title="Application Details"
+          hideLeftIcon={false}
+          showRightIcon={true}
+          rightIconName="ellipsis-vertical"
+          rightIconFamily="FontAwesome6"
+          rightIconColor={colors.black}
+          rightButtonColor={colors.white_1}
+          border={true}
+          onRightPress={() => {}}
+        />
+        <ApplicationsDetailSkeleton />
+      </ScreenWrapper>
+    );
+  }
 
   return (
     <ScreenWrapper>
@@ -89,8 +115,7 @@ const ApplicationsDetail = () => {
       <View style={styles.wrapper}>
         <ScrollView>
           <View style={styles.container}>
-
-            <TimelineRow status={application?.status}/>
+            <TimelineRow status={application?.status} />
 
             <InfoBanner
               containerborderColor={colors.lightBlue_3}
@@ -216,8 +241,7 @@ const ApplicationsDetail = () => {
           <View style={styles.container}>
             <Text style={styles.mainHeading}>Application Timeline</Text>
 
-          <TimelineCard status={application?.status || 'SHORTLISTED'}/>
-
+            <TimelineCard status={application?.status || 'SHORTLISTED'} />
           </View>
           <View style={[styles.container, styles.footer]}>
             <View style={styles.footerButton}>

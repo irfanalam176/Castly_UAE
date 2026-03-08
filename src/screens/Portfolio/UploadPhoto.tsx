@@ -1,4 +1,3 @@
-
 // import {
 //   Alert,
 //   ScrollView,
@@ -58,7 +57,7 @@
 
 //   useEffect(() => {
 //     if (profileData) {
-      
+
 //       if (profileData.data?.media) {
 //         const headshotCount = profileData.data.media.filter(
 //           (item: any) => item.type === 'HEADSHOT',
@@ -869,7 +868,7 @@
 //     backgroundColor: colors.gray,
 //     opacity: 0.7,
 //   },
-// }); 
+// });
 import {
   Alert,
   ScrollView,
@@ -879,7 +878,7 @@ import {
   Text,
   ActivityIndicator,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import LogoHeader from '../../components/comman/LogoHeader';
@@ -907,6 +906,16 @@ import FastImage from 'react-native-fast-image';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 import { ROUTES } from '../../services/routes';
 import Video from 'react-native-video';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
+import {
+  requestCameraAndMicPermission,
+  requestCameraPermission,
+  requestMicrophonePermission,
+  requestPhotoLibraryPermission,
+} from '../../utils/permissions';
+import UploadPhotoSkeleton from '../../components/profile/UploadPhotoSkeleton';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -938,7 +947,8 @@ const TOTAL_PHOTOS = 3;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function UploadPhoto({ navigation }: any) {
+export default function UploadPhoto() {
+  const navigation = useNavigation<NavProp>();
   const [selectedMedia, setSelectedMedia] = useState<MediaType[]>([]);
   const [uploadedCount, setUploadedCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -946,12 +956,13 @@ export default function UploadPhoto({ navigation }: any) {
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
 
   const dispatch = useDispatch();
-  const currentUserData = useSelector((state: any) => state.userData);
-
+  const currentUserData = useSelector((state: RootState) => state.userData);
+  const [isInitialized, setIsInitialized] = useState(false);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
-  const [deleteMedia] = useDeleteMediaMutation();
-  const { data: profileData } = useGetProfileQuery();
+  const [deleteMedia, { isLoading: deleteLoading }] = useDeleteMediaMutation();
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const { data: profileData, isLoading: profileLoading } = useGetProfileQuery();
 
   // ── Derive existing media per step from profile ──────────────────────────
   const allMedia: ExistingMedia[] = profileData?.data?.media ?? [];
@@ -972,8 +983,15 @@ export default function UploadPhoto({ navigation }: any) {
       : videoMedia;
 
   // ── Sync uploadedCount with server data on mount ─────────────────────────
+  // WITH this:
+  const hasInitialized = useRef(false);
+
   useEffect(() => {
-    if (profileData?.data?.media) {
+    if (!profileData?.data?.media) return;
+
+    if (!hasInitialized.current) {
+      // First load — set step from server data
+      hasInitialized.current = true;
       if (casualMedia.length > 0) {
         setUploadedCount(3);
       } else if (fullBodyMedia.length > 0) {
@@ -983,8 +1001,25 @@ export default function UploadPhoto({ navigation }: any) {
       } else {
         setUploadedCount(0);
       }
+      setIsInitialized(true);
+      return;
     }
+
+    // After init — only update if ALL media for current step are deleted
+    // This keeps the step visible but refreshes the displayed items
+    setUploadedCount(prev => {
+      if (prev === 3 && videoMedia.length === 0 && casualMedia.length === 0)
+        return 3; // stay on video step
+      if (prev === 2 && casualMedia.length === 0) return 2; // stay on casual step
+      if (prev === 1 && fullBodyMedia.length === 0) return 1; // stay on fullbody step
+      if (prev === 0 && headshotMedia.length === 0) return 0; // stay on headshot step
+      return prev; // don't change
+    });
   }, [profileData]);
+
+  if (profileLoading || !isInitialized) {
+    return <UploadPhotoSkeleton />;
+  }
 
   // ── Step labels ───────────────────────────────────────────────────────────
   const stepTitle =
@@ -1016,108 +1051,179 @@ export default function UploadPhoto({ navigation }: any) {
 
   // ── Pick from gallery ─────────────────────────────────────────────────────
   const pickImageOrVideo = async () => {
-    if (uploadedCount < 3) {
-      const remaining = TOTAL_PHOTOS - selectedMedia.length;
-      if (remaining <= 0) return;
+    try {
+      const hasPermission = await requestPhotoLibraryPermission();
+      if (!hasPermission) return;
+      if (uploadedCount < 3) {
+        const totalSelected = selectedMedia.length + existingForStep.length;
+        const remaining = TOTAL_PHOTOS - totalSelected;
 
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        selectionLimit: remaining,
-      });
-
-      if (result.didCancel) return;
-      if (result.errorCode) return;
-
-      const newPhotos: MediaType[] = [];
-      result.assets?.forEach(asset => {
-        if (!asset.uri) return;
-        if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-          Toast.show({ type: 'info', text1: 'Photo must be 10MB or less.' });
+        if (remaining <= 0) {
+          Toast.show({
+            type: 'info',
+            text1: 'You have already uploaded 3 photos.',
+          });
           return;
         }
-        newPhotos.push({
-          uri: asset.uri,
-          fileName: asset.fileName || 'Unnamed',
-          type: asset.type || 'image/jpeg',
-          fileSize: asset.fileSize,
-        });
-      });
 
-      setSelectedMedia(prev => [...prev, ...newPhotos]);
-    } else {
-      try {
+        const result = await launchImageLibrary({
+          mediaType: 'photo',
+          selectionLimit: remaining,
+        });
+
+        if (result.didCancel || result.errorCode) return;
+
+        const newPhotos: MediaType[] = [];
+        result.assets?.forEach(asset => {
+          if (!asset.uri) return;
+          if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+            Toast.show({ type: 'info', text1: 'Photo must be 10MB or less.' });
+            return;
+          }
+          newPhotos.push({
+            uri: asset.uri,
+            fileName: asset.fileName || `photo_${Date.now()}.jpg`,
+            type: asset.type || 'image/jpeg',
+            fileSize: asset.fileSize,
+          });
+        });
+
+        setSelectedMedia(prev => [...prev, ...newPhotos]);
+      } else {
+        // Video step
+        const totalVideoCount = selectedMedia.length + existingForStep.length;
+        if (totalVideoCount >= 1) {
+          Toast.show({
+            type: 'info',
+            text1:
+              'You can only upload one video. Please remove the existing video first.',
+          });
+          return;
+        }
         setIsVideoSelecting(true);
+
         const result = await launchImageLibrary({
           mediaType: 'video',
           selectionLimit: 1,
         });
 
-        if (result.didCancel) return;
-        if (result.errorCode) return;
+        if (result.didCancel || result.errorCode) return;
 
         const asset = result.assets?.[0];
-        if (asset) {
-          if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
-            Toast.show({ type: 'info', text1: 'Video must be 50MB or less.' });
-            return;
-          }
-          setSelectedMedia([
-            {
-              uri: asset.uri || '',
-              fileName: asset.fileName || 'Unnamed',
-              type: asset.type || 'video/mp4',
-              fileSize: asset.fileSize,
-            },
-          ]);
-        }
-      } catch {
-        Toast.show({ type: 'error', text1: 'Error selecting media.' });
-      } finally {
-        setIsVideoSelecting(false);
-      }
-    }
-  };
+        if (!asset?.uri) return;
 
-  // ── Take photo / record video ─────────────────────────────────────────────
-  const takePhotoOrRecord = async () => {
-    if (uploadedCount < 3) {
-      if (selectedMedia.length >= 1) return; // one at a time for camera
-      const result = await launchCamera({ mediaType: 'photo', saveToPhotos: true });
-      if (result.didCancel) return;
-      const asset = result.assets?.[0];
-      if (asset) {
-        if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-          Alert.alert('File too large', 'Photo must be 10MB or less.');
-          return;
-        }
-        setSelectedMedia(prev => [
-          ...prev,
-          {
-            uri: asset.uri || '',
-            fileName: asset.fileName || 'Unnamed',
-            type: asset.type || 'image/jpeg',
-            fileSize: asset.fileSize,
-          },
-        ]);
-      }
-    } else {
-      const result = await launchCamera({ mediaType: 'video', saveToPhotos: true });
-      if (result.didCancel) return;
-      const asset = result.assets?.[0];
-      if (asset) {
         if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
-          Alert.alert('File too large', 'Video must be 50MB or less.');
+          Toast.show({ type: 'info', text1: 'Video must be 50MB or less.' });
           return;
         }
+
         setSelectedMedia([
           {
-            uri: asset.uri || '',
-            fileName: asset.fileName || 'Unnamed',
+            uri: asset.uri,
+            fileName: asset.fileName || `video_${Date.now()}.mp4`,
             type: asset.type || 'video/mp4',
             fileSize: asset.fileSize,
           },
         ]);
       }
+    } catch (err) {
+      console.error('pickImageOrVideo error:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'Could not open gallery. Please try again.',
+      });
+    } finally {
+      setIsVideoSelecting(false);
+    }
+  };
+
+  // ── Take photo / record video ─────────────────────────────────────────────
+  const takePhotoOrRecord = async () => {
+    try {
+      if (uploadedCount < 3) {
+        const hasPermission = await requestCameraPermission();
+        if (!hasPermission) return;
+        const totalSelected = selectedMedia.length + existingForStep.length;
+        if (totalSelected >= TOTAL_PHOTOS) {
+          Toast.show({
+            type: 'info',
+            text1: 'You have already uploaded 3 photos.',
+          });
+          return;
+        }
+
+        const result = await launchCamera({
+          mediaType: 'photo',
+          saveToPhotos: true,
+          quality: 0.8,
+        });
+
+        if (result.didCancel || result.errorCode) return;
+
+        const asset = result.assets?.[0];
+        if (!asset?.uri) return;
+
+        if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
+          Toast.show({ type: 'info', text1: 'Photo must be 10MB or less.' });
+          return;
+        }
+
+        setSelectedMedia(prev => [
+          ...prev,
+          {
+            uri: asset.uri!,
+            fileName: asset.fileName || `photo_${Date.now()}.jpg`,
+            type: asset.type || 'image/jpeg',
+            fileSize: asset.fileSize,
+          },
+        ]);
+      } else {
+        // Video step
+
+        const totalVideoCount = selectedMedia.length + existingForStep.length;
+        if (totalVideoCount >= 1) {
+          Toast.show({
+            type: 'info',
+            text1:
+              'You can only upload one video. Please remove the existing video first.',
+          });
+          return;
+        }
+
+        const hasMicPermission = await requestCameraAndMicPermission();
+        if (!hasMicPermission) return;
+        const result = await launchCamera({
+          mediaType: 'video',
+          saveToPhotos: true,
+          videoQuality: 'medium',
+          durationLimit: 60,
+        });
+
+        if (result.didCancel || result.errorCode) return;
+
+        const asset = result.assets?.[0];
+        if (!asset?.uri) return;
+
+        if (asset.fileSize && asset.fileSize > 50 * 1024 * 1024) {
+          Toast.show({ type: 'info', text1: 'Video must be 50MB or less.' });
+          return;
+        }
+
+        setSelectedMedia([
+          {
+            uri: asset.uri,
+            fileName: asset.fileName || `video_${Date.now()}.mp4`,
+            type: asset.type || 'video/mp4',
+            fileSize: asset.fileSize,
+          },
+        ]);
+      }
+    } catch (err) {
+      console.error('takePhotoOrRecord error:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'Could not open camera. Please try again.',
+      });
     }
   };
 
@@ -1129,12 +1235,25 @@ export default function UploadPhoto({ navigation }: any) {
   // ── Delete existing (server) media ────────────────────────────────────────
   const removeExistingMedia = async (item: ExistingMedia) => {
     try {
+      setDeletingId(item.id);
       await deleteMedia({ id: item.id }).unwrap();
       Toast.show({ type: 'success', text1: 'Media deleted successfully.' });
-      // RTK Query will refetch profileData automatically via invalidatesTags
-      // Also roll back the step count if all items for that step are removed
+      const isLast = allMedia.filter(m => m.type === item.type).length === 1;
+
+      if (isLast) {
+        dispatch(
+          setUserProfileData({
+            headShot: item.type === 'HEADSHOT' ? false : true,
+            fullBody: item.type === 'FULL_BODY' ? false : true,
+            casual: item.type === 'CASUAL' ? false : true,
+            shortVideo: item.type === 'FULL_VIDEO' ? false : true,
+          }),
+        );
+      }
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to delete media.' });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -1159,7 +1278,8 @@ export default function UploadPhoto({ navigation }: any) {
       }
 
       setLoading(true);
-      const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+      const uploadedMedia: { url: string; type: string; fileType: string }[] =
+        [];
 
       try {
         for (let i = 0; i < selectedMedia.length; i++) {
@@ -1211,7 +1331,8 @@ export default function UploadPhoto({ navigation }: any) {
       // Video step
       if (selectedMedia.length > 0) {
         setLoading(true);
-        const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
+        const uploadedMedia: { url: string; type: string; fileType: string }[] =
+          [];
 
         try {
           for (const media of selectedMedia) {
@@ -1224,7 +1345,11 @@ export default function UploadPhoto({ navigation }: any) {
 
             const { uploadUrl, key } = presignRes.data;
             await uploadToS3(uploadUrl, media, () => {});
-            uploadedMedia.push({ url: key, type: 'FULL_VIDEO', fileType: 'VIDEO' });
+            uploadedMedia.push({
+              url: key,
+              type: 'FULL_VIDEO',
+              fileType: 'VIDEO',
+            });
           }
 
           await uploadBulkMedia({ media: uploadedMedia }).unwrap();
@@ -1307,7 +1432,9 @@ export default function UploadPhoto({ navigation }: any) {
               {uploadedCount === 3 ? 'Video Introduction' : 'Required Photos'}
             </Text>
             <Badge
-              bgColor={uploadedCount === 3 ? colors.white_1 : colors.lightBlue_2}
+              bgColor={
+                uploadedCount === 3 ? colors.white_1 : colors.lightBlue_2
+              }
               title={uploadedCount === 3 ? 'optional' : '3 Required'}
               titleColor={uploadedCount === 3 ? colors.gray_4 : colors.purple}
               titleFamily={Fonts.Inter_SemiBold}
@@ -1405,13 +1532,21 @@ export default function UploadPhoto({ navigation }: any) {
                       <TouchableOpacity
                         onPress={() => removeExistingMedia(item)}
                         style={styles.removeIconContainer}
+                        disabled={deleteLoading}
                       >
-                        <Icons
-                          family="FontAwesome"
-                          name="close"
-                          size={16}
-                          color={colors.red}
-                        />
+                        {deletingId === item.id ? (
+                          <ActivityIndicator
+                            size={'small'}
+                            color={colors.orange_3}
+                          />
+                        ) : (
+                          <Icons
+                            family="FontAwesome"
+                            name="close"
+                            size={16}
+                            color={colors.red}
+                          />
+                        )}
                       </TouchableOpacity>
                     </View>
                   );
@@ -1434,10 +1569,14 @@ export default function UploadPhoto({ navigation }: any) {
                 )}
               </View>
               <Text style={styles.uploadMainText}>
-                {uploadedCount === 3 ? 'Upload or record video' : 'Tap to upload'}
+                {uploadedCount === 3
+                  ? 'Upload or record video'
+                  : 'Tap to upload'}
               </Text>
               <Text style={styles.uploadSubText}>
-                {uploadedCount === 3 ? 'MP4, MOV up to 50MB' : 'JPG, PNG up to 10MB'}
+                {uploadedCount === 3
+                  ? 'MP4, MOV up to 50MB'
+                  : 'JPG, PNG up to 10MB'}
               </Text>
 
               {/* Newly selected (local) media */}
@@ -1483,7 +1622,9 @@ export default function UploadPhoto({ navigation }: any) {
                   onPress={pickImageOrVideo}
                   style={[
                     styles.mediaButton,
-                    uploadedCount === 3 ? styles.outlineButton : styles.primaryButton,
+                    uploadedCount === 3
+                      ? styles.outlineButton
+                      : styles.primaryButton,
                     { width: '48%' },
                   ]}
                   textStyle={styles.mediaButtonText}
@@ -1500,7 +1641,9 @@ export default function UploadPhoto({ navigation }: any) {
                   onPress={takePhotoOrRecord}
                   style={[
                     styles.mediaButton,
-                    uploadedCount === 3 ? styles.primaryButton : styles.outlineButton,
+                    uploadedCount === 3
+                      ? styles.primaryButton
+                      : styles.outlineButton,
                     { width: '48%' },
                   ]}
                   textStyle={styles.mediaButtonText}
@@ -1527,7 +1670,9 @@ export default function UploadPhoto({ navigation }: any) {
                 <Icons
                   family={'Ionicons'}
                   name={item.iconName}
-                  color={item?.iconName === 'checkmark' ? colors.green : colors.red}
+                  color={
+                    item?.iconName === 'checkmark' ? colors.green : colors.red
+                  }
                   size={16}
                 />
                 <Text style={styles.guidelineText}>{item.guide}</Text>
@@ -1559,7 +1704,10 @@ export default function UploadPhoto({ navigation }: any) {
             onPress={handleMediaUpload}
             loading={loading}
             disabled={
-              (selectedMedia.length < 1 && existingForStep.length < 1 && uploadedCount < 3) || loading
+              (selectedMedia.length < 1 &&
+                existingForStep.length < 1 &&
+                uploadedCount < 3) ||
+              loading
             }
             style={[styles.primaryButton]}
             textStyle={[styles.primaryButtonText]}

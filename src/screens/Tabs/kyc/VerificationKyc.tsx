@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { correctSize } from '../../../utils';
 import LinearGradient from 'react-native-linear-gradient';
@@ -26,6 +26,9 @@ import { ROUTES } from '../../../services/routes';
 import { ImageSourcePropType } from 'react-native';
 import { Source } from 'react-native-fast-image';
 import { stackRoutes } from '../../../navigation/screenIds';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../../navigation/navigationTypes';
+import Toast from 'react-native-toast-message';
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 
@@ -35,8 +38,10 @@ const toImageSource = (key?: string): ImageSourcePropType | undefined =>
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const VerificationKyc = ({ navigation }: any) => {
-  const { data, isLoading } = useGetProfileQuery();
+const VerificationKyc = () => {
+  const navigation = useNavigation<NavProp>()
+  const { data, isLoading, isError } = useGetProfileQuery();
+ 
   const media: any[] = data?.data?.media || [];
 
   const dispatch = useDispatch();
@@ -63,6 +68,15 @@ const VerificationKyc = ({ navigation }: any) => {
     routes: [{ name: stackRoutes.TabNavigator }],
   });
   }
+
+  useEffect(()=>{
+     if(isError){
+    Toast.show({
+      type:"error",
+      text1:"Something went wrong"
+    })
+  }
+  },[isError])
 
   return (
     <ScreenWrapper>

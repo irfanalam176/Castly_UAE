@@ -10,6 +10,7 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import { resetUserProfileData } from '../../redux/reducers/userDataSlice';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { RootState } from '../../redux/stores/store';
 
 interface LogoHeaderProps {
   showClose?: boolean;
@@ -19,7 +20,7 @@ export default function LogoHeader({
   showClose = true,
   onGoback,
 }: LogoHeaderProps) {
-  const { isLoggedIn, userData } = useSelector((state: any) => state.user);
+  const { isLoggedIn, userData } = useSelector((state: RootState) => state.user);
   const isCompleted = userData?.name && userData?.gender && userData?.dob;
   const dispatch = useDispatch();
   const navigation = useNavigation();

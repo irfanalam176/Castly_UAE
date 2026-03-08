@@ -1,5 +1,6 @@
 import {
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,12 +28,14 @@ import { correctSize } from '../utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useLazyGetPortfolioQuery } from '../services/profileAPI';
 import { setUserProfileDataFromApi } from '../redux/reducers/userDataSlice';
+import { useNavigation } from '@react-navigation/native';
+import { AuthProps } from '../navigation/navigationTypes';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
-export default function Login({ navigation }: any) {
+export default function Login() {
+  const navigation = useNavigation<AuthProps>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
   const [getPortfolio] = useLazyGetPortfolioQuery();
 
   const dispatch = useDispatch();
@@ -43,12 +46,7 @@ export default function Login({ navigation }: any) {
 
   const handleLogin = async () => {
     const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      return setEmailError('Please Enter Email*');
-    }
-    if (!password) {
-      return setPasswordError('Please Enter Password*');
-    }
+
     const payload = {
       email: trimmedEmail.toLowerCase(),
       password,
@@ -62,7 +60,7 @@ export default function Login({ navigation }: any) {
       await AsyncStorage.setItem('isAuth', token);
       dispatch(setUserData(res?.data?.user));
       dispatch(setLoggedIn(true));
-      dispatch(setUserProfileDataFromApi(res?.data?.user))
+      dispatch(setUserProfileDataFromApi(res?.data?.user));
       setEmail('');
       setPassword('');
     } catch (err: any) {
@@ -104,113 +102,108 @@ export default function Login({ navigation }: any) {
 
   return (
     <ScreenWrapper>
-      <ScrollView
-        style={styles.logoHeaderContainer}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={20}
       >
-        <View style={styles.body}>
-          <LogoHeader showClose={false} />
-          <Text style={styles.mainHeading}>Welcome back</Text>
-          <Text style={styles.subHeading}>
-            Log in to discover your next role.
-          </Text>
-
-          {/* Email Input */}
-          <CustomInput
-            label="Email"
-            leftIcon={inputIcons.email}
-            containerStyle={styles.inputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
-            inputStyle={styles.inputField}
-            value={email}
-            onChangeText={val => {
-              setEmail(val);
-              setEmailError('');
-              // setLoginError('')
-            }}
-            secureTextEntry={false}
-            placeholder="you@example.com"
-            errorMessage={emailError}
-            errorStyle={styles.errorText}
-            placeholderTextColor={colors.gray_2}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-
-          {/* Password Input */}
-          <CustomInput
-            label="Password"
-            leftIcon={inputIcons.lock}
-            containerStyle={styles.passwordInputContainer}
-            labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
-            inputStyle={styles.inputField}
-            value={password}
-            onChangeText={val => {
-              setPassword(val);
-              setPasswordError('');
-              // setLoginError('')
-            }}
-            secureTextEntry={true}
-            placeholder="••••••••"
-            errorMessage={passwordError}
-            errorStyle={styles.errorText}
-            placeholderTextColor={colors.gray_2}
-            keyboardType="default"
-          />
-
-          <Text
-            style={styles.forgotPassword}
-            onPress={() => {
-              navigation.navigate(stackRoutes.EmailVerification);
-            }}
-          >
-            Forgot Password?
-          </Text>
-
-          <CustomButton
-            title="Login to Castly"
-            onPress={handleLogin}
-            loading={isLoginLoading}
-            disabled={isLoginLoading}
-            style={styles.primaryButton}
-            textStyle={styles.primaryButtonText}
-          />
-          {error && (
-            <Text style={styles.loginError}>
-              {('data' in error && (error.data as any)?.message) ||
-                'Login failed'}
+        <ScrollView
+          style={styles.logoHeaderContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.body}>
+            <LogoHeader showClose={false} />
+            <Text style={styles.mainHeading}>Welcome back</Text>
+            <Text style={styles.subHeading}>
+              Log in to discover your next role.
             </Text>
-          )}
 
-          <View style={styles.lineContainer}>
-            <View style={styles.line} />
-            <Text style={styles.orText}>OR</Text>
-            <View style={styles.line} />
-          </View>
+            {/* Email Input */}
+            <CustomInput
+              label="Email"
+              leftIcon={inputIcons.email}
+              containerStyle={styles.inputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={styles.inputFieldContainer}
+              inputStyle={styles.inputField}
+              value={email}
+              onChangeText={val => {
+                setEmail(val);
+                // setLoginError('')
+              }}
+              secureTextEntry={false}
+              placeholder="you@example.com"
+              errorStyle={styles.errorText}
+              placeholderTextColor={colors.gray_2}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
 
-          {/* <CustomButton
+            {/* Password Input */}
+            <CustomInput
+              label="Password"
+              leftIcon={inputIcons.lock}
+              containerStyle={styles.passwordInputContainer}
+              labelStyle={styles.inputLabel}
+              inputContainerStyle={styles.inputFieldContainer}
+              inputStyle={styles.inputField}
+              value={password}
+              onChangeText={val => {
+                setPassword(val);
+                // setLoginError('')
+              }}
+              secureTextEntry={true}
+              placeholder="••••••••"
+              errorStyle={styles.errorText}
+              placeholderTextColor={colors.gray_2}
+              keyboardType="default"
+            />
+
+            <Text
+              style={styles.forgotPassword}
+              onPress={() => {
+                navigation.navigate(stackRoutes.EmailVerification);
+              }}
+            >
+              Forgot Password?
+            </Text>
+
+            <CustomButton
+              title="Login to Castly"
+              onPress={handleLogin}
+              loading={isLoginLoading}
+              disabled={isLoginLoading}
+              style={styles.primaryButton}
+              textStyle={styles.primaryButtonText}
+            />
+
+            <View style={styles.lineContainer}>
+              <View style={styles.line} />
+              <Text style={styles.orText}>OR</Text>
+              <View style={styles.line} />
+            </View>
+
+            {/* <CustomButton
             title="Continue with Phone Number"
             disabled
             style={styles.outlineButton}
             textStyle={styles.outlineButtonText}
           /> */}
 
-          <CustomButton
-            title="Continue with Google"
-            icon={{
-              name: 'google',
-              family: 'FontAwesome',
-              color: colors.black,
-              size: 20,
-            }}
-            style={styles.outlineButton}
-            textStyle={styles.outlineButtonText}
-            onPress={handleGoogleLogin}
-          />
+            <CustomButton
+              title="Continue with Google"
+              icon={{
+                name: 'google',
+                family: 'FontAwesome',
+                color: colors.black,
+                size: 20,
+              }}
+              style={styles.outlineButton}
+              textStyle={styles.outlineButtonText}
+              onPress={handleGoogleLogin}
+            />
 
-          {/* <CustomButton
+            {/* <CustomButton
             title="Continue with Facebook"
             disabled
             icon={{
@@ -223,16 +216,17 @@ export default function Login({ navigation }: any) {
             textStyle={styles.facebookButtonText}
           /> */}
 
-          <Text style={styles.noAccountText}>Don't have an account?</Text>
+            <Text style={styles.noAccountText}>Don't have an account?</Text>
 
-          <CustomButton
-            title="Sign up"
-            onPress={() => navigation.navigate(stackRoutes.SignUp)}
-            style={styles.signupButton}
-            textStyle={styles.signupButtonText}
-          />
-        </View>
-      </ScrollView>
+            <CustomButton
+              title="Sign up"
+              onPress={() => navigation.navigate(stackRoutes.SignUp)}
+              style={styles.signupButton}
+              textStyle={styles.signupButtonText}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }

@@ -11,7 +11,6 @@ const forgotPasswordSlice = createSlice({
             state.email=action.payload
         },
         setOtopReducer:(state,action)=>{
-            console.log(action.payload);
             
             state.otp = action.payload
         }

@@ -13,7 +13,6 @@ import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import HomeHeader from '../../components/home/HomeHeader';
 import QuickActions from '../../components/home/QuickActions';
 import JobCard from '../../components/home/JobCard';
-import { useSelector } from 'react-redux';
 import { ROUTES } from '../../services/routes';
 import CustomButton from '../../components/comman/CustomButton';
 import { Fonts } from '../../assets/fonts';
@@ -30,9 +29,11 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
 import JobCardSkeleton from '../../components/home/JobCardSkeleton';
+import { HomeNavProp } from '../../navigation/navigationTypes';
+import { useGetProfileQuery } from '../../services/profileAPI';
 
 const Home = () => {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<HomeNavProp>();
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
 
@@ -41,8 +42,6 @@ const Home = () => {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
-
-  const { userData } = useSelector((state: any) => state.user);
 
   const params = useMemo(
     () => ({ page, limit: 20, status: 'ACTIVE', isPublished: true }),
@@ -53,11 +52,19 @@ const Home = () => {
 
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
-  const userImage = useMemo(() => {
-    if (userData?.imageUrl) return userData.imageUrl;
-    const headshot = userData?.media?.find((m: any) => m.type === 'HEADSHOT');
-    return headshot ? `${ROUTES.MEDIA_URL}${headshot.url}` : null;
-  }, [userData]);
+  const { data: profileData } = useGetProfileQuery();
+
+const userImage = useMemo(() => {
+  const user = profileData?.data;
+  if (user?.imageUrl) return user.imageUrl;
+  const profile = user?.media?.find((m: any) => m.type === 'PROFILE');
+  return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
+}, [profileData]);
+
+// Also get the name from profileData instead of redux
+const userName = useMemo(() => {
+  return profileData?.data?.name?.split(' ')[0] || '';
+}, [profileData]);
 
   // ─── Handlers (useCallback prevents recreation on every render) ────────────
 
@@ -79,7 +86,7 @@ const Home = () => {
 
   const handleQuickActions = useCallback(
     (path: string) => {
-      navigation.navigate(path);
+      navigation.navigate(path as any);
     },
     [navigation],
   );
@@ -187,7 +194,7 @@ const renderSkeleton = useMemo(
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
       <View>
         <HomeHeader
-          userName={userData?.name?.split(' ')[0] || 'User'}
+          userName={userName|| '••••'} 
           userImage={userImage}
           notificationCount={1}
           onSearch={handleSearch}

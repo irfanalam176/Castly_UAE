@@ -39,6 +39,10 @@ import {
 import { images } from '../../assets/images';
 import FastImage from 'react-native-fast-image';
 import { setUserProfileData } from '../../redux/reducers/userDataSlice';
+import { RootState } from '../../redux/stores/store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
+import { requestPhotoLibraryPermission } from '../../utils/permissions';
 
 const { width } = Dimensions.get('window');
 
@@ -51,17 +55,18 @@ type MediaType = {
   tempId?: string;
 };
 
-export default function PortfolioScreen({ navigation, route }: any) {
-  const [data, setData] = useState<any>({});
+export default function PortfolioScreen() {
+  const navigation = useNavigation<NavProp>();
+  const route = useRoute<any>();
   const [media, setMedia] = useState<any[]>([]);
   const [videoDurations, setVideoDurations] = useState<{
     [key: number]: string;
   }>({});
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const MAX_MEDIA = 20;
   const MAX_SIZE = 50 * 1024 * 1024;
-  const { userData } = useSelector((state: any) => state.user);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia, { isLoading }] = useUploadBulkMediaMutation();
   const dispatch = useDispatch();
@@ -96,6 +101,8 @@ export default function PortfolioScreen({ navigation, route }: any) {
   ).length;
 
   const pickImageOrVideo = async () => {
+    const hasPermission = await requestPhotoLibraryPermission();
+    if (!hasPermission) return;
     const totalCount = portfolioMedia.length + media.length;
 
     if (totalMediaCount >= MAX_MEDIA) {
@@ -133,13 +140,6 @@ export default function PortfolioScreen({ navigation, route }: any) {
       result.assets?.forEach(asset => {
         if (!asset.uri) return;
 
-        if (
-          asset.type?.startsWith('image') &&
-          asset.fileSize &&
-          asset.fileSize > 10 * 1024 * 1024
-        ) {
-          return;
-        }
         if (
           asset.type?.startsWith('video') &&
           asset.fileSize &&
@@ -197,83 +197,64 @@ export default function PortfolioScreen({ navigation, route }: any) {
       }
     }
   };
-  const currentUserData = useSelector((state: any) => state.userData);
-  const handleMediaUpload = async () => {
-    console.log('Handle');
+  const currentUserData = useSelector((state: RootState) => state.userData);
+const handleMediaUpload = async () => {
+  if (media.length === 0) {
+    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
+    navigation.navigate(isEdit ? (stackRoutes.Profile as never) : stackRoutes.PaymentInfoScreen);
+    return;
+  }
 
-    if (media.length === 0) {
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          portfolio: true,
-        }),
-      );
+  setUploading(true);
 
-      if (isEdit) {
-        navigation.goBack();
-      } else {
-        navigation.navigate(stackRoutes.PaymentInfoScreen);
-      }
-      return;
-    }
-
-    const uploadedMedia: { url: string; type: string; fileType: string }[] = [];
-    try {
-      for (let i = 0; i < media.length; i++) {
-        const updatedMedia = media[i];
-        const payload = {
-          fileName: updatedMedia.fileName,
-          contentType: updatedMedia.type,
-          size: updatedMedia.fileSize,
+  try {
+    // ── Step 1: get all presign URLs in parallel ──────────────────────
+    const presignResults = await Promise.all(
+      media.map(item =>
+        filesPresign({
+          fileName: item.fileName,
+          contentType: item.type,
+          size: item.fileSize,
           acl: 'public-read',
-        };
+        }).unwrap(),
+      ),
+    );
 
-        const presignRes: any = await filesPresign(payload).unwrap();
-        const { uploadUrl, key } = presignRes.data;
+    // ── Step 2: upload all files to S3 in parallel ───────────────────
+    await Promise.all(
+      media.map((item, i) => {
+        const { uploadUrl } = presignResults[i].data;
+        return uploadToS3(uploadUrl, item, () => {});
+      }),
+    );
 
-        await uploadToS3(uploadUrl, updatedMedia, percent => {});
+    // ── Step 3: bulk register with backend in one call ───────────────
+    const uploadedMedia = media.map((item, i) => ({
+      url: presignResults[i].data.key,
+      type: 'PORTFOLIO',
+      fileType: item.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+    }));
 
-        const sendType = 'PORTFOLIO';
+    await uploadBulkMedia({ media: uploadedMedia }).unwrap();
 
-        uploadedMedia.push({
-          url: key,
-          type: sendType,
-          fileType: updatedMedia.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
-        });
-      }
+    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
+    setMedia([]);
+    setUploadProgress(0);
 
-      await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+    Toast.show({ type: 'success', text1: 'Media uploaded successfully', position: 'top' });
 
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          portfolio: true,
-        }),
-      );
-
-      // Clear local media after successful upload
-      setMedia([]);
-      setUploadProgress(0);
-
-      Toast.show({
-        type: 'success',
-        text1: 'Media uploaded successfully',
-        position: 'top',
-      });
-
-      if (isEdit) {
-        navigation.goBack();
-      } else {
-        navigation.navigate(stackRoutes.PaymentInfoScreen);
-      }
-    } catch (err) {
-      console.error('Upload failed:', err);
-      Alert.alert(
-        'Upload failed',
-        'Something went wrong while uploading your media.',
-      );
+    if (isEdit) {
+      navigation.goBack();
+    } else {
+      navigation.navigate(stackRoutes.PaymentInfoScreen);
     }
-  };
+  } catch (err) {
+    console.error('Upload failed:', err);
+    Alert.alert('Upload failed', 'Something went wrong while uploading your media.');
+  } finally {
+    setUploading(false);
+  }
+};
 
   const renderMediaItem = ({ item, index }: any) => {
     const handleVideoLoad = (meta: any) => {
@@ -340,14 +321,14 @@ export default function PortfolioScreen({ navigation, route }: any) {
   const uploadedCountPercentage =
     ((portfolioMedia?.length + media?.length) / 20) * 100;
 
-  const handleAlert = () => {
-    Toast.show({
-      type: 'info',
-      text1: 'In progress',
-      position: 'top',
-    });
-  };
-
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile',
+      });
+    }
+  }, [isError]);
   return (
     <ScreenWrapper>
       <ScrollView
@@ -488,8 +469,8 @@ export default function PortfolioScreen({ navigation, route }: any) {
             <CustomButton
               title="Continue"
               onPress={handleMediaUpload}
-              loading={isLoading}
-              disabled={isLoading || totalMediaCount < 3}
+              loading={uploading || isLoading}
+              disabled={isLoading || uploading || totalMediaCount < 3}
               style={[
                 styles.actionButton,
                 styles.primaryButton,

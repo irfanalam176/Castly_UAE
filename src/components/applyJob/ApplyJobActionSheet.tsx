@@ -24,10 +24,11 @@ import RequirementsCard from '../comman/RequirementsCard';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
+import { NavProp } from '../../navigation/navigationTypes';
 
 const ApplyJobActionSheet = forwardRef<ActionSheetRef,any>(
   ({ selectedJob }: any, ref) => {
-    const navigation = useNavigation<any>();
+    const navigation = useNavigation<NavProp>();
     const [isConfirmed, setIsConfirmed] = useState(false);
 
     const handleClose = useCallback(() => {

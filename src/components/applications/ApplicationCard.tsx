@@ -11,7 +11,6 @@ import CalendarIcon from '../../assets/svg/applications/CalendarIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import BookMarkIcon from '../../assets/svg/applications/BookMarkIcon';
 import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
-import { useNavigation } from '@react-navigation/native';import screenIds from '../../navigation/screenIds';
 import { correctSize } from '../../utils';
 import { formatDate } from '../../utils/formatDate';
 import { formatTime } from '../../utils/formatTime';
@@ -39,7 +38,6 @@ interface ApplicationCardProps {
 
 const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
 
-   const navigation = useNavigation() 
   const [isBookmark, setIsBookmark] = useState(false);
 
   let tagData = {};

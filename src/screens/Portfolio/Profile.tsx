@@ -40,22 +40,24 @@ import {
   resetUserProfileData,
   setUserProfileData,
 } from '../../redux/reducers/userDataSlice';
-import { CommonActions } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { RootState } from '../../redux/stores/store';
+import { NavProp } from '../../navigation/navigationTypes';
 
-export default function Profile({ navigation }: any) {
+export default function Profile() {
+  const navigation = useNavigation<NavProp>()
   const [fullName, setFullName] = useState('');
   const [gender, setGender] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState<Date | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [nationality, setNationality] = useState('');
   const [biography, setBiography] = useState('');
-  const [loading, setLoading] = useState(false);
   const [ageError, setAgeError] = useState(false);
   const [biographyError, setBiographyError] = useState(false);
 
   const dispatch = useDispatch();
-  const { userData } = useSelector((state: any) => state.user);
-  const [addUserData, { isLoading, error, data }] = useAddUserDataMutation();
+  const [addUserData, { isLoading, isError: addError, data }] =
+    useAddUserDataMutation();
   const { data: profileData, isError } = useGetProfileQuery();
 
   // useEffect(() => {
@@ -82,6 +84,15 @@ export default function Profile({ navigation }: any) {
       setBiography(profileData?.data.description);
     }
   }, [profileData]);
+
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile',
+      });
+    }
+  }, [isError]);
 
   // Function to check if user is 18 or older
   const isUserAdult = (dob: Date | null): boolean => {
@@ -115,7 +126,7 @@ export default function Profile({ navigation }: any) {
     setBiographyError(!validateBiography(text));
   };
 
-  const currentUserData = useSelector((state: any) => state.userData);
+  const currentUserData = useSelector((state: RootState) => state.userData);
   const handleUserData = async () => {
     const dob = dateOfBirth?.toISOString().split('T')[0];
     try {
@@ -126,7 +137,14 @@ export default function Profile({ navigation }: any) {
         nationality: nationality,
         description: biography,
       };
-      const res: any = await addUserData(payload).unwrap();
+      await addUserData(payload).unwrap();
+
+      if (addError) {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to add profile',
+        });
+      }
 
       dispatch(
         setUserProfileData({

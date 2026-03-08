@@ -22,8 +22,9 @@ import WalletIcon from '../components/vectorIcons/WalletIcon';
 import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
 import ChatIcon from '../components/vectorIcons/ChatIcon';
 import UserIcon from '../components/vectorIcons/UserIcon';
+import { TabParamList } from './navigationTypes';
 
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 // Types
 interface AnimatedTabButtonProps {

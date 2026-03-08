@@ -32,7 +32,7 @@ const QuickActions = ({ onQuickActionPress }: QuickActionsProps) => {
       label: 'Bookings',
       icon: <CalendarIcon />,
       gradientColors: [colors.purple_2, colors.pink_1],
-      route: ""
+      route: stackRoutes.BookingRequest
     },
     {
       id: 3,

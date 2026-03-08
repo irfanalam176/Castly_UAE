@@ -13,8 +13,9 @@ import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
 import { useDispatch } from 'react-redux';
 import { setEmailReducer } from '../redux/reducers/forgotPasswordSlice';
+import { AuthProps } from '../navigation/navigationTypes';
 const EmailVerification = () => {
-   const navigation = useNavigation<any>() 
+   const navigation = useNavigation<AuthProps>() 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [isEmailTouched, setIsEmailTouched] = useState(false);

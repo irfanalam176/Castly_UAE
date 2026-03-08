@@ -9,46 +9,25 @@ import CustomButton from '../comman/CustomButton';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { formatDateRange } from '../../utils/formatDateRange';
-import { getTotalBudgetPerMember } from '../../utils/getTotalBudgetPerMember ';
 import FastImage from 'react-native-fast-image';
 
-export interface Job {
-  id: string | number;
-  title: string;
-  company: string;
-  logo?: string; // URL or null
-  logoInitial?: string;
-  logoColor?: string;
-  rating: number;
-  reviews: number;
-  matchScore?: number;
-  isVerified?: boolean;
-  tag?: 'Urgent' | 'Premium';
-  location: string;
-  date: string;
-  price: string;
-  priceUnit: string;
-}
-
-interface JobCardProps {
-  item: Job;
-  index?: number;
-  onPress?: () => void;
-  onApply?: () => void;
-  onShare?: () => void;
-  onBookmark?: () => void;
+interface JobCardProps{
+  item:any,
+  onPress:()=>void,
+  onApply:()=>void,
+  onShare:()=>void,
+  onBookmark:()=>void
 }
 
 const JobCard = ({
   item,
-  index = 0,
   onPress,
   onApply,
   onShare,
   onBookmark,
-}: any) => {
+}: JobCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(false);
-
+  
   return (
     <AnimatedWrapper style={styles.container}>
       <TouchableOpacity activeOpacity={0.9} onPress={onPress}>

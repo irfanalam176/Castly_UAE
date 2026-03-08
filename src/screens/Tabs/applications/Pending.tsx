@@ -12,6 +12,7 @@ import { setPendingCount } from '../../../redux/reducers/applicationSlice';
 import JobCardSkeleton from '../../../components/home/JobCardSkeleton';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
+import { NavProp } from '../../../navigation/navigationTypes';
 
 const SKELETON_COUNT = 5;
 
@@ -22,7 +23,7 @@ const Pending = () => {
   );
 
   const dispatch = useDispatch();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<NavProp>();
 
   const {
     isFetching,
@@ -31,6 +32,9 @@ const Pending = () => {
   } = useGetAppliedProjectsQuery(params, { refetchOnFocus: true });
 
   const items = jobResponse?.data?.items ?? [];
+
+  console.log(items);
+  
 
   useEffect(() => {
     if (!isFetching && !isError && jobResponse) {
@@ -81,16 +85,14 @@ const Pending = () => {
 
   if (isError) {
     return (
-      <ScreenWrapper>
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>Something went wrong</Text>
         </View>
-      </ScreenWrapper>
     );
   }
 
   return (
-    <ScreenWrapper>
+      <View>
       {isFetching && items.length === 0 ? (
         renderSkeleton
       ) : (
@@ -103,7 +105,7 @@ const Pending = () => {
           showsVerticalScrollIndicator={false}
         />
       )}
-    </ScreenWrapper>
+ </View>
   );
 };
 
@@ -113,7 +115,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     flexGrow: 1,
-    paddingHorizontal: correctSize(24),
     paddingBottom: correctSize(120),
   },
   emptyContainer: {
