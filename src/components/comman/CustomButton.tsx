@@ -13,6 +13,7 @@ import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
+import RightArrowIcon from '../../assets/svg/common/RightArrowIcon';
 
 const DEBOUNCE_DELAY = 500; // ms — adjust as needed
 
@@ -25,6 +26,7 @@ interface CustomButtonProps {
   loading?: boolean;
   disabled?: boolean;
   debounceDelay?: number; // optional override
+  arrow?:boolean
 }
 
 const CustomButton = ({
@@ -35,6 +37,7 @@ const CustomButton = ({
   textStyle,
   loading,
   disabled,
+  arrow,
   debounceDelay = DEBOUNCE_DELAY,
 }: CustomButtonProps) => {
   const lastPressTime = useRef<number>(0);
@@ -85,6 +88,8 @@ const CustomButton = ({
           </Text>
         </>
       )}
+
+     {arrow&&<RightArrowIcon color={colors.darkgray_1} style={styles.arrowIcon}/>}
     </TouchableOpacity>
   );
 };
@@ -118,4 +123,7 @@ const styles = StyleSheet.create({
   disabledText: {
     color: colors.gray_2,
   },
+  arrowIcon:{
+    marginLeft:correctSize(10),
+  }
 });

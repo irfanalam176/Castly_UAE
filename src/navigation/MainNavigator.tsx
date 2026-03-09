@@ -240,12 +240,15 @@ const Stack = createNativeStackNavigator();
 //   );
 // };
 const MainNavigator = () => {
-  const { isLoggedIn } = useSelector((state: RootState) => state.user);
+  // const { isLoggedIn } = useSelector((state: RootState) => state.user);
 
   return (
 
-    isLoggedIn? <AppFlow/>:
-     <AuthNavigator/> 
+    // isLoggedIn? <AppFlow/>:
+    //  <AuthNavigator/> 
+
+    <AppFlow/>
+
   );
 };
 

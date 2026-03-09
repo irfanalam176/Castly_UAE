@@ -135,7 +135,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
       {label && (
         <Text style={[styles.label, labelStyle]}>
           {label.split('*')[0]}
-          {label.includes('*') && <Text style={GlobalStyles.asteric}>*</Text>}
+          {label.includes('*') && <Text>*</Text>}
         </Text>
       )}
 
@@ -217,10 +217,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 0.5,
     backgroundColor: colors.white,
-    borderRadius: 10,
-    height: correctSize(60),
+    borderRadius: 14,
     paddingHorizontal: correctSize(10),
-    borderColor: colors.black,
+    borderColor: colors.gray,
   },
   leftIconContainer: {
     marginRight: correctSize(10),
