@@ -31,6 +31,7 @@ import { RootState } from '../redux/stores/store';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
+import StartBrowsing from '../screens/onboarding/StartBrowsing';
 
 const Stack = createNativeStackNavigator();
 
@@ -58,7 +59,8 @@ const AppFlow = () => {
       <Stack.Screen name={stackRoutes.WelcomeScreen} component={WelcomeScreen}/>
 
          <Stack.Screen name={stackRoutes.Login} component={Login} />
-            <Stack.Screen name={stackRoutes.SignUp} component={SignUp} />
+        <Stack.Screen name={stackRoutes.SignUp} component={SignUp} />
+        <Stack.Screen name={stackRoutes.StartBrowsing} component={StartBrowsing} />
       {/* Onboarding */}
       {/* <Stack.Screen name={stackRoutes.Profile} component={Profile} />
       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />

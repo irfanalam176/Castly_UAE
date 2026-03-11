@@ -195,11 +195,11 @@
 import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
 import React, { useState, useEffect, useCallback } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
-import NavBar from '../components/comman/NavBar';
+import NavBar from '../components/common/NavBar';
 import { colors } from '../utils/colors';
 import { notifacationsFilterList } from '../utils/array';
-import HighLightCard from '../components/comman/HighLightCard';
-import { HorizontalFilterList } from '../components/comman/HorizontalFilterList';
+import HighLightCard from '../components/common/HighLightCard';
+import { HorizontalFilterList } from '../components/common/HorizontalFilterList';
 import { correctSize } from '../utils';
 import { AnimatedWrapper } from '../components/Animation';
 import { useGetAllNotificationsQuery } from '../services/notificationsApi';

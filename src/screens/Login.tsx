@@ -9,11 +9,11 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
-import LogoHeader from '../components/comman/LogoHeader';
+import LogoHeader from '../components/common/LogoHeader';
 import { colors } from '../utils/colors';
 import { Fonts } from '../assets/fonts';
-import CustomInput from '../components/comman/CustomInput';
-import CustomButton from '../components/comman/CustomButton';
+import CustomInput from '../components/common/CustomInput';
+import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
 import { useDispatch } from 'react-redux';
 import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';

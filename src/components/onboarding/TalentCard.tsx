@@ -1,9 +1,9 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import React from 'react'
-import { correctSize } from '../../../utils'
-import CheckIcon from '../../../assets/svg/applications/CheckIcon'
-import { colors } from '../../../utils/colors'
-import { Fonts } from '../../../assets/fonts'
+import { correctSize } from '../../utils'
+import CheckIcon from '../../assets/svg/applications/CheckIcon'
+import { colors } from '../../utils/colors'
+import { Fonts } from '../../assets/fonts'
 
 interface TalentCardProps {
   title?: string

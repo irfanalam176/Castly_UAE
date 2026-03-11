@@ -5,15 +5,16 @@ import {
   TouchableOpacity,
   FlatList,
   Modal,
-  Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
 import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
-import CustomInput from '../comman/CustomInput';
+import CustomInput from '../../components/common/CustomInput';
 import { correctSize } from '../../utils';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { SlideLeftFade } from '../../components/Animation';
+import { useDispatch, useSelector } from 'react-redux';
+import { setField } from '../../redux/reducers/onboardingSlice';
+import { RootState } from '../../redux/stores/store';
 
 const COUNTRY_CODES = [
   { code: '+1', flag: '🇺🇸', country: 'US' },
@@ -28,12 +29,20 @@ const COUNTRY_CODES = [
   { code: '+81', flag: '🇯🇵', country: 'JP' },
 ];
 
+const STAGGER = 150;
+
 const CreateAccount = () => {
-  const [selectedCountry, setSelectedCountry] = useState(COUNTRY_CODES[0]);
+  const dispatch = useDispatch();
+  const { fullName, email, phone, countryCode, password } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
+
+  // local only — UI state, not form data
   const [showCountryModal, setShowCountryModal] = useState(false);
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  const selectedCountry =
+    COUNTRY_CODES.find(c => c.code === countryCode) ?? COUNTRY_CODES[0];
 
   const rules = {
     minLength: password.length >= 8,
@@ -43,88 +52,117 @@ const CreateAccount = () => {
 
   return (
     <View>
-      <Text style={styles.title}>Let's start with you</Text>
-      <Text style={styles.subHeading}>Create your Castly talent profile.</Text>
+      <SlideLeftFade delay={STAGGER * 1}>
+        <Text style={styles.title}>Let's start with you</Text>
+        <Text style={styles.subHeading}>
+          Create your Castly talent profile.
+        </Text>
+      </SlideLeftFade>
 
-      <CustomInput
-        label="Full Name *"
-        placeholder="Sarah Al-Mansouri"
-        placeholderTextColor={colors.gray_3}
-        inputContainerStyle={styles.inputContainer}
-        inputStyle={styles.inputStyle}
-        labelStyle={styles.inputLabel}
-      />
+      <SlideLeftFade delay={STAGGER * 2}>
+        <CustomInput
+          label="Full Name *"
+          placeholder="Sarah Al-Mansouri"
+          placeholderTextColor={colors.gray_3}
+          inputContainerStyle={styles.inputContainer}
+          inputStyle={styles.inputStyle}
+          labelStyle={styles.inputLabel}
+          value={fullName}
+          onChangeText={v => dispatch(setField({ fullName: v }))}
+        />
+      </SlideLeftFade>
 
-      <CustomInput
-        label="Email Address *"
-        placeholder="sarah@example.com"
-        placeholderTextColor={colors.gray_3}
-        inputContainerStyle={styles.inputContainer}
-        inputStyle={styles.inputStyle}
-        labelStyle={styles.inputLabel}
-      />
+      <SlideLeftFade delay={STAGGER * 3}>
+        <CustomInput
+          label="Email Address *"
+          placeholder="sarah@example.com"
+          placeholderTextColor={colors.gray_3}
+          inputContainerStyle={styles.inputContainer}
+          inputStyle={styles.inputStyle}
+          labelStyle={styles.inputLabel}
+          value={email}
+          onChangeText={v => dispatch(setField({ email: v }))}
+        />
+      </SlideLeftFade>
 
-      {/* Phone Number with Country Code */}
-      <View style={styles.phoneWrapper}>
-        <TouchableOpacity
-          style={styles.countrySelector}
-          onPress={() => setShowCountryModal(true)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.flagText}>{selectedCountry.flag}</Text>
-          <Text style={styles.codeText}>{selectedCountry.code}</Text>
-          <Text style={styles.chevron}>▾</Text>
-        </TouchableOpacity>
+      <SlideLeftFade delay={STAGGER * 4}>
+        <View style={styles.phoneWrapper}>
+          <TouchableOpacity
+            style={styles.countrySelector}
+            onPress={() => setShowCountryModal(true)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.flagText}>{selectedCountry.flag}</Text>
+            <Text style={styles.codeText}>{selectedCountry.code}</Text>
+            <Text style={styles.chevron}>▾</Text>
+          </TouchableOpacity>
 
-        <View style={styles.phoneInputWrapper}>
-          <CustomInput
-            placeholder="50 123 4567"
-            placeholderTextColor={colors.gray_3}
-            inputContainerStyle={styles.phoneInputContainer}
-            inputStyle={styles.inputStyle}
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-          />
+          <View style={styles.phoneInputWrapper}>
+            <CustomInput
+              placeholder="50 123 4567"
+              placeholderTextColor={colors.gray_3}
+              inputContainerStyle={styles.phoneInputContainer}
+              inputStyle={styles.inputStyle}
+              value={phone}
+              onChangeText={v => dispatch(setField({ phone: v }))}
+              keyboardType="phone-pad"
+            />
+          </View>
         </View>
-      </View>
+      </SlideLeftFade>
 
-      {/* Password */}
-      <CustomInput
-        label="Password *"
-        placeholder="Enter password"
-        placeholderTextColor={colors.gray_3}
-        inputContainerStyle={styles.inputContainer}
-        inputStyle={styles.inputStyle}
-        labelStyle={styles.inputLabel}
-        secureTextEntry={!showPassword}
-        value={password}
-        onChangeText={setPassword}
-      />
+      <SlideLeftFade delay={STAGGER * 5}>
+        <CustomInput
+          label="Password *"
+          placeholder="Enter password"
+          placeholderTextColor={colors.gray_3}
+          inputContainerStyle={styles.inputContainer}
+          inputStyle={styles.inputStyle}
+          labelStyle={styles.inputLabel}
+          secureTextEntry={!showPassword}
+          value={password}
+          onChangeText={v => dispatch(setField({ password: v }))}
+        />
+      </SlideLeftFade>
 
-      {/* Validation indicators */}
-      <View style={styles.validationRow}>
-        <View style={styles.indicator}>
-          <View style={[styles.bar, rules.minLength && styles.barMet]} />
-          <Text style={[styles.validationText, rules.minLength && styles.validationTextMet]}>
-            8+ chars
-          </Text>
+      <SlideLeftFade delay={STAGGER * 6}>
+        <View style={styles.validationRow}>
+          <View style={styles.indicator}>
+            <View style={[styles.bar, rules.minLength && styles.barMet]} />
+            <Text
+              style={[
+                styles.validationText,
+                rules.minLength && styles.validationTextMet,
+              ]}
+            >
+              8+ chars
+            </Text>
+          </View>
+          <View style={styles.indicator}>
+            <View style={[styles.bar, rules.hasUppercase && styles.barMet]} />
+            <Text
+              style={[
+                styles.validationText,
+                rules.hasUppercase && styles.validationTextMet,
+              ]}
+            >
+              Uppercase
+            </Text>
+          </View>
+          <View style={styles.indicator}>
+            <View style={[styles.bar, rules.hasNumber && styles.barMet]} />
+            <Text
+              style={[
+                styles.validationText,
+                rules.hasNumber && styles.validationTextMet,
+              ]}
+            >
+              Number
+            </Text>
+          </View>
         </View>
-        <View style={styles.indicator}>
-          <View style={[styles.bar, rules.hasUppercase && styles.barMet]} />
-          <Text style={[styles.validationText, rules.hasUppercase && styles.validationTextMet]}>
-            Uppercase
-          </Text>
-        </View>
-        <View style={styles.indicator}>
-          <View style={[styles.bar, rules.hasNumber && styles.barMet]} />
-          <Text style={[styles.validationText, rules.hasNumber && styles.validationTextMet]}>
-            Number
-          </Text>
-        </View>
-      </View>
+      </SlideLeftFade>
 
-      {/* Country Code Modal */}
       <Modal visible={showCountryModal} transparent animationType="fade">
         <TouchableOpacity
           style={styles.modalOverlay}
@@ -140,10 +178,10 @@ const CreateAccount = () => {
                 <TouchableOpacity
                   style={[
                     styles.countryItem,
-                    item.code === selectedCountry.code && styles.countryItemActive,
+                    item.code === countryCode && styles.countryItemActive,
                   ]}
                   onPress={() => {
-                    setSelectedCountry(item);
+                    dispatch(setField({ countryCode: item.code }));
                     setShowCountryModal(false);
                   }}
                 >
@@ -163,13 +201,6 @@ const CreateAccount = () => {
 export default CreateAccount;
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: correctSize(24),
-  },
   title: {
     fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 20,
@@ -181,10 +212,7 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     marginBottom: correctSize(16),
   },
-  inputStyle: {
-    fontSize: 13,
-    fontFamily: Fonts.Inter_Regular,
-  },
+  inputStyle: { fontSize: 13, fontFamily: Fonts.Inter_Regular },
   inputContainer: {
     height: correctSize(45),
     backgroundColor: colors.lightBlue_5,
@@ -213,27 +241,19 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     width: correctSize(90),
   },
-  phoneInputWrapper: {
-    flex: 1,
-    minWidth: 0,
-  },
+  phoneInputWrapper: { flex: 1, minWidth: 0 },
   phoneInputContainer: {
     height: correctSize(45),
     backgroundColor: colors.lightBlue_5,
     marginBottom: 0,
   },
-  flagText: {
-    fontSize: 16,
-  },
+  flagText: { fontSize: 16 },
   codeText: {
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
     color: colors.darkgray_1,
   },
-  chevron: {
-    fontSize: 10,
-    color: colors.gray_3,
-  },
+  chevron: { fontSize: 10, color: colors.gray_3 },
   validationRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -251,17 +271,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray,
     borderRadius: 20,
   },
-  barMet: {
-    backgroundColor: '#22C55E',
-  },
+  barMet: { backgroundColor: '#22C55E' },
   validationText: {
     fontSize: 9,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
   },
-  validationTextMet: {
-    color: '#22C55E',
-  },
+  validationTextMet: { color: '#22C55E' },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.35)',
@@ -288,9 +304,7 @@ const styles = StyleSheet.create({
     borderRadius: correctSize(8),
     gap: correctSize(10),
   },
-  countryItemActive: {
-    backgroundColor: colors.lightBlue_5,
-  },
+  countryItemActive: { backgroundColor: colors.lightBlue_5 },
   countryName: {
     flex: 1,
     fontSize: 13,

@@ -1,7 +1,7 @@
 import { View, StyleSheet, FlatList } from 'react-native';
 import React, { useState, useMemo } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import VerticalDots from '../../../assets/svg/applications/VerticalDots';
 import { correctSize } from '../../../utils';
@@ -9,7 +9,7 @@ import { AnimatedWrapper } from '../../../components/Animation';
 import HistoryBanner from '../../../components/kyc/HistoryBanner';
 import { dummyTransactions } from '../../../utils/array';
 import TransactionHistoryCard from '../../../components/kyc/TransactionHistoryCard';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import { Fonts } from '../../../assets/fonts';
 import TransactionFilters from '../../../components/kyc/TransactionFilters';
 

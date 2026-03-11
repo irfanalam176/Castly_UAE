@@ -21,10 +21,15 @@ import { correctSize } from '../utils';
 import { stackRoutes } from '../navigation/screenIds';
 import { useNavigation } from '@react-navigation/native';
 import { AuthProps } from '../navigation/navigationTypes';
+import { SlideUpFade } from '../components/Animation';
+
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
+const STAGGER = 150;
+
 export default function WelcomeScreen() {
-  const navigation =  useNavigation<AuthProps>()
+  const navigation = useNavigation<AuthProps>();
+
   return (
     <ScreenWrapper>
       <ImageBackground
@@ -38,45 +43,64 @@ export default function WelcomeScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Spacer — lets background image show in the top hero area */}
           <View style={styles.heroSpacer} />
 
-          <Text style={styles.headline}>
-            Your next shoot {'\n'}
-            <Text style={styles.headlineAccent}>starts here.</Text>
-          </Text>
+          {/* 1 — Headline */}
+          <SlideUpFade delay={STAGGER * 1}>
+            <Text style={styles.headline}>
+              Your next shoot {'\n'}
+              <Text style={styles.headlineAccent}>starts here.</Text>
+            </Text>
+          </SlideUpFade>
 
-          <Text style={styles.body}>
-            Join 12,000+ verified talent across the UAE & GCC booking premium
-            brand campaigns.
-          </Text>
+          {/* 2 — Body */}
+          <SlideUpFade delay={STAGGER * 2}>
+            <Text style={styles.body}>
+              Join 12,000+ verified talent across the UAE & GCC booking premium
+              brand campaigns.
+            </Text>
+          </SlideUpFade>
 
-          <TouchableOpacity activeOpacity={0.8} style={styles.cta} onPress={()=>navigation.navigate(stackRoutes.SignUp)}>
-            <View style={styles.ctaTextWrap}>
-              <Text style={styles.ctaTitle}>Create a Talent Account</Text>
-              <Text style={styles.ctaSub}>Join as talent, get booked</Text>
-            </View>
-            <View style={styles.ctaIconPlaceholder}>
-              <RightArrowIcon />
-            </View>
-          </TouchableOpacity>
-
-          <View style={styles.signInRow}>
-            <Text style={styles.signInPrompt}>Already have an account? </Text>
-            <Pressable
-              style={({ pressed }) => [pressed && { opacity: 0.7 }]}
-              hitSlop={8}
-              onPress={()=>navigation.navigate(stackRoutes.Login)}
+          {/* 3 — CTA Button */}
+          <SlideUpFade delay={STAGGER * 3}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.cta}
+              onPress={() => navigation.navigate(stackRoutes.SignUp)}
             >
-              <Text style={styles.signInLink}>Sign In</Text>
-            </Pressable>
-          </View>
+              <View style={styles.ctaTextWrap}>
+                <Text style={styles.ctaTitle}>Create a Talent Account</Text>
+                <Text style={styles.ctaSub}>Join as talent, get booked</Text>
+              </View>
+              <View style={styles.ctaIconPlaceholder}>
+                <RightArrowIcon />
+              </View>
+            </TouchableOpacity>
+          </SlideUpFade>
 
-          <Text style={styles.legal}>
-            By continuing, you agree to Castly's{' '}
-            <Text style={styles.terms}>Terms of Service </Text> and{' '}
-            <Text style={styles.terms}>Privacy Policy</Text>
-          </Text>
+          {/* 4 — Sign In Row */}
+          <SlideUpFade delay={STAGGER * 4}>
+            <View style={styles.signInRow}>
+              <Text style={styles.signInPrompt}>Already have an account? </Text>
+              <Pressable
+                style={({ pressed }) => [pressed && { opacity: 0.7 }]}
+                hitSlop={8}
+                onPress={() => navigation.navigate(stackRoutes.Login)}
+              >
+                <Text style={styles.signInLink}>Sign In</Text>
+              </Pressable>
+            </View>
+          </SlideUpFade>
+
+          {/* 5 — Legal */}
+          <SlideUpFade delay={STAGGER * 5}>
+            <Text style={styles.legal}>
+              By continuing, you agree to Castly's{' '}
+              <Text style={styles.terms}>Terms of Service </Text> and{' '}
+              <Text style={styles.terms}>Privacy Policy</Text>
+            </Text>
+          </SlideUpFade>
+
         </ScrollView>
       </ImageBackground>
     </ScreenWrapper>
@@ -90,9 +114,9 @@ const styles = StyleSheet.create({
   },
   bgImage: {
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT, // ← fixes it to full screen height
+    height: SCREEN_HEIGHT,
     resizeMode: 'cover',
-    top: 0, // ← anchors image to top so face is never cut
+    top: 0,
     left: 0,
   },
   heroSpacer: {

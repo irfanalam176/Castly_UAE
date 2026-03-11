@@ -24,12 +24,12 @@ const Header = ({ step = 1,title,onBack }: HeaderProps) => {
           <BackIcon />
         </TouchableOpacity>
         <FastImage source={images.logo} resizeMode={FastImage.resizeMode.contain} style={styles.logo} />
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title}>Create Account</Text>
       </View>
 
       <View style={styles.row}>
         <Text style={styles.stepCount}>Step {step} of {indicators.length}</Text>
-        <Text style={styles.nextStep}>Your Info</Text>
+        <Text style={styles.nextStep}>{title}</Text>
       </View>
 
       <View style={styles.indicatorsRow}>

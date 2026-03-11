@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import HistoryIcon from '../../../assets/svg/kyc/HistoryIcon';
 import {
@@ -20,10 +20,10 @@ import PlusIcon from '../../../assets/svg/chat/PlusIcon';
 import WithDrawInput from '../../../components/kyc/WithDrawInput';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import FilterBage from '../../../components/kyc/FilterBage';
-import InfoBanner from '../../../components/comman/InfoBanner';
+import InfoBanner from '../../../components/common/InfoBanner';
 import InfoIcon from '../../../assets/svg/Home/InfoIcon';
 import TransactionSummaryTable from '../../../components/kyc/TransactionSummaryTable';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import { AnimatedWrapper } from '../../../components/Animation';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../../navigation/screenIds';

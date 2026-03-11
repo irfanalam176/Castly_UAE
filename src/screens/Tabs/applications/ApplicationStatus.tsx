@@ -1,14 +1,14 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import ApplicationStatusBanner from '../../../components/applications/ApplicationStatusBanner';
 import MessageCard from '../../../components/applications/MessageCard';
 import JobHeader from '../../../components/applications/JobHeader';
 import UserIcon from '../../../assets/svg/applications/UserIcon';
-import Tags from '../../../components/comman/Tags';
+import Tags from '../../../components/common/Tags';
 import {
   eventDetailList,
   stepsList,
@@ -17,10 +17,10 @@ import {
 import EventDetail from '../../../components/applications/EventDetail';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
-import RequirementsCard from '../../../components/comman/RequirementsCard';
+import RequirementsCard from '../../../components/common/RequirementsCard';
 import StepsCard from '../../../components/applications/StepsCard';
 import QuestionCard from '../../../components/applications/QuestionCard';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
 import { useNavigation } from '@react-navigation/native';

@@ -5,7 +5,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import ArrowUp from '../../assets/svg/kyc/ArrowUp';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import ArrowDown from '../../assets/svg/kyc/ArrowDown';
 import FileIcon from '../../assets/svg/kyc/FileIcon';
 import EyeIcon from '../../assets/svg/applications/EyeIcon';

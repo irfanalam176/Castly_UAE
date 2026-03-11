@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import React from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import VerticalDots from '../../../assets/svg/applications/VerticalDots';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
@@ -10,7 +10,7 @@ import PendingPaymentCard from '../../../components/kyc/PendingPaymentCard';
 import ReleasedPaymentCard from '../../../components/kyc/ReleasedPaymentCard';
 import PaymentTimeLineCard from '../../../components/kyc/PaymentTimeLineCard';
 import { paymentTimelineList } from '../../../utils/array';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import { Fonts } from '../../../assets/fonts';
 import HeadPhoneIcon from '../../../assets/svg/kyc/HeadPhoneIcon';
 import { AnimatedWrapper } from '../../../components/Animation';

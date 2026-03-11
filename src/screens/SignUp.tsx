@@ -1,86 +1,136 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+} from 'react-native';
 import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import Header from '../components/onboarding/Header';
-import CreateAccount from '../components/onboarding/CreateAccount';
+import CreateAccount from './onboarding/CreateAccount';
 import { correctSize } from '../utils';
-import CustomButton from '../components/comman/CustomButton';
+import CustomButton from '../components/common/CustomButton';
 import { Fonts } from '../assets/fonts';
 import { colors } from '../utils/colors';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Talent from '../components/onboarding/Talent';
+import Talent from './onboarding/Talent';
+import YourStory from './onboarding/YourStory';
+import Measurements from './onboarding/Measurements';
+import Availability from './onboarding/Availability';
+import Portfolio from './onboarding/Portfolio';
+import { useNavigation } from '@react-navigation/native';
+import Verify from './onboarding/Verify';
+import { NavProp } from '../navigation/navigationTypes';
+import { stackRoutes } from '../navigation/screenIds';
+import { useSelector } from 'react-redux';
+import { RootState } from '../redux/stores/store';
 
 const STEPS = [
-  { title: 'Create Account' },
-  { title: 'Talent' },
-  { title: 'Story' },
+  { title: 'Your Info' },
+  { title: 'Category' },
+  { title: 'Your Story' },
   { title: 'Measurements' },
   { title: 'Availability' },
-  { title: 'Work' },
-  { title: 'Verification' },
-]
-
-
-const StepThree = () => (
-  <View style={styles.placeholderContainer}>
-    <Text style={styles.placeholderTitle}>Your Story</Text>
-  </View>
-)
-
-const StepFour = () => (
-  <View style={styles.placeholderContainer}>
-    <Text style={styles.placeholderTitle}>Your Measurements</Text>
-  </View>
-)
-
-const StepFive = () => (
-  <View style={styles.placeholderContainer}>
-    <Text style={styles.placeholderTitle}>Availability</Text>
-  </View>
-)
-
-const StepSix = () => (
-  <View style={styles.placeholderContainer}>
-    <Text style={styles.placeholderTitle}>Work</Text>
-  </View>
-)
-
-const StepSeven = () => (
-  <View style={styles.placeholderContainer}>
-    <Text style={styles.placeholderTitle}>Verification</Text>
-  </View>
-)
+  { title: 'Portfolio' },
+  { title: 'Verify' },
+];
 
 const renderStep = (step: number) => {
   switch (step) {
-    case 1: return <CreateAccount />
-    case 2: return <Talent/>
-    case 3: return <StepThree />
-    case 4: return <StepFour />
-    case 5: return <StepFive />
-    case 6: return <StepSix />
-    case 7: return <StepSeven />
-    default: return null
+    case 1:
+      return <CreateAccount />;
+    case 2:
+      return <Talent />;
+    case 3:
+      return <YourStory />;
+    case 4:
+      return <Measurements />;
+    case 5:
+      return <Availability />;
+    case 6:
+      return <Portfolio />;
+    case 7:
+      return <Verify />;
+    default:
+      return null;
   }
-}
+};
 
 const SignUp = () => {
-  const [currentStep, setCurrentStep] = useState(1)
-  const totalSteps = STEPS.length
+  const navigation = useNavigation<NavProp>();
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = STEPS.length;
+  const o = useSelector((state: RootState) => state.onboarding);
+
+  const isStepValid = (): boolean => {
+    switch (currentStep) {
+      case 1:
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^\d{7,15}$/;
+        return (
+          o.fullName.trim().length >= 2 &&
+          emailRegex.test(o.email.trim()) &&
+          phoneRegex.test(o.phone.trim()) &&
+          o.password.length >= 8 &&
+          /[A-Z]/.test(o.password) &&
+          /[0-9]/.test(o.password)
+        );
+      case 2:
+        return o.talentId !== null;
+      case 3:
+        return (
+          o.location.trim().length > 0 &&
+          o.bio.trim().length > 0 &&
+          o.specialty !== null
+        );
+      case 4:
+        return (
+          o.height.trim().length > 0 &&
+          o.weight.trim().length > 0 &&
+          o.bust.trim().length > 0 &&
+          o.waist.trim().length > 0 &&
+          o.hips.trim().length > 0 &&
+          o.shoeSize.trim().length > 0 &&
+          o.clothingSize !== null
+        );
+      case 5:
+        return (
+          o.availableDays.length > 0 &&
+          o.shootDuration !== null &&
+          o.noticeRequired !== null
+        );
+      case 6:
+        return o.profileUri !== null && o.portfolioImages.length > 0;
+      case 7:
+        return o.idVerified && o.termsAgreed;
+      default:
+        return true;
+    }
+  };
 
   const handleContinue = () => {
-    if (currentStep < totalSteps) setCurrentStep(prev => prev + 1)
-  }
+    if (currentStep < totalSteps) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      navigation.navigate(stackRoutes.StartBrowsing);
+    }
+  };
 
   const handleBack = () => {
-    if (currentStep > 1) setCurrentStep(prev => prev - 1)  
-  }
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
+    } else {
+      navigation.goBack();
+    }
+  };
 
   return (
     <ScreenWrapper>
       <Header
         step={currentStep}
-        title={"Create Account"}
+        title={STEPS[currentStep - 1].title}
         onBack={handleBack}
       />
       <KeyboardAvoidingView
@@ -94,19 +144,22 @@ const SignUp = () => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.body}>
-            {renderStep(currentStep)}
-          </View>
+          <View style={styles.body}>{renderStep(currentStep)}</View>
 
           <View style={styles.footer}>
             <CustomButton
-              title={currentStep === totalSteps ? 'Submit' : 'Continue'}
+              title={
+                currentStep === totalSteps ? 'Create My Profile' : 'Continue'
+              }
               arrow={currentStep < totalSteps}
               onPress={handleContinue}
+              disabled={!isStepValid()}
             />
-            <TouchableOpacity onPress={handleContinue}>
-              <Text style={styles.skipText}>Skip for now →</Text>
-            </TouchableOpacity>
+            {currentStep !== totalSteps && currentStep !== 1 && (
+              <TouchableOpacity onPress={handleContinue}>
+                <Text style={styles.skipText}>Skip for now →</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -117,15 +170,9 @@ const SignUp = () => {
 export default SignUp;
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  body: {
-    padding: correctSize(20),
-  },
+  scroll: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  body: { padding: correctSize(20) },
   skipText: {
     fontFamily: Fonts.Inter_Medium,
     fontSize: 12,
@@ -136,11 +183,10 @@ const styles = StyleSheet.create({
   footer: {
     paddingVertical: correctSize(16.7),
     paddingHorizontal: correctSize(20),
+    borderTopColor: colors.white_1,
+    borderTopWidth: 1,
   },
-  placeholderContainer: {
-    flex: 1,
-    paddingTop: correctSize(12),
-  },
+  placeholderContainer: { flex: 1, paddingTop: correctSize(12) },
   placeholderTitle: {
     fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 20,

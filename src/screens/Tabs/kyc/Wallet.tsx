@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import VerticalDots from '../../../assets/svg/applications/VerticalDots';
 import WalletBanner from '../../../components/kyc/WalletBanner';

@@ -3,7 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import Icons from '../vectorIcons/Icons';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import HelpDotted from '../vectorIcons/HelpDotted';
 import { correctSize } from '../../utils';
 

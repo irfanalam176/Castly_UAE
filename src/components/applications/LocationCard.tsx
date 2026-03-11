@@ -4,7 +4,7 @@ import BuildingIcon from '../../assets/svg/applications/BuildingIcon';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import MapIcon from '../../assets/svg/applications/MapIcon';
 
 interface LocationCardProps {

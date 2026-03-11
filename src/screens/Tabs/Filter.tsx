@@ -12,7 +12,7 @@ import FilterHeader from '../../components/filter/FilterHeader';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
-import FilterBadge from '../../components/comman/FilterBadge';
+import FilterBadge from '../../components/common/FilterBadge';
 import PinIcon from '../../assets/svg/applications/PinIcon';
 import CalendarIcon from '../../components/vectorIcons/CalendarIcon';
 import StarIcon from '../../assets/svg/applications/StarIcon';
@@ -22,7 +22,7 @@ import ClockFill from '../../assets/svg/applications/ClockFill';
 import CrownIcon from '../../assets/svg/filter/CrownIcon';
 import RangeSelector from '../../components/filter/RangeSelector';
 import { useNavigation } from '@react-navigation/native';
-import CustomButton from '../../components/comman/CustomButton';
+import CustomButton from '../../components/common/CustomButton';
 import { NavProp } from '../../navigation/navigationTypes';
 
 const jobTypeList = [

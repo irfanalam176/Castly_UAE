@@ -109,8 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   disabledButton: {
-    backgroundColor: colors.gray,
-    borderColor: colors.gray,
+    opacity:0.5
   },
   text: {
     fontSize: 16,

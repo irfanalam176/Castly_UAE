@@ -24,7 +24,7 @@ import BackIdIcon from '../../../assets/svg/kyc/BackIdIcon';
 import CameraIcon from '../../../assets/svg/applications/CameraIcon';
 import KycRequirementCard from '../../../components/kyc/KycRequirementCard';
 import { kycGuidelineList, kycRequirementList } from '../../../utils/array';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import { AnimatedWrapper } from '../../../components/Animation';
 import { stackRoutes } from '../../../navigation/screenIds';
 import PlusCircleIcon from '../../../assets/svg/kyc/PlusCircleIcon';

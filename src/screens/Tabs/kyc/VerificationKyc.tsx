@@ -17,7 +17,7 @@ import CameraIcon from '../../../assets/svg/applications/CameraIcon';
 import KycRequirementCard from '../../../components/kyc/KycRequirementCard';
 import { kycGuidelineList, kycRequirementList } from '../../../utils/array';
 import TimeLine from '../../../components/kyc/TimeLine';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
 import { AnimatedWrapper } from '../../../components/Animation';
