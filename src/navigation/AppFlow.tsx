@@ -83,6 +83,7 @@ import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
 import HelpCenter from '../screens/HelpCenter/HelpCenter';
 import Filter from '../screens/Tabs/Filter';
 import { RootState } from '../redux/stores/store';
+import ApplyJobScreen from '../screens/Tabs/applications/ApplyJobScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -105,9 +106,10 @@ const AppFlow = () => {
 
   return (
     <Stack.Navigator
-      initialRouteName={getInitialRoute()}
+      // initialRouteName={getInitialRoute()}
       screenOptions={{ headerShown: false }}
     >
+      <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
       {/* Onboarding */}
       <Stack.Screen name={stackRoutes.Profile} component={Profile} />
       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
@@ -121,12 +123,13 @@ const AppFlow = () => {
       <Stack.Screen name={stackRoutes.VerificationKycUpload} component={VerificationKycUpload} />
 
       {/* Main App */}
-      <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+      {/* <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} /> */}
 
       {/* Notifications */}
       <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
 
       {/* Applications */}
+      <Stack.Screen name={stackRoutes.ApplyJobScreen} component={ApplyJobScreen} />
       <Stack.Screen name={stackRoutes.ApplicationsDetail} component={ApplicationsDetail} />
       <Stack.Screen name={stackRoutes.ApplicationStatus} component={ApplicationStatus} />
       <Stack.Screen name={stackRoutes.JobStart} component={JobStart} />

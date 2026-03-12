@@ -14,6 +14,11 @@ import Icons from '../vectorIcons/Icons';
 import { images } from '../../assets/images';
 import { correctSize, isIOS } from '../../utils';
 import FastImage from 'react-native-fast-image';
+import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
+import BriefCaseIcon from '../../assets/svg/Home/BriefCaseIcon';
+import StarIcon from '../../assets/svg/Home/StarIcon';
+import CheckIcon from '../../assets/svg/Home/CheckIcon';
+import TrendingIcon from '../../assets/svg/Home/TrendingIcon';
 
 interface HomeHeaderProps {
   userName: string;
@@ -38,7 +43,13 @@ const HomeHeader = ({
     <View style={styles.container}>
       {/* Top Bar: Logo & Actions */}
       <View style={styles.topBar}>
-        <FastImage source={images.logo} style={styles.logo} resizeMode={FastImage.resizeMode.contain} />
+        {/* Greeting Section */}
+        <View style={styles.greetingContainer}>
+          <Text style={styles.locationText}>DUBAI, UAE</Text>
+          <Text style={styles.greetingText}>Discover Jobs</Text>
+          <Text style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</Text>
+        </View>
+        {/* <FastImage source={images.logo} style={styles.logo} resizeMode={FastImage.resizeMode.contain} /> */}
 
         <View style={styles.actionsContainer}>
           <TouchableOpacity
@@ -89,12 +100,6 @@ const HomeHeader = ({
         </View>
       </View>
 
-      {/* Greeting Section */}
-      <View style={styles.greetingContainer}>
-        <Text style={styles.greetingText}>{`Hey, ${userName}! 👋`}</Text>
-        <Text style={styles.subGreetingText}>Find your next opportunity</Text>
-      </View>
-
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <Icons
@@ -106,7 +111,7 @@ const HomeHeader = ({
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search jobs, brands, or roles..."
+          placeholder="Search jobs, brands, categories..."
           placeholderTextColor={colors.gray_3}
           onChangeText={onSearch}
         />
@@ -115,13 +120,34 @@ const HomeHeader = ({
           onPress={onFilterPress}
           activeOpacity={0.8}
         >
-          <Icons
+          <SliderHorizontalIcon />
+          {/* <Icons
             family="Ionicons"
             name="options-outline"
             size={20}
-            color={colors.white}
-          />
+            color={colors.black}
+          /> */}
         </TouchableOpacity>
+      </View>
+
+      {/* Job Related Info */}
+      <View style={styles.jobInfo}>
+        <View style={styles.appliedContainer}>
+          <BriefCaseIcon />
+          <Text style={styles.jobInfoText}>2 Applied</Text>
+        </View>
+        <View style={styles.appliedContainer}>
+          <StarIcon />
+          <Text style={styles.jobInfoText}>1 Shortlisted</Text>
+        </View>
+        <View style={styles.appliedContainer}>
+          <CheckIcon />
+          <Text style={styles.jobInfoText}>1 Booked</Text>
+        </View>
+        <View style={styles.appliedContainer}>
+          <TrendingIcon />
+          <Text style={styles.jobInfoText}>5 Live Jobs</Text>
+        </View>
       </View>
     </View>
   );
@@ -132,15 +158,14 @@ const styles = StyleSheet.create({
     paddingTop: isIOS ? correctSize(10) : correctSize(20),
     paddingBottom: correctSize(20),
     paddingHorizontal: correctSize(24),
-    backgroundColor: colors.white,
+    backgroundColor: colors.darkgray_1,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: correctSize(24),
+    alignItems: 'flex-start',
   },
   logo: {
     width: 120,
@@ -185,29 +210,39 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: colors.white, // Or a light ring color
+    borderColor: colors.primary, // Or a light ring color
   },
   greetingContainer: {
-    marginBottom: correctSize(24),
+    // marginBottom: correctSize(24),
+  },
+  locationText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 11,
+    color: colors.gray_4,
+    marginBottom: correctSize(2),
+    textTransform: 'uppercase'
   },
   greetingText: {
     fontFamily: Fonts.InriaSerif_Bold,
-    fontSize: 28,
-    color: colors.black,
-    marginBottom: correctSize(8),
+    fontSize: 26,
+    color: colors.white,
+    marginBottom: correctSize(4),
   },
   subGreetingText: {
-    fontFamily: Fonts.Inter_Regular,
-    fontSize: 16,
-    color: colors.gray_1,
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 12,
+    color: colors.primary,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.lightBlue_5,
+    backgroundColor: colors.white_rgb,
+    borderWidth: 1,
+    borderColor: colors.white_rgb1,
     borderRadius: 12,
     paddingHorizontal: correctSize(16),
     height: 56,
+    marginVertical: correctSize(16),
   },
   searchIcon: {
     marginRight: correctSize(12),
@@ -216,18 +251,35 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.Inter_Regular,
     fontSize: 14,
-    color: colors.black,
+    color: colors.gray_4,
     height: '100%',
   },
   filterButton: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: colors.darkgray_1,
+    backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: correctSize(8),
   },
+  jobInfo: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: colors.white_rgb,
+    paddingVertical: correctSize(10)
+  },
+  appliedContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  jobInfoText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 11,
+    color: colors.gray_3,
+    marginLeft: correctSize(6)
+  }
 });
 
 export default HomeHeader;

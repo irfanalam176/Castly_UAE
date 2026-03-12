@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
 FilterBadge
-import { colors } from '../../utils/colors'; 
+import { colors } from '../../utils/colors';
 import FilterBadge from './FilterBadge';
 import { Fonts } from '../../assets/fonts';
 
@@ -34,13 +34,13 @@ export const HorizontalFilterList: React.FC<HorizontalFilterListProps> = ({
           key={item.id}
           item={item}
           lableSize={14}
-          lableColor={selectedId === item.id ? colors.black : colors.gray_1}
+          lableColor={selectedId === item.id ? colors.primary : colors.darkgray}
           fontFamily={
-            selectedId === item.id
-              ? Fonts.Inter_SemiBold
-              : Fonts.Inter_Medium
+            // selectedId === item.id ? 
+            Fonts.Inter_SemiBold
+            // : Fonts.Inter_Medium
           }
-          bgColor={selectedId === item.id ? colors.primary : ''}
+          bgColor={selectedId === item.id ? colors.darkgray_1 : colors.white_1}
           onPress={() => onSelectItem(item.id)}
         />
       ))}

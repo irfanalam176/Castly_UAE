@@ -1,28 +1,29 @@
 import * as React from "react"
-import Svg, { G, Path, Defs, ClipPath, SvgProps } from "react-native-svg"
+import Svg, { SvgProps, G, Path, Defs, ClipPath } from "react-native-svg"
 
-function LocationPin(props:SvgProps) {
-  return (
-    <Svg
-      width={9}
-      height={12}
-      viewBox="0 0 9 12"
-      fill="none"
-      {...props}
+const LocationPin = (props: SvgProps) => (
+  <Svg
+    width={12}
+    height={12}
+    fill="none"
+    {...props}
+  >
+    <G
+      clipPath="url(#a)"
+      stroke="#9CA3AF"
+      strokeWidth={0.999}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <G clipPath="url(#clip0_1_4035)">
-        <Path
-          d="M5.055 11.7C6.258 10.195 9 6.548 9 4.5a4.501 4.501 0 00-9 0c0 2.048 2.742 5.695 3.945 7.2a.708.708 0 001.11 0zM4.5 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"
-          fill="#6B7280"
-        />
-      </G>
-      <Defs>
-        <ClipPath id="clip0_1_4035">
-          <Path d="M0 0h9v12H0V0z" fill="#fff" />
-        </ClipPath>
-      </Defs>
-    </Svg>
-  )
-}
+      <Path d="M9.995 4.997c0 2.496-2.768 5.094-3.698 5.897a.5.5 0 0 1-.6 0c-.93-.803-3.698-3.401-3.698-5.897a3.998 3.998 0 1 1 7.996 0Z" />
+      <Path d="M5.997 6.497a1.5 1.5 0 1 0 0-2.999 1.5 1.5 0 0 0 0 2.999Z" />
+    </G>
+    <Defs>
+      <ClipPath id="a">
+        <Path fill="#fff" d="M0 0h11.994v11.994H0z" />
+      </ClipPath>
+    </Defs>
+  </Svg>
+)
 
 export default LocationPin

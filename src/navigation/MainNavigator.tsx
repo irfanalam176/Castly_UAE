@@ -52,7 +52,7 @@
 //         name={stackRoutes.PasswordReset}
 //         component={PasswordReset}
 //       />
-      
+
 //     </AuthStack.Navigator>
 //   );
 // };
@@ -64,7 +64,7 @@
 
 //   const { data, isSuccess, isError } = useGetProfileQuery();
 //     const { data: userData } = data ?? {};
-    
+
 //   return (
 //     <Stack.Navigator screenOptions={{ headerShown: false }}>
 //       {!isLoggedIn ? (
@@ -244,8 +244,10 @@ const MainNavigator = () => {
 
   return (
 
-    isLoggedIn? <AppFlow/>:
-     <AuthNavigator/> 
+    // isLoggedIn? 
+    <AppFlow />
+    // :
+    //  <AuthNavigator/> 
   );
 };
 

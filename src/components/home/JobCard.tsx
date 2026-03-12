@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
+import React, { useCallback } from 'react';
+import { View, StyleSheet, TouchableOpacity, Image, Text, FlatList } from 'react-native';
 import { MotiView } from 'moti';
 import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
@@ -10,13 +10,20 @@ import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { formatDateRange } from '../../utils/formatDateRange';
 import FastImage from 'react-native-fast-image';
+import { images } from '../../assets/images';
+import LocationPin from '../../assets/svg/Home/LocationPin';
+import CalendarIcon from '../../assets/svg/Home/CalendarIcon';
+import UserIcon from '../../assets/svg/Home/UserIcon';
+import ClockFill from '../../assets/svg/applications/ClockFill';
+import ClockIcon from '../../assets/svg/Home/ClockIcon';
+import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 
-interface JobCardProps{
-  item:any,
-  onPress:()=>void,
-  onApply:()=>void,
-  onShare:()=>void,
-  onBookmark:()=>void
+interface JobCardProps {
+  item: any,
+  onPress: () => void,
+  onApply: () => void,
+  onShare: () => void,
+  onBookmark: () => void
 }
 
 const JobCard = ({
@@ -27,161 +34,236 @@ const JobCard = ({
   onBookmark,
 }: JobCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(false);
-  
+  // Calculate per day rate (handle string fees with commas)
+  const calculatePerDay = () => {
+    if (!item.fee || !item.days) return '0';
+
+    // Remove commas and convert to number
+    const feeNum = parseFloat(String(item.fee).replace(/,/g, ''));
+    const daysNum = Number(item.days);
+
+    if (isNaN(feeNum) || isNaN(daysNum) || daysNum === 0) return '0';
+
+    return (feeNum / daysNum).toFixed(0);
+  };
+
+  const perDay = calculatePerDay();
+
+  const renderItem = useCallback(
+    ({ item, index }: { item: any; index: number }) => (
+      <View style={styles.listContainer}>
+        <Text style={styles.itemText}>
+          {item}
+        </Text>
+      </View>
+      // <JobCard
+      //   item={item}
+      //   index={index}
+      //   onBookmark={() => console.log('Bookmark', item.id)}
+      //   onPress={() => handleApplyJob(item)}
+      //   onShare={() => console.log('Share', item.id)}
+      // />
+    ),
+    [],
+  );
+
   return (
     <AnimatedWrapper style={styles.container}>
-      <TouchableOpacity activeOpacity={0.9} onPress={onPress}>
-        {/* Header: Logo, Title, Bookmark */}
-        <View style={styles.header}>
-          <View
-            style={[
-              styles.logoContainer,
-              { backgroundColor: item.logoColor || colors.darkgray_1 },
-            ]}
-          >
-            {item.logo ? (
-              <FastImage source={{ uri: item.logo }} style={styles.logo} />
-            ) : (
-              <Text style={styles.logoInitial}>{item.user.companyName[0]}</Text>
-            )}
-          </View>
-
-          <View style={styles.titleContainer}>
-            <Text style={styles.jobTitle} numberOfLines={1}>
-              {item.title}
-            </Text>
-            <Text style={styles.companyName}>{item.user.companyName}</Text>
-            <View style={styles.ratingRow}>
-              <Icons
-                family="FontAwesome"
-                name="star"
-                size={12}
-                color={colors.yellow}
-              />
-              <Text style={styles.ratingText}> {item.rating || 5}</Text>
-              <Text style={styles.reviewsText}>
-                {' '}
-                ({item.reviews || 0} reviews)
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={() => {
-              onBookmark && onBookmark();
-              setIsBookmarked(!isBookmarked);
-            }}
-            style={[
-              styles.bookmarkButton,
-              {
-                backgroundColor: isBookmarked
-                  ? colors.lightBlue_2
-                  : colors.lightBlue_5,
-              },
-            ]}
-          >
-            <Icons
-              family="Ionicons"
-              name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
-              size={16}
-              color={colors.gray_1}
-            />
-          </TouchableOpacity>
-        </View>
-
-        {/* Tags Row */}
-        <View style={styles.tagsRow}>
-          {/* {item.matchScore && ( */}
-          <View style={[styles.tag, { backgroundColor: colors.lightBlue_3 }]}>
-            <Text style={styles.matchScoreText}>
-              {item.matchScore || '100'}% Match
-            </Text>
-          </View>
-          {/* )} */}
-          {/* {item.isVerified && ( */}
-          <View style={[styles.tag, { backgroundColor: colors.lightGreen_1 }]}>
-            <Icons
-              family="MaterialIcons"
-              name="verified"
-              size={14}
-              color={colors.green}
-            />
-            <Text style={styles.verifiedText}> Verified</Text>
-          </View>
-          {/* )} */}
-          {item.tag && (
-            <View
-              style={[
-                styles.tag,
-                {
-                  backgroundColor:
-                    item.tag === 'Premium'
-                      ? colors.lightBlue_9
-                      : colors.light_orange,
-                },
-              ]}
-            >
-              <Icons
-                family={
-                  item.tag === 'Premium'
-                    ? 'MaterialCommunityIcons'
-                    : 'MaterialIcons'
-                }
-                name={item.tag === 'Premium' ? 'trophy' : 'access-time'}
-                size={14}
-                color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
-              />
-              <Text
-                style={
-                  item.tag === 'Premium'
-                    ? styles.premiumTagText
-                    : styles.urgentTagText
-                }
+      {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
+      {/* Header: Logo, Title, Bookmark */}
+      <View style={styles.jobImageContainer}>
+        <FastImage source={item.image} style={styles.jobImage} />
+        <View style={StyleSheet.absoluteFill}>
+          <View style={styles.content}>
+            <View style={styles.tagsContainer}>
+              {/* Tags Row */}
+              <View style={styles.tagsRow}>
+                {/* {item.matchScore && ( */}
+                <View style={[styles.tag, { backgroundColor: colors.black_rgb }]}>
+                  <Text style={styles.matchScoreText}>
+                    {item.matchScore || '100'}% Match
+                  </Text>
+                </View>
+                {/* )} */}
+                {/* {item.isVerified && ( */}
+                <View style={[styles.tag, { backgroundColor: colors.green_5_rgb }]}>
+                  <Icons
+                    family="MaterialIcons"
+                    name="verified"
+                    size={14}
+                    color={colors.green}
+                  />
+                  <Text style={styles.verifiedText}> Verified</Text>
+                </View>
+                {/* )} */}
+                {item.tag && (
+                  <View
+                    style={[
+                      styles.tag,
+                      {
+                        backgroundColor:
+                          item.tag === 'Premium'
+                            ? colors.lightBlue_9
+                            : colors.light_orange,
+                      },
+                    ]}
+                  >
+                    <Icons
+                      family={
+                        item.tag === 'Premium'
+                          ? 'MaterialCommunityIcons'
+                          : 'MaterialIcons'
+                      }
+                      name={item.tag === 'Premium' ? 'trophy' : 'access-time'}
+                      size={14}
+                      color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
+                    />
+                    <Text
+                      style={
+                        item.tag === 'Premium'
+                          ? styles.premiumTagText
+                          : styles.urgentTagText
+                      }
+                    >
+                      {' '}
+                      {item.tag}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <TouchableOpacity
+                onPress={() => {
+                  onBookmark && onBookmark();
+                  setIsBookmarked(!isBookmarked);
+                }}
+                style={[
+                  styles.bookmarkButton,
+                  {
+                    backgroundColor: isBookmarked
+                      ? colors.lightBlue_2
+                      : colors.black_rgb1,
+                  },
+                ]}
               >
-                {' '}
-                {item.tag}
-              </Text>
+                <Icons
+                  family="Ionicons"
+                  name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
+                  size={14}
+                  color={isBookmarked ? colors.gray_1 : colors.white}
+                />
+              </TouchableOpacity>
             </View>
-          )}
-        </View>
+            <View style={styles.header}>
+              <View
+                style={[
+                  styles.logoContainer,
+                  { backgroundColor: item.logoColor || colors.white_rgb2 },
+                ]}
+              >
+                {item.logo ? (
+                  <FastImage source={{ uri: item.logo }} style={styles.logo} />
+                ) : (
+                  <Text style={styles.logoInitial}>{item?.user?.companyName[0] || '...'}</Text>
+                )}
+              </View>
 
+              <View style={styles.titleContainer}>
+                <Text style={styles.companyName}>{item?.user?.companyName || '...'}</Text>
+                <Text style={styles.jobTitle}>
+                  {item.title}
+                </Text>
+                {/* <View style={styles.ratingRow}>
+                  <Icons
+                    family="FontAwesome"
+                    name="star"
+                    size={12}
+                    color={colors.yellow}
+                  />
+                  <Text style={styles.ratingText}> {item.rating || 5}</Text>
+                  <Text style={styles.reviewsText}>
+                    {' '}
+                    ({item.reviews || 0} reviews)
+                  </Text>
+                </View> */}
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View style={styles.jobContentContainer}>
         {/* Info Rows */}
         <View style={styles.infoContainer}>
-          <View style={styles.infoRow}>
-            <Icons
-              family="Ionicons"
-              name="location-sharp"
-              size={16}
-              color={colors.gray_1}
-            />
-            <Text style={styles.infoText}>
-              {' '}
-              {item.specifyLocation || 'N/A'}
-            </Text>
+          <View style={styles.locationRow}>
+            <View style={styles.infoRow}>
+              <LocationPin />
+              {/* <Icons
+                family="Ionicons"
+                name="location-sharp"
+                size={16}
+                color={colors.gray_1}
+              /> */}
+              <Text style={styles.infoText}>
+                {item.specifyLocation || 'N/A'}
+              </Text>
+            </View>
+            <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
+              {/* <Icons
+                family="MaterialCommunityIcons"
+                name="calendar-month"
+                size={16}
+                color={colors.gray_1}
+              /> */}
+              <CalendarIcon />
+              <Text style={styles.infoText}>
+                {formatDateRange(item.startDate, item.endDate)}
+              </Text>
+            </View>
           </View>
           <View style={styles.infoRow}>
-            <Icons
-              family="MaterialCommunityIcons"
-              name="calendar-month"
-              size={16}
-              color={colors.gray_1}
-            />
-            <Text style={styles.infoText}>
-              {formatDateRange(item.startDate, item.endDate)}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Icons
+            {/* <Icons
               family="FontAwesome6"
               name="coins"
               size={14}
               color={colors.gray_1}
-            />
-
-            <Text style={styles.priceText}>
-              {` ${item.currency} ${item.subtotal}/day`}
+            /> */}
+            <UserIcon />
+            <Text style={styles.infoText}>
+              {`${item.spots} spots left`}
             </Text>
           </View>
+        </View>
+
+        {/* Job Type */}
+        <View>
+
+        </View>
+
+        {/* Fee's and Time left to apply */}
+        <View style={styles.feeAndTimeLeft}>
+          <View>
+            <Text style={styles.fee}>{`AED ${item.fee}`}</Text>
+            <Text style={styles.perDayText}>{`AED ${perDay}/day ${item.days} days`}</Text>
+          </View>
+          <View>
+            <View style={styles.direction}>
+              <ClockIcon />
+              <Text style={styles.daysLeftText}>{`${item.daysLeft}d left to apply`}</Text>
+            </View>
+            <View style={styles.direction}>
+              <ShieldIcon />
+              <Text style={styles.escrowText}>Escrow Protected</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Facilities provided to user */}
+        <View style={styles.jobFacilities}>
+          <FlatList
+            data={item.facilities}
+            keyExtractor={item.facilities.index}
+            renderItem={renderItem}
+            horizontal
+          />
         </View>
 
         {/* Footer Buttons */}
@@ -189,7 +271,7 @@ const JobCard = ({
           <View style={styles.applyButton}>
             <CustomButton
               title="Apply Now"
-              onPress={onApply}
+              onPress={onPress}
               style={styles.button}
               textStyle={styles.buttonText}
             />
@@ -204,7 +286,8 @@ const JobCard = ({
             />
           </TouchableOpacity>
         </View>
-      </TouchableOpacity>
+      </View>
+      {/* </TouchableOpacity> */}
     </AnimatedWrapper>
   );
 };
@@ -213,7 +296,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white,
     borderRadius: 26,
-    padding: correctSize(16),
+    // padding: correctSize(16),
     marginBottom: correctSize(16),
     borderColor: colors.gray_2,
     shadowColor: colors.darkBrown,
@@ -222,14 +305,42 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  jobImageContainer: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    padding: correctSize(12),
+    justifyContent: 'space-between',
+    backgroundColor: 'transparent',
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  jobContentContainer: {
+    padding: correctSize(16),
+  },
   header: {
     flexDirection: 'row',
-    marginBottom: correctSize(16),
+  },
+  jobImage: {
+    // ...StyleSheet.absoluteFill,
+    height: 160,
+    borderTopRightRadius: 26,
+    borderTopLeftRadius: 26
+    // borderWidth: 2,
+    // borderColor: colors.primary, // Or a light ring color
+  },
+  locationRow: {
+    flexDirection: 'row',
   },
   logoContainer: {
-    width: correctSize(48),
-    height: correctSize(48),
-    borderRadius: 12,
+    width: correctSize(24),
+    height: correctSize(24),
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.white_rgb4,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: correctSize(12),
@@ -241,7 +352,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   logoInitial: {
-    ...font(18, 700),
+    ...font(10, 400),
     color: colors.white,
     textAlign: 'center',
   },
@@ -250,15 +361,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   jobTitle: {
-    fontFamily: Fonts.InriaSerif_Bold,
-    fontSize: 18,
-    color: colors.black,
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    color: colors.white,
   },
   companyName: {
     fontFamily: Fonts.Inter_Regular,
-    fontSize: 14,
-    color: colors.gray_1,
-    marginTop: correctSize(5),
+    fontSize: 12,
+    color: colors.white_rgb5,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -276,8 +386,8 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
   },
   bookmarkButton: {
-    width: correctSize(36),
-    height: correctSize(36),
+    width: correctSize(32),
+    height: correctSize(32),
     borderRadius: 50,
     // padding: 4,
     alignItems: 'center',
@@ -297,14 +407,14 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   matchScoreText: {
-    fontFamily: Fonts.Inter_SemiBold,
-    fontSize: 12,
-    color: '#4F46E5',
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 10,
+    color: colors.primary,
   },
   verifiedText: {
     fontFamily: Fonts.Inter_SemiBold,
-    fontSize: 12,
-    color: '#16A34A',
+    fontSize: 10,
+    color: colors.white,
   },
   premiumTagText: {
     fontFamily: Fonts.Inter_SemiBold,
@@ -318,22 +428,23 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     gap: correctSize(12),
-    marginBottom: correctSize(20),
+    marginBottom: correctSize(12),
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: correctSize(14),
   },
   infoText: {
     fontFamily: Fonts.Inter_Regular,
-    fontSize: 14,
-    color: colors.gray_1,
+    fontSize: 12,
+    color: colors.darkgray,
+    marginStart: correctSize(6)
   },
   priceText: {
     fontFamily: Fonts.Inter_Bold,
     fontSize: 16,
     color: colors.black,
+    marginStart: correctSize(6)
   },
   priceUnitText: {
     fontFamily: Fonts.Inter_Regular,
@@ -373,6 +484,50 @@ const styles = StyleSheet.create({
     color: colors.black,
     textAlign: 'center',
   },
+  fee: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 22,
+    color: colors.darkgray_1,
+  },
+  perDayText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 11,
+    color: colors.gray_3,
+  },
+  feeAndTimeLeft: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  daysLeftText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 11,
+    color: colors.red,
+    marginLeft: correctSize(4),
+  },
+  escrowText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 10,
+    color: colors.green_5,
+    marginLeft: correctSize(4)
+  },
+  direction: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  listContainer: {
+    backgroundColor: colors.green_1,
+    paddingHorizontal: correctSize(8),
+    paddingVertical: correctSize(2),
+    marginRight: correctSize(6)
+  },
+  itemText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 10,
+    color: colors.green_5,
+  },
+  jobFacilities: {
+    marginVertical: correctSize(12)
+  }
 });
 
 export default JobCard;

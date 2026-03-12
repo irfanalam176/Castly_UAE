@@ -19,6 +19,7 @@ const screenIds = {
     VerificationKyc: 'VerificationKyc',
     VerificationKycUpload: 'VerificationKycUpload',
     StackApplications: 'ApplicationsStack',
+    ApplyJobScreen: 'ApplyJobScreen',
     Applications: 'Applications',
     ApplicationsDetail: 'ApplicationsDetail',
     ApplicationStatus: 'ApplicationStatus',
@@ -31,14 +32,14 @@ const screenIds = {
     Notifications: 'Notifications',
     ChatScreen: 'ChatScreen',
 
-    HelpCenter:'HelpCenter',
+    HelpCenter: 'HelpCenter',
 
-    EmailVerification:'EmailVerification',
-    NewPassword:'NewPassword',
-    PasswordReset:'PasswordReset',
+    EmailVerification: 'EmailVerification',
+    NewPassword: 'NewPassword',
+    PasswordReset: 'PasswordReset',
 
-    Filter:'Filter',
-  } ,
+    Filter: 'Filter',
+  },
 } as const;
 export default screenIds;
 export const stackRoutes = screenIds.stack;
