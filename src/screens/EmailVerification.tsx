@@ -1,13 +1,13 @@
 import { View, Text, StyleSheet,ScrollView, Platform } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
-import LogoHeader from '../components/comman/LogoHeader';
+import LogoHeader from '../components/common/LogoHeader';
 import { correctSize } from '../utils';
 import { Fonts } from '../assets/fonts';
 import { colors } from '../utils/colors';
-import CustomInput from '../components/comman/CustomInput';
+import CustomInput from '../components/common/CustomInput';
 import EmailOutlineIcon from '../assets/svg/Profile/EmailOutlineIcon';
-import CustomButton from '../components/comman/CustomButton';
+import CustomButton from '../components/common/CustomButton';
 import { useVerifyEmailMutation } from '../services/authApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';

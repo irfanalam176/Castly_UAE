@@ -1,5 +1,10 @@
 const screenIds = {
   stack: {
+
+    WelcomeScreen:"WelcomeScreen",
+    StartBrowsing:"StartBrowsing",
+
+
     initalStack: 'initalStack',
     Login: 'Login',
     SignUp: 'SignUp',

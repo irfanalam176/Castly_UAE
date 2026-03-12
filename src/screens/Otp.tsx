@@ -8,14 +8,14 @@ import {
   StatusBar,
   ScrollView,
 } from 'react-native';
-import LogoHeader from '../components/comman/LogoHeader';
+import LogoHeader from '../components/common/LogoHeader';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import { Fonts } from '../assets/fonts';
 import { colors } from '../utils/colors';
 import { correctSize } from '../utils';
 import ClockOutlineIcon from '../assets/svg/applications/ClockOutlineIcon';
 import LockIcon from '../assets/svg/applications/LockIcon';
-import CustomButton from '../components/comman/CustomButton';
+import CustomButton from '../components/common/CustomButton';
 import LinearGradient from 'react-native-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { setOtopReducer } from '../redux/reducers/forgotPasswordSlice';

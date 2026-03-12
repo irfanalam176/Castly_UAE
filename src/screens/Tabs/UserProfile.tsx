@@ -14,7 +14,7 @@ import { useDispatch } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
 import { logout } from '../../redux/reducers/userSlice';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import NavBar from '../../components/comman/NavBar';
+import NavBar from '../../components/common/NavBar';
 import UserInfoCard from '../../components/profile/UserInfoCard';
 import SkillsCard from '../../components/profile/SkillsCard';
 import ProfileOption from '../../components/profile/ProfileOption';
@@ -23,10 +23,10 @@ import { correctSize } from '../../utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DetailCard from '../../components/profile/DetailsCard';
 import Icons from '../../components/vectorIcons/Icons';
-import InfoBanner from '../../components/comman/InfoBanner';
+import InfoBanner from '../../components/common/InfoBanner';
 import { stackRoutes } from '../../navigation/screenIds';
-import BankDetailsCard from '../../components/comman/BankDetailsCard';
-import HighLightCard from '../../components/comman/HighLightCard';
+import BankDetailsCard from '../../components/common/BankDetailsCard';
+import HighLightCard from '../../components/common/HighLightCard';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
   useCreateMediaMutation,
@@ -34,7 +34,7 @@ import {
   useGetProfileQuery,
   useUpdateDescriptionMutation,
 } from '../../services/profileAPI';
-import CustomButton from '../../components/comman/CustomButton';
+import CustomButton from '../../components/common/CustomButton';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { uploadToS3 } from '../../utils/uploadToS3';
 import Toast from 'react-native-toast-message';

@@ -3,14 +3,14 @@ import React from 'react';
 import { correctSize, fontSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import JobHeader from '../../../components/applications/JobHeader';
 import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
-import Tags from '../../../components/comman/Tags';
+import Tags from '../../../components/common/Tags';
 import DotIcon from '../../../assets/svg/applications/DotIcon';
 import DateCard from '../../../components/applications/DateCard';
 import { Fonts } from '../../../assets/fonts';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import PinIcon from '../../../assets/svg/applications/PinIcon';
 import {
   eventInfoList,
@@ -20,7 +20,7 @@ import {
 import EventInfoRow from '../../../components/applications/EventInfoRow';
 import LockIcon from '../../../assets/svg/applications/LockIcon';
 import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
-import InfoBanner from '../../../components/comman/InfoBanner';
+import InfoBanner from '../../../components/common/InfoBanner';
 import HourGlassIcon from '../../../assets/svg/applications/HourGlassIcon';
 import EarningCard from '../../../components/applications/EarningCard';
 import ChatIconFill from '../../../assets/svg/applications/ChatIconFill';

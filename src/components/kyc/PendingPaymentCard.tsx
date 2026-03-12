@@ -7,7 +7,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import LinearGradient from 'react-native-linear-gradient';
 import AmountCard from './AmountCard';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import HourGlassIcon from '../../assets/svg/applications/HourGlassIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 

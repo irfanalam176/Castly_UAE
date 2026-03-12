@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import JobHeader from '../../../components/applications/JobHeader';
 import StarIcon from '../../../assets/svg/applications/StarIcon';
@@ -21,7 +21,7 @@ import ClockFill from '../../../assets/svg/applications/ClockFill';
 import PinIcon from '../../../assets/svg/applications/PinIcon';
 import CalendarIcon from '../../../assets/svg/applications/CalendarIcon';
 import CashIcon from '../../../assets/svg/applications/CashIcon';
-import RequirementsCard from '../../../components/comman/RequirementsCard';
+import RequirementsCard from '../../../components/common/RequirementsCard';
 import {
   applicationTipsList,
   applyRequirementList,
@@ -32,14 +32,14 @@ import MatchScoreCard from '../../../components/applications/MatchScoreCard';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import DotIcon from '../../../assets/svg/applications/DotIcon';
 import { Platform } from 'react-native';
-import CustomInput from '../../../components/comman/CustomInput';
+import CustomInput from '../../../components/common/CustomInput';
 import LinkIcon from '../../../assets/svg/applications/LinkIcon';
 import UploadIcon from '../../../assets/svg/applications/UploadIcon';
 import CalendarFillIcon from '../../../assets/svg/Home/CalendarFillIcon';
 import CoinsIcon from '../../../assets/svg/applications/CoinsIcon';
 import LevelRadio from '../../../components/applications/LevelRadio';
 import OptionsCard from '../../../components/applications/OptionsCard';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import DatePicker from 'react-native-date-picker';
 import ShareIcon from '../../../assets/svg/applications/ShareIcon';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';

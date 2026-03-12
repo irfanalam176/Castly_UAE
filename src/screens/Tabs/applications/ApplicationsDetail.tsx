@@ -7,10 +7,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import React from 'react';
-import NavBar from '../../../components/comman/NavBar';
+import NavBar from '../../../components/common/NavBar';
 import { colors } from '../../../utils/colors';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import InfoBanner from '../../../components/comman/InfoBanner';
+import InfoBanner from '../../../components/common/InfoBanner';
 import { Fonts } from '../../../assets/fonts';
 import StarIcon from '../../../assets/svg/applications/StarIcon';
 import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
@@ -23,7 +23,7 @@ import ArrowRight from '../../../assets/svg/applications/ArrowRight';
 import AboutBrandCard from '../../../components/applications/AboutBrandCard';
 import TimelineCard from '../../../components/applications/TimelineCard';
 import TimelineRow from '../../../components/applications/TimelineRow';
-import CustomButton from '../../../components/comman/CustomButton';
+import CustomButton from '../../../components/common/CustomButton';
 import ChatIcon from '../../../assets/svg/applications/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';

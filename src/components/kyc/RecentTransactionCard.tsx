@@ -3,7 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import ArrowDown from '../../assets/svg/kyc/ArrowDown';
-import Tags from '../comman/Tags';
+import Tags from '../common/Tags';
 import { Fonts } from '../../assets/fonts';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import ArrowUp from '../../assets/svg/kyc/ArrowUp';

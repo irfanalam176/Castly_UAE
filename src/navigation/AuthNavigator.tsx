@@ -7,12 +7,14 @@ import EmailVerification from '../screens/EmailVerification';
 import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
 import { stackRoutes } from './screenIds';
+import WelcomeScreen from '../screens/WelcomeScreen';
 
 const Stack = createNativeStackNavigator();
 
 const AuthNavigator = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name={stackRoutes.WelcomeScreen} component={WelcomeScreen} />
       <Stack.Screen name={stackRoutes.Login} component={Login} />
       <Stack.Screen name={stackRoutes.SignUp} component={SignUp} />
       <Stack.Screen name={stackRoutes.Otp} component={Otp} />

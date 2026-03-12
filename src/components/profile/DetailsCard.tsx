@@ -5,10 +5,10 @@ import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { AnimatedWrapper } from '../Animation';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
-import Badge from '../comman/Badge';
+import Badge from '../common/Badge';
 
 export interface DetailCardProps {
   title?: string;

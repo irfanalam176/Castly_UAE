@@ -34,33 +34,23 @@ interface CustomInputProps {
   multiline?: boolean;
   readOnly?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
-
-  // Label
   label?: string;
-
-  // Validation
   errorMessage?: string;
-
-  // Icons
   leftIcon?: IconProps;
   leftSvgIcon?: React.ReactNode;
   rightIcon?: IconProps;
   leftImageSource?: any;
-
-  // Styles
   containerStyle?: ViewStyle;
   inputContainerStyle?: any;
-  inputStyle?: TextStyle; // textAlign and textAlignVertical should be here
+  inputStyle?: TextStyle;
   labelStyle?: TextStyle;
   errorStyle?: TextStyle;
   leftIconContainerStyle?: ViewStyle;
   rightIconContainerStyle?: ViewStyle;
   leftImageStyle?: FastImageStyle;
-
-  // Other
   placeholderTextColor?: string;
   editable?: boolean;
-  leftText?:string
+  leftText?: string;
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -73,14 +63,11 @@ const CustomInput: React.FC<CustomInputProps> = ({
   multiline,
   readOnly,
   autoCapitalize = 'none',
-
   label,
   errorMessage,
-
   leftIcon,
   rightIcon,
   leftImageSource,
-
   containerStyle,
   inputContainerStyle,
   inputStyle,
@@ -95,8 +82,8 @@ const CustomInput: React.FC<CustomInputProps> = ({
   ...props
 }) => {
   const [hidePass, setHidePass] = useState(secureTextEntry);
+  const [isFocused, setIsFocused] = useState(false);
 
-  // Handle password visibility icon
   const renderRightIcon = () => {
     if (secureTextEntry) {
       return (
@@ -135,17 +122,18 @@ const CustomInput: React.FC<CustomInputProps> = ({
       {label && (
         <Text style={[styles.label, labelStyle]}>
           {label.split('*')[0]}
-          {label.includes('*') && <Text style={GlobalStyles.asteric}>*</Text>}
+          {label.includes('*') && <Text>*</Text>}
         </Text>
       )}
 
-      <View style={[styles.inputContainer, inputContainerStyle]}>
+      <View style={[styles.inputContainer, inputContainerStyle, isFocused && styles.inputFocused]}>
         {leftSvgIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             {leftSvgIcon}
-            {leftText&&<Text style={styles.leftText}>{leftText}</Text>}
+            {leftText && <Text style={styles.leftText}>{leftText}</Text>}
           </View>
         )}
+
         {leftIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             <Icons
@@ -181,6 +169,8 @@ const CustomInput: React.FC<CustomInputProps> = ({
           readOnly={readOnly}
           autoCapitalize={autoCapitalize}
           editable={editable}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           {...props}
         />
 
@@ -199,12 +189,11 @@ export default CustomInput;
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    // marginBottom: 10,
   },
-  leftText:{
-      fontSize:18,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.darkgray
+  leftText: {
+    fontSize: 18,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray,
   },
   label: {
     color: colors.black,
@@ -217,10 +206,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 0.5,
     backgroundColor: colors.white,
-    borderRadius: 10,
-    height: correctSize(60),
+    borderRadius: 14,
     paddingHorizontal: correctSize(10),
-    borderColor: colors.black,
+    borderColor: colors.gray,
+  },
+  inputFocused: {
+    borderColor: colors.primary,
+    borderWidth: 1,
   },
   leftIconContainer: {
     marginRight: correctSize(10),
@@ -257,4 +249,4 @@ const styles = StyleSheet.create({
     color: colors.red,
     marginTop: correctSize(2),
   },
-});
+}); 

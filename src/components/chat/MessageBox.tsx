@@ -4,7 +4,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import ReadIcon from '../../assets/svg/chat/ReadIcon';
-import FileCard from '../comman/FileCard';
+import FileCard from '../common/FileCard';
 import PdfIcon from '../../assets/svg/applications/PdfIcon';
 import DownloadIcon from '../../assets/svg/chat/DownloadIcon';
 import Typing from './Typing';
