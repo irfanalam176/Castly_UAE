@@ -6,33 +6,27 @@ import Icons from '../vectorIcons/Icons';
 import CustomButton from '../common/CustomButton';
 import HelpDotted from '../vectorIcons/HelpDotted';
 import { correctSize } from '../../utils';
+import JobMatchIcon from '../../assets/svg/Home/JobMatchIcon';
 
 const Banner = () => {
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.iconContainer}>
-          <HelpDotted />
-        </View>
-
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>AI Powered</Text>
-        </View>
+      <View style={styles.iconContainer}>
+        <JobMatchIcon />
       </View>
-      <Text style={styles.title}>5 Perfect Matches for You!</Text>
-      <Text style={styles.descripton}>
-        Based on your profile, skills, and preferences
-      </Text>
 
-      <View style={styles.circleRight} />
-      <View style={styles.circleLeft} />
-
+      <View style={styles.badge}>
+        <Text style={styles.title}>5 jobs match your profile</Text>
+        <Text style={styles.descripton}>
+          Based on your skills, experience & past bookings
+        </Text>
+      </View>
       <View style={styles.buttonContainer}>
-         <CustomButton
-        title="View Matches"
-        style={styles.button}
-        textStyle={styles.buttonText}
-      />
+        <CustomButton
+          title="View All"
+          style={styles.button}
+          textStyle={styles.buttonText}
+        />
       </View>
     </View>
   );
@@ -44,49 +38,28 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkgray_1,
     borderRadius: 16,
-    padding: correctSize(20),
-    position: 'relative',
-    overflow:"hidden"
-  },
-  circleRight: {
-    position: 'absolute',
-    width: 128,
-    height: 128,
-    borderRadius: 200,
-    backgroundColor: colors.white_3,
-    top: -32,
-    right: -32,
-    zIndex:0
-  },
-  circleLeft: {
-    position: 'absolute',
-    width: 96,
-    height: 96,
-    borderRadius: 200,
-    backgroundColor: colors.white_3,
-    bottom: -32,
-    left: -32,
-  },
-  header: {
+    padding: correctSize(16),
+    overflow: "hidden",
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
   title: {
-    fontFamily: Fonts.InriaSerif_Bold,
-    fontSize: 18,
-    color: colors.primary,
-    marginTop:correctSize(12),
-    marginBottom:correctSize(4)
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 14,
+    color: colors.white,
+    marginBottom: correctSize(2),
+    lineHeight: 21
   },
   descripton: {
     fontFamily: Fonts.Inter_Regular,
-    fontSize: 14,
-    color: colors.primary_1,
-    marginBottom: correctSize(21),
+    fontSize: 11,
+    color: colors.gray_4,
+    lineHeight: 17
   },
   iconContainer: {
-    backgroundColor: colors.white_3,
+    backgroundColor: colors.white_rgb2,
+    borderWidth: 1,
+    borderColor: colors.white_rgb3,
     padding: correctSize(11),
     borderRadius: 12,
     width: 40,
@@ -95,11 +68,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badge: {
-    borderRadius: 50,
-    backgroundColor: colors.white_3,
-    padding: correctSize(13),
-    position:"relative",
-    zIndex:99
+    flex: 1,
+    justifyContent: 'center',
+    marginHorizontal: correctSize(12)
   },
   badgeText: {
     fontFamily: Fonts.Inter_SemiBold,
@@ -109,15 +80,17 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
   },
-   button: {
+  button: {
+    paddingHorizontal: correctSize(12),
+    paddingVertical: correctSize(6),
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonText: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Bold,
     color: colors.black,
     textAlign: 'center',
   },

@@ -39,11 +39,11 @@ interface IconProps {
 }
 
 // Animated Tab Button Component
-const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({ 
-    children, 
-    onPress, 
-    isFocused, 
-    label 
+const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
+    children,
+    onPress,
+    isFocused,
+    label
 }) => {
     const iconTranslateY = useSharedValue(0);
     const iconOpacity = useSharedValue(1);
@@ -59,14 +59,14 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
                 stiffness: 150,
             });
             iconOpacity.value = withTiming(0, { duration: 250 });
-            
+
             // Label comes from bottom
             labelTranslateY.value = withSpring(0, {
                 damping: 15,
                 stiffness: 150,
             });
             labelOpacity.value = withTiming(1, { duration: 250 });
-            
+
             // Dot appears
             dotScale.value = withSpring(1, {
                 damping: 12,
@@ -79,14 +79,14 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
                 stiffness: 150,
             });
             iconOpacity.value = withTiming(1, { duration: 250 });
-            
+
             // Label goes down and disappears
             labelTranslateY.value = withSpring(20, {
                 damping: 15,
                 stiffness: 150,
             });
             labelOpacity.value = withTiming(0, { duration: 250 });
-            
+
             // Dot disappears
             dotScale.value = withSpring(0, {
                 damping: 12,
@@ -119,7 +119,7 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
                 <Animated.View style={[styles.iconWrapper, animatedIconStyle]}>
                     {children}
                 </Animated.View>
-                
+
                 {/* Label that appears when active */}
                 <Animated.Text
                     style={[
@@ -130,7 +130,7 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
                 >
                     {label}
                 </Animated.Text>
-                
+
                 {/* Dot that appears below label when active */}
                 <Animated.View style={[styles.dot, animatedDotStyle]} />
             </View>
@@ -139,10 +139,10 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
 };
 
 // Custom Tab Bar Component
-const CustomTabBar: React.FC<BottomTabBarProps> = ({ 
-    state, 
-    descriptors, 
-    navigation 
+const CustomTabBar: React.FC<BottomTabBarProps> = ({
+    state,
+    descriptors,
+    navigation
 }) => {
     const insets = useSafeAreaInsets();
 
@@ -161,11 +161,11 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({
         >
             {state.routes.map((route, index) => {
                 const { options } = descriptors[route.key];
-                const label = options.tabBarLabel !== undefined 
-                    ? options.tabBarLabel 
-                    : options.title !== undefined 
-                    ? options.title 
-                    : route.name;
+                const label = options.tabBarLabel !== undefined
+                    ? options.tabBarLabel
+                    : options.title !== undefined
+                        ? options.title
+                        : route.name;
                 const Icon = options.tabBarIcon as any;
                 const isFocused = state.index === index;
 
@@ -212,9 +212,9 @@ const TabNavigator: React.FC = () => {
                 name={stackRoutes.Home}
                 component={Home}
                 options={{
-                    tabBarLabel: 'Home',
+                    tabBarLabel: 'Discover',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <HomeIcon fillColor={colors.darkgray}/>
+                        <HomeIcon fillColor={colors.darkgray} />
                     ),
                 }}
             />
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter-Medium',
         position: 'absolute',
         top: correctSize(12),
-        color:colors.black
+        color: colors.black
     },
     dot: {
         width: 6,

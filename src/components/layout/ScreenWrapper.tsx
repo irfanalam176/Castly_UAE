@@ -32,14 +32,18 @@ interface containerProps {
     children: ReactNode;
     style?: StyleProp<ViewStyle>;
     scrollable?: boolean;
+    statusBarColor?: string;
+    statusBarStyle?: 'default' | 'light-content' | 'dark-content';
+    backgroundColor?: string;
 }
 
 
-const ScreenWrapper: React.FC<containerProps> = ({ children, style, scrollable = false }) => {
+const ScreenWrapper: React.FC<containerProps> = ({ children, style, scrollable = false, statusBarColor = colors.white,
+    statusBarStyle = 'dark-content', backgroundColor = 'white' }) => {
     const inset = useSafeAreaInsets()
     return (
-        <SafeAreaView style={[styles.safeArea, { paddingBottom: inset.bottom }]} edges={["top"]}>
-            <StatusBar backgroundColor={colors.white} barStyle={'dark-content'} />
+        <SafeAreaView style={[styles.safeArea, { paddingBottom: 0, backgroundColor: backgroundColor }]} edges={["top"]}>
+            <StatusBar backgroundColor={statusBarColor} barStyle={statusBarStyle} translucent={true} />
             {scrollable ? (
                 <ScrollView contentContainerStyle={[styles.container, style]} showsVerticalScrollIndicator={false}>
                     {children}
@@ -58,7 +62,6 @@ export default ScreenWrapper;
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: colors.white,
     },
     container: {
         flex: 1,

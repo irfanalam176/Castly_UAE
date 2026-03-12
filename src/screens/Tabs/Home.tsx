@@ -20,7 +20,7 @@ import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
-import { recomendedJobs } from '../../utils/array';
+import { applicationsList, recomendedJobs } from '../../utils/array';
 import { HorizontalFilterList } from '../../components/common/HorizontalFilterList';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
@@ -31,6 +31,7 @@ import Toast from 'react-native-toast-message';
 import JobCardSkeleton from '../../components/home/JobCardSkeleton';
 import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useGetProfileQuery } from '../../services/profileAPI';
+import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
@@ -54,17 +55,17 @@ const Home = () => {
 
   const { data: profileData } = useGetProfileQuery();
 
-const userImage = useMemo(() => {
-  const user = profileData?.data;
-  if (user?.imageUrl) return user.imageUrl;
-  const profile = user?.media?.find((m: any) => m.type === 'PROFILE');
-  return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
-}, [profileData]);
+  const userImage = useMemo(() => {
+    const user = profileData?.data;
+    if (user?.imageUrl) return user.imageUrl;
+    const profile = user?.media?.find((m: any) => m.type === 'PROFILE');
+    return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
+  }, [profileData]);
 
-// Also get the name from profileData instead of redux
-const userName = useMemo(() => {
-  return profileData?.data?.name?.split(' ')[0] || '';
-}, [profileData]);
+  // Also get the name from profileData instead of redux
+  const userName = useMemo(() => {
+    return profileData?.data?.name?.split(' ')[0] || '';
+  }, [profileData]);
 
   // ─── Handlers (useCallback prevents recreation on every render) ────────────
 
@@ -93,9 +94,10 @@ const userName = useMemo(() => {
 
   const handleApplyJob = useCallback((item: any) => {
     setSelectedJob(item);
-    requestAnimationFrame(() => {
-      actionSheetRef.current?.show();
-    });
+    navigation.navigate('ApplyJobScreen')
+    // requestAnimationFrame(() => {
+    //   actionSheetRef.current?.show();
+    // });
   }, []);
 
   const handleLoadMore = useCallback(() => {
@@ -128,6 +130,20 @@ const userName = useMemo(() => {
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
       <JobCard
+        item={item}
+        index={index}
+        onBookmark={() => console.log('Bookmark', item.id)}
+        onPress={() => handleApplyJob(item)}
+        onShare={() => console.log('Share', item.id)}
+      />
+    ),
+    [handleApplyJob],
+  );
+
+  // useCallback so FlatList doesn't re-render rows unnecessarily
+  const renderHorizontalItem = useCallback(
+    ({ item, index }: { item: any; index: number }) => (
+      <HorizontalJobCard
         item={item}
         index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
@@ -171,45 +187,66 @@ const userName = useMemo(() => {
 
   // ──────────────────────────────────────────────────────────────────────────
 
-const { height } = useMemo(() => Dimensions.get('window'), []);
-  const SKELETON_COUNT = 5; 
+  const { height } = useMemo(() => Dimensions.get('window'), []);
+  const SKELETON_COUNT = 5;
 
-const renderSkeleton = useMemo(
-  () => (
-    <View style={[styles.listContent, { minHeight: height }]}>
-      <View style={styles.listHeader}>
-        <View style={{ width: '50%', height: 20, backgroundColor: colors.gray, borderRadius: 6 }} />
-        <View style={{ width: '15%', height: 14, backgroundColor: colors.gray, borderRadius: 6 }} />
+  const renderSkeleton = useMemo(
+    () => (
+      <View style={[styles.listContent, { minHeight: height }]}>
+        <View style={styles.listHeader}>
+          <View style={{ width: '50%', height: 20, backgroundColor: colors.gray, borderRadius: 6 }} />
+          <View style={{ width: '15%', height: 14, backgroundColor: colors.gray, borderRadius: 6 }} />
+        </View>
+        {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+          <JobCardSkeleton key={i} />
+        ))}
       </View>
-      {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-        <JobCardSkeleton key={i} />
-      ))}
-    </View>
-  ),
-  [height],
-);
+    ),
+    [height],
+  );
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper statusBarColor={colors.darkgray_1} statusBarStyle="light-content" backgroundColor={colors.darkgray_1}>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
-      <View>
-        <HomeHeader
-          userName={userName|| '••••'} 
-          userImage={userImage}
-          notificationCount={1}
-          onSearch={handleSearch}
-          onFilterPress={handleFilterPress}
-          onNotificationPress={handleNotificationPress}
-          onProfilePress={handleProfilePress}
-        />
-        <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
-          <View style={styles.quickActions}>
+      <ScrollView nestedScrollEnabled={true} showsVerticalScrollIndicator={false}>
+        <View style={styles.mainContainer}>
+          <HomeHeader
+            userName={userName || '••••'}
+            userImage={userImage}
+            notificationCount={1}
+            onSearch={handleSearch}
+            onFilterPress={handleFilterPress}
+            onNotificationPress={handleNotificationPress}
+            onProfilePress={handleProfilePress}
+          />
+          {/* <View style={styles.quickActions}>
             <QuickActions onQuickActionPress={handleQuickActions} />
-          </View>
+          </View> */}
 
           <AnimatedWrapper style={styles.matchingCard}>
             <Banner />
           </AnimatedWrapper>
+
+          <View style={styles.hotPickJobs}>
+            <View style={styles.hotPickListHeader}>
+              <Text style={styles.listHeaderText}>Hot Picks</Text>
+              <Text style={styles.listHeaderSubText}>See all</Text>
+            </View>
+            {/* {isLoading || jobs.length == 0 ?
+            renderSkeleton
+            : */}
+            <FlatList
+              data={applicationsList}
+              keyExtractor={keyExtractor}
+              renderItem={renderHorizontalItem}
+              // ListHeaderComponent={() => renderListHeader}
+              // ListFooterComponent={() => renderListFooter}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalListContainer}
+            />
+            {/* } */}
+          </View>
 
           <View style={styles.filterBadgeContainer}>
             <HorizontalFilterList
@@ -219,11 +256,14 @@ const renderSkeleton = useMemo(
             />
           </View>
 
-          {isLoading || jobs.length==0 ? 
-            renderSkeleton 
-          : 
+          {/* <ScrollView ref={scrollRef} contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}> */}
+          <View style={styles.listWrapper}>
+            {/* {isLoading || jobs.length == 0 ?
+            renderSkeleton
+            : */}
             <FlatList
-              data={jobs}
+              data={applicationsList}
               keyExtractor={keyExtractor}
               renderItem={renderItem}
               ListHeaderComponent={() => renderListHeader}
@@ -231,17 +271,36 @@ const renderSkeleton = useMemo(
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
             />
-          }
-        </ScrollView>
-      </View>
+            {/* } */}
+          </View>
+          {/* </ScrollView> */}
+        </View>
+      </ScrollView>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingBottom: correctSize(120),
+    paddingBottom: correctSize(20),
     paddingHorizontal: correctSize(24),
+  },
+  horizontalListContainer: {
+    gap: correctSize(12),
+  },
+  hotPickJobs: {
+    marginHorizontal: correctSize(16),
+    marginTop: correctSize(24),
+    paddingBottom: correctSize(12),
+    borderBottomWidth: 1,
+    borderColor: colors.white_1,
+  },
+  listWrapper: {
+    flex: 1
+  },
+  mainContainer: {
+    flex: 1,
+    backgroundColor: colors.lightBlue_5
   },
   container: {
     flexGrow: 1,
@@ -249,30 +308,38 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_5,
   },
   listHeader: {
-    paddingVertical: correctSize(16),
+    paddingVertical: correctSize(12),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  hotPickListHeader: {
+    marginBottom: correctSize(10),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   listHeaderText: {
-    ...font(20, 700, 'InriaSerif'),
-    color: colors.black,
+    ...font(15, 700, 'Inter'), //InriaSerif
+    color: colors.darkgray_1,
   },
   listHeaderSubText: {
-    ...font(14, 600, 'Inter'),
-    color: colors.gray_1,
+    ...font(12, 500, 'Inter'),
+    color: colors.blue_5,
   },
   matchingCard: {
-    marginTop: correctSize(6),
-    paddingHorizontal: correctSize(24),
+    marginVertical: correctSize(16),
+    paddingHorizontal: correctSize(16),
     backgroundColor: colors.lightBlue_5,
   },
   quickActions: {
     paddingHorizontal: correctSize(24),
   },
   filterBadgeContainer: {
-    paddingTop: correctSize(16),
-    paddingHorizontal: correctSize(24),
+    paddingVertical: correctSize(12),
+    marginHorizontal: correctSize(16),
+    borderBottomWidth: 1,
+    borderColor: colors.black
   },
   button: {
     backgroundColor: colors.white,
