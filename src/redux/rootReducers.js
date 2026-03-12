@@ -9,13 +9,15 @@ import { profileApi } from '../services/profileAPI';
 import { applicationApi } from '../services/applicationApi';
 import { notificationsApi } from '../services/notificationsApi';
 import userDataSlice from './reducers/userDataSlice';
+import onboardingSlice from './reducers/onboardingSlice';
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
    blacklist: [
     authApi.reducerPath,
     profileApi.reducerPath, 
-    applicationApi.reducerPath
+    applicationApi.reducerPath,
+    'onboarding'
   ],
   // blacklist: ['topic'], // Exclude topicReducer from persistence
 };
@@ -25,6 +27,7 @@ const rootReducer = combineReducers({
   forgotPassword: forgotPasswordSlice,
   application: applicationSlice,
   userData:userDataSlice,
+  onboarding: onboardingSlice,
   [authApi.reducerPath]: authApi.reducer,
   [profileApi.reducerPath]: profileApi.reducer,
   [applicationApi.reducerPath]: applicationApi.reducer,

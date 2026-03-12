@@ -17,6 +17,7 @@ export const Fonts = {
   // SFUiText_Regular: 'Poppins-Regular',
   // SFUiText_SemiBold: 'Poppins-SemiBold',
   
+  Inter_Black: 'Inter-Black',
   Inter_Bold: 'Inter-Bold',
   Inter_Light: 'Inter-Light',
   Inter_Medium: 'Inter-Medium',

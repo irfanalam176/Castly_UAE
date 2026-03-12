@@ -8,6 +8,8 @@ export const images = {
     backCard: require('./backCard.png'),
     selfie: require('./selfie.png'),
     circle: require("./circle.png"),
+    welcomeBg: require("./bg.png"),
+    cloth: require("./cloth.png"),,
     application1: require('./application1.png'),
     application2: require('./application2.png')
 }

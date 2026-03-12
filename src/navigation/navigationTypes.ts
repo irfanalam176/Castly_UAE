@@ -3,6 +3,11 @@ import { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigatio
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type AppStackParamList = {
+
+  WelcomeScreen:undefined,
+  StartBrowsing:undefined,
+
+  
   // Onboarding
   Profile: undefined;
   UploadPhoto: undefined;

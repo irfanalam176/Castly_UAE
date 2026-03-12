@@ -9,12 +9,12 @@ import {
 import React, { useEffect, useState } from 'react';
 import { stackRoutes } from '../../navigation/screenIds';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import LogoHeader from '../../components/comman/LogoHeader';
+import LogoHeader from '../../components/common/LogoHeader';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
-import CustomInput from '../../components/comman/CustomInput';
-import InfoBanner from '../../components/comman/InfoBanner';
-import CustomButton from '../../components/comman/CustomButton';
+import CustomInput from '../../components/common/CustomInput';
+import InfoBanner from '../../components/common/InfoBanner';
+import CustomButton from '../../components/common/CustomButton';
 import { btmContainer } from '../../utils/layout';
 import Icons from '../../components/vectorIcons/Icons';
 import { Dropdown } from 'react-native-element-dropdown';

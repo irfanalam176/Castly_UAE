@@ -9653,16 +9653,16 @@ __metadata:
   linkType: hard
 
 "react-native-permissions@npm:^5.4.4":
-  version: 5.5.1
-  resolution: "react-native-permissions@npm:5.5.1"
+  version: 5.4.4
+  resolution: "react-native-permissions@npm:5.4.4"
   peerDependencies:
-    react: "*"
-    react-native: "*"
-    react-native-windows: "*"
+    react: ">=18.1.0"
+    react-native: ">=0.70.0"
+    react-native-windows: ">=0.70.0"
   peerDependenciesMeta:
     react-native-windows:
       optional: true
-  checksum: 09a872c7bb7299351b8fb6446125def3d4deec06738491f59fe05f1a6d7e827b3113569d2540c48358ca89e60eeca4c13e534102d61cf169465b053a552a3930
+  checksum: 43deb38d03321c6b23c7f9f6e1561a629e3aff1e4be20e643ff85010f040b82d707a7db43179108a203663cd138da2f3b6d954f1b278f44ed85797ec49bbacb1
   languageName: node
   linkType: hard
 

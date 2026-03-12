@@ -4,7 +4,7 @@ import { images } from '../../assets/images';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 import PhoneIcon from '../../assets/svg/applications/PhoneIcon';
 import ChatOutlined from '../../assets/svg/applications/ChatOutlined';
 import FastImage from 'react-native-fast-image';

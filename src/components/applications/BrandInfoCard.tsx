@@ -4,7 +4,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import StarIcon from '../../assets/svg/applications/StarIcon';
-import CustomButton from '../comman/CustomButton';
+import CustomButton from '../common/CustomButton';
 
 interface BrandInfoCardProps {
   brand?: string;

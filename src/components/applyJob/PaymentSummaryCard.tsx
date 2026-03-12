@@ -4,7 +4,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import CashIcon from '../../assets/svg/Home/CashIcon';
 import LinearGradient from 'react-native-linear-gradient';
-import InfoBanner from '../comman/InfoBanner';
+import InfoBanner from '../common/InfoBanner';
 import { correctSize } from '../../utils';
 
 interface PaymentSummaryCardProps {
