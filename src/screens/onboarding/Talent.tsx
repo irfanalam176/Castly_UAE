@@ -4,7 +4,7 @@ import { correctSize } from '../../utils';
 import TalentCard from '../../components/onboarding/TalentCard';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField} from '../../redux/reducers/onboardingSlice';
+import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 
 const TALENTS = [
@@ -20,9 +20,9 @@ const TALENTS = [
 
 const STAGGER = 100;
 
-const Talent = () => { 
+const Talent = () => {
   const dispatch = useDispatch();
-  const talentId = useSelector((state: RootState) => state.onboarding.talentId);
+  const talent = useSelector((state: RootState) => state.onboarding.talent);
 
   return (
     <FlatList
@@ -37,8 +37,8 @@ const Talent = () => {
           <TalentCard
             title={item.title}
             image={item.emoji}
-            selected={talentId === item.id}
-            onPress={() => dispatch(setField({ talentId: item.id }))}
+            selected={talent === item.title}
+            onPress={() => dispatch(setField({ talent: item.title }))}
           />
         </SlideLeftFade>
       )}

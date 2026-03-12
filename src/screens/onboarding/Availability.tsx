@@ -6,26 +6,26 @@ import { correctSize } from '../../utils';
 import DayRadio from '../../components/onboarding/DayRadio';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField, toggleDay} from '../../redux/reducers/onboardingSlice';
+import {
+  setField,
+  toggleAvailabilityDay,
+} from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 
-const daysList = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const shootDuration = [
-  'Single day shoots only',
-  'Multi-day shoots (up to 3 days)',
-  'Extended campaigns (1 week+)',
-  'All of the above',
+const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const shootDurationOptions = [
+  { label: 'Single day shoots only', value: 'SINGLE_DAY' },
+  { label: 'Multi-day shoots (up to 3 days)', value: 'MULTI_DAY' },
+  { label: 'Extended campaigns (1 week+)', value: 'EXTENDED_CAMPAIGNS' },
 ];
 const notice = ['Same day', '24 hours', '48 hours', '1 week+'];
 const STAGGER = 150;
 
 const Availability = () => {
   const dispatch = useDispatch();
-  const {
-    availableDays,
-    shootDuration: selectedDuration,
-    noticeRequired,
-  } = useSelector((state: RootState) => state.onboarding);
+  const { availability, shootDurationPreference, noticeRequired } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
 
   return (
     <View>
@@ -41,14 +41,14 @@ const Availability = () => {
             <DayRadio
               key={item}
               day={item}
-              isActive={availableDays.includes(item)}
-              onPress={() => dispatch(toggleDay(item))}
+              isActive={availability.includes(item)}
+              onPress={() => dispatch(toggleAvailabilityDay(item))}
             />
           ))}
         </View>
         <Text style={styles.perWeek}>
-          {availableDays.length} day{availableDays.length !== 1 ? 's' : ''} /
-          week selected
+          {availability.length} day{availability.length !== 1 ? 's' : ''} / week
+          selected
         </Text>
       </SlideLeftFade>
 
@@ -56,15 +56,17 @@ const Availability = () => {
         <Text style={styles.inputLabel}>Shoot Duration Preference</Text>
       </SlideLeftFade>
 
-      {shootDuration.map((item, index) => {
-        const isActive = selectedDuration === item;
+      {shootDurationOptions.map((item, index) => {
+        const isActive = shootDurationPreference === item.value;
         return (
-          <SlideLeftFade key={item} delay={STAGGER * (4 + index)}>
+          <SlideLeftFade key={item.value} delay={STAGGER * (4 + index)}>
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() =>
                 dispatch(
-                  setField({ shootDuration: isActive ? null : item }),
+                  setField({
+                    shootDurationPreference: isActive ? null : item.value,
+                  }),
                 )
               }
               style={
@@ -78,7 +80,7 @@ const Availability = () => {
                     : styles.radioText
                 }
               >
-                {item}
+                {item.label}
               </Text>
             </TouchableOpacity>
           </SlideLeftFade>
@@ -97,11 +99,7 @@ const Availability = () => {
                 key={item}
                 activeOpacity={0.8}
                 onPress={() =>
-                  dispatch(
-                    setField({
-                      noticeRequired: isActive ? null : item,
-                    }),
-                  )
+                  dispatch(setField({ noticeRequired: isActive ? null : item }))
                 }
                 style={
                   isActive

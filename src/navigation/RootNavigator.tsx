@@ -4,7 +4,7 @@ import { NavigationContainer, useNavigationContainerRef } from '@react-navigatio
 import MainNavigator from './MainNavigator';
 import Toast from 'react-native-toast-message';
 
-const RootNavigator = ({ onReady }: { onReady?: () => void }) => {
+const RootNavigator = ({ onReady, initialRouteName }: { onReady?: () => void; initialRouteName?: string }) => {
   const navigationRef = useNavigationContainerRef();
   const [lastBackPress, setLastBackPress] = useState(0);
 
@@ -15,11 +15,9 @@ const RootNavigator = ({ onReady }: { onReady?: () => void }) => {
       const canGoBack = navigationRef.isReady() && navigationRef.canGoBack();
 
       if (canGoBack) {
-        // Let React Navigation handle the back button
         return false;
       }
 
-      // At the root screen
       const now = Date.now();
       if (lastBackPress && now - lastBackPress < 2000) {
         BackHandler.exitApp();
@@ -36,18 +34,15 @@ const RootNavigator = ({ onReady }: { onReady?: () => void }) => {
       return true;
     };
 
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction,
-    );
-
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
   }, [lastBackPress, navigationRef]);
 
   return (
     <NavigationContainer ref={navigationRef} onReady={onReady}>
-      <MainNavigator />
+      <MainNavigator initialRouteName={initialRouteName} />
     </NavigationContainer>
   );
 };
+
 export default RootNavigator;

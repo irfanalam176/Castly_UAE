@@ -6,12 +6,31 @@ import { correctSize } from '../../utils';
 import TalentInfoTable from '../../components/onboarding/TalentInfoTable';
 import CustomButton from '../../components/common/CustomButton';
 import { SlideLeftFade } from '../../components/Animation';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../navigation/navigationTypes';
+import { stackRoutes } from '../../navigation/screenIds';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/stores/store';
+import { resetOnboarding } from '../../redux/reducers/onboardingSlice';
 const STAGGER = 150;
 
 const StartBrowsing = () => {
+  const navigation = useNavigation<NavProp>();
+  const fullName = useSelector((state: RootState) => state.onboarding.fullName);
+  const dispatch = useDispatch();
+
+  function handleAction() {
+    dispatch(resetOnboarding());
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: stackRoutes.TabNavigator }],
+      }),
+    );
+  }
+
   return (
     <View style={styles.body}>
-
       {/* 1 — Title */}
       <SlideLeftFade delay={STAGGER * 1}>
         <Text style={styles.title}>You're In! 🎉</Text>
@@ -20,8 +39,9 @@ const StartBrowsing = () => {
       {/* 2 — Welcome Text */}
       <SlideLeftFade delay={STAGGER * 2}>
         <Text style={styles.mainText}>
-          Welcome to Castly, <Text style={styles.bold}>Nouman</Text>. Your profile is live and you're already being
-          matched to campaigns.
+          Welcome to Castly,{' '}
+          <Text style={styles.bold}>{fullName.split(' ')[0]}</Text>. Your
+          profile is live and you're already being matched to campaigns.
         </Text>
       </SlideLeftFade>
 
@@ -32,7 +52,7 @@ const StartBrowsing = () => {
 
       {/* 4 — CTA Button */}
       <SlideLeftFade delay={STAGGER * 4} style={styles.widthWrapper}>
-        <CustomButton title='Start Browsing Jobs →' />
+        <CustomButton title="Start Browsing Jobs →" onPress={handleAction} />
       </SlideLeftFade>
 
       {/* 5 — Footer */}
@@ -41,7 +61,6 @@ const StartBrowsing = () => {
           Complete your ID verification to unlock premium listings
         </Text>
       </SlideLeftFade>
-
     </View>
   );
 };

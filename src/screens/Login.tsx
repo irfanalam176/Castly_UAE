@@ -16,55 +16,52 @@ import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
 import { useDispatch } from 'react-redux';
-import { setLoggedIn, setUserData } from '../redux/reducers/userSlice';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { inputIcons } from '../utils/iconConfig';
-import {
-  useLoginUserMutation,
-  useGoogleSigninMutation,
-} from '../services/authApi';
+import { useLoginUserMutation } from '../services/authApi';
 import { correctSize } from '../utils';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { useLazyGetPortfolioQuery } from '../services/profileAPI';
-import { setUserProfileDataFromApi } from '../redux/reducers/userDataSlice';
-import { useNavigation } from '@react-navigation/native';
-import { AuthProps } from '../navigation/navigationTypes';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-
+import { setAccessToken } from '../redux/reducers/userSlice';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NavProp } from '../navigation/navigationTypes';
 export default function Login() {
-  const navigation = useNavigation<AuthProps>();
+  const navigation = useNavigation<NavProp>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [getPortfolio] = useLazyGetPortfolioQuery();
 
   const dispatch = useDispatch();
   const [loginUser, { isLoading: isLoginLoading, error, data }] =
     useLoginUserMutation();
-  const [googleSignin, { isLoading: isGoogleLoading, isSuccess }] =
-    useGoogleSigninMutation();
 
   const handleLogin = async () => {
     const trimmedEmail = email.trim();
-
     const payload = {
       email: trimmedEmail.toLowerCase(),
       password,
     };
     try {
       const res: any = await loginUser(payload).unwrap();
-      const token = res?.data?.token || res?.token;
-      if (!token) {
-        throw new Error('Token not found');
-      }
-      await AsyncStorage.setItem('isAuth', token);
-      dispatch(setUserData(res?.data?.user));
-      dispatch(setLoggedIn(true));
-      dispatch(setUserProfileDataFromApi(res?.data?.user));
+
+      const { accessToken, refreshToken } = res.tokens;
+      await AsyncStorage.setItem('refreshToken', refreshToken);
+      dispatch(setAccessToken(accessToken));
+
+      Toast.show({
+        type: 'success',
+        text1: 'Welcome back! 👋',
+        text2: 'You have successfully logged in.',
+      });
+
       setEmail('');
       setPassword('');
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: stackRoutes.TabNavigator }],
+        }),
+      );
     } catch (err: any) {
-      console.log('API Error:', err);
       Toast.show({
         type: 'error',
         text1: 'Login Failed',
@@ -72,33 +69,6 @@ export default function Login() {
       });
     }
   };
-
-  // google login
-  async function handleGoogleLogin() {
-    try {
-      await GoogleSignin.hasPlayServices();
-      const { data } = await GoogleSignin.signIn();
-
-      const payload = {
-        provider: 'GOOGLE',
-        token: data?.idToken,
-        role: 'TALENT',
-      };
-
-      const response = await googleSignin(payload).unwrap();
-
-      const token = response?.data?.token;
-      if (!token) throw new Error('Token not found');
-
-      await AsyncStorage.setItem('isAuth', token);
-
-      const { data: userData } = await getPortfolio().unwrap();
-      dispatch(setUserData(userData));
-      dispatch(setLoggedIn(true));
-    } catch (error) {
-      console.log('Google login error:', error);
-    }
-  }
 
   return (
     <ScreenWrapper>
@@ -159,14 +129,7 @@ export default function Login() {
               keyboardType="default"
             />
 
-            <Text
-              style={styles.forgotPassword}
-              onPress={() => {
-                navigation.navigate(stackRoutes.EmailVerification);
-              }}
-            >
-              Forgot Password?
-            </Text>
+            <Text style={styles.forgotPassword}>Forgot Password?</Text>
 
             <CustomButton
               title="Login to Castly"
@@ -190,7 +153,7 @@ export default function Login() {
             textStyle={styles.outlineButtonText}
           /> */}
 
-            <CustomButton
+            {/* <CustomButton
               title="Continue with Google"
               icon={{
                 name: 'google',
@@ -201,7 +164,7 @@ export default function Login() {
               style={styles.outlineButton}
               textStyle={styles.outlineButtonText}
               onPress={handleGoogleLogin}
-            />
+            /> */}
 
             {/* <CustomButton
             title="Continue with Facebook"

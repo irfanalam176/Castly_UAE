@@ -6,17 +6,6 @@ import { correctSize } from '../../utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
 
-const TALENTS: Record<number, string> = {
-  1: 'Fashion Model',
-  2: 'Fitness Model',
-  3: 'Brand Ambassador',
-  4: 'Content Creator',
-  5: 'Actor',
-  6: 'Commercial',
-  7: 'Runway Model',
-  8: 'Presenter / Host', 
-};
-
 const ProfileSummaryTable = () => {
   const o = useSelector((state: RootState) => state.onboarding);
 
@@ -31,7 +20,7 @@ const ProfileSummaryTable = () => {
 
       <View style={styles.row}>
         <Text style={styles.label}>Category</Text>
-        <Text style={styles.value}>{o.talentId ? TALENTS[o.talentId] : '—'}</Text>
+        <Text style={styles.value}>{o.talent || '—'}</Text>
       </View>
 
       <View style={styles.row}>
@@ -47,14 +36,14 @@ const ProfileSummaryTable = () => {
       <View style={styles.row}>
         <Text style={styles.label}>Photos</Text>
         <Text style={styles.value}>
-          {o.portfolioImages.length} portfolio, {o.profileUri ? 1 : 0} avatar
+          {o.portfolioImages.length} portfolio, {o.imageUrl ? 1 : 0} avatar
         </Text>
       </View>
 
       <View style={styles.row}>
         <Text style={styles.label}>Avail</Text>
         <Text style={styles.value}>
-          {o.availableDays.length > 0 ? `${o.availableDays.length} days/week` : '—'}
+          {o.availability.length > 0 ? `${o.availability.length} days/week` : '—'}
         </Text>
       </View>
     </View>
