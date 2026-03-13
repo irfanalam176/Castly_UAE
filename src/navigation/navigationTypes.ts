@@ -1,13 +1,17 @@
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
+import {
+  CompositeNavigationProp,
+  NavigatorScreenParams,
+} from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type AppStackParamList = {
+  WelcomeScreen: undefined;
+  StartBrowsing: undefined;
 
-  WelcomeScreen:undefined,
-  StartBrowsing:undefined,
+  Login: undefined;
+  SignUp: undefined;
 
-  
   // Onboarding
   Profile: undefined;
   UploadPhoto: undefined;
@@ -21,7 +25,7 @@ export type AppStackParamList = {
   VerificationKycUpload: { documentType: string } | undefined;
 
   // Main App
-  TabNavigator: NavigatorScreenParams<TabParamList>;
+  TabNavigator: undefined;
 
   // Notifications
   Notifications: undefined;
@@ -47,15 +51,6 @@ export type AppStackParamList = {
   Filter: undefined;
 };
 
-export type AuthStackParamList = {
-  Login: undefined;
-  SignUp: undefined;
-  Otp: undefined;
-  EmailVerification: undefined;
-  NewPassword: undefined;
-  PasswordReset: undefined;
-};
-
 export type TabParamList = {
   Home: undefined;
   Wallet: undefined;
@@ -65,6 +60,6 @@ export type TabParamList = {
 };
 
 export type NavProp = NativeStackNavigationProp<AppStackParamList>;
-export type AuthProps = NativeStackNavigationProp<AuthStackParamList>
 
-export type HomeNavProp = BottomTabNavigationProp<TabParamList> & NativeStackNavigationProp<AppStackParamList>;
+export type HomeNavProp = BottomTabNavigationProp<TabParamList> &
+  NativeStackNavigationProp<AppStackParamList>;

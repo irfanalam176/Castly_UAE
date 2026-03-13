@@ -29,13 +29,13 @@ const pickImage = async (): Promise<string | null> => {
 
 const Portfolio = () => {
   const dispatch = useDispatch();
-  const { profileUri, portfolioImages } = useSelector(
-    (state: RootState) => state.onboarding,
-  );
+const { imageUrl, portfolioImages } = useSelector(
+  (state: RootState) => state.onboarding,
+);
 
   const handleProfilePress = async () => {
     const uri = await pickImage();
-    if (uri) dispatch(setField({ profileUri: uri }));
+  if (uri) dispatch(setField({ imageUrl: uri }));
   };
 
   const handleAddPhoto = async () => {
@@ -66,7 +66,7 @@ const Portfolio = () => {
       <SlideLeftFade delay={STAGGER * 2}>
         <Text style={styles.inputLabel}>Profile Photo *</Text>
         <View style={styles.mainPhotoRow}>
-          <CameraButton uri={profileUri} onPress={handleProfilePress} />
+          <CameraButton uri={imageUrl} onPress={handleProfilePress} />
           <View>
             <Text style={styles.photoText}>Your main photo</Text>
             <Text style={styles.photoTip}>

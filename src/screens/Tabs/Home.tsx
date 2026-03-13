@@ -94,11 +94,11 @@ const Home = () => {
 
   const handleApplyJob = useCallback((item: any) => {
     setSelectedJob(item);
-    navigation.navigate('ApplyJobScreen')
+    navigation.navigate(stackRoutes.ApplyJobScreen as any);
     // requestAnimationFrame(() => {
     //   actionSheetRef.current?.show();
     // });
-  }, []);
+  }, [navigation]);
 
   const handleLoadMore = useCallback(() => {
     if (!isFetchingMore) {
@@ -206,7 +206,7 @@ const Home = () => {
   );
 
   return (
-    <ScreenWrapper statusBarColor={colors.darkgray_1} statusBarStyle="light-content" backgroundColor={colors.darkgray_1}>
+    <ScreenWrapper statusBarColor={colors.darkgray_1} statusBarStyle='light-content' backgroundColor={colors.darkgray_1}>
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
       <ScrollView nestedScrollEnabled={true} showsVerticalScrollIndicator={false}>
         <View style={styles.mainContainer}>

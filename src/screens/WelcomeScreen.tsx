@@ -20,7 +20,6 @@ import { colors } from '../utils/colors';
 import { correctSize } from '../utils';
 import { stackRoutes } from '../navigation/screenIds';
 import { useNavigation } from '@react-navigation/native';
-import { AuthProps } from '../navigation/navigationTypes';
 import { SlideUpFade } from '../components/Animation';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -28,10 +27,10 @@ const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const STAGGER = 150;
 
 export default function WelcomeScreen() {
-  const navigation = useNavigation<AuthProps>();
+  const navigation = useNavigation<any>();
 
   return (
-    <ScreenWrapper>
+    <View style={{ flex: 1 }}>
       <ImageBackground
         source={images.welcomeBg}
         style={styles.bg}
@@ -103,7 +102,7 @@ export default function WelcomeScreen() {
 
         </ScrollView>
       </ImageBackground>
-    </ScreenWrapper>
+    </View>
   );
 }
 

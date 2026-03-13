@@ -33,16 +33,15 @@ const STAGGER = 150;
 
 const CreateAccount = () => {
   const dispatch = useDispatch();
-  const { fullName, email, phone, countryCode, password } = useSelector(
+  const { fullName, email, phoneNumber, phoneNumberPrefix, password } = useSelector(
     (state: RootState) => state.onboarding,
   );
 
-  // local only — UI state, not form data
   const [showCountryModal, setShowCountryModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const selectedCountry =
-    COUNTRY_CODES.find(c => c.code === countryCode) ?? COUNTRY_CODES[0];
+    COUNTRY_CODES.find(c => c.code === phoneNumberPrefix) ?? COUNTRY_CODES[0];
 
   const rules = {
     minLength: password.length >= 8,
@@ -54,9 +53,7 @@ const CreateAccount = () => {
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
         <Text style={styles.title}>Let's start with you</Text>
-        <Text style={styles.subHeading}>
-          Create your Castly talent profile.
-        </Text>
+        <Text style={styles.subHeading}>Create your Castly talent profile.</Text>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -103,8 +100,8 @@ const CreateAccount = () => {
               placeholderTextColor={colors.gray_3}
               inputContainerStyle={styles.phoneInputContainer}
               inputStyle={styles.inputStyle}
-              value={phone}
-              onChangeText={v => dispatch(setField({ phone: v }))}
+              value={phoneNumber}
+              onChangeText={v => dispatch(setField({ phoneNumber: v }))}
               keyboardType="phone-pad"
             />
           </View>
@@ -129,34 +126,19 @@ const CreateAccount = () => {
         <View style={styles.validationRow}>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.minLength && styles.barMet]} />
-            <Text
-              style={[
-                styles.validationText,
-                rules.minLength && styles.validationTextMet,
-              ]}
-            >
+            <Text style={[styles.validationText, rules.minLength && styles.validationTextMet]}>
               8+ chars
             </Text>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasUppercase && styles.barMet]} />
-            <Text
-              style={[
-                styles.validationText,
-                rules.hasUppercase && styles.validationTextMet,
-              ]}
-            >
+            <Text style={[styles.validationText, rules.hasUppercase && styles.validationTextMet]}>
               Uppercase
             </Text>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasNumber && styles.barMet]} />
-            <Text
-              style={[
-                styles.validationText,
-                rules.hasNumber && styles.validationTextMet,
-              ]}
-            >
+            <Text style={[styles.validationText, rules.hasNumber && styles.validationTextMet]}>
               Number
             </Text>
           </View>
@@ -178,10 +160,10 @@ const CreateAccount = () => {
                 <TouchableOpacity
                   style={[
                     styles.countryItem,
-                    item.code === countryCode && styles.countryItemActive,
+                    item.code === phoneNumberPrefix && styles.countryItemActive,
                   ]}
                   onPress={() => {
-                    dispatch(setField({ countryCode: item.code }));
+                    dispatch(setField({ phoneNumberPrefix: item.code }));
                     setShowCountryModal(false);
                   }}
                 >
