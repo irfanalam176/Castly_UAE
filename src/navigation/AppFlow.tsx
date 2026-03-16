@@ -51,19 +51,19 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       />
       <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
       {/* Onboarding / Edit */}
-      <Stack.Screen name={stackRoutes.Profile} component={Profile} />
+      {/* <Stack.Screen name={stackRoutes.Profile} component={Profile} />
       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
       <Stack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
       <Stack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
       <Stack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
-      <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
+      <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} /> */}
 
       {/* KYC */}
-      <Stack.Screen name={stackRoutes.VerificationKyc} component={VerificationKyc} />
+      {/* <Stack.Screen name={stackRoutes.VerificationKyc} component={VerificationKyc} />
       <Stack.Screen name={stackRoutes.VerificationKycUpload} component={VerificationKycUpload} />
 
       {/* Notifications */}
-      <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
+      {/* <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />  */}
 
       {/* Applications */}
       <Stack.Screen
@@ -90,16 +90,16 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       />
 
       {/* Chat */}
-      <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
+      {/* <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} /> */}
 
       {/* Wallet / Payments */}
-      <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
+      {/* <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
       <Stack.Screen name={stackRoutes.TransactionHistory} component={TransactionHistory} />
-      <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} />
+      <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} /> */}
 
       {/* Misc */}
-      <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
-      <Stack.Screen name={stackRoutes.Filter} component={Filter} />
+      {/* <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
+      <Stack.Screen name={stackRoutes.Filter} component={Filter} /> */}
     </Stack.Navigator>
   );
 };

@@ -17,12 +17,12 @@ import Wallet from '../screens/Tabs/kyc/Wallet';
 import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import HomeIcon from '../components/vectorIcons/HomeIcon';
-import WalletIcon from '../components/vectorIcons/WalletIcon';
-import BriefCaseIcon from '../components/vectorIcons/BriefCaseIcon';
-import ChatIcon from '../components/vectorIcons/ChatIcon';
-import UserIcon from '../components/vectorIcons/UserIcon';
 import { TabParamList } from './navigationTypes';
+import CompassIcon from '../assets/svg/tabs/CompassIcon';
+import FolderIcon from '../assets/svg/tabs/FolderIcon';
+import WalletIcon from '../assets/svg/tabs/WalletIcon';
+import ChatIcon from '../assets/svg/tabs/ChatIcon';
+import ProfileIcon from '../assets/svg/tabs/ProfileIcon';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -214,7 +214,7 @@ const TabNavigator: React.FC = () => {
                 options={{
                     tabBarLabel: 'Discover',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <HomeIcon fillColor={colors.darkgray} />
+                        <CompassIcon/>
                     ),
                 }}
             />
@@ -222,9 +222,9 @@ const TabNavigator: React.FC = () => {
                 name={stackRoutes.Wallet}
                 component={Wallet}
                 options={{
-                    tabBarLabel: 'Wallet',
+                    tabBarLabel: 'My Jobs',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <WalletIcon fillColor={colors.darkgray} />
+                        <FolderIcon/>
                     ),
                 }}
             />
@@ -232,9 +232,9 @@ const TabNavigator: React.FC = () => {
                 name={stackRoutes.StackApplications}
                 component={Applications}
                 options={{
-                    tabBarLabel: 'Applications',
+                    tabBarLabel: 'Payments',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <BriefCaseIcon fillColor={colors.darkgray} />
+                        <WalletIcon/>
                     ),
                 }}
             />
@@ -244,7 +244,7 @@ const TabNavigator: React.FC = () => {
                 options={{
                     tabBarLabel: 'Messages',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <ChatIcon fillColor={colors.darkgray} />
+                       <ChatIcon/>
                     ),
                 }}
             />
@@ -254,7 +254,7 @@ const TabNavigator: React.FC = () => {
                 options={{
                     tabBarLabel: 'Profile',
                     tabBarIcon: ({ color }: { color: string }) => (
-                        <UserIcon fillColor={colors.darkgray} />
+                        <ProfileIcon/>
                     ),
                 }}
             />

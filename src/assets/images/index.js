@@ -10,5 +10,6 @@ export const images = {
     circle: require("./circle.png"),
     welcomeBg: require("./bg.png"),
     application1: require('./application1.png'),
-    application2: require('./application2.png')
+    application2: require('./application2.png'),
+    dummyBanner: require('./dummyBanner.png')
 }
