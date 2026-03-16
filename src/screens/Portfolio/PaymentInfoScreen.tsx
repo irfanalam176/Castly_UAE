@@ -19,29 +19,26 @@ import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import Icons from '../../components/vectorIcons/Icons';
 import { BANK_LIST } from '../../utils/array';
-import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import {
   useAddUserBankDetailsMutation,
-  useGetProfileQuery,
   useUpdateBankAccountMutation,
 } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { setUserProfileData } from '../../redux/reducers/userDataSlice';
-import { RootState } from '../../redux/stores/store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 
 export default function PaymentInfoScreen() {
   const navigation = useNavigation<NavProp>()
   const route = useRoute<any>()
-  const { data } = useGetProfileQuery();
+  const { profile, fetchProfile } = useProfile();
 
   // ── Safe fallbacks so nothing crashes when data is loading/empty ─────────
-  const bankDetailsList: any[] = data?.data?.userBankAccounts ?? [];
+  const bankDetailsList: any[] = profile?.userBankAccounts ?? profile?.bankAccounts ?? [];
   const bankDetails =
     bankDetailsList.length > 0
       ? bankDetailsList[bankDetailsList.length - 1]
@@ -68,15 +65,12 @@ export default function PaymentInfoScreen() {
       setSwiftCode(bankDetails.swiftCode ?? '');
       setIsConfirmed(bankDetails.isVerified ?? false);
     }
-  }, [data]);
+  }, [profile]);
 
   // ── Error states ─────────────────────────────────────────────────────────
   const [nameError, setNameError] = useState('');
   const [ibanError, setIbanError] = useState('');
   const [swiftError, setSwiftError] = useState('');
-
-  const dispatch = useDispatch();
-  const currentUserData = useSelector((state: RootState) => state.userData);
 
   const [addUserBankDetails, { isLoading }] = useAddUserBankDetailsMutation();
   const [updateBankAccount, { isLoading: updateLoading }] =
@@ -185,13 +179,14 @@ export default function PaymentInfoScreen() {
     try {
       if (isEdit) {
         await updateBankAccount({ id: bankDetails?.id, payload }).unwrap();
+        fetchProfile();
         navigation.goBack();
         return;
       }
 
       const res: any = await addUserBankDetails(payload).unwrap();
+      fetchProfile();
       if (res?.data?.bankName) {
-        dispatch(setUserProfileData({ ...currentUserData, bankDetails: true }));
         navigation.navigate(stackRoutes.VerificationKyc);
       }
     } catch (err: any) {

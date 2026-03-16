@@ -8,7 +8,7 @@ import {
   TextInput,
   Keyboard,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
@@ -19,6 +19,8 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField, toggleSpeciality } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import Geolocation from '@react-native-community/geolocation';
+import { requestLocationPermission } from '../../utils/permissions';
 
 const BIO_MAX_LENGTH = 300;
 const STAGGER = 150;
@@ -62,6 +64,52 @@ const YourStory = () => {
 
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [locationSearch, setLocationSearch] = useState('');
+  const [fetchingLocation, setFetchingLocation] = useState(false);
+  const [address, setAddress] = useState('');
+
+  useEffect(() => {
+    if (!location) {
+      fetchCurrentLocation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (location) {
+      setAddress(location);
+    }
+  }, [location]);
+
+  const fetchCurrentLocation = async () => {
+    const granted = await requestLocationPermission();
+    if (!granted) return;
+
+    setFetchingLocation(true);
+    Geolocation.getCurrentPosition(
+      async position => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=10`,
+            { headers: { 'User-Agent': 'CastlyApp/1.0' } },
+          );
+          const data = await response.json();
+          const { city, town, village, state, country } = data.address || {};
+          const cityName = city || town || village || state || '';
+          const locationName = country ? `${cityName}, ${country}` : cityName;
+          if (locationName) {
+            dispatch(setField({ location: locationName }));
+          }
+        } catch {
+          // Silently fail — user can still pick manually
+        } finally {
+          setFetchingLocation(false);
+        }
+      },
+      () => setFetchingLocation(false),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    );
+  };
 
   const filteredLocations = DUMMY_LOCATIONS.filter(loc =>
     loc.toLowerCase().includes(locationSearch.toLowerCase()),
@@ -85,13 +133,13 @@ const YourStory = () => {
         <TouchableOpacity activeOpacity={0.8} onPress={() => setLocationModalVisible(true)}>
           <CustomInput
             label="Location *"
-            placeholder="Dubai, UAE"
+            placeholder={fetchingLocation ? 'Detecting location…' : 'Dubai, UAE'}
             placeholderTextColor={colors.gray_3}
             inputContainerStyle={styles.inputContainer}
             inputStyle={styles.inputStyle}
             labelStyle={styles.inputLabel}
-            value={location}
-            editable={false}
+            value={address}
+            onChangeText={text => setAddress(text)}
           />
         </TouchableOpacity>
       </SlideLeftFade>
@@ -146,7 +194,7 @@ const YourStory = () => {
           activeOpacity={1}
           onPress={() => setLocationModalVisible(false)}
         >
-          <TouchableOpacity activeOpacity={1} style={styles.modalContainer} onPress={() => {}}>
+          <TouchableOpacity activeOpacity={1} style={styles.modalContainer} onPress={() => { }}>
             <Text style={styles.modalTitle}>Select Location</Text>
             <TextInput
               style={styles.searchInput}

@@ -21,7 +21,7 @@ import CustomButton from '../../../components/common/CustomButton';
 import { useDispatch } from 'react-redux';
 import { setCompleteVerification } from '../../../redux/reducers/userSlice';
 import { AnimatedWrapper } from '../../../components/Animation';
-import { useGetProfileQuery } from '../../../services/profileAPI';
+import { useProfile } from '../../../hooks/useProfile';
 import { ROUTES } from '../../../services/routes';
 import { ImageSourcePropType } from 'react-native';
 import { Source } from 'react-native-fast-image';
@@ -40,9 +40,9 @@ const toImageSource = (key?: string): ImageSourcePropType | undefined =>
 
 const VerificationKyc = () => {
   const navigation = useNavigation<NavProp>()
-  const { data, isLoading, isError } = useGetProfileQuery();
- 
-  const media: any[] = data?.data?.media || [];
+  const { profile, isLoading, isError } = useProfile();
+
+  const media: any[] = (profile?.media ?? profile?.portfolioImages ?? []) as any[];
 
   const dispatch = useDispatch();
 

@@ -1,20 +1,11 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 import { ROUTES } from './routes';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { baseQueryWithReauth } from './baseQuery';
 
 export const profileApi = createApi({
   reducerPath: 'profileApi',
-  tagTypes:['Profile'],
-  baseQuery: fetchBaseQuery({
-    baseUrl: ROUTES.BASE_URL,
-    prepareHeaders: async (headers) => {
-      const token = await AsyncStorage.getItem('isAuth');
-      if (token) {
-        headers.set('authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  tagTypes: ['Profile'],
+  baseQuery: baseQueryWithReauth,
   endpoints: (builder) => ({
 
     // POST
@@ -24,7 +15,7 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
-       invalidatesTags: ['Profile'],
+      invalidatesTags: ['Profile'],
     }),
 
     createBundleSkills: builder.mutation({
@@ -51,7 +42,6 @@ export const profileApi = createApi({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['Profile'],
     }),
 
     uploadBulkMedia: builder.mutation({
@@ -73,50 +63,53 @@ export const profileApi = createApi({
       invalidatesTags: ['Profile'],
     }),
 
-    getProfile: builder.query<any, void>({
-          query: () => ROUTES.portfolio,
-            providesTags: ['Profile'],
-        }),
-    getPortfolio: builder.query<any, void>({
-          query: () => ROUTES.auth_profile,
-            providesTags: ['Profile'],
-        }),
-        
+    getProfile: builder.mutation<any, void>({
+      query: () => ROUTES.portfolio,
+    }),
 
-   deleteMedia:builder.mutation({
-    query:(params)=>({
-      url:`${ROUTES.delete_portfolio_media}/${params.id}`,
-      method:"DELETE"
+    updateProfile: builder.mutation<any, any>({
+      query: (payload) => ({
+        url: ROUTES.portfolio,
+        method: "PATCH",
+        body: payload
+      }),
+      invalidatesTags: ['Profile']
     }),
-    invalidatesTags: ['Profile'],
-   }),
-   
-   updateDescription:builder.mutation({
-    query:(payload)=>({
-      url:ROUTES.update_description,
-      method:"PUT",
-      body:payload
-    }),
-     invalidatesTags: ['Profile'] 
-   }),
 
-   updateBankAccount:builder.mutation({
-    query:({id,payload})=>({
-      url:`${ROUTES.portfolio_bank_accounts}/${id}`,
-      method:"PUT",
-      body:payload
+    deleteMedia: builder.mutation({
+      query: (params) => ({
+        url: `${ROUTES.delete_portfolio_media}/${params.id}`,
+        method: "DELETE"
+      }),
+      invalidatesTags: ['Profile'],
     }),
-     invalidatesTags: ['Profile'] 
-   }),
 
-   createMedia: builder.mutation({
-    query: (payload) => ({
-      url: ROUTES.create_media,
-      method: 'POST',
-      body: payload,
+    updateDescription: builder.mutation({
+      query: (payload) => ({
+        url: ROUTES.update_description,
+        method: "PUT",
+        body: payload
+      }),
+      invalidatesTags: ['Profile']
     }),
-     invalidatesTags: ['Profile'],
-   }),
+
+    updateBankAccount: builder.mutation({
+      query: ({ id, payload }) => ({
+        url: `${ROUTES.portfolio_bank_accounts}/${id}`,
+        method: "PUT",
+        body: payload
+      }),
+      invalidatesTags: ['Profile']
+    }),
+
+    createMedia: builder.mutation({
+      query: (payload) => ({
+        url: ROUTES.create_media,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Profile'],
+    }),
   }),
 });
 
@@ -127,11 +120,10 @@ export const {
   useFilesPresignMutation,
   useUploadBulkMediaMutation,
   useUpdateMeasurementsMutation,
-  useGetProfileQuery,
+  useGetProfileMutation,
   useDeleteMediaMutation,
-  useGetPortfolioQuery,
-  useLazyGetPortfolioQuery,
   useUpdateDescriptionMutation,
   useUpdateBankAccountMutation,
   useCreateMediaMutation,
+  useUpdateProfileMutation,
 } = profileApi;

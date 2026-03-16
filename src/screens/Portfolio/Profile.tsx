@@ -20,28 +20,19 @@ import Icons from '../../components/vectorIcons/Icons';
 import { Dropdown } from 'react-native-element-dropdown';
 import { countries, PANTS_SIZES } from '../../utils/array';
 import DatePicker from 'react-native-date-picker';
-import { useDispatch, useSelector } from 'react-redux';
-import { logout, setProfile } from '../../redux/reducers/userSlice';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ROUTES } from '../../services/routes';
+import { useDispatch } from 'react-redux';
+import { logout } from '../../redux/reducers/userSlice';
 import { inputIcons } from '../../utils/iconConfig';
 import { GlobalStyles } from '../../utils/globalStyles';
-import {
-  useAddUserDataMutation,
-  useGetProfileQuery,
-} from '../../services/profileAPI';
+import { useAddUserDataMutation } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import { TextInput } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import {
-  resetUserProfileData,
-  setUserProfileData,
-} from '../../redux/reducers/userDataSlice';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import { RootState } from '../../redux/stores/store';
 import { NavProp } from '../../navigation/navigationTypes';
 
 export default function Profile() {
@@ -58,32 +49,17 @@ export default function Profile() {
   const dispatch = useDispatch();
   const [addUserData, { isLoading, isError: addError, data }] =
     useAddUserDataMutation();
-  const { data: profileData, isError } = useGetProfileQuery();
-
-  // useEffect(() => {
-  //     getUserData()
-  // }, [])
-
-  // const getUserData = async () => {
-  //     if (userData?.name) {
-  //         setFullName(userData?.name)
-  //         setGender(userData?.gender)
-  //         setDateOfBirth(new Date(userData?.dob))
-  //         setNationality(userData?.nationality)
-  //     }
-  // };
+  const { profile, isError } = useProfile();
 
   useEffect(() => {
-    if (profileData) {
-      setFullName(profileData?.data.name || '');
-      setGender(profileData?.data.gender || '');
-      setDateOfBirth(
-        profileData?.data.dob ? new Date(profileData?.data.dob) : null,
-      );
-      setNationality(profileData?.data.nationality || '');
-      setBiography(profileData?.data.description);
+    if (profile) {
+      setFullName(profile.name || '');
+      setGender(profile.gender || '');
+      setDateOfBirth(profile.dob ? new Date(profile.dob) : null);
+      setNationality(profile.nationality || '');
+      setBiography(profile.description || '');
     }
-  }, [profileData]);
+  }, [profile]);
 
   useEffect(() => {
     if (isError) {
@@ -126,7 +102,6 @@ export default function Profile() {
     setBiographyError(!validateBiography(text));
   };
 
-  const currentUserData = useSelector((state: RootState) => state.userData);
   const handleUserData = async () => {
     const dob = dateOfBirth?.toISOString().split('T')[0];
     try {
@@ -146,12 +121,6 @@ export default function Profile() {
         });
       }
 
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          profile: true,
-        }),
-      );
       navigation.navigate(stackRoutes.UploadPhoto);
       // dispatch(setProfile(false));
       // }
@@ -196,7 +165,6 @@ export default function Profile() {
             <LogoHeader
               onGoback={async () => {
                 dispatch(logout());
-                dispatch(resetUserProfileData());
                 await GoogleSignin.signOut();
                 navigation.dispatch(
                   CommonActions.reset({

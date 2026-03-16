@@ -19,11 +19,11 @@ const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
       onPress={onPress}
       activeOpacity={0.8}
     >
-   
+
       <Text style={styles.emoji}>{image}</Text>
       <Text style={[styles.title, selected && styles.titleSelected]}>{title}</Text>
 
-         {selected && (
+      {selected && (
         <View style={styles.iconContainer}>
           <CheckIcon color={colors.darkgray_1} />
         </View>
@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     paddingVertical: correctSize(16),
     flex: 1,
     position: 'relative',
+    height: correctSize(110),
   },
   containerSelected: {
     borderColor: colors.darkgray_1,

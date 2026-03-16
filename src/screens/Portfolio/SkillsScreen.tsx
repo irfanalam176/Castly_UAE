@@ -18,15 +18,10 @@ import Badge from '../../components/common/Badge';
 import Icons from '../../components/vectorIcons/Icons';
 import { skills } from '../../utils/array';
 // import { fetchUserProfile } from '../../redux/reducers/userSlice'
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  useCreateBundleSkillsMutation,
-  useGetProfileQuery,
-} from '../../services/profileAPI';
+import { useCreateBundleSkillsMutation } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
-import { setUserProfileData } from '../../redux/reducers/userDataSlice';
-import { RootState } from '../../redux/stores/store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 
@@ -34,17 +29,17 @@ export default function SkillsScreen() {
   const navigation = useNavigation<NavProp>()
   const route = useRoute<any>()
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-  const dispatch = useDispatch();
   const [createBundleSkills, { isLoading }] = useCreateBundleSkillsMutation();
-  const { data: profileData, isError } = useGetProfileQuery();
+  const { profile, fetchProfile, isError } = useProfile();
   const isEdit = route?.params?.status === 'EDIT';
   useEffect(() => {
-    if (profileData?.data.skills?.length > 0) {
+    const profileSkills = profile?.skills ?? [];
+    if (profileSkills.length > 0) {
       const existingSkillIds: string[] = [];
 
       skills.forEach(category => {
         category.subItem.forEach(sub => {
-          if (profileData?.data.skills.some((s: any) => s.skill === sub.title)) {
+          if (profileSkills.some((s: any) => s.skill === sub.title)) {
             existingSkillIds.push(sub.id);
           }
         });
@@ -52,7 +47,7 @@ export default function SkillsScreen() {
 
       setSelectedSkills(existingSkillIds);
     }
-  }, []);
+  }, [profile]);
     useEffect(() => {
       if (isError) {
         Toast.show({
@@ -94,7 +89,6 @@ export default function SkillsScreen() {
     });
   };
 
-  const currentUserData = useSelector((state: RootState) => state.userData);
   const sendSelectedSkills = async () => {
     const selectedSkillObjects: any = [];
 
@@ -113,14 +107,8 @@ export default function SkillsScreen() {
       skills: selectedSkillObjects,
     };
     try {
-      const res: any = await createBundleSkills(payload).unwrap();
-      // await dispatch(fetchUserProfile() as any);
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          skills: true,
-        }),
-      );
+      await createBundleSkills(payload).unwrap();
+      fetchProfile();
       if (isEdit) {
         navigation.goBack();
       } else {

@@ -6,7 +6,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import React, { useState } from 'react';
+import React from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import Header from '../components/onboarding/Header';
 import CreateAccount from './onboarding/CreateAccount';
@@ -24,12 +24,12 @@ import { useNavigation } from '@react-navigation/native';
 import Verify from './onboarding/Verify';
 import { NavProp } from '../navigation/navigationTypes';
 import { stackRoutes } from '../navigation/screenIds';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../redux/stores/store';
+import { resetOnboarding, setSignupStep } from '../redux/reducers/onboardingSlice';
 
 import Toast from 'react-native-toast-message';
 import { useSignUpMutation } from '../services/signupApi';
-import { setAccessToken } from '../redux/reducers/userSlice';
 
 const STEPS = [
   { title: 'Your Info' },
@@ -65,9 +65,9 @@ const renderStep = (step: number) => {
 const SignUp = () => {
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
-  const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = STEPS.length;
   const o = useSelector((state: RootState) => state.onboarding);
+  const currentStep = o.currentStep;
+  const totalSteps = STEPS.length;
   const [signUp, { isLoading }] = useSignUpMutation();
 
   const isStepValid = (): boolean => {
@@ -142,9 +142,8 @@ const SignUp = () => {
         ),
       };
 
-      const res = await signUp(payload).unwrap();
-      dispatch(setAccessToken(res.tokens.accessToken));
-
+      await signUp(payload).unwrap();
+      dispatch(resetOnboarding());
       Toast.show({
         type: 'success',
         text1: 'Welcome to Castly! 🎉',
@@ -154,10 +153,9 @@ const SignUp = () => {
     } catch (error: any) {
       Toast.show({
         type: 'error',
-        text1: 'Sign up failed',
+        text1: 'Sign up failedss',
         text2:
-          error?.data?.message?.[0] ??
-          error?.data?.message ??
+          error?.data?.message?.toString() ??
           'Something went wrong. Please try again.',
       });
     }
@@ -165,7 +163,7 @@ const SignUp = () => {
 
   const handleContinue = () => {
     if (currentStep < totalSteps) {
-      setCurrentStep(prev => prev + 1);
+      dispatch(setSignupStep(currentStep + 1));
     } else {
       handleSubmit();
     }
@@ -173,7 +171,7 @@ const SignUp = () => {
 
   const handleBack = () => {
     if (currentStep > 1) {
-      setCurrentStep(prev => prev - 1);
+      dispatch(setSignupStep(currentStep - 1));
     } else {
       navigation.goBack();
     }

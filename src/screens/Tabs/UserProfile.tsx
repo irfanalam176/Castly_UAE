@@ -4,7 +4,6 @@ import {
   StyleSheet,
   ScrollView,
   FlatList,
-  Image,
   TouchableOpacity,
   Text,
   TextInput,
@@ -13,6 +12,7 @@ import { colors } from '../../utils/colors';
 import { useDispatch } from 'react-redux';
 import { Fonts } from '../../assets/fonts';
 import { logout } from '../../redux/reducers/userSlice';
+import { useProfile } from '../../hooks/useProfile';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import NavBar from '../../components/common/NavBar';
 import UserInfoCard from '../../components/profile/UserInfoCard';
@@ -20,7 +20,6 @@ import SkillsCard from '../../components/profile/SkillsCard';
 import ProfileOption from '../../components/profile/ProfileOption';
 import { ROUTES } from '../../services/routes';
 import { correctSize } from '../../utils';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import DetailCard from '../../components/profile/DetailsCard';
 import Icons from '../../components/vectorIcons/Icons';
 import InfoBanner from '../../components/common/InfoBanner';
@@ -31,39 +30,34 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
   useCreateMediaMutation,
   useFilesPresignMutation,
-  useGetProfileQuery,
-  useUpdateDescriptionMutation,
 } from '../../services/profileAPI';
 import CustomButton from '../../components/common/CustomButton';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { uploadToS3 } from '../../utils/uploadToS3';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
-import { resetUserProfileData } from '../../redux/reducers/userDataSlice';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { AppStackParamList, NavProp } from '../../navigation/navigationTypes';
 import UserProfileSkeleton from '../../components/profile/UserProfileSkeleton';
 import ShimmerBox from '../../components/profile/ShimmerBox';
+
 const UserProfile = () => {
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState('');
   const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
-  const { data, isSuccess, isError } = useGetProfileQuery();
+
+  const { profile, fetchProfile, isLoading: isFetching, isError, updateProfile, isUpdatingProfile, isUpdatingProfileError } = useProfile();
 
   const [filesPresign] = useFilesPresignMutation();
-
-  const [updateDescription, { isLoading }] = useUpdateDescriptionMutation();
-  const [createMedia, { isLoading: isProfileLoading }] =
-    useCreateMediaMutation();
-  const { data: userData } = data ?? {};
+  const [createMedia] = useCreateMediaMutation();
 
   useEffect(() => {
-    if (userData?.description) {
-      setBioText(userData.description);
+    if (profile?.description || profile?.bio) {
+      setBioText(profile.description ?? profile.bio ?? '');
     }
-  }, [userData]);
+  }, [profile]);
 
   useEffect(() => {
     if (isError) {
@@ -74,28 +68,27 @@ const UserProfile = () => {
     }
   }, [isError]);
 
-
   const handleBioEdit = () => {
     setIsEditingBio(true);
   };
 
   const handleCancelBio = () => {
-    setBioText(userData?.description || '');
+    setBioText(profile?.description ?? profile?.bio ?? '');
     setIsEditingBio(false);
   };
 
   const handleSaveBio = async () => {
-    const payload = {
-      description: bioText,
-    };
-
-    await updateDescription(payload).unwrap();
-
-    setIsEditingBio(false);
+    try {
+      await updateProfile({ bio: bioText }).unwrap();
+      setIsEditingBio(false);
+      fetchProfile();
+    } catch {
+      Toast.show({ type: 'error', text1: 'Failed to update bio' });
+    }
   };
 
   const measurementData = useMemo(() => {
-    const m = userData?.measurements;
+    const m = profile?.measurements;
     if (!m) return [];
 
     return [
@@ -130,27 +123,42 @@ const UserProfile = () => {
         value: `${m.shoeSize || '-'} ${m.shoeSizeUnit || ''}`,
       },
     ];
-  }, [userData]);
+  }, [profile]);
 
   const userImage = useMemo(() => {
-    if (userData?.imageUrl) return userData.imageUrl;
-    const profile = userData?.media?.find((m: any) => m.type === 'PROFILE');
-    return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
-  }, [userData]);
+    if (profile?.avatarUrl) return profile.avatarUrl;
+    const profileMedia = (profile?.media ?? profile?.portfolioImages ?? []).find(
+      (m: any) => m.type === 'PROFILE',
+    );
+    return profileMedia ? `${ROUTES.MEDIA_URL}${profileMedia.url}` : null;
+  }, [profile]);
 
   const imageMedia = useMemo(() => {
-    return userData?.media?.filter((m: any) => m.fileType === 'IMAGE') || [];
-  }, [userData]);
+    return (
+      (profile?.media ?? profile?.portfolioImages ?? []).filter(
+        (m: any) => m.fileType === 'IMAGE',
+      ) || []
+    );
+  }, [profile]);
 
-  const handleLogin = async () => {
+  const skills = useMemo(() => {
+    return profile?.skills ?? [];
+  }, [profile]);
+
+  const bankAccount = useMemo(() => {
+    const accounts = profile?.userBankAccounts ?? profile?.bankAccounts ?? [];
+    return accounts.length > 0 ? accounts[accounts.length - 1] : null;
+  }, [profile]);
+
+  const handleLogout = async () => {
     dispatch(logout());
-    dispatch(resetUserProfileData());
-    await GoogleSignin.signOut();
-    await AsyncStorage.setItem('isAuth', '');
+    try {
+      await GoogleSignin.signOut();
+    } catch { }
     navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{ name: 'Auth' }],
+        routes: [{ name: 'WelcomeScreen' }],
       }),
     );
   };
@@ -158,6 +166,7 @@ const UserProfile = () => {
   const navigateTo = (path: keyof AppStackParamList) => {
     navigation.navigate(path as any);
   };
+
   const editNavigateTo = (path: keyof AppStackParamList) => {
     navigation.navigate(path as any, { status: 'EDIT' });
   };
@@ -214,6 +223,7 @@ const UserProfile = () => {
         type: 'success',
         text1: 'Profile photo updated',
       });
+      fetchProfile();
     } catch (error) {
       console.log('Upload error:', error);
       Toast.show({
@@ -236,11 +246,11 @@ const UserProfile = () => {
         rightIconFamily="FontAwesome6"
         rightIconColor={colors.black}
         rightButtonColor={colors.primary}
-        onRightPress={() => {}}
+        onRightPress={() => { }}
       />
 
       <View style={styles.body}>
-        {isLoading ? (
+        {isFetching && !profile ? (
           <UserProfileSkeleton />
         ) : (
           <ScrollView
@@ -248,10 +258,10 @@ const UserProfile = () => {
             showsVerticalScrollIndicator={false}
           >
             <UserInfoCard
-              name={userData?.name || 'User Name'}
-              role={userData?.role || 'Talent'}
-              rating={userData?.rating ?? 0}
-              reviews={userData?.reviewsCount ?? 0}
+              name={profile?.name || 'User Name'}
+              role={profile?.category || 'Talent'}
+              rating={profile?.rating ?? 0}
+              reviews={profile?.reviewCount ?? 0}
               image={userImage}
               isLoading={isUploadingProfileImage}
               onEditPress={() => {
@@ -272,7 +282,6 @@ const UserProfile = () => {
             >
               <View style={styles.photosContainer}>
                 {imageMedia.length === 0 ? (
-                  // Show 3 skeleton placeholders when no images
                   <>
                     {[1, 2, 3].map(i => (
                       <View key={i} style={styles.photoItem}>
@@ -341,10 +350,10 @@ const UserProfile = () => {
 
                       <View style={{ flex: 1 }}>
                         <CustomButton
-                          title="Edit"
+                          title="Save"
                           onPress={handleSaveBio}
-                          disabled={isLoading}
-                          loading={isLoading}
+                          disabled={isUpdatingProfile}
+                          loading={isUpdatingProfile}
                         />
                       </View>
                     </View>
@@ -359,7 +368,7 @@ const UserProfile = () => {
 
             <View>
               <SkillsCard
-                skills={userData?.skills || []}
+                skills={skills}
                 onEditPress={() => {
                   editNavigateTo(stackRoutes.SkillsScreen);
                 }}
@@ -374,19 +383,23 @@ const UserProfile = () => {
               logoColor={colors.yellow_2}
               onEdit={() => editNavigateTo(stackRoutes.PersonalInfoScreen)}
             >
-              <FlatList
-                numColumns={3}
-                scrollEnabled={false}
-                columnWrapperStyle={styles.measurementRow}
-                data={measurementData}
-                renderItem={({ item }) => (
-                  <View style={styles.measurmentBadge}>
-                    <Text style={styles.measurementLabel}>{item.label}</Text>
-                    <Text style={styles.measurementValue}>{item.value}</Text>
-                  </View>
-                )}
-                keyExtractor={item => item.id.toString()}
-              />
+              {measurementData.length > 0 ? (
+                <FlatList
+                  numColumns={3}
+                  scrollEnabled={false}
+                  columnWrapperStyle={styles.measurementRow}
+                  data={measurementData}
+                  renderItem={({ item }) => (
+                    <View style={styles.measurmentBadge}>
+                      <Text style={styles.measurementLabel}>{item.label}</Text>
+                      <Text style={styles.measurementValue}>{item.value}</Text>
+                    </View>
+                  )}
+                  keyExtractor={item => item.id.toString()}
+                />
+              ) : (
+                <Text style={styles.emptyText}>No measurements added</Text>
+              )}
             </DetailCard>
 
             <DetailCard
@@ -397,18 +410,14 @@ const UserProfile = () => {
               logoColor={colors.lightGreen_1}
               onEdit={() => editNavigateTo(stackRoutes.PaymentInfoScreen)}
             >
-              <BankDetailsCard
-                title={
-                  userData?.userBankAccounts[
-                    userData?.userBankAccounts?.length - 1
-                  ]?.bankName
-                }
-                description={
-                  userData?.userBankAccounts[
-                    userData?.userBankAccounts?.length - 1
-                  ]?.iban
-                }
-              />
+              {bankAccount ? (
+                <BankDetailsCard
+                  title={bankAccount.bankName}
+                  description={bankAccount.iban}
+                />
+              ) : (
+                <Text style={styles.emptyText}>No bank details added</Text>
+              )}
 
               <InfoBanner
                 gradient={false}
@@ -480,7 +489,7 @@ const UserProfile = () => {
                 subtitle="Account protection"
                 iconName="lock-closed"
                 iconFamily="Ionicons"
-                onPress={() => {}}
+                onPress={() => { }}
               />
               <ProfileOption
                 index={3}
@@ -502,7 +511,7 @@ const UserProfile = () => {
                 iconFamily="Ionicons"
                 backgroundColor={colors.light_red}
                 danger={true}
-                onPress={() => handleLogin()}
+                onPress={() => handleLogout()}
               />
             </View>
           </ScrollView>
@@ -568,6 +577,12 @@ const styles = StyleSheet.create({
     color: colors.darkgray_1,
     fontSize: 16,
     fontFamily: Fonts.Inter_Bold,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: colors.gray_4,
+    fontFamily: Fonts.Inter_Regular,
+    paddingVertical: correctSize(8),
   },
   bankDetailCard: {
     flexDirection: 'row',

@@ -1,7 +1,6 @@
 import { fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { setAccessToken, logout } from '../redux/reducers/userSlice';
+import { setTokens, logout } from '../redux/reducers/userSlice';
 import { ROUTES } from './routes';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: ROUTES.BASE_URL,
@@ -19,7 +18,7 @@ export const baseQueryWithReauth = async (args: any, api: any, extraOptions: any
 
   if (result.error?.status === 401) {
     try {
-      const storedRefreshToken = await AsyncStorage.getItem('refreshToken');
+      const storedRefreshToken = (api.getState() as any).user.refreshToken;
       if (!storedRefreshToken) {
         api.dispatch(logout());
         return result;
@@ -37,8 +36,7 @@ export const baseQueryWithReauth = async (args: any, api: any, extraOptions: any
 
       if (refreshResult.data) {
         const { accessToken, refreshToken } = (refreshResult.data as any).tokens;
-        api.dispatch(setAccessToken(accessToken));
-        await AsyncStorage.setItem('refreshToken', refreshToken);
+        api.dispatch(setTokens({ accessToken, refreshToken }));
         result = await rawBaseQuery(args, api, extraOptions);
       } else {
         api.dispatch(logout());

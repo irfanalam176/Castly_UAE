@@ -28,24 +28,27 @@ interface HomeHeaderProps {
   onFilterPress?: () => void;
   onProfilePress?: () => void;
   onNotificationPress?: () => void;
+  location?: string;
 }
 
 const HomeHeader = ({
   userName,
   userImage,
   notificationCount = 0,
+  location,
   onSearch,
   onFilterPress,
   onProfilePress,
   onNotificationPress,
 }: HomeHeaderProps) => {
+
   return (
     <View style={styles.container}>
       {/* Top Bar: Logo & Actions */}
       <View style={styles.topBar}>
         {/* Greeting Section */}
         <View style={styles.greetingContainer}>
-          <Text style={styles.locationText}>DUBAI, UAE</Text>
+          <Text style={styles.locationText}>{location ?? ''}</Text>
           <Text style={styles.greetingText}>Discover Jobs</Text>
           <Text style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</Text>
         </View>

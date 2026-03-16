@@ -6,32 +6,68 @@ const MEDIA_URL = 'https://quri-staging.s3.me-central-1.amazonaws.com/'
 export const ROUTES = {
   BASE_URL,
   MEDIA_URL,
-  Sign_up:'auth/signup/talent',
-  refresh_token:'auth/refresh',
-  Login:'auth/login',
-  googleSingin:'auth/oauth',
-  add_user_data:'portfolio/create-profile',
-  create_skills_bundle:'portfolio/create-bulk-skill',
-  portfolio_create_or_update_measurement:'portfolio/create-or-update-measurement',
-  portfolio_bank_accounts:'portfolio/bank-accounts',
-  files_presign:'files/presign',
-  portfolio_create_bulk_media :'portfolio/create-bulk-media',
-  portfolio:'portfolio',
-  create_media:"portfolio/create-media",
-  auth_profile:'auth/profile',
-  all_jobs:'projects/get-all-projects',
-  specific_job:'projects/',
-  specific_applied_job:'project-apply/applications/',
-  project_apply:'project-apply/',
-  get_applied_projects:'project-apply/applications/me',
 
+  // ─── Auth ────────────────────────────────────────────────────────────────────
+  Sign_up: 'auth/signup/talent',
+  Login: 'auth/login',
+  refresh_token: 'auth/refresh',
+  auth_logout: 'auth/logout',
+  googleSingin: 'auth/oauth',
   forgot_password: 'auth/forgot-password',
   reset_password: 'auth/reset-password',
   verify_otp: 'auth/verify-otp',
+  resend_verification: 'auth/resend-verification',
 
+  // ─── Talent ──────────────────────────────────────────────────────────────────
+  portfolio: 'talent/me',
+  talent_availability: 'talent/me/availability',
+  talent_portfolio_add: 'talent/me/portfolio',
+  talent_verify_id: 'talent/me/verify-id',
+  talent_search: 'talent/search',
+  talent_public_profile: 'talent/', // + {id}/public
+  talent_push_tokens: 'talent/push-tokens',
+
+  // ─── Jobs ────────────────────────────────────────────────────────────────────
+  jobs: 'jobs',
+  jobs_publish: 'jobs/publish',
+
+  // ─── Applications ────────────────────────────────────────────────────────────
+  talent_applications: 'talent/applications',
+
+  // ─── Messages ────────────────────────────────────────────────────────────────
+  messages_inbox: 'messages/inbox',
+  messages_unread: 'messages/unread',
+  messages_conversations: 'messages/conversations',
+  messages_send: 'messages',
+
+  // ─── Payments ────────────────────────────────────────────────────────────────
+  talent_wallet: 'payments/talent/wallet',
+  talent_payment_history: 'payments/talent/history',
+  talent_monthly_earnings: 'payments/talent/monthly-earnings',
+  talent_bank_accounts: 'payments/talent/bank-accounts',
+  talent_withdraw: 'payments/talent/withdraw',
+
+  // ─── Notifications ──────────────────────────────────────────────────────────
+  talent_notifications: 'talent/notifications',
+
+  // ─── Storage ─────────────────────────────────────────────────────────────────
+  storage_presigned_url: 'storage/presigned-url',
+
+  // ─── Legacy (kept for existing service references) ───────────────────────────
+  auth_profile: 'auth/profile',
+  add_user_data: 'portfolio/create-profile',
+  create_skills_bundle: 'portfolio/create-bulk-skill',
+  portfolio_create_or_update_measurement: 'portfolio/create-or-update-measurement',
+  portfolio_bank_accounts: 'portfolio/bank-accounts',
+  files_presign: 'files/presign',
+  portfolio_create_bulk_media: 'portfolio/create-bulk-media',
+  create_media: 'portfolio/create-media',
   delete_portfolio_media: 'portfolio/delete-media',
   update_description: 'portfolio/update-description',
-
+  all_jobs: 'projects/get-all-projects',
+  specific_job: 'projects/',
+  specific_applied_job: 'project-apply/applications/',
+  project_apply: 'project-apply/',
+  get_applied_projects: 'project-apply/applications/me',
   get_notifications: 'notifications/me',
-
 };

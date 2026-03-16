@@ -6,10 +6,10 @@ import { correctSize } from '../../utils';
 import CustomInput from '../../components/common/CustomInput';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField} from '../../redux/reducers/onboardingSlice';
+import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 
-const clothSizeList = ['XXS', 'XS', 'S', 'M', 'L', 'XL'];
+const clothSizeList = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const STAGGER = 150;
 
 const Measurements = () => {
