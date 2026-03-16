@@ -36,7 +36,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>This app requires access to your camera to capture photos and record videos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>Castly needs your location to auto-fill your city during onboarding.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app requires access to your microphone to record audio when capturing video.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

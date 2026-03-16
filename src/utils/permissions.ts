@@ -165,6 +165,35 @@ export const requestCameraAndMicPermission = async (): Promise<boolean> => {
 
   return false;
 };
+// ─── Location ────────────────────────────────────────────────────────────────
+
+export const requestLocationPermission = async (): Promise<boolean> => {
+  const permission = Platform.select({
+    ios: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
+    android: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
+  });
+
+  if (!permission) return false;
+
+  const currentStatus = await check(permission);
+
+  if (currentStatus === RESULTS.GRANTED) return true;
+
+  if (currentStatus === RESULTS.BLOCKED) {
+    showSettingsAlert('Location');
+    return false;
+  }
+
+  const result = await request(permission);
+  if (result === RESULTS.GRANTED) return true;
+
+  if (result === RESULTS.BLOCKED) {
+    showSettingsAlert('Location');
+  }
+
+  return false;
+};
+
 export const requestDocumentPickerPermission = async (): Promise<boolean> => {
   // Android 13+ uses system picker — no permission needed
   if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {

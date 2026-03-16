@@ -100,12 +100,13 @@ const styles = StyleSheet.create({
     elevation: 9999,
   },
   container: {
-    backgroundColor: colors.lightBlue_7,
+    backgroundColor: colors.yellow,
     padding: correctSize(10),
     width: 130,
     borderRadius: 20,
     overflow: 'hidden',
     height: 'auto',
+    opacity: 0.3,
   },
   containerAlt: {
     position: 'absolute',
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
     top: 40,
   },
   main: {
-    paddingTop:correctSize(50),
+    paddingTop: correctSize(50),
     flex: 1,
   },
   text: {

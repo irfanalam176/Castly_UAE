@@ -9,26 +9,36 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GOOGLE_CLIENT_ID } from '@env';
 import SplashScreen from 'react-native-splash-screen';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setAccessToken, logout } from './src/redux/reducers/userSlice';
+import { setTokens, logout } from './src/redux/reducers/userSlice';
 import { useRefreshTokenMutation } from './src/services/authApi';
 import { stackRoutes } from './src/navigation/screenIds';
+import { StatsCard } from './src/components/StatsCard';
+
+const hasDraft = (onboarding: RootState['onboarding']): boolean => {
+  // Step is past 1, or any meaningful field has been filled in
+  if (onboarding.currentStep > 1) return true;
+  return (
+    onboarding.fullName.trim().length > 0 ||
+    onboarding.email.trim().length > 0 ||
+    onboarding.phoneNumber.trim().length > 0
+  );
+};
 
 const AppContent = () => {
   const [isReady, setIsReady] = React.useState(false);
   const dispatch = useDispatch();
-  const [refreshToken] = useRefreshTokenMutation();
+  const [refreshTokenMutation] = useRefreshTokenMutation();
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
+  const storedRefreshToken = useSelector((state: RootState) => state.user.refreshToken);
+  const onboarding = useSelector((state: RootState) => state.onboarding);
 
   useEffect(() => {
     const bootstrap = async () => {
       try {
-        const storedRefreshToken = await AsyncStorage.getItem('refreshToken');
         if (!storedRefreshToken) return;
 
-        const res = await refreshToken({ refreshToken: storedRefreshToken }).unwrap();
-        await AsyncStorage.setItem('refreshToken', res.tokens.refreshToken);
-        dispatch(setAccessToken(res.tokens.accessToken));
+        const res = await refreshTokenMutation({ refreshToken: storedRefreshToken }).unwrap();
+        dispatch(setTokens({ accessToken: res.tokens.accessToken, refreshToken: res.tokens.refreshToken }));
       } catch (err) {
         dispatch(logout());
       }
@@ -37,12 +47,19 @@ const AppContent = () => {
     bootstrap();
   }, []);
 
+  const initialRouteName = React.useMemo(() => {
+    console.log('onboarding', onboarding, isReady, hasDraft(onboarding));
+    if (accessToken) return stackRoutes.TabNavigator;
+    if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
+    return stackRoutes.WelcomeScreen;
+  }, [accessToken, isReady, onboarding]);
+
   return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
       {isReady && (
         <RootNavigator
           onReady={() => SplashScreen.hide()}
-          initialRouteName={accessToken ? stackRoutes.TabNavigator : stackRoutes.WelcomeScreen}
+          initialRouteName={initialRouteName}
         />
       )}
     </PersistGate>
@@ -55,6 +72,7 @@ const App = () => {
     <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
+          <StatsCard />
           <AppContent />
         </Provider>
         <Toast />

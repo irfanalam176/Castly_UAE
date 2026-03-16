@@ -1,6 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface OnboardingState {
+  // Resume tracking
+  currentStep: number;
+
   // Step 1
   fullName: string;
   email: string;
@@ -41,6 +44,7 @@ interface OnboardingState {
 }
 
 const initialState: OnboardingState = {
+  currentStep: 1,
   fullName: '',
   email: '',
   phoneNumber: '',
@@ -74,6 +78,9 @@ const onboardingSlice = createSlice({
     setField: (state, action: PayloadAction<Partial<OnboardingState>>) => {
       return { ...state, ...action.payload };
     },
+    setSignupStep: (state, action: PayloadAction<number>) => {
+      state.currentStep = action.payload;
+    },
     toggleAvailabilityDay: (state, action: PayloadAction<string>) => {
       const day = action.payload;
       state.availability = state.availability.includes(day)
@@ -90,5 +97,5 @@ const onboardingSlice = createSlice({
   },
 });
 
-export const { setField, toggleAvailabilityDay, toggleSpeciality, resetOnboarding } = onboardingSlice.actions;
+export const { setField, setSignupStep, toggleAvailabilityDay, toggleSpeciality, resetOnboarding } = onboardingSlice.actions;
 export default onboardingSlice.reducer;

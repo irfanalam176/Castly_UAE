@@ -30,7 +30,7 @@ import { stackRoutes } from '../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
 import JobCardSkeleton from '../../components/home/JobCardSkeleton';
 import { HomeNavProp } from '../../navigation/navigationTypes';
-import { useGetProfileQuery } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 
 const Home = () => {
@@ -43,7 +43,6 @@ const Home = () => {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
-
   const params = useMemo(
     () => ({ page, limit: 20, status: 'ACTIVE', isPublished: true }),
     [page],
@@ -53,19 +52,19 @@ const Home = () => {
 
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
-  const { data: profileData } = useGetProfileQuery();
+  const { profile } = useProfile();
 
   const userImage = useMemo(() => {
-    const user = profileData?.data;
-    if (user?.imageUrl) return user.imageUrl;
-    const profile = user?.media?.find((m: any) => m.type === 'PROFILE');
-    return profile ? `${ROUTES.MEDIA_URL}${profile.url}` : null;
-  }, [profileData]);
+    if (profile?.avatarUrl) return profile.avatarUrl;
+    const profileMedia = (profile?.media ?? profile?.portfolioImages ?? []).find(
+      (m: any) => m.type === 'PROFILE',
+    );
+    return profileMedia ? `${ROUTES.MEDIA_URL}${profileMedia.url}` : null;
+  }, [profile]);
 
-  // Also get the name from profileData instead of redux
   const userName = useMemo(() => {
-    return profileData?.data?.name?.split(' ')[0] || '';
-  }, [profileData]);
+    return profile?.name?.split(' ')[0] || '';
+  }, [profile]);
 
   // ─── Handlers (useCallback prevents recreation on every render) ────────────
 
@@ -214,6 +213,7 @@ const Home = () => {
             userName={userName || '••••'}
             userImage={userImage}
             notificationCount={1}
+            location={profile?.location}
             onSearch={handleSearch}
             onFilterPress={handleFilterPress}
             onNotificationPress={handleNotificationPress}

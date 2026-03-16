@@ -5,10 +5,10 @@ import { colors } from '../../utils/colors';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import Icons from '../vectorIcons/Icons';
-import { Skill } from '../../redux/reducers/userSlice';
+import { ProfileSkill } from '../../redux/reducers/profileSlice';
 
 interface SkillsCardProps {
-    skills?: Skill[];
+    skills?: ProfileSkill[];
     onEditPress?: () => void;
 }
 

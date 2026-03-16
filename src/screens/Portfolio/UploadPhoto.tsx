@@ -22,21 +22,18 @@ import Icons from '../../components/vectorIcons/Icons';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { guidelines } from '../../utils/array';
 import { uploadToS3 } from '../../utils/uploadToS3';
-import { useDispatch, useSelector } from 'react-redux';
 import {
   useDeleteMediaMutation,
   useFilesPresignMutation,
-  useGetProfileQuery,
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import { correctSize } from '../../utils';
 import InfoIcon from '../../assets/svg/portfolio/InfoIcon';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
-import { setUserProfileData } from '../../redux/reducers/userDataSlice';
 import { ROUTES } from '../../services/routes';
 import Video from 'react-native-video';
-import { RootState } from '../../redux/stores/store';
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 import {
@@ -84,17 +81,15 @@ export default function UploadPhoto() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isVideoSelecting, setIsVideoSelecting] = useState(false);
 
-  const dispatch = useDispatch();
-  const currentUserData = useSelector((state: RootState) => state.userData);
   const [isInitialized, setIsInitialized] = useState(false);
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia] = useUploadBulkMediaMutation();
   const [deleteMedia, { isLoading: deleteLoading }] = useDeleteMediaMutation();
   const [deletingId, setDeletingId] = useState<number | null>(null);
-  const { data: profileData, isLoading: profileLoading } = useGetProfileQuery();
+  const { profile, fetchProfile, isLoading: profileLoading } = useProfile();
 
   // ── Derive existing media per step from profile ──────────────────────────
-  const allMedia: ExistingMedia[] = profileData?.data?.media ?? [];
+  const allMedia: ExistingMedia[] = (profile?.media ?? profile?.portfolioImages ?? []) as unknown as ExistingMedia[];
 
   const headshotMedia = allMedia.filter(m => m.type === 'HEADSHOT');
   const fullBodyMedia = allMedia.filter(m => m.type === 'FULL_BODY');
@@ -116,7 +111,7 @@ export default function UploadPhoto() {
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    if (!profileData?.data?.media) return;
+    if (!allMedia.length && !profile) return;
 
     if (!hasInitialized.current) {
       // First load — set step from server data
@@ -144,9 +139,9 @@ export default function UploadPhoto() {
       if (prev === 0 && headshotMedia.length === 0) return 0; // stay on headshot step
       return prev; // don't change
     });
-  }, [profileData]);
+  }, [profile]);
 
-  if (profileLoading || !isInitialized) {
+  if ((profileLoading && !profile) || !isInitialized) {
     return <UploadPhotoSkeleton />;
   }
 
@@ -367,18 +362,7 @@ export default function UploadPhoto() {
       setDeletingId(item.id);
       await deleteMedia({ id: item.id }).unwrap();
       Toast.show({ type: 'success', text1: 'Media deleted successfully.' });
-      const isLast = allMedia.filter(m => m.type === item.type).length === 1;
-
-      if (isLast) {
-        dispatch(
-          setUserProfileData({
-            headShot: item.type === 'HEADSHOT' ? false : true,
-            fullBody: item.type === 'FULL_BODY' ? false : true,
-            casual: item.type === 'CASUAL' ? false : true,
-            shortVideo: item.type === 'FULL_VIDEO' ? false : true,
-          }),
-        );
-      }
+      fetchProfile();
     } catch {
       Toast.show({ type: 'error', text1: 'Failed to delete media.' });
     } finally {
@@ -394,14 +378,6 @@ export default function UploadPhoto() {
         if (existingForStep.length > 0) {
           const newCount = uploadedCount + 1;
           setUploadedCount(newCount);
-          dispatch(
-            setUserProfileData({
-              ...currentUserData,
-              headShot: newCount >= 1,
-              fullBody: newCount >= 2,
-              casual: newCount >= 3,
-            }),
-          );
         }
         return;
       }
@@ -436,20 +412,13 @@ export default function UploadPhoto() {
         }
 
         await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+        fetchProfile();
 
         const newCount = uploadedCount + 1;
         setUploadedCount(newCount);
         setSelectedMedia([]);
         setUploadProgress(0);
 
-        dispatch(
-          setUserProfileData({
-            ...currentUserData,
-            headShot: newCount >= 1,
-            fullBody: newCount >= 2,
-            casual: newCount >= 3,
-          }),
-        );
       } catch (err) {
         console.error('Upload failed:', err);
         Alert.alert('Upload failed', 'Something went wrong while uploading.');
@@ -482,16 +451,7 @@ export default function UploadPhoto() {
           }
 
           await uploadBulkMedia({ media: uploadedMedia }).unwrap();
-
-          dispatch(
-            setUserProfileData({
-              ...currentUserData,
-              headShot: true,
-              fullBody: true,
-              casual: true,
-              shortVideo: true,
-            }),
-          );
+          fetchProfile();
 
           setSelectedMedia([]);
           setUploadProgress(0);
@@ -504,15 +464,6 @@ export default function UploadPhoto() {
         }
       } else {
         // Skip video
-        dispatch(
-          setUserProfileData({
-            ...currentUserData,
-            headShot: true,
-            fullBody: true,
-            casual: true,
-            shortVideo: true,
-          }),
-        );
         navigation.navigate(stackRoutes.SkillsScreen);
       }
     }

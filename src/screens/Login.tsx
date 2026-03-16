@@ -15,23 +15,19 @@ import { Fonts } from '../assets/fonts';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
-import { useDispatch } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import { inputIcons } from '../utils/iconConfig';
 import { useLoginUserMutation } from '../services/authApi';
 import { correctSize } from '../utils';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { setAccessToken } from '../redux/reducers/userSlice';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavProp } from '../navigation/navigationTypes';
 export default function Login() {
   const navigation = useNavigation<NavProp>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const dispatch = useDispatch();
-  const [loginUser, { isLoading: isLoginLoading, error, data }] =
+  const [loginUser, { isLoading: isLoginLoading }] =
     useLoginUserMutation();
 
   const handleLogin = async () => {
@@ -41,11 +37,7 @@ export default function Login() {
       password,
     };
     try {
-      const res: any = await loginUser(payload).unwrap();
-
-      const { accessToken, refreshToken } = res.tokens;
-      await AsyncStorage.setItem('refreshToken', refreshToken);
-      dispatch(setAccessToken(accessToken));
+      await loginUser(payload).unwrap();
 
       Toast.show({
         type: 'success',

@@ -1,19 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 import { ROUTES } from './routes';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { baseQueryWithReauth } from './baseQuery';
 
 export const applicationApi = createApi({
   reducerPath: 'applicationApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: ROUTES.BASE_URL,
-    prepareHeaders: async headers => {
-      const token = await AsyncStorage.getItem('isAuth');
-      if (token) {
-        headers.set('authorization', `Bearer ${token}`);
-      }
-      return headers; 
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ['Applications'],
 
   endpoints: builder => ({
@@ -42,7 +33,6 @@ export const applicationApi = createApi({
         body: payload,
       }),
       invalidatesTags:["Applications"],
-      
     }),
 
     getAppliedProjects: builder.query({
@@ -51,7 +41,7 @@ export const applicationApi = createApi({
         params,
       }),
       providesTags:["Applications"]
-    }) 
+    })
   }),
 });
 

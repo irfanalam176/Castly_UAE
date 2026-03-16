@@ -12,13 +12,13 @@ export type AppStackParamList = {
   Login: undefined;
   SignUp: undefined;
 
-  // Onboarding
-  Profile: undefined;
-  UploadPhoto: undefined;
-  SkillsScreen: undefined;
-  PersonalInfoScreen: undefined;
-  PortfolioScreen: undefined;
-  PaymentInfoScreen: undefined;
+  // Onboarding / Edit
+  Profile: { status?: string } | undefined;
+  UploadPhoto: { status?: string } | undefined;
+  SkillsScreen: { status?: string } | undefined;
+  PersonalInfoScreen: { status?: string } | undefined;
+  PortfolioScreen: { status?: string } | undefined;
+  PaymentInfoScreen: { status?: string } | undefined;
 
   // KYC
   VerificationKyc: undefined;
@@ -31,6 +31,7 @@ export type AppStackParamList = {
   Notifications: undefined;
 
   // Applications
+  ApplyJobScreen: { id: string } | undefined;
   ApplicationsDetail: { id: string };
   ApplicationStatus: { id: string };
   JobStart: { id: string };

@@ -20,6 +20,7 @@ import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 
 interface JobCardProps {
   item: any,
+  index: number,
   onPress: () => void,
   onApply: () => void,
   onShare: () => void,
@@ -28,6 +29,7 @@ interface JobCardProps {
 
 const JobCard = ({
   item,
+  index,
   onPress,
   onApply,
   onShare,

@@ -15,21 +15,16 @@ import { btmContainer } from '../../utils/layout';
 import { Dropdown } from 'react-native-element-dropdown';
 import { PANTS_SIZES, SHIRT_SIZES } from '../../utils/array';
 // import { fetchUserProfile } from '../../redux/reducers/userSlice';
-import { useDispatch, useSelector } from 'react-redux';
 import { inputIcons } from '../../utils/iconConfig';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import LogoHeader from '../../components/common/LogoHeader';
 import CustomInput from '../../components/common/CustomInput';
 import Icons from '../../components/vectorIcons/Icons';
 import FrameIcon from '../../assets/svg/Profile/FrameIcon';
-import {
-  useGetProfileQuery,
-  useUpdateMeasurementsMutation,
-} from '../../services/profileAPI';
+import { useUpdateMeasurementsMutation } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import Toast from 'react-native-toast-message';
 import { correctSize } from '../../utils';
-import { setUserProfileData } from '../../redux/reducers/userDataSlice';
-import { RootState } from '../../redux/stores/store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 
@@ -49,9 +44,8 @@ export default function PersonalInfoScreen() {
   const [shoeSizeError, setShoeSizeError] = useState('');
   const [dressSizeError, setDressSizeError] = useState('');
 
-  const dispatch = useDispatch();
   const [updateMeasurements, { isLoading }] = useUpdateMeasurementsMutation();
-  const { data: profileData, isError } = useGetProfileQuery();
+  const { profile, fetchProfile, isError } = useProfile();
 
   const isEdit = route?.params?.status === 'EDIT';
 
@@ -65,29 +59,27 @@ export default function PersonalInfoScreen() {
   }, [isError]);
 
   useEffect(() => {
-    if (profileData?.data?.measurements) {
-      setHeight(profileData?.data.measurements?.height);
-      setWeight(profileData?.data.measurements?.weight);
-      setShoeSize(profileData?.data.measurements?.shoeSize);
+    const m = profile?.measurements;
+    if (m) {
+      setHeight(m.height);
+      setWeight(m.weight);
+      setShoeSize(m.shoeSize);
       const shirtOption = SHIRT_SIZES.find(
         item =>
-          item.label.toUpperCase() ===
-          (profileData?.data.measurements?.shirtTopSize || '').toUpperCase(),
+          item.label.toUpperCase() === (m.shirtTopSize || '').toUpperCase(),
       );
       setShirtSize(shirtOption ? shirtOption.label : '');
 
       const pantsOption = PANTS_SIZES.find(
         item =>
           item.label.toString().toUpperCase() ===
-          (
-            profileData?.data.measurements?.pantsSize?.toString() || ''
-          ).toUpperCase(),
+          (m.pantsSize?.toString() || '').toUpperCase(),
       );
       setPantsSize(pantsOption ? pantsOption.label : '');
 
-      setDressSize(profileData?.data.measurements?.dressSize);
+      setDressSize(m.dressSize);
     }
-  }, [profileData]);
+  }, [profile]);
 
   // Validation functions
   const validateHeight = (value: number): boolean => {
@@ -199,7 +191,6 @@ export default function PersonalInfoScreen() {
     );
   };
 
-  const currentUserData = useSelector((state: RootState) => state.userData);
   const updateUserInfo = async () => {
     // Final validation before submission
     const isHeightValid = validateHeight(height);
@@ -236,14 +227,8 @@ export default function PersonalInfoScreen() {
       dressSizeUnit: 'inch',
     };
     try {
-      const res: any = await updateMeasurements(payload).unwrap();
-      // await dispatch(fetchUserProfile() as any);
-      dispatch(
-        setUserProfileData({
-          ...currentUserData,
-          measurements: true,
-        }),
-      );
+      await updateMeasurements(payload).unwrap();
+      fetchProfile();
       if (isEdit) {
         navigation.goBack();
       } else {
@@ -259,13 +244,6 @@ export default function PersonalInfoScreen() {
   };
 
   const handleNavigation = () => {
-    dispatch(
-      setUserProfileData({
-        ...currentUserData,
-        measurements: true,
-      }),
-    );
-
     if (isEdit) {
       navigation.goBack();
     } else {

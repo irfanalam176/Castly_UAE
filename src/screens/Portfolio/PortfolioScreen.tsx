@@ -26,20 +26,17 @@ import { ROUTES } from '../../services/routes';
 import { uploadToS3 } from '../../utils/uploadToS3';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
-import { useDispatch, useSelector } from 'react-redux';
 import { correctSize } from '../../utils';
 import Video from 'react-native-video';
 import { portfolioTips } from '../../utils/array';
 import {
   useDeleteMediaMutation,
   useFilesPresignMutation,
-  useGetProfileQuery,
   useUploadBulkMediaMutation,
 } from '../../services/profileAPI';
+import { useProfile } from '../../hooks/useProfile';
 import { images } from '../../assets/images';
 import FastImage from 'react-native-fast-image';
-import { setUserProfileData } from '../../redux/reducers/userDataSlice';
-import { RootState } from '../../redux/stores/store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 import { requestPhotoLibraryPermission } from '../../utils/permissions';
@@ -69,14 +66,13 @@ export default function PortfolioScreen() {
   const MAX_SIZE = 50 * 1024 * 1024;
   const [filesPresign] = useFilesPresignMutation();
   const [uploadBulkMedia, { isLoading }] = useUploadBulkMediaMutation();
-  const dispatch = useDispatch();
-  const { data: profileData, isError, refetch } = useGetProfileQuery();
+  const { profile, fetchProfile, isError } = useProfile();
   const [deleteMedia] = useDeleteMediaMutation();
 
   const isEdit = route?.params?.status === 'EDIT';
 
   const portfolioMedia =
-    profileData?.data?.media?.filter(
+    (profile?.media ?? profile?.portfolioImages ?? []).filter(
       (item: any) => item.type === 'PORTFOLIO',
     ) || [];
 
@@ -186,7 +182,7 @@ export default function PortfolioScreen() {
           text1: 'Media deleted successfully',
           position: 'top',
         });
-        // RTK Query will auto-refetch due to invalidatesTags
+        fetchProfile();
       } catch (error) {
         console.error('Delete failed:', error);
         Toast.show({
@@ -197,10 +193,8 @@ export default function PortfolioScreen() {
       }
     }
   };
-  const currentUserData = useSelector((state: RootState) => state.userData);
 const handleMediaUpload = async () => {
   if (media.length === 0) {
-    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
     navigation.navigate(isEdit ? (stackRoutes.Profile as never) : stackRoutes.PaymentInfoScreen);
     return;
   }
@@ -236,8 +230,8 @@ const handleMediaUpload = async () => {
     }));
 
     await uploadBulkMedia({ media: uploadedMedia }).unwrap();
+    fetchProfile();
 
-    dispatch(setUserProfileData({ ...currentUserData, portfolio: true }));
     setMedia([]);
     setUploadProgress(0);
 

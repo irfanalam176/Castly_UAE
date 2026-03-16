@@ -1,6 +1,5 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSelector } from 'react-redux';
 import { stackRoutes } from './screenIds';
 
 import Profile from '../screens/Portfolio/Profile';
@@ -25,7 +24,6 @@ import TransactionHistory from '../screens/Tabs/kyc/TransactionHistory';
 import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
 import HelpCenter from '../screens/HelpCenter/HelpCenter';
 import Filter from '../screens/Tabs/Filter';
-import { RootState } from '../redux/stores/store';
 import ApplyJobScreen from '../screens/Tabs/applications/ApplyJobScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import Login from '../screens/Login';
@@ -52,23 +50,20 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
         component={StartBrowsing}
       />
       <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
-      {/* Onboarding */}
-      {/* <Stack.Screen name={stackRoutes.Profile} component={Profile} />
+      {/* Onboarding / Edit */}
+      <Stack.Screen name={stackRoutes.Profile} component={Profile} />
       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
       <Stack.Screen name={stackRoutes.SkillsScreen} component={SkillsScreen} />
       <Stack.Screen name={stackRoutes.PersonalInfoScreen} component={PersonalInfoScreen} />
       <Stack.Screen name={stackRoutes.PortfolioScreen} component={PortfolioScreen} />
-      <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} /> */}
+      <Stack.Screen name={stackRoutes.PaymentInfoScreen} component={PaymentInfoScreen} />
 
       {/* KYC */}
-      {/* <Stack.Screen name={stackRoutes.VerificationKyc} component={VerificationKyc} />
-      <Stack.Screen name={stackRoutes.VerificationKycUpload} component={VerificationKycUpload} /> */}
-
-      {/* Main App */}
-      {/* <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} /> */}
+      <Stack.Screen name={stackRoutes.VerificationKyc} component={VerificationKyc} />
+      <Stack.Screen name={stackRoutes.VerificationKycUpload} component={VerificationKycUpload} />
 
       {/* Notifications */}
-      {/* <Stack.Screen name={stackRoutes.Notifications} component={Notifications} /> */}
+      <Stack.Screen name={stackRoutes.Notifications} component={Notifications} />
 
       {/* Applications */}
       <Stack.Screen
@@ -95,16 +90,16 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       />
 
       {/* Chat */}
-      {/* <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} /> */}
+      <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} />
 
       {/* Wallet / Payments */}
-      {/* <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
+      <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
       <Stack.Screen name={stackRoutes.TransactionHistory} component={TransactionHistory} />
-      <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} /> */}
+      <Stack.Screen name={stackRoutes.PaymentStatus} component={PaymentStatus} />
 
       {/* Misc */}
-      {/* <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
-      <Stack.Screen name={stackRoutes.Filter} component={Filter} /> */}
+      <Stack.Screen name={stackRoutes.HelpCenter} component={HelpCenter} />
+      <Stack.Screen name={stackRoutes.Filter} component={Filter} />
     </Stack.Navigator>
   );
 };

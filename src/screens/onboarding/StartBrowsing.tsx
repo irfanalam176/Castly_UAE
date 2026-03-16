@@ -12,12 +12,15 @@ import { stackRoutes } from '../../navigation/screenIds';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
 import { resetOnboarding } from '../../redux/reducers/onboardingSlice';
+import { useProfile } from '../../hooks/useProfile';
 const STAGGER = 150;
 
 const StartBrowsing = () => {
   const navigation = useNavigation<NavProp>();
   const fullName = useSelector((state: RootState) => state.onboarding.fullName);
   const dispatch = useDispatch();
+  // Fetch profile on mount to populate Redux store before navigating to tabs
+  useProfile();
 
   function handleAction() {
     dispatch(resetOnboarding());
