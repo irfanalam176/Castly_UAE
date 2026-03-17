@@ -40,6 +40,7 @@ export const colors = {
   blue_6: '#0284C7',
   blue_7: '#2563EB',
   blue_8: '#1E40AF',
+  blue_9: '#60A5FA',
   lightBlue_1: '#EFF2FF',
   lightBlue_2: '#EEF2FF',
   lightBlue_3: '#E0E7FF',
@@ -57,6 +58,7 @@ export const colors = {
   purple_3: "#581C87",
   purple_4: "#6B21A8",
   purple_5: "#9333EA",
+  purple_6: "#C084FC",
   pink: '#EC4899',
   pink_1: '#FCE7F3',
   pink_2: '#FECACA',
@@ -68,6 +70,7 @@ export const colors = {
   darkGreen3: "#22C55E",
   darkGreen_4: "#0D9488",
   darkGreen_5: "#14532D",
+  darkGreen_6: "#34D399",
   green_1: '#F0FDF4',
   green_2: '#A7F3D0',
   green_3: '#ECFDF5',
@@ -99,5 +102,6 @@ export const colors = {
   light_orange: '#FFEDD5',
   darkBrown: '#78350F',
   darkBrown_1: '#B45309',
-  darkBrown_2: '#92400E'
+  darkBrown_2: '#92400E',
+
 };

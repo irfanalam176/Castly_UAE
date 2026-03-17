@@ -5,7 +5,7 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import CameraButton from '../../components/onboarding/CameraButton';
 import AddButton from '../../components/onboarding/AddButton';
-import PlusIcon from '../../assets/svg/chat/PlusIcon';
+import PlusIcon from '../../assets/svg/common/PlusIcon';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../utils/permissions';
 import { SlideLeftFade } from '../../components/Animation';

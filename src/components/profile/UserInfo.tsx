@@ -17,7 +17,7 @@ const UserInfo = () => {
     <View >
       <View style={styles.profileImageContainer}>
         <FastImage
-          source={images.user}
+          source={images.dummyPic}
           resizeMode={FastImage.resizeMode.contain}
           style={styles.profileImage}
         />
@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   },
   profileImage: {
     flex: 1,
+    borderRadius:16
   },
   nameRow: {
     flexDirection: 'row',

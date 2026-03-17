@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import React from 'react';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import { correctSize } from '../../utils';
 
 export type Tab = 'Portfolio' | 'My Stats' | 'Settings';
 
@@ -41,6 +42,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    padding:correctSize(4)
   },
   tab: {
     flex: 1,

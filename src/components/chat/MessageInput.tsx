@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
-import PlusIcon from '../../assets/svg/chat/PlusIcon';
+import PlusIcon from '../../assets/svg/common/PlusIcon';
 import { TextInput } from 'react-native-gesture-handler';
 import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
 import SendIcon from '../../assets/svg/applications/SendIcon';
