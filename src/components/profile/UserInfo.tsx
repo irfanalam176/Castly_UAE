@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 3.4,
     borderColor: colors.white,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: {
       width: 0,
       height: 10,

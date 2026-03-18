@@ -1,21 +1,29 @@
 import { View } from 'react-native';
-import React from 'react';
+import React, { useRef } from 'react';
 import AboutMeCard from './AboutMeCard';
 import Gallery from './Gallery';
 import MeasurementCard from './MeasurementCard';
 import AvailabilityCard from './AvailabilityCard';
 import SocialMediaCard from './SocialMediaCard';
 import { SlideLeftFade } from '../../Animation';
+import { ActionSheetRef, SheetManager } from 'react-native-actions-sheet';
+import EditActionSheet from '../EditProfile/EditActionSheet';
 
 const STAGGER = 150;
 
 const PortfolioTab = () => {
+  const sheetRef = useRef<ActionSheetRef>(null)
+
+  function handleEdit(){
+    sheetRef.current?.show()
+  }
+
   return (
     <View>
-
+<EditActionSheet actionSheetRef={sheetRef} />
       {/* 1 — About Me */}
       <SlideLeftFade delay={STAGGER * 1}>
-        <AboutMeCard />
+        <AboutMeCard onPress={handleEdit}/>
       </SlideLeftFade>
 
       {/* 2 — Gallery */}

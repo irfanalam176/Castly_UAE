@@ -8,14 +8,18 @@ export interface BadgeProps {
   title: string;
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  leftIcon?:React.ReactNode
+  rightIcon?:React.ReactNode
 }
 
-export default function Badge({ title, containerStyle, textStyle }: BadgeProps) {
+export default function Badge({ title, containerStyle, textStyle,leftIcon,rightIcon }: BadgeProps) {
   return (
     <View style={[styles.container, containerStyle]}>
+      {leftIcon}
       <Text style={[styles.text, textStyle]}>
         {title}
       </Text>
+      {rightIcon}
     </View>
   )
 }
@@ -27,7 +31,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(10),
     paddingVertical: correctSize(5),
     borderRadius: 20,
-    backgroundColor: colors.gray_2
+    backgroundColor: colors.gray_2,
+    flexDirection:"row",
+    gap:correctSize(5)
   },
   text: {
     fontSize: 12,

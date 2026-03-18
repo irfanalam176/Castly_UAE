@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface OnboardingState {
+  isComplete: boolean;
   // Resume tracking
   currentStep: number;
 
@@ -44,6 +45,7 @@ interface OnboardingState {
 }
 
 const initialState: OnboardingState = {
+  isComplete: false,
   currentStep: 1,
   fullName: '',
   email: '',
@@ -94,8 +96,12 @@ const onboardingSlice = createSlice({
         : [...state.specialities, item];
     },
     resetOnboarding: () => initialState,
+
+    completeOnboarding: (state) => {
+  state.isComplete = true;
+},
   },
 });
 
-export const { setField, setSignupStep, toggleAvailabilityDay, toggleSpeciality, resetOnboarding } = onboardingSlice.actions;
+export const { setField, setSignupStep, toggleAvailabilityDay, toggleSpeciality, resetOnboarding,completeOnboarding } = onboardingSlice.actions;
 export default onboardingSlice.reducer;

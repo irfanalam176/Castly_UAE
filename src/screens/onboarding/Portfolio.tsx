@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
@@ -10,11 +10,12 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../utils/permissions';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField} from '../../redux/reducers/onboardingSlice';
+import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 
 const MAX_PHOTOS = 6;
 const STAGGER = 150;
+const PLACEHOLDER_URL = 'https://i.pinimg.com/736x/ac/4e/ba/ac4ebaf46561a0ea3617ed706b7ff37d.jpg';
 
 const pickImage = async (): Promise<string | null> => {
   const granted = await requestPhotoLibraryPermission();
@@ -29,30 +30,45 @@ const pickImage = async (): Promise<string | null> => {
 
 const Portfolio = () => {
   const dispatch = useDispatch();
-const { imageUrl, portfolioImages } = useSelector(
-  (state: RootState) => state.onboarding,
-);
+  const { imageUrl, portfolioImages } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
+
+  // Local state for UI display — shows real gallery photos
+  const [profileUri, setProfileUri] = useState<string | null>(imageUrl);
+  const [portfolioUris, setPortfolioUris] = useState<string[]>([]);
+
+  const canAddMore = portfolioUris.length < MAX_PHOTOS;
 
   const handleProfilePress = async () => {
     const uri = await pickImage();
-  if (uri) dispatch(setField({ imageUrl: uri }));
+    if (uri) {
+      setProfileUri(uri); // ✅ show real photo in UI
+      dispatch(setField({ imageUrl: PLACEHOLDER_URL })); // ✅ send placeholder to API
+    }
   };
 
-  const handleAddPhoto = async () => {
-    if (portfolioImages.length >= MAX_PHOTOS) return;
-    const uri = await pickImage();
-    if (uri) dispatch(setField({ portfolioImages: [...portfolioImages, uri] }));
-  };
+ const handleAddPhoto = async () => {
+  if (portfolioUris.length >= MAX_PHOTOS) return;
+  const uri = await pickImage();
+  if (uri) {
+    const newPortfolioUris = [...portfolioUris, uri];
+    setPortfolioUris(newPortfolioUris); // ✅ update UI with real URIs
 
-  const handleRemovePhoto = (index: number) => {
-    dispatch(
-      setField({
-        portfolioImages: portfolioImages.filter((_, i) => i !== index),
-      }),
-    );
-  };
+    // Build placeholder array matching exact count of picked photos
+    const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
+    dispatch(setField({ portfolioImages: placeholders })); // ✅ only valid URLs to API
+  }
+};
 
-  const canAddMore = portfolioImages.length < MAX_PHOTOS;
+const handleRemovePhoto = (index: number) => {
+  const newPortfolioUris = portfolioUris.filter((_, i) => i !== index);
+  setPortfolioUris(newPortfolioUris); // ✅ update UI
+
+  // Rebuild placeholders to match remaining count
+  const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
+  dispatch(setField({ portfolioImages: placeholders })); // ✅ stays in sync
+};
 
   return (
     <View>
@@ -66,7 +82,7 @@ const { imageUrl, portfolioImages } = useSelector(
       <SlideLeftFade delay={STAGGER * 2}>
         <Text style={styles.inputLabel}>Profile Photo *</Text>
         <View style={styles.mainPhotoRow}>
-          <CameraButton uri={imageUrl} onPress={handleProfilePress} />
+          <CameraButton uri={profileUri} onPress={handleProfilePress} />
           <View>
             <Text style={styles.photoText}>Your main photo</Text>
             <Text style={styles.photoTip}>
@@ -79,7 +95,7 @@ const { imageUrl, portfolioImages } = useSelector(
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.row}>
           <Text style={styles.inputLabel}>
-            Portfolio Photos ({portfolioImages.length}/{MAX_PHOTOS})
+            Portfolio Photos ({portfolioUris.length}/{MAX_PHOTOS})
           </Text>
           {canAddMore && (
             <Pressable style={styles.addBtn} onPress={handleAddPhoto}>
@@ -92,7 +108,7 @@ const { imageUrl, portfolioImages } = useSelector(
 
       <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.grid}>
-          {portfolioImages.map((uri, index) => (
+          {portfolioUris.map((uri, index) => (
             <AddButton
               key={index}
               uri={uri}
@@ -178,4 +194,4 @@ const styles = StyleSheet.create({
     marginTop: correctSize(16),
   },
   boldText: { fontFamily: Fonts.Inter_Bold },
-});
+}); 

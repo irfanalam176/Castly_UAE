@@ -11,7 +11,7 @@ import { NavProp } from '../../navigation/navigationTypes';
 import { stackRoutes } from '../../navigation/screenIds';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
-import { resetOnboarding } from '../../redux/reducers/onboardingSlice';
+import { completeOnboarding, resetOnboarding } from '../../redux/reducers/onboardingSlice';
 import { useProfile } from '../../hooks/useProfile';
 const STAGGER = 150;
 
@@ -24,6 +24,7 @@ const StartBrowsing = () => {
 
   function handleAction() {
     dispatch(resetOnboarding());
+    dispatch(completeOnboarding());
     navigation.dispatch(
       CommonActions.reset({
         index: 0,

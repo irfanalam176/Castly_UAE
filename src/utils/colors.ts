@@ -24,6 +24,7 @@ export const colors = {
   gray_4: '#6B7280',
   gray_5: '#D1D5DB',
   gray_6: "#9CA3AF38",
+  gray_7: 'rgba(17, 24, 39, 0.50)',
   darkgray: '#374151',
   darkgray_1: '#111827',
   darkgray_2: '#1F2937',
