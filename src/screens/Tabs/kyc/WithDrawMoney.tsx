@@ -16,7 +16,7 @@ import { correctSize } from '../../../utils';
 import BalanceCard from '../../../components/kyc/BalanceCard';
 import { Fonts } from '../../../assets/fonts';
 import BankRadio from '../../../components/kyc/BankRadio';
-import PlusIcon from '../../../assets/svg/chat/PlusIcon';
+import PlusIcon from '../../../assets/svg/common/PlusIcon';
 import WithDrawInput from '../../../components/kyc/WithDrawInput';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import FilterBage from '../../../components/kyc/FilterBage';

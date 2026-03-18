@@ -3,7 +3,7 @@ import React from 'react'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
-import PlusIcon from '../../assets/svg/chat/PlusIcon'
+import PlusIcon from '../../assets/svg/common/PlusIcon'
 
 interface AddButtonProps {
   uri?: string | null
