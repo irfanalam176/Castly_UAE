@@ -11,7 +11,7 @@ import { correctSize } from '../../../utils';
 import { SlideLeftFade } from '../../Animation';
 import { useDispatch } from 'react-redux';
 import { logout } from '../../../redux/reducers/userSlice';
-import { resetOnboarding } from '../../../redux/reducers/onboardingSlice';
+import { completeOnboarding, resetOnboarding } from '../../../redux/reducers/onboardingSlice';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
@@ -23,6 +23,7 @@ const SettingsTab = () => {
   function signOut() {
     dispatch(logout());
     dispatch(resetOnboarding());
+    dispatch(completeOnboarding(false))
     navigation.dispatch(
       CommonActions.reset({
         index: 0,

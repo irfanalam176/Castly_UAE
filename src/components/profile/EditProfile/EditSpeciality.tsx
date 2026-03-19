@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,7 +15,6 @@ import PlusIcon from '../../../assets/svg/common/PlusIcon';
 import CrossIcon from '../../vectorIcons/CrossIcon';
 
 const EditSpeciality = () => {
-  /** ================= SPECIALTIES ================= */
   const [isEditSpeciality, setIsEditSpeciality] = useState(false);
   const [selectedSpeciality, setSelectedSpeciality] = useState(['Editorial']);
   const [availableSpeciality, setAvailableSpeciality] = useState([
@@ -31,23 +30,21 @@ const EditSpeciality = () => {
 
   const toggleSpeciality = () => {
     setIsEditSpeciality(prev => !prev);
-    rotateSpeciality.value = withTiming(
-      isEditSpeciality ? 0 : 180,
-      { duration: 200 }
-    );
+    rotateSpeciality.value = withTiming(isEditSpeciality ? 0 : 180, {
+      duration: 200,
+    });
   };
- 
-  const addSpeciality = (item:any) => {
+
+  const addSpeciality = (item: any) => {
     setSelectedSpeciality(prev => [...prev, item]);
     setAvailableSpeciality(prev => prev.filter(i => i !== item));
   };
 
-  const removeSpeciality = (item:any) => {
+  const removeSpeciality = (item: any) => {
     setSelectedSpeciality(prev => prev.filter(i => i !== item));
     setAvailableSpeciality(prev => [...prev, item]);
   };
 
-  /** ================= LANGUAGES ================= */
   const [isEditLang, setIsEditLang] = useState(false);
   const [selectedLang, setSelectedLang] = useState(['English']);
   const [availableLang, setAvailableLang] = useState([
@@ -67,58 +64,30 @@ const EditSpeciality = () => {
     rotateLang.value = withTiming(isEditLang ? 0 : 180, { duration: 200 });
   };
 
-  const addLang = (item:any) => {
+  const addLang = (item: any) => {
     setSelectedLang(prev => [...prev, item]);
     setAvailableLang(prev => prev.filter(i => i !== item));
   };
 
-  const removeLang = (item:any) => {
+  const removeLang = (item: any) => {
     setSelectedLang(prev => prev.filter(i => i !== item));
     setAvailableLang(prev => [...prev, item]);
   };
 
   return (
-    <View
-      style={{
-        backgroundColor: colors.lightBlue_5,
-        borderRadius: 16,
-      }}
-    >
-      {/* ================= SPECIALTIES ================= */}
-      <View style={{ padding: correctSize(16) }}>
+    <View style={styles.container}>
+      <View style={styles.section}>
         {/* HEADER */}
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: correctSize(10),
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 13,
-              fontFamily: Fonts.Inter_Bold,
-              color: colors.darkgray_1,
-            }}
-          >
-            Specialties
-          </Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Specialties</Text>
 
           <TouchableOpacity
             onPress={toggleSpeciality}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
+            style={styles.editButton}
           >
-            <Text
-              style={{
-                fontSize: 11,
-                fontFamily: Fonts.Inter_Medium,
-                color: colors.blue_5,
-              }}
-            >
+            <Text style={styles.editButtonTextBlue}>
               {isEditSpeciality ? 'Done' : 'Edit'}
             </Text>
-
             <Animated.View style={specialityAnim}>
               <ChevronDownIcon />
             </Animated.View>
@@ -126,17 +95,13 @@ const EditSpeciality = () => {
         </View>
 
         {/* SELECTED */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={styles.badgeRow}>
           {selectedSpeciality.map(item => (
             <Badge
               key={item}
               title={item}
-              containerStyle={{ backgroundColor: colors.lightBlue_2 }}
-              textStyle={{
-                fontSize: 12,
-                fontFamily: Fonts.Inter_SemiBold,
-                color: colors.blue_5,
-              }}
+              containerStyle={styles.selectedSpecialityBadge}
+              textStyle={styles.selectedSpecialityText}
               rightIcon={
                 isEditSpeciality ? (
                   <TouchableOpacity onPress={() => removeSpeciality(item)}>
@@ -150,14 +115,7 @@ const EditSpeciality = () => {
 
         {/* ADD */}
         {isEditSpeciality && (
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 6,
-              marginTop: correctSize(20),
-            }}
-          >
+          <View style={styles.availableBadgeRow}>
             {availableSpeciality.map(item => (
               <TouchableOpacity
                 key={item}
@@ -165,16 +123,8 @@ const EditSpeciality = () => {
               >
                 <Badge
                   title={item}
-                  containerStyle={{
-                    backgroundColor: colors.white,
-                    borderWidth: 0.7,
-                    borderColor: colors.gray,
-                  }}
-                  textStyle={{
-                    color: colors.gray_4,
-                    fontSize: 11,
-                    fontFamily: Fonts.Inter_Medium,
-                  }}
+                  containerStyle={styles.availableBadge}
+                  textStyle={styles.availableBadgeText}
                   leftIcon={
                     <PlusIcon width={9} height={9} color={colors.gray_4} />
                   }
@@ -186,46 +136,15 @@ const EditSpeciality = () => {
       </View>
 
       {/* ================= LANGUAGES ================= */}
-      <View
-        style={{
-          borderTopWidth: 0.7,
-          borderTopColor: colors.white_1,
-          padding: correctSize(16),
-        }}
-      >
+      <View style={styles.languageSection}>
         {/* HEADER */}
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: correctSize(10),
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 13,
-              fontFamily: Fonts.Inter_Bold,
-              color: colors.darkgray_1,
-            }}
-          >
-            Languages
-          </Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Languages</Text>
 
-          <TouchableOpacity
-            onPress={toggleLang}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
-          >
-            <Text
-              style={{
-                fontSize: 11,
-                fontFamily: Fonts.Inter_Medium,
-                color: colors.green_5,
-              }}
-            >
+          <TouchableOpacity onPress={toggleLang} style={styles.editButton}>
+            <Text style={styles.editButtonTextGreen}>
               {isEditLang ? 'Done' : 'Edit'}
             </Text>
-
             <Animated.View style={langAnim}>
               <ChevronDownIcon color={colors.green_5} />
             </Animated.View>
@@ -233,21 +152,21 @@ const EditSpeciality = () => {
         </View>
 
         {/* SELECTED */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={styles.badgeRow}>
           {selectedLang.map(item => (
             <Badge
               key={item}
               title={item}
-              containerStyle={{ backgroundColor: colors.green_1 }}
-              textStyle={{
-                color: colors.green_5,
-                fontSize: 12,
-                fontFamily: Fonts.Inter_SemiBold,
-              }}
+              containerStyle={styles.selectedLangBadge}
+              textStyle={styles.selectedLangText}
               rightIcon={
                 isEditLang ? (
                   <TouchableOpacity onPress={() => removeLang(item)}>
-                    <CrossIcon width={9} height={9} fillColor={colors.green_5} />
+                    <CrossIcon
+                      width={9}
+                      height={9}
+                      fillColor={colors.green_5}
+                    />
                   </TouchableOpacity>
                 ) : null
               }
@@ -257,28 +176,13 @@ const EditSpeciality = () => {
 
         {/* ADD */}
         {isEditLang && (
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: 6,
-              marginTop: correctSize(20),
-            }}
-          >
+          <View style={styles.availableBadgeRow}>
             {availableLang.map(item => (
               <TouchableOpacity key={item} onPress={() => addLang(item)}>
                 <Badge
                   title={item}
-                  containerStyle={{
-                    backgroundColor: colors.white,
-                    borderWidth: 0.7,
-                    borderColor: colors.gray,
-                  }}
-                  textStyle={{
-                    color: colors.gray_4,
-                    fontSize: 11,
-                    fontFamily: Fonts.Inter_Medium,
-                  }}
+                  containerStyle={styles.availableBadge}
+                  textStyle={styles.availableBadgeText}
                   leftIcon={
                     <PlusIcon width={9} height={9} color={colors.gray_4} />
                   }
@@ -291,5 +195,90 @@ const EditSpeciality = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.lightBlue_5,
+    borderRadius: 16,
+    marginBottom:correctSize(24)
+  },
+
+  section: {
+    padding: correctSize(16),
+  },
+  languageSection: {
+    borderTopWidth: 0.7,
+    borderTopColor: colors.white_1,
+    padding: correctSize(16),
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: correctSize(10),
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+  },
+
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  editButtonTextBlue: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.blue_5,
+  },
+  editButtonTextGreen: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.green_5,
+  },
+
+  badgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  availableBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: correctSize(20),
+  },
+
+  selectedSpecialityBadge: {
+    backgroundColor: colors.lightBlue_2,
+  },
+  selectedSpecialityText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.blue_5,
+  },
+
+  selectedLangBadge: {
+    backgroundColor: colors.green_1,
+  },
+  selectedLangText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.green_5,
+  },
+
+  availableBadge: {
+    backgroundColor: colors.white,
+    borderWidth: 0.7,
+    borderColor: colors.gray,
+  },
+  availableBadgeText: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.gray_4,
+  },
+});
 
 export default EditSpeciality;

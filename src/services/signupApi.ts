@@ -71,6 +71,7 @@ export const signupApi = createApi({
     signUpStep7: builder.mutation<StepResponse, {
       stepNo: number;
       referralCode?: string;
+      emiratesId?: string | null;
       idVerified: boolean;
       termsAgreed: boolean;
     }>({

@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
@@ -9,8 +9,12 @@ import ProfileSummaryTable from '../../components/onboarding/ProfileSummaryTable
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField} from '../../redux/reducers/onboardingSlice';
+import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { requestPhotoLibraryPermission } from '../../utils/permissions';
+import { presignAndUpload } from '../../utils/uploadToS3';
+import Toast from 'react-native-toast-message';
 
 const STAGGER = 150;
 
@@ -19,6 +23,52 @@ const Verify = () => {
   const { referralCode, idVerified, termsAgreed } = useSelector(
     (state: RootState) => state.onboarding,
   );
+  const accessToken = useSelector(
+    (state: RootState) => state.user.accessToken,
+  );
+
+  const [idImageUri, setIdImageUri] = useState<string | null>(null);
+  const [uploadingId, setUploadingId] = useState(false);
+
+  const handleIdUpload = async () => {
+    const granted = await requestPhotoLibraryPermission();
+    if (!granted) return;
+
+    const response = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+    });
+    if (response.didCancel || response.errorCode) return;
+
+    const asset = response.assets?.[0];
+    if (!asset?.uri || !accessToken) return;
+
+    try {
+      setUploadingId(true);
+      setIdImageUri(asset.uri); // show in UI immediately
+
+      const fileUrl = await presignAndUpload(
+        asset.uri,
+        asset.fileName ?? `id_${Date.now()}.jpg`,
+        asset.type ?? 'image/jpeg',
+        accessToken,
+      );
+
+      // Store S3 URL and mark as verified
+     dispatch(setField({ emiratesId: fileUrl, idVerified: true }));
+    } catch(err) {
+      console.log("upload error", err);
+      
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: 'Could not upload ID. Please try again.',
+      });
+      setIdImageUri(null);
+    } finally {
+      setUploadingId(false);
+    }
+  };
 
   return (
     <View>
@@ -41,15 +91,18 @@ const Verify = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 3}>
-        <IdVerificationCard />
+        {/* Pass handler and state to IdVerificationCard */}
+        <IdVerificationCard
+          onUpload={handleIdUpload}
+          uploading={uploadingId}
+          imageUri={idImageUri} 
+        />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
         <TouchableOpacity
           style={styles.terms}
-          onPress={() =>
-            dispatch(setField({ idVerified: !idVerified }))
-          }
+          onPress={() => dispatch(setField({ idVerified: !idVerified }))}
           activeOpacity={0.7}
         >
           <View style={[styles.check, idVerified && styles.checked]}>
@@ -67,9 +120,7 @@ const Verify = () => {
       <SlideLeftFade delay={STAGGER * 5}>
         <TouchableOpacity
           style={styles.terms}
-          onPress={() =>
-            dispatch(setField({ termsAgreed: !termsAgreed }))
-          }
+          onPress={() => dispatch(setField({ termsAgreed: !termsAgreed }))}
           activeOpacity={0.7}
         >
           <View style={[styles.check, termsAgreed && styles.checked]}>

@@ -24,7 +24,7 @@ const StartBrowsing = () => {
 
   function handleAction() {
     dispatch(resetOnboarding());
-    dispatch(completeOnboarding());
+    dispatch(completeOnboarding(true));
     navigation.dispatch(
       CommonActions.reset({
         index: 0,

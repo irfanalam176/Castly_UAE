@@ -42,6 +42,7 @@ interface OnboardingState {
   referralCode: string;
   idVerified: boolean;
   termsAgreed: boolean;
+ emiratesId: string | null;
 }
 
 const initialState: OnboardingState = {
@@ -71,6 +72,7 @@ const initialState: OnboardingState = {
   referralCode: '',
   idVerified: false,
   termsAgreed: false,
+  emiratesId: null,
 };
 
 const onboardingSlice = createSlice({
@@ -97,8 +99,8 @@ const onboardingSlice = createSlice({
     },
     resetOnboarding: () => initialState,
 
-    completeOnboarding: (state) => {
-  state.isComplete = true;
+    completeOnboarding: (state,action) => {
+  state.isComplete = action.payload;
 },
   },
 });

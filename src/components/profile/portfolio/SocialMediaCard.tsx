@@ -9,12 +9,15 @@ import BlueTick from '../../../assets/svg/Profile/BlueTick';
 import CustomButton from '../../common/CustomButton';
 import PlusIcon from '../../../assets/svg/common/PlusIcon';
 
-const SocialMediaCard = () => {
+interface SocialMediaCardProps{
+  onPress?:()=>void
+}
+const SocialMediaCard = ({onPress}:SocialMediaCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
         <Text style={styles.title}>Social Media</Text>
-        <TouchableOpacity style={styles.editBtn}>
+        <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
           <Text style={styles.editText}>Edit</Text>
         </TouchableOpacity>

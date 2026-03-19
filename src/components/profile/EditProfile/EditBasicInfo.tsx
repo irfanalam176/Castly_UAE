@@ -15,6 +15,8 @@ const EditBasicInfo = () => {
         inputContainerStyle={styles.input}
         inputStyle={styles.inputText}
         labelStyle={styles.inputLabel}
+        placeholder="Sarah Al-Mansouri"
+        placeholderTextColor={colors.gray_7}
       />
       <CustomInput
         label="Handle"
@@ -22,6 +24,8 @@ const EditBasicInfo = () => {
         inputStyle={styles.inputText}
         labelStyle={styles.inputLabel}
         leftSvgIcon={<AtTheRateIcon />}
+        placeholder="@sarah.model"
+        placeholderTextColor={colors.gray_7}
       />
       <CustomInput
         label="Bio"
@@ -29,6 +33,8 @@ const EditBasicInfo = () => {
         inputStyle={styles.textArea}
         labelStyle={styles.inputLabel}
         multiline
+        placeholder="Tell brands about yourself…"
+        placeholderTextColor={colors.gray_7}
       />
 
       <View style={styles.groupInputs}>
@@ -38,6 +44,8 @@ const EditBasicInfo = () => {
             inputContainerStyle={styles.input}
             inputStyle={styles.inputText}
             labelStyle={styles.inputLabel}
+            placeholder="Fashion Model"
+            placeholderTextColor={colors.gray_7}
           />
         </View>
         <View style={styles.groupInput}>
@@ -46,6 +54,8 @@ const EditBasicInfo = () => {
             inputContainerStyle={styles.input}
             inputStyle={styles.inputText}
             labelStyle={styles.inputLabel}
+            placeholder="Dubai, UAE"
+            placeholderTextColor={colors.gray_7}
           />
         </View>
       </View>
@@ -92,9 +102,9 @@ const styles = StyleSheet.create({
   },
   groupInputs: {
     flexDirection: 'row',
-    gap:correctSize(10)
+    gap: correctSize(10),
   },
-  groupInput:{
-    flex:1
-  }
+  groupInput: {
+    flex: 1,
+  },
 });

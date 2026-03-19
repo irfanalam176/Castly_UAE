@@ -6,7 +6,7 @@ import MeasurementCard from './MeasurementCard';
 import AvailabilityCard from './AvailabilityCard';
 import SocialMediaCard from './SocialMediaCard';
 import { SlideLeftFade } from '../../Animation';
-import { ActionSheetRef, SheetManager } from 'react-native-actions-sheet';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
 
 const STAGGER = 150;
@@ -33,7 +33,7 @@ const PortfolioTab = () => {
 
       {/* 3 — Measurements */}
       <SlideLeftFade delay={STAGGER * 3}>
-        <MeasurementCard />
+        <MeasurementCard onPress={handleEdit}/>
       </SlideLeftFade>
 
       {/* 4 — Availability */}
@@ -43,7 +43,7 @@ const PortfolioTab = () => {
 
       {/* 5 — Social Media */}
       <SlideLeftFade delay={STAGGER * 5}>
-        <SocialMediaCard />
+        <SocialMediaCard onPress={handleEdit}/>
       </SlideLeftFade>
 
     </View>
