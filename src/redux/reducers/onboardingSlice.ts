@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface OnboardingState {
+  isComplete: boolean;
   // Resume tracking
   currentStep: number;
 
@@ -41,9 +42,11 @@ interface OnboardingState {
   referralCode: string;
   idVerified: boolean;
   termsAgreed: boolean;
+ emiratesId: string | null;
 }
 
 const initialState: OnboardingState = {
+  isComplete: false,
   currentStep: 1,
   fullName: '',
   email: '',
@@ -69,6 +72,7 @@ const initialState: OnboardingState = {
   referralCode: '',
   idVerified: false,
   termsAgreed: false,
+  emiratesId: null,
 };
 
 const onboardingSlice = createSlice({
@@ -94,8 +98,12 @@ const onboardingSlice = createSlice({
         : [...state.specialities, item];
     },
     resetOnboarding: () => initialState,
+
+    completeOnboarding: (state,action) => {
+  state.isComplete = action.payload;
+},
   },
 });
 
-export const { setField, setSignupStep, toggleAvailabilityDay, toggleSpeciality, resetOnboarding } = onboardingSlice.actions;
+export const { setField, setSignupStep, toggleAvailabilityDay, toggleSpeciality, resetOnboarding,completeOnboarding } = onboardingSlice.actions;
 export default onboardingSlice.reducer;

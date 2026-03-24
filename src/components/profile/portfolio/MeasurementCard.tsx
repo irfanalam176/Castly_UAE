@@ -30,7 +30,10 @@ const MEASUREMENTS: MeasurementItem[][] = [
   ],
 ];
 
-const MeasurementCard = () => {
+interface MeasurementCardProps{
+  onPress?:()=>void
+}
+const MeasurementCard = ({onPress}:MeasurementCardProps) => {
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -39,7 +42,7 @@ const MeasurementCard = () => {
           <RulerIcon />
           <Text style={styles.title}>Measurements</Text>
         </View>
-        <TouchableOpacity style={styles.editBtn}>
+        <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
           <Text style={styles.editText}>Edit</Text>
         </TouchableOpacity>

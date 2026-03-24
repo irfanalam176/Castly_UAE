@@ -50,8 +50,57 @@
 //   }
 // };
 
+// import RNFS from 'react-native-fs';
+// import { Buffer } from 'buffer';
+
+// type MediaType = {
+//   uri: string;
+//   fileName: string;
+//   type: string;
+//   fileSize?: number;
+// };
+
+// export const uploadToS3 = async (
+//   uploadUrl: string,
+//   file: MediaType,
+//   onProgress?: (percent: number) => void
+// ): Promise<boolean> => {
+//   try {
+//     // 1️⃣ Remove file:// prefix for RNFS
+//     const filePath = file.uri.replace('file://', '');
+
+//     // 2️⃣ Read file as base64
+//     const base64Data = await RNFS.readFile(filePath, 'base64');
+
+//     // 3️⃣ Convert to binary buffer
+//     const buffer = Buffer.from(base64Data, 'base64');
+
+//     // 4️⃣ Upload via fetch
+//     const response = await fetch(uploadUrl, {
+//       method: 'PUT', // S3 presigned URL
+//       headers: {
+//         'Content-Type': file.type,
+//         // You can also add other headers S3 might need, e.g. 'x-amz-acl': 'public-read'
+//       },
+//       body: buffer, // raw binary
+//     });
+
+//     if (response.ok) {
+//       return true;
+//     } else {
+//       console.log('S3 upload failed status:', response.status);
+//       throw new Error('Upload failed');
+//     }
+//   } catch (error) {
+//     console.log('S3 upload error:', error);
+//     throw error;
+//   }
+// };
+
+
 import RNFS from 'react-native-fs';
 import { Buffer } from 'buffer';
+import { ROUTES } from '../services/routes';
 
 type MediaType = {
   uri: string;
@@ -60,39 +109,80 @@ type MediaType = {
   fileSize?: number;
 };
 
+type PresignResponse = {
+  key: string;
+  publicUrl: string;
+  fileUrl: string;
+  uploadUrl: string;
+  method: 'PUT';
+  contentType: string;
+  expiresIn: number;
+};
+
+export const getPresignedUrl = async (
+  filename: string,
+  accessToken: string,
+): Promise<PresignResponse> => {
+  const response = await fetch(
+    `${ROUTES.BASE_URL}/${ROUTES.storage_presigned_url}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ filename }),
+    },
+  );
+
+  if (!response.ok) throw new Error('Failed to get presigned URL');
+  return response.json();
+};
+
 export const uploadToS3 = async (
   uploadUrl: string,
   file: MediaType,
-  onProgress?: (percent: number) => void
+  contentType: string, // ✅ use contentType from presign response
 ): Promise<boolean> => {
   try {
-    // 1️⃣ Remove file:// prefix for RNFS
     const filePath = file.uri.replace('file://', '');
-
-    // 2️⃣ Read file as base64
     const base64Data = await RNFS.readFile(filePath, 'base64');
-
-    // 3️⃣ Convert to binary buffer
     const buffer = Buffer.from(base64Data, 'base64');
 
-    // 4️⃣ Upload via fetch
+    console.log('Uploading to S3 with contentType:', contentType);
+
     const response = await fetch(uploadUrl, {
-      method: 'PUT', // S3 presigned URL
+      method: 'PUT',
       headers: {
-        'Content-Type': file.type,
-        // You can also add other headers S3 might need, e.g. 'x-amz-acl': 'public-read'
+        'Content-Type': contentType, // ✅ must match what presign was generated with
       },
-      body: buffer, // raw binary
+      body: buffer,
     });
 
-    if (response.ok) {
-      return true;
-    } else {
-      console.log('S3 upload failed status:', response.status);
-      throw new Error('Upload failed');
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.log('S3 error response:', errorText);
+      throw new Error(`S3 upload failed: ${response.status}`);
     }
+    return true;
   } catch (error) {
     console.log('S3 upload error:', error);
     throw error;
   }
+};
+
+export const presignAndUpload = async (
+  uri: string,
+  fileName: string,
+  type: string,
+  accessToken: string,
+): Promise<string> => {
+  const presign = await getPresignedUrl(fileName, accessToken);
+
+  console.log('Presign response:', presign); // 👈 check what contentType comes back
+
+  // ✅ pass presign.contentType to uploadToS3 so they always match
+  await uploadToS3(presign.uploadUrl, { uri, fileName, type }, presign.contentType);
+
+  return presign.fileUrl;
 };

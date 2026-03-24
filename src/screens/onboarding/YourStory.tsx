@@ -17,7 +17,10 @@ import FilterBadge from '../../components/common/FilterBadge';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
-import { setField, toggleSpeciality } from '../../redux/reducers/onboardingSlice';
+import {
+  setField,
+  toggleSpeciality,
+} from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 import Geolocation from '@react-native-community/geolocation';
 import { requestLocationPermission } from '../../utils/permissions';
@@ -60,25 +63,20 @@ const DUMMY_LOCATIONS = [
 
 const YourStory = () => {
   const dispatch = useDispatch();
-  const { location, bio, specialities } = useSelector((state: RootState) => state.onboarding);
+  const { location, bio, specialities } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
 
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [locationSearch, setLocationSearch] = useState('');
   const [fetchingLocation, setFetchingLocation] = useState(false);
-  const [address, setAddress] = useState('');
 
+  // ✅ Remove local address state entirely — use Redux location directly
   useEffect(() => {
     if (!location) {
       fetchCurrentLocation();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (location) {
-      setAddress(location);
-    }
-  }, [location]);
 
   const fetchCurrentLocation = async () => {
     const granted = await requestLocationPermission();
@@ -101,7 +99,7 @@ const YourStory = () => {
             dispatch(setField({ location: locationName }));
           }
         } catch {
-          // Silently fail — user can still pick manually
+          // Silently fail
         } finally {
           setFetchingLocation(false);
         }
@@ -130,24 +128,34 @@ const YourStory = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
-        <TouchableOpacity activeOpacity={0.8} onPress={() => setLocationModalVisible(true)}>
-          <CustomInput
-            label="Location *"
-            placeholder={fetchingLocation ? 'Detecting location…' : 'Dubai, UAE'}
-            placeholderTextColor={colors.gray_3}
-            inputContainerStyle={styles.inputContainer}
-            inputStyle={styles.inputStyle}
-            labelStyle={styles.inputLabel}
-            value={address}
-            onChangeText={text => setAddress(text)}
-          />
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setLocationModalVisible(true)}
+        >
+          <View pointerEvents="none">
+            <CustomInput
+              label="Location *"
+              placeholder={
+                fetchingLocation ? 'Detecting location…' : 'Dubai, UAE'
+              }
+              placeholderTextColor={colors.gray_3}
+              inputContainerStyle={styles.inputContainer}
+              inputStyle={styles.inputStyle}
+              labelStyle={styles.inputLabel}
+              value={location}
+              onChangeText={text => dispatch(setField({ location: text }))}
+            />
+          </View>
         </TouchableOpacity>
       </SlideLeftFade>
 
+      {/* rest unchanged */}
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.row}>
           <Text style={styles.inputLabel}>Bio *</Text>
-          <Text style={styles.count}>{bio.length}/{BIO_MAX_LENGTH}</Text>
+          <Text style={styles.count}>
+            {bio.length}/{BIO_MAX_LENGTH}
+          </Text>
         </View>
         <TextInput
           multiline
@@ -156,14 +164,17 @@ const YourStory = () => {
           placeholderTextColor={colors.gray_3}
           value={bio}
           onChangeText={text => {
-            if (text.length <= BIO_MAX_LENGTH) dispatch(setField({ bio: text }));
+            if (text.length <= BIO_MAX_LENGTH)
+              dispatch(setField({ bio: text }));
           }}
           maxLength={BIO_MAX_LENGTH}
         />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
-        <Text style={styles.inputLabel}>Specialties (select all that apply)</Text>
+        <Text style={styles.inputLabel}>
+          Specialties (select all that apply)
+        </Text>
         <View style={styles.badgesContainer}>
           {SPECIALTIES.map(item => {
             const isSelected = specialities.includes(item.label);
@@ -172,9 +183,14 @@ const YourStory = () => {
                 key={item.id}
                 item={{
                   label: item.label,
-                  icon: isSelected ? <CheckIcon color={colors.primary} /> : undefined,
+                  icon: isSelected ? (
+                    <CheckIcon color={colors.primary} />
+                  ) : undefined,
                 }}
-                labelStyle={[styles.badgeLabel, isSelected && styles.selectedBadgeLabel]}
+                labelStyle={[
+                  styles.badgeLabel,
+                  isSelected && styles.selectedBadgeLabel,
+                ]}
                 style={[styles.badgeStyle, isSelected && styles.selectedBadge]}
                 onPress={() => dispatch(toggleSpeciality(item.label))}
               />
@@ -194,7 +210,11 @@ const YourStory = () => {
           activeOpacity={1}
           onPress={() => setLocationModalVisible(false)}
         >
-          <TouchableOpacity activeOpacity={1} style={styles.modalContainer} onPress={() => { }}>
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.modalContainer}
+            onPress={() => {}}
+          >
             <Text style={styles.modalTitle}>Select Location</Text>
             <TextInput
               style={styles.searchInput}
@@ -209,12 +229,34 @@ const YourStory = () => {
               keyExtractor={item => item}
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
-                <TouchableOpacity style={styles.locationItem} onPress={() => handleSelectLocation(item)}>
+                <TouchableOpacity
+                  style={styles.locationItem}
+                  onPress={() => handleSelectLocation(item)}
+                >
                   <Text style={styles.locationItemText}>{item}</Text>
                 </TouchableOpacity>
               )}
               ItemSeparatorComponent={() => <View style={styles.separator} />}
-              ListEmptyComponent={<Text style={styles.noResults}>No locations found</Text>}
+              ListEmptyComponent={
+                // ✅ If no match in list, let them use whatever they typed
+                locationSearch.length > 0 ? (
+                  <TouchableOpacity
+                    style={styles.locationItem}
+                    onPress={() => handleSelectLocation(locationSearch)}
+                  >
+                    <Text
+                      style={[
+                        styles.locationItemText,
+                        { color: colors.darkgray_1 },
+                      ]}
+                    >
+                      Use "{locationSearch}"
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={styles.noResults}>No locations found</Text>
+                )
+              }
             />
           </TouchableOpacity>
         </TouchableOpacity>

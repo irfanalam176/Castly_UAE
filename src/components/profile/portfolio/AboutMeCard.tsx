@@ -12,12 +12,15 @@ import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import Badge from '../../common/Badge';
 
-const AboutMeCard = () => {
+interface AboutMeCardProps{
+  onPress?:()=>void;
+}
+const AboutMeCard = ({onPress}:AboutMeCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
         <Text style={styles.title}>About Me</Text>
-        <TouchableOpacity style={styles.editBtn}>
+        <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
           <Text style={styles.editText}>Edit</Text>
         </TouchableOpacity>

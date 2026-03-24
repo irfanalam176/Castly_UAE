@@ -9,9 +9,28 @@ import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import { correctSize } from '../../../utils';
 import { SlideLeftFade } from '../../Animation';
+import { useDispatch } from 'react-redux';
+import { logout } from '../../../redux/reducers/userSlice';
+import { completeOnboarding, resetOnboarding } from '../../../redux/reducers/onboardingSlice';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../../navigation/navigationTypes';
+import { stackRoutes } from '../../../navigation/screenIds';
 
 const STAGGER = 150;
 const SettingsTab = () => {
+  const navigation = useNavigation<NavProp>()
+  const dispatch = useDispatch()
+  function signOut() {
+    dispatch(logout());
+    dispatch(resetOnboarding());
+    dispatch(completeOnboarding(false))
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: stackRoutes.WelcomeScreen }],
+      }),
+    );
+  }
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
@@ -31,6 +50,7 @@ const SettingsTab = () => {
           title="Sign Out"
           style={styles.logoutBtn}
           textStyle={styles.logoutBtnText}
+          onPress={signOut}
         />
 
         <Text style={styles.footerText}>

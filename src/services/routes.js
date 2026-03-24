@@ -8,7 +8,14 @@ export const ROUTES = {
   MEDIA_URL,
 
   // ─── Auth ────────────────────────────────────────────────────────────────────
-  Sign_up: 'auth/signup/talent',
+  Sign_up_step_1: 'auth/signup/talent/step-1',
+  Sign_up_step_2: 'auth/signup/talent/step-2',
+  Sign_up_step_3: 'auth/signup/talent/step-3',
+  Sign_up_step_4: 'auth/signup/talent/step-4',
+  Sign_up_step_5: 'auth/signup/talent/step-5',
+  Sign_up_step_6: 'auth/signup/talent/step-6',
+  Sign_up_step_7: 'auth/signup/talent/step-7',
+  
   Login: 'auth/login',
   refresh_token: 'auth/refresh',
   auth_logout: 'auth/logout',
@@ -51,7 +58,7 @@ export const ROUTES = {
   talent_notifications: 'talent/notifications',
 
   // ─── Storage ─────────────────────────────────────────────────────────────────
-  storage_presigned_url: 'storage/presigned-url',
+  storage_presigned_url: 'storage/presign-upload',
 
   // ─── Legacy (kept for existing service references) ───────────────────────────
   auth_profile: 'auth/profile',

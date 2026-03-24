@@ -20,16 +20,26 @@ import YourStory from './onboarding/YourStory';
 import Measurements from './onboarding/Measurements';
 import Availability from './onboarding/Availability';
 import Portfolio from './onboarding/Portfolio';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import Verify from './onboarding/Verify';
 import { NavProp } from '../navigation/navigationTypes';
 import { stackRoutes } from '../navigation/screenIds';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../redux/stores/store';
-import { resetOnboarding, setSignupStep } from '../redux/reducers/onboardingSlice';
-
+import {
+  resetOnboarding,
+  setSignupStep,
+} from '../redux/reducers/onboardingSlice';
 import Toast from 'react-native-toast-message';
-import { useSignUpMutation } from '../services/signupApi';
+import {
+  useSignUpStep1Mutation,
+  useSignUpStep2Mutation,
+  useSignUpStep3Mutation,
+  useSignUpStep4Mutation,
+  useSignUpStep5Mutation,
+  useSignUpStep6Mutation,
+  useSignUpStep7Mutation,
+} from '../services/signupApi';
 
 const STEPS = [
   { title: 'Your Info' },
@@ -68,11 +78,27 @@ const SignUp = () => {
   const o = useSelector((state: RootState) => state.onboarding);
   const currentStep = o.currentStep;
   const totalSteps = STEPS.length;
-  const [signUp, { isLoading }] = useSignUpMutation();
+
+  const [signUpStep1, { isLoading: loading1 }] = useSignUpStep1Mutation();
+  const [signUpStep2, { isLoading: loading2 }] = useSignUpStep2Mutation();
+  const [signUpStep3, { isLoading: loading3 }] = useSignUpStep3Mutation();
+  const [signUpStep4, { isLoading: loading4 }] = useSignUpStep4Mutation();
+  const [signUpStep5, { isLoading: loading5 }] = useSignUpStep5Mutation();
+  const [signUpStep6, { isLoading: loading6 }] = useSignUpStep6Mutation();
+  const [signUpStep7, { isLoading: loading7 }] = useSignUpStep7Mutation();
+
+  const isLoading =
+    loading1 ||
+    loading2 ||
+    loading3 ||
+    loading4 ||
+    loading5 ||
+    loading6 ||
+    loading7;
 
   const isStepValid = (): boolean => {
     switch (currentStep) {
-      case 1:
+      case 1: {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phoneRegex = /^\d{7,15}$/;
         return (
@@ -83,10 +109,11 @@ const SignUp = () => {
           /[A-Z]/.test(o.password) &&
           /[0-9]/.test(o.password)
         );
+      }
       case 2:
         return o.talent !== null;
       case 3:
-        return o.location.trim().length > 0 && o.bio.trim().length > 0;
+        return o.location.trim().length > 0 && o.bio.trim().length > 0 && o.specialities.length > 0;
       case 4:
         return (
           o.height.trim().length > 0 &&
@@ -112,37 +139,94 @@ const SignUp = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  // Builds the payload and calls the correct endpoint for the current step
+  const submitCurrentStep = async (): Promise<boolean> => {
     try {
-      const payload = {
-        fullName: o.fullName,
-        email: o.email,
-        phoneNumber: o.phoneNumber,
-        phoneNumberPrefix: o.phoneNumberPrefix,
-        password: o.password,
-        talent: o.talent,
-        location: o.location,
-        bio: o.bio,
-        specialities: o.specialities,
-        height: Number(o.height),
-        weight: Number(o.weight),
-        bust: Number(o.bust),
-        waist: Number(o.waist),
-        hips: Number(o.hips),
-        shoeSize: Number(o.shoeSize),
-        clothingSize: o.clothingSize,
-        availability: o.availability,
-        shootDurationPreference: o.shootDurationPreference,
-        noticeRequired: o.noticeRequired,
-        imageUrl:
-          'https://i.pinimg.com/736x/31/34/fb/3134fbc5536107729e235efb908b05dd.jpg',
-        portfolioImages: o.portfolioImages.map(
-          (_, i) =>
-            `https://i.pinimg.com/736x/31/34/fb/3134fbc5536107729e235efb908b05dd.jpg`,
-        ),
-      };
+      switch (currentStep) {
+        case 1:
+          await signUpStep1({
+            stepNo: 1,
+            fullName: o.fullName,
+            email: o.email,
+            phoneNumber: o.phoneNumber,
+            phoneNumberPrefix: o.phoneNumberPrefix,
+            password: o.password,
+          }).unwrap();
+          break;
 
-      await signUp(payload).unwrap();
+        case 2:
+          await signUpStep2({ stepNo: 2, talent: o.talent! }).unwrap();
+          break;
+
+        case 3:
+          await signUpStep3({
+            stepNo: 3,
+            location: o.location,
+            bio: o.bio,
+            specialities: o.specialities,
+          }).unwrap();
+          break;
+
+        case 4:
+          await signUpStep4({
+            stepNo: 4,
+            height: Number(o.height),
+            weight: Number(o.weight),
+            bust: Number(o.bust),
+            waist: Number(o.waist),
+            hips: Number(o.hips),
+            shoeSize: Number(o.shoeSize),
+            clothingSize: o.clothingSize!,
+          }).unwrap();
+          break;
+
+        case 5:
+          const res = await signUpStep5({
+            stepNo: 5,
+            availability: o.availability,
+            shootDurationPreference: o.shootDurationPreference!,
+            noticeRequired: o.noticeRequired!,
+          }).unwrap();
+          break;
+
+        case 6:
+          await signUpStep6({
+            stepNo: 6,
+            imageUrl: o.imageUrl!,
+            portfolioImages: o.portfolioImages,
+          }).unwrap();
+          break;
+
+        case 7:
+          await signUpStep7({
+            stepNo: 7,
+            referralCode: o.referralCode || undefined,
+            idVerified: o.idVerified,
+            termsAgreed: o.termsAgreed,
+          }).unwrap();
+          break;
+      }
+      return true;
+    } catch (error: any) {
+      console.log(error);
+
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong',
+        text2: error?.data?.message?.toString() ?? 'Please try again.',
+      });
+      return false;
+    }
+  };
+
+  const handleContinue = async () => {
+    const success = await submitCurrentStep();
+    if (!success) return;
+
+    if (currentStep < totalSteps) {
+      dispatch(setSignupStep(currentStep + 1));
+    } else {
+      // Step 7 was the last — sign up complete
       dispatch(resetOnboarding());
       Toast.show({
         type: 'success',
@@ -150,28 +234,19 @@ const SignUp = () => {
         text2: 'Your profile has been created successfully.',
       });
       navigation.navigate(stackRoutes.StartBrowsing);
-    } catch (error: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Sign up failedss',
-        text2:
-          error?.data?.message?.toString() ??
-          'Something went wrong. Please try again.',
-      });
-    }
-  };
-
-  const handleContinue = () => {
-    if (currentStep < totalSteps) {
-      dispatch(setSignupStep(currentStep + 1));
-    } else {
-      handleSubmit();
     }
   };
 
   const handleBack = () => {
     if (currentStep > 1) {
       dispatch(setSignupStep(currentStep - 1));
+    } else if (currentStep == 1) {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: stackRoutes.WelcomeScreen }],
+        }),
+      );
     } else {
       navigation.goBack();
     }
@@ -237,17 +312,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     borderTopColor: colors.white_1,
     borderTopWidth: 1,
-  },
-  placeholderContainer: { flex: 1, paddingTop: correctSize(12) },
-  placeholderTitle: {
-    fontFamily: Fonts.InriaSerif_Bold,
-    fontSize: 20,
-    color: colors.darkgray_1,
-    marginBottom: correctSize(8),
-  },
-  placeholderSubtitle: {
-    fontFamily: Fonts.Inter_Regular,
-    fontSize: 13,
-    color: colors.gray_3,
   },
 });

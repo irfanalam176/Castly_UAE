@@ -13,7 +13,8 @@ import { setTokens, logout } from './src/redux/reducers/userSlice';
 import { useRefreshTokenMutation } from './src/services/authApi';
 import { stackRoutes } from './src/navigation/screenIds';
 import { StatsCard } from './src/components/StatsCard';
-
+import { SheetProvider } from 'react-native-actions-sheet';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -47,12 +48,19 @@ const AppContent = () => {
     bootstrap();
   }, []);
 
-  const initialRouteName = React.useMemo(() => {
-    console.log('onboarding', onboarding, isReady, hasDraft(onboarding));
-    if (accessToken) return stackRoutes.TabNavigator;
-    if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
-    return stackRoutes.WelcomeScreen;
-  }, [accessToken, isReady, onboarding]);
+const initialRouteName = React.useMemo(() => {
+  // Has token AND completed onboarding — go to app
+  if (accessToken && onboarding.isComplete) return stackRoutes.TabNavigator;
+
+  // Has token but onboarding incomplete — resume signup
+  if (accessToken && !onboarding.isComplete) return stackRoutes.SignUp;
+
+  // No token but has a draft — resume signup
+  if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
+
+  // Fresh start
+  return stackRoutes.WelcomeScreen;
+}, [accessToken, isReady, onboarding]);
 
   return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
@@ -69,15 +77,16 @@ const AppContent = () => {
 const App = () => {
 
   return (
-    <KeyboardProvider>
+     <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
-          <StatsCard />
+            <StatsCard />
           <AppContent />
         </Provider>
         <Toast />
       </GestureHandlerRootView>
     </KeyboardProvider>
+
   );
 };
 
