@@ -17,15 +17,20 @@ const MAX_PHOTOS = 6;
 const STAGGER = 150;
 const PLACEHOLDER_URL = 'https://i.pinimg.com/736x/ac/4e/ba/ac4ebaf46561a0ea3617ed706b7ff37d.jpg';
 
-const pickImage = async (): Promise<string | null> => {
+const pickSingleImage = async (): Promise<string | null> => {
   const granted = await requestPhotoLibraryPermission();
   if (!granted) return null;
-  const response = await launchImageLibrary({
-    mediaType: 'photo',
-    selectionLimit: 1,
-  });
+  const response = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
   if (response.didCancel || response.errorCode) return null;
   return response.assets?.[0]?.uri ?? null;
+};
+
+const pickMultipleImages = async (limit: number): Promise<string[]> => {
+  const granted = await requestPhotoLibraryPermission();
+  if (!granted) return [];
+  const response = await launchImageLibrary({ mediaType: 'photo', selectionLimit: limit });
+  if (response.didCancel || response.errorCode) return [];
+  return (response.assets ?? []).map(a => a.uri).filter((uri): uri is string => !!uri);
 };
 
 const Portfolio = () => {
@@ -41,34 +46,38 @@ const Portfolio = () => {
   const canAddMore = portfolioUris.length < MAX_PHOTOS;
 
   const handleProfilePress = async () => {
-    const uri = await pickImage();
+    const uri = await pickSingleImage();
     if (uri) {
       setProfileUri(uri); // ✅ show real photo in UI
       dispatch(setField({ imageUrl: PLACEHOLDER_URL })); // ✅ send placeholder to API
     }
   };
 
- const handleAddPhoto = async () => {
-  if (portfolioUris.length >= MAX_PHOTOS) return;
-  const uri = await pickImage();
-  if (uri) {
-    const newPortfolioUris = [...portfolioUris, uri];
+  const handleAddPhoto = async () => {
+    const remaining = MAX_PHOTOS - portfolioUris.length;
+    if (remaining <= 0) return;
+
+    const uris = await pickMultipleImages(remaining);
+    if (!uris.length) return;
+
+    // Cap to remaining slots and merge with existing
+    const capped = uris.slice(0, remaining);
+    const newPortfolioUris = [...portfolioUris, ...capped];
     setPortfolioUris(newPortfolioUris); // ✅ update UI with real URIs
 
-    // Build placeholder array matching exact count of picked photos
+    // Build placeholder array matching exact count of selected photos
     const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
     dispatch(setField({ portfolioImages: placeholders })); // ✅ only valid URLs to API
-  }
-};
+  };
 
-const handleRemovePhoto = (index: number) => {
-  const newPortfolioUris = portfolioUris.filter((_, i) => i !== index);
-  setPortfolioUris(newPortfolioUris); // ✅ update UI
+  const handleRemovePhoto = (index: number) => {
+    const newPortfolioUris = portfolioUris.filter((_, i) => i !== index);
+    setPortfolioUris(newPortfolioUris); // ✅ update UI
 
-  // Rebuild placeholders to match remaining count
-  const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
-  dispatch(setField({ portfolioImages: placeholders })); // ✅ stays in sync
-};
+    // Rebuild placeholders to match remaining count
+    const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
+    dispatch(setField({ portfolioImages: placeholders })); // ✅ stays in sync
+  };
 
   return (
     <View>
