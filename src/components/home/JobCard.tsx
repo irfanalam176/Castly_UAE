@@ -74,7 +74,7 @@ const JobCard = ({
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
       <View style={styles.jobImageContainer}>
-        <FastImage source={item.image} style={styles.jobImage} />
+        <FastImage source={{ uri: item.coverImageUrl }} style={styles.jobImage} />
         <View style={StyleSheet.absoluteFill}>
           <View style={styles.content}>
             <View style={styles.tagsContainer}>
@@ -165,12 +165,12 @@ const JobCard = ({
                 {item.logo ? (
                   <FastImage source={{ uri: item.logo }} style={styles.logo} />
                 ) : (
-                  <Text style={styles.logoInitial}>{item?.user?.companyName[0] || '...'}</Text>
+                  <Text style={styles.logoInitial}>{item?.brand?.brandName[0] || '...'}</Text>
                 )}
               </View>
 
               <View style={styles.titleContainer}>
-                <Text style={styles.companyName}>{item?.user?.companyName || '...'}</Text>
+                <Text style={styles.companyName}>{item?.brand?.brandName || '...'}</Text>
                 <Text style={styles.jobTitle}>
                   {item.title}
                 </Text>
@@ -205,7 +205,7 @@ const JobCard = ({
                 color={colors.gray_1}
               /> */}
               <Text style={styles.infoText}>
-                {item.specifyLocation || 'N/A'}
+                {item.location || 'N/A'}
               </Text>
             </View>
             <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
@@ -230,7 +230,7 @@ const JobCard = ({
             /> */}
             <UserIcon />
             <Text style={styles.infoText}>
-              {`${item.spots} spots left`}
+              {`${item.spotsAvailable} spots left`}
             </Text>
           </View>
         </View>
@@ -243,13 +243,13 @@ const JobCard = ({
         {/* Fee's and Time left to apply */}
         <View style={styles.feeAndTimeLeft}>
           <View>
-            <Text style={styles.fee}>{`AED ${item.fee}`}</Text>
-            <Text style={styles.perDayText}>{`AED ${perDay}/day ${item.days} days`}</Text>
+            <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
+            <Text style={styles.perDayText}>{`AED ${item.dailyRate}/day ${item.shootDays} days`}</Text>
           </View>
           <View>
             <View style={styles.direction}>
               <ClockIcon />
-              <Text style={styles.daysLeftText}>{`${item.daysLeft}d left to apply`}</Text>
+              <Text style={styles.daysLeftText}>{`${item.daysLeft || 0}d left to apply`}</Text>
             </View>
             <View style={styles.direction}>
               <ShieldIcon />
@@ -262,7 +262,7 @@ const JobCard = ({
         <View style={styles.jobFacilities}>
           <FlatList
             data={item.facilities}
-            keyExtractor={item.facilities.index}
+            // keyExtractor={item.facilities.index}
             renderItem={renderItem}
             horizontal
           />
@@ -514,7 +514,8 @@ const styles = StyleSheet.create({
   },
   direction: {
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    alignItems: 'center'
   },
   listContainer: {
     backgroundColor: colors.green_1,

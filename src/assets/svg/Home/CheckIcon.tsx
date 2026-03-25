@@ -10,7 +10,7 @@ const CheckIcon = (props: SvgProps) => (
   >
     <G
       clipPath="url(#a)"
-      stroke="#34D399"
+      stroke={props.color ?? "#34D399"}
       strokeWidth={0.999}
       strokeLinecap="round"
       strokeLinejoin="round"

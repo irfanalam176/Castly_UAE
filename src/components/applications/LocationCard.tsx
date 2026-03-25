@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
 import BuildingIcon from '../../assets/svg/applications/BuildingIcon';
 import { correctSize } from '../../utils';
@@ -10,12 +10,16 @@ import MapIcon from '../../assets/svg/applications/MapIcon';
 interface LocationCardProps {
   location?: string;
   locationDetail?: string;
+  country?: string;
+  parking?: string;
   onPress?: () => void;
 }
 
 const LocationCard = ({
   location,
   locationDetail,
+  country,
+  parking,
   onPress,
 }: LocationCardProps) => {
   return (
@@ -23,21 +27,26 @@ const LocationCard = ({
       <View>
         <View style={styles.header}>
           <View style={styles.iconContainer}>
-            <BuildingIcon color={colors.darkgray} width={12} height={16} />
+            <MapIcon />
           </View>
 
           <View style={{ flex: 1 }}>
             <Text style={styles.location}>{location}</Text>
             <Text style={styles.locationDetail}>{locationDetail}</Text>
+            <Text style={styles.locationDetail}>{country}</Text>
+            <View style={styles.parkingTextContainer}>
+              <Text style={styles.parkingText}>{parking}</Text>
+            </View>
+          </View>
+          <View>
+            <CustomButton
+              title="Map"
+              onPress={onPress}
+              style={styles.brandBtnContainer}
+              textStyle={styles.brandText}
+            />
           </View>
         </View>
-        <CustomButton
-          title="View on Map"
-          icon={<MapIcon />}
-          onPress={onPress}
-          style={styles.mapButton}
-          textStyle={styles.mapButtonText}
-        />
       </View>
     </View>
   );
@@ -52,8 +61,8 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: correctSize(40),
     height: correctSize(40),
-    borderRadius: 8,
-    backgroundColor: colors.white_1,
+    borderRadius: 14,
+    backgroundColor: colors.light_red,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: correctSize(12),
@@ -62,31 +71,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.darkgray_1,
-    marginBottom: correctSize(5),
+    marginBottom: correctSize(3),
   },
   locationDetail: {
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_1,
+    color: colors.gray_4,
+    width: '70%',
+    lineHeight: 18
   },
-  mapButton: {
-    backgroundColor: colors.lightBlue_5,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.gray,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row', // icon + text
-    paddingVertical: correctSize(14),
-    paddingHorizontal: 16,
-    marginBottom: correctSize(16),
-    marginTop: correctSize(12),
+  brandBtnContainer: {
+    paddingHorizontal: correctSize(11),
+    paddingVertical: correctSize(6),
+    backgroundColor: colors.lightBlue_2,
+    borderRadius: 50,
+    alignItems: 'center'
   },
-  mapButtonText: {
+  brandText: {
     fontFamily: Fonts.Inter_SemiBold,
-    fontSize: 14,
-    color: colors.black,
-    textTransform: 'capitalize',
-    textAlign: 'center',
+    fontSize: 12,
+    color: colors.blue_5,
   },
+  parkingTextContainer: {
+    marginTop: correctSize(8),
+    paddingHorizontal: correctSize(8),
+    paddingVertical: correctSize(3),
+    backgroundColor: colors.lightBlue_7,
+    borderRadius: 50
+  },
+  parkingText: {
+    fontFamily: Fonts.Inter_Medium,
+    fontSize: 11,
+    color: colors.blue_1,
+  }
 });

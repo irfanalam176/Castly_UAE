@@ -4,6 +4,7 @@ FilterBadge
 import { colors } from '../../utils/colors';
 import FilterBadge from './FilterBadge';
 import { Fonts } from '../../assets/fonts';
+import { correctSize } from '../../utils';
 
 interface FilterItem {
   id: number;
@@ -33,14 +34,8 @@ export const HorizontalFilterList: React.FC<HorizontalFilterListProps> = ({
         <FilterBadge
           key={item.id}
           item={item}
-          lableSize={14}
-          lableColor={selectedId === item.id ? colors.primary : colors.darkgray}
-          fontFamily={
-            // selectedId === item.id ? 
-            Fonts.Inter_SemiBold
-            // : Fonts.Inter_Medium
-          }
-          bgColor={selectedId === item.id ? colors.darkgray_1 : colors.white_1}
+          labelStyle={{ color: selectedId === item.id ? colors.primary : colors.darkgray, fontSize: 14, fontFamily: Fonts.Inter_SemiBold }}
+          style={{ backgroundColor: selectedId === item.id ? colors.darkgray_1 : colors.white_1, marginRight: correctSize(10) }}
           onPress={() => onSelectItem(item.id)}
         />
       ))}
