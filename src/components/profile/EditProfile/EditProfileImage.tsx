@@ -5,13 +5,17 @@ import { images } from '../../../assets/images'
 import { correctSize } from '../../../utils'
 import { colors } from '../../../utils/colors'
 import CameraIcon from '../../../assets/svg/common/CameraIcon'
+import { ROUTES } from '../../../services/routes'
 
-const EditProfileImage = () => {
+interface EditProfileImageProps{
+  image?:string | null
+}
+const EditProfileImage = ({image}:EditProfileImageProps) => {
   return (
     <View style={styles.profileImageContainer}>
         <FastImage
-          source={images.dummyPic}
-          resizeMode={FastImage.resizeMode.contain}
+          source={{uri:`${ROUTES.MEDIA_URL}${image}`}}
+          resizeMode={FastImage.resizeMode.cover}
           style={styles.profileImage}
         />
          <View style={styles.overlay} />

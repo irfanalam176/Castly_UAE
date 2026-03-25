@@ -53,9 +53,9 @@ const Home = () => {
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
-
+  
   const userImage = useMemo(() => {
-    if (profile?.avatarUrl) return profile.avatarUrl;
+    if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
     const profileMedia = (profile?.media ?? profile?.portfolioImages ?? []).find(
       (m: any) => m.type === 'PROFILE',
     );

@@ -113,7 +113,11 @@ const SignUp = () => {
       case 2:
         return o.talent !== null;
       case 3:
-        return o.location.trim().length > 0 && o.bio.trim().length > 0 && o.specialities.length > 0;
+        return (
+          o.location.trim().length > 0 &&
+          o.bio.trim().length > 0 &&
+          o.specialities.length > 0
+        );
       case 4:
         return (
           o.height.trim().length > 0 &&
@@ -144,7 +148,7 @@ const SignUp = () => {
     try {
       switch (currentStep) {
         case 1:
-          await signUpStep1({
+          const step1Res = await signUpStep1({
             stepNo: 1,
             fullName: o.fullName,
             email: o.email,
@@ -152,6 +156,8 @@ const SignUp = () => {
             phoneNumberPrefix: o.phoneNumberPrefix,
             password: o.password,
           }).unwrap();
+
+          console.log('Step 1 tokens:', JSON.stringify(step1Res.tokens));
           break;
 
         case 2:
@@ -201,6 +207,7 @@ const SignUp = () => {
           await signUpStep7({
             stepNo: 7,
             referralCode: o.referralCode || undefined,
+            emiratesId: o.emiratesId || undefined,
             idVerified: o.idVerified,
             termsAgreed: o.termsAgreed,
           }).unwrap();
@@ -209,7 +216,7 @@ const SignUp = () => {
       return true;
     } catch (error: any) {
       console.log(error);
-
+      
       Toast.show({
         type: 'error',
         text1: 'Something went wrong',

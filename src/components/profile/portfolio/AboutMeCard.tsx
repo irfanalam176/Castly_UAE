@@ -13,9 +13,11 @@ import { Fonts } from '../../../assets/fonts';
 import Badge from '../../common/Badge';
 
 interface AboutMeCardProps{
+  bio?:string | null;
   onPress?:()=>void;
+  languages?:string[]
 }
-const AboutMeCard = ({onPress}:AboutMeCardProps) => {
+const AboutMeCard = ({onPress,bio,languages}:AboutMeCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
@@ -27,22 +29,20 @@ const AboutMeCard = ({onPress}:AboutMeCardProps) => {
       </View>
 
       <Text style={styles.bio}>
-        Dubai-based model with 4 years of experience in fashion, editorial and
-        commercial shoots. Fluent in Arabic & English. Worked with major
-        regional and global brands.
+        {bio}
       </Text>
 
       <View style={styles.language}>
-        <Badge
-          title="🌐 Arabic"
+       {
+        languages?.map((item,key)=>(
+           <Badge
+          title={`🌐 ${item}`}
           containerStyle={styles.badge}
           textStyle={styles.badgeText}
+          key={key}
         />
-        <Badge
-          title="🌐 English"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
+        ))
+       }
       </View>
     </View>
   );

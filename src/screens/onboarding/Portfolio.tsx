@@ -1,4 +1,10 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+} from 'react-native';
 import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
@@ -12,12 +18,12 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import { presignAndUpload } from '../../utils/uploadToS3';
 
 const MAX_PHOTOS = 6;
 const STAGGER = 150;
-const PLACEHOLDER_URL = 'https://i.pinimg.com/736x/ac/4e/ba/ac4ebaf46561a0ea3617ed706b7ff37d.jpg';
 
-const pickImage = async (): Promise<string | null> => {
+const pickImage = async () => {
   const granted = await requestPhotoLibraryPermission();
   if (!granted) return null;
   const response = await launchImageLibrary({
@@ -25,7 +31,33 @@ const pickImage = async (): Promise<string | null> => {
     selectionLimit: 1,
   });
   if (response.didCancel || response.errorCode) return null;
-  return response.assets?.[0]?.uri ?? null;
+  const asset = response.assets?.[0];
+  if (!asset?.uri) return null;
+  return {
+    uri: asset.uri,
+    fileName: asset.fileName ?? `photo_${Date.now()}.jpg`,
+    type: asset.type ?? 'image/jpeg',
+  };
+};
+
+const uploadOrFallback = async (
+  uri: string,
+  fileName: string,
+  type: string,
+  accessToken: string | null,
+): Promise<{ url: string; key: string | null }> => {
+  if (!accessToken) return { url: uri, key: null };
+  try {
+    const { fileUrl, key } = await presignAndUpload(
+      uri,
+      fileName,
+      type,
+      accessToken,
+    );
+    return { url: fileUrl, key };
+  } catch {
+    return { url: uri, key: null }; // fallback to local uri
+  }
 };
 
 const Portfolio = () => {
@@ -33,42 +65,74 @@ const Portfolio = () => {
   const { imageUrl, portfolioImages } = useSelector(
     (state: RootState) => state.onboarding,
   );
+  const accessToken = useSelector((state: RootState) => state.user.accessToken);
 
-  // Local state for UI display — shows real gallery photos
   const [profileUri, setProfileUri] = useState<string | null>(imageUrl);
   const [portfolioUris, setPortfolioUris] = useState<string[]>([]);
+  const [uploadingProfile, setUploadingProfile] = useState(false);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
 
   const canAddMore = portfolioUris.length < MAX_PHOTOS;
 
   const handleProfilePress = async () => {
-    const uri = await pickImage();
-    if (uri) {
-      setProfileUri(uri); // ✅ show real photo in UI
-      dispatch(setField({ imageUrl: PLACEHOLDER_URL })); // ✅ send placeholder to API
+    const file = await pickImage();
+    if (!file) return;
+
+    setProfileUri(file.uri);
+    setUploadingProfile(true);
+
+    try {
+      const { url, key } = await uploadOrFallback(
+        file.uri,
+        file.fileName,
+        file.type,
+        accessToken,
+      );
+      dispatch(
+        setField({
+          imageUrl: key ?? url, // ✅ store key if available, else local uri
+        }),
+      );
+    } finally {
+      setUploadingProfile(false);
     }
   };
 
- const handleAddPhoto = async () => {
-  if (portfolioUris.length >= MAX_PHOTOS) return;
-  const uri = await pickImage();
-  if (uri) {
-    const newPortfolioUris = [...portfolioUris, uri];
-    setPortfolioUris(newPortfolioUris); // ✅ update UI with real URIs
+  const handleAddPhoto = async () => {
+    if (portfolioUris.length >= MAX_PHOTOS) return;
+    const file = await pickImage();
+    if (!file) return;
 
-    // Build placeholder array matching exact count of picked photos
-    const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
-    dispatch(setField({ portfolioImages: placeholders })); // ✅ only valid URLs to API
-  }
-};
+    const newIndex = portfolioUris.length;
+    setPortfolioUris(prev => [...prev, file.uri]);
+    setUploadingIndex(newIndex);
 
-const handleRemovePhoto = (index: number) => {
-  const newPortfolioUris = portfolioUris.filter((_, i) => i !== index);
-  setPortfolioUris(newPortfolioUris); // ✅ update UI
+    try {
+      const { url, key } = await uploadOrFallback(
+        file.uri,
+        file.fileName,
+        file.type,
+        accessToken,
+      );
+      dispatch(
+        setField({
+          portfolioImages: [...portfolioImages, key ?? url], // ✅ store key if available
+        }),
+      );
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
 
-  // Rebuild placeholders to match remaining count
-  const placeholders = newPortfolioUris.map(() => PLACEHOLDER_URL);
-  dispatch(setField({ portfolioImages: placeholders })); // ✅ stays in sync
-};
+  const handleRemovePhoto = (index: number) => {
+    const newUris = portfolioUris.filter((_, i) => i !== index);
+    setPortfolioUris(newUris);
+    dispatch(
+      setField({
+        portfolioImages: portfolioImages.filter((_, i) => i !== index),
+      }),
+    );
+  };
 
   return (
     <View>
@@ -82,7 +146,16 @@ const handleRemovePhoto = (index: number) => {
       <SlideLeftFade delay={STAGGER * 2}>
         <Text style={styles.inputLabel}>Profile Photo *</Text>
         <View style={styles.mainPhotoRow}>
-          <CameraButton uri={profileUri} onPress={handleProfilePress} />
+          <View>
+            <CameraButton uri={profileUri} onPress={handleProfilePress} />
+            {uploadingProfile && (
+              <ActivityIndicator
+                style={styles.profileLoader}
+                size="small"
+                color={colors.darkgray_1}
+              />
+            )}
+          </View>
           <View>
             <Text style={styles.photoText}>Your main photo</Text>
             <Text style={styles.photoTip}>
@@ -98,7 +171,11 @@ const handleRemovePhoto = (index: number) => {
             Portfolio Photos ({portfolioUris.length}/{MAX_PHOTOS})
           </Text>
           {canAddMore && (
-            <Pressable style={styles.addBtn} onPress={handleAddPhoto}>
+            <Pressable
+              style={styles.addBtn}
+              onPress={handleAddPhoto}
+              disabled={uploadingIndex !== null}
+            >
               <PlusIcon width={10} height={10} color={colors.blue_5} />
               <Text style={styles.addText}>Add Photos</Text>
             </Pressable>
@@ -109,13 +186,20 @@ const handleRemovePhoto = (index: number) => {
       <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.grid}>
           {portfolioUris.map((uri, index) => (
-            <AddButton
-              key={index}
-              uri={uri}
-              onRemove={() => handleRemovePhoto(index)}
-            />
+            <View key={index}>
+              <AddButton uri={uri} onRemove={() => handleRemovePhoto(index)} />
+              {uploadingIndex === index && (
+                <ActivityIndicator
+                  style={styles.gridLoader}
+                  size="small"
+                  color={colors.darkgray_1}
+                />
+              )}
+            </View>
           ))}
-          {canAddMore && <AddButton onPress={handleAddPhoto} />}
+          {canAddMore && uploadingIndex === null && (
+            <AddButton onPress={handleAddPhoto} />
+          )}
         </View>
       </SlideLeftFade>
 
@@ -156,6 +240,16 @@ const styles = StyleSheet.create({
     gap: correctSize(16),
     marginBottom: correctSize(8),
   },
+  profileLoader: {
+    position: 'absolute',
+    bottom: 4,
+    alignSelf: 'center',
+  },
+  gridLoader: {
+    position: 'absolute',
+    top: '40%',
+    alignSelf: 'center',
+  },
   photoText: {
     fontFamily: Fonts.Inter_Medium,
     fontSize: 13,
@@ -194,4 +288,4 @@ const styles = StyleSheet.create({
     marginTop: correctSize(16),
   },
   boldText: { fontFamily: Fonts.Inter_Bold },
-}); 
+});

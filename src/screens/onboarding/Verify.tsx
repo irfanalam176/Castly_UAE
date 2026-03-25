@@ -1,4 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
@@ -23,9 +29,7 @@ const Verify = () => {
   const { referralCode, idVerified, termsAgreed } = useSelector(
     (state: RootState) => state.onboarding,
   );
-  const accessToken = useSelector(
-    (state: RootState) => state.user.accessToken,
-  );
+  const accessToken = useSelector((state: RootState) => state.user.accessToken);
 
   const [idImageUri, setIdImageUri] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState(false);
@@ -47,18 +51,17 @@ const Verify = () => {
       setUploadingId(true);
       setIdImageUri(asset.uri); // show in UI immediately
 
-      const fileUrl = await presignAndUpload(
+      const { fileUrl, key } = await presignAndUpload(
         asset.uri,
         asset.fileName ?? `id_${Date.now()}.jpg`,
         asset.type ?? 'image/jpeg',
         accessToken,
       );
 
-      // Store S3 URL and mark as verified
-     dispatch(setField({ emiratesId: fileUrl, idVerified: true }));
-    } catch(err) {
-      console.log("upload error", err);
-      
+      dispatch(setField({ emiratesId: key, idVerified: true }));
+    } catch (err) {
+      console.log('upload error', err);
+
       Toast.show({
         type: 'error',
         text1: 'Upload failed',
@@ -95,7 +98,7 @@ const Verify = () => {
         <IdVerificationCard
           onUpload={handleIdUpload}
           uploading={uploadingId}
-          imageUri={idImageUri} 
+          imageUri={idImageUri}
         />
       </SlideLeftFade>
 

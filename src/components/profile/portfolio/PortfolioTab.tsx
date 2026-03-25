@@ -8,44 +8,63 @@ import SocialMediaCard from './SocialMediaCard';
 import { SlideLeftFade } from '../../Animation';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
+import { useProfile } from '../../../hooks/useProfile';
 
 const STAGGER = 150;
 
 const PortfolioTab = () => {
-  const sheetRef = useRef<ActionSheetRef>(null)
+  const { profile } = useProfile();
+  const sheetRef = useRef<ActionSheetRef>(null);
 
-  function handleEdit(){
-    sheetRef.current?.show()
+  function handleEdit() {
+    sheetRef.current?.show();
   }
 
   return (
     <View>
-<EditActionSheet actionSheetRef={sheetRef} />
+      <EditActionSheet actionSheetRef={sheetRef} />
       {/* 1 — About Me */}
       <SlideLeftFade delay={STAGGER * 1}>
-        <AboutMeCard onPress={handleEdit}/>
+        <AboutMeCard
+          onPress={handleEdit}
+          bio={profile?.bio}
+          languages={profile?.languages}
+        />
       </SlideLeftFade>
 
       {/* 2 — Gallery */}
       <SlideLeftFade delay={STAGGER * 2}>
-        <Gallery />
+        <Gallery
+          portfolioImages={
+            profile?.portfolioImages?.map(item => item.url) ?? []
+          }
+        />
       </SlideLeftFade>
 
       {/* 3 — Measurements */}
       <SlideLeftFade delay={STAGGER * 3}>
-        <MeasurementCard onPress={handleEdit}/>
+        <MeasurementCard
+          onPress={handleEdit}
+          height={profile?.height}
+          weight={profile?.weight}
+          bust={profile?.bust}
+          waist={profile?.waist}
+          hips={profile?.hips}
+          shoeSize={profile?.shoeSize}
+          clothingSize={profile?.clothingSize}
+          experience={profile?.experience || 0} 
+        />
       </SlideLeftFade>
 
       {/* 4 — Availability */}
       <SlideLeftFade delay={STAGGER * 4}>
-        <AvailabilityCard />
+     <AvailabilityCard availableDays={profile?.availability ?? []} />
       </SlideLeftFade>
 
       {/* 5 — Social Media */}
       <SlideLeftFade delay={STAGGER * 5}>
-        <SocialMediaCard onPress={handleEdit}/>
+        <SocialMediaCard onPress={handleEdit} />
       </SlideLeftFade>
-
     </View>
   );
 };

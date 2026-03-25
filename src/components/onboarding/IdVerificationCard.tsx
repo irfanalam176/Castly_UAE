@@ -4,6 +4,7 @@ import ShieldIcon from '../../assets/svg/common/ShieldIcon';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import FastImage from 'react-native-fast-image';
 
 interface IdVerificationCardProps {
   onUpload?: () => void;
@@ -25,10 +26,10 @@ const IdVerificationCard = ({ onUpload, uploading, imageUri }: IdVerificationCar
 
         {/* Show uploaded image preview */}
         {imageUri && (
-          <Image
+          <FastImage
             source={{ uri: imageUri }}
             style={styles.preview}
-            resizeMode="cover"
+            resizeMode={FastImage.resizeMode.cover}
           />
         )}
 
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
   },
   preview: {
-    width: '100%',
+    width: correctSize(80),
     height: correctSize(80),
     borderRadius: 8,
     marginTop: correctSize(8),

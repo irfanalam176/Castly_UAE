@@ -12,94 +12,120 @@ import InstagramIcon from '../../assets/svg/socialIcons/InstagramIcon';
 import Badge from '../common/Badge';
 import InfoSquareCard from './InfoSquareCard';
 import CameraIcon from '../../assets/svg/common/CameraIcon';
-const UserInfo = () => {
+import { ROUTES } from '../../services/routes';
+
+interface UserInfoProps {
+  name?: string;
+  username?: string;
+  role?: string | null;
+  rating?: number;
+  reviews?: number;
+  location?: string | null;
+  followers?: string | number;
+  profileImage?: any;
+
+  badges?: string[];
+
+  jobsDone?: number;
+  avgRating?: number;
+  totalEarned?: string;
+}
+
+const UserInfo: React.FC<UserInfoProps> = ({
+  name ,
+  username ,
+  role ,
+  rating=4.5 ,
+  reviews  ,
+  location ,
+  followers,
+  profileImage ,
+  badges,
+  jobsDone,
+  avgRating ,
+  totalEarned,
+}) => {
   return (
-    <View >
+    <View>
+      {/* Profile Image */}
       <View style={styles.profileImageContainer}>
         <FastImage
-          source={images.dummyPic}
-          resizeMode={FastImage.resizeMode.contain}
+          source={{uri:`${ROUTES.MEDIA_URL}${profileImage}`}}
+          resizeMode={FastImage.resizeMode.cover}
           style={styles.profileImage}
         />
 
         <View style={styles.camera}>
-            <CameraIcon width={11} height={11} color={colors.darkgray_1}/>
+          <CameraIcon width={11} height={11} color={colors.darkgray_1} />
         </View>
       </View>
+
+      {/* Name */}
       <View style={styles.nameRow}>
-        <Text style={styles.name}>Sarah Al-Mansouri</Text>
+        <Text style={styles.name}>{name}</Text>
         <BlueTick />
       </View>
 
-      <Text style={styles.talent}>Fashion Model · @sarah.model</Text>
+      {/* Role */}
+      <Text style={styles.talent}>
+        {role} · {username}
+      </Text>
 
+      {/* Rating */}
       <View style={styles.ratingRow}>
         <View style={styles.ratingStars}>
-          <StartIcon color={colors.primary} />
-          <StartIcon color={colors.primary} />
-          <StartIcon color={colors.primary} />
-          <StartIcon color={colors.primary} />
-          <StartIcon />
+          {[1, 2, 3, 4, 5].map((_, i) => (
+            <StartIcon
+              key={i}
+              color={i < Math.floor(rating) ? colors.primary : undefined}
+            />
+          ))}
         </View>
-        <Text style={styles.rating}>4.9</Text>
-        <Text style={styles.reviews}>(87 reviews)</Text>
+        <Text style={styles.rating}>{rating}</Text>
+        <Text style={styles.reviews}>({reviews} reviews)</Text>
       </View>
 
+      {/* Location & Social */}
       <View style={styles.personalRow}>
         <View style={styles.socialRow}>
           <MapPin />
-          <Text style={styles.socailText}>Dubai, UAE</Text>
+          <Text style={styles.socailText}>{location}</Text>
         </View>
         <View style={styles.socialRow}>
           <InstagramIcon />
-          <Text style={styles.socailText}>followers</Text>
+          <Text style={styles.socailText}>{followers}</Text>
         </View>
       </View>
 
+      {/* Badges */}
       <View style={styles.badgeRow}>
-        <Badge
-          title="Editorial"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
-        <Badge
-          title="Sportswear"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
-        <Badge
-          title="Modest Fashion"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
-        <Badge
-          title="Commercial"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
-        <Badge
-          title="Runway"
-          containerStyle={styles.badge}
-          textStyle={styles.badgeText}
-        />
+        {badges?.map((badge, index) => (
+          <Badge
+            key={index}
+            title={badge}
+            containerStyle={styles.badge}
+            textStyle={styles.badgeText}
+          />
+        ))}
       </View>
 
+      {/* Info Cards */}
       <View style={styles.infoRow}>
-         <InfoSquareCard
+        <InfoSquareCard
           icon="🎬"
-          value="23"
+          value={String(jobsDone)}
           label="Jobs Done"
           bgColor={colors.lightBlue_2}
         />
-         <InfoSquareCard
+        <InfoSquareCard
           icon="⭐"
-          value="4.9"
+          value={String(avgRating)}
           label="Avg Rating"
           bgColor={colors.yellow_4}
         />
-          <InfoSquareCard
+        <InfoSquareCard
           icon="💰"
-          value="AED NaNK"
+          value={totalEarned}
           label="Total Earned"
           bgColor={colors.green_1}
         />
@@ -109,12 +135,13 @@ const UserInfo = () => {
 };
 
 export default UserInfo;
+
 const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(8),
-      marginBottom:correctSize(5)
+    marginBottom: correctSize(5),
   },
   ratingStars: {
     flexDirection: 'row',
@@ -138,44 +165,41 @@ const styles = StyleSheet.create({
     borderWidth: 3.4,
     borderColor: colors.white,
     shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
+    shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
     shadowRadius: 15,
-
     elevation: 6,
     marginTop: correctSize(-40),
-    marginBottom:correctSize(15.8),
-    position:"relative"
+    marginBottom: correctSize(15.8),
+    position: 'relative',
   },
   profileImage: {
+    width:"100%",
     flex: 1,
-    borderRadius:16
+    borderRadius: 16,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(8),
-    marginBottom:correctSize(5)
-},
-name: {
+    marginBottom: correctSize(5),
+  },
+  name: {
     fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 20,
     color: colors.darkgray_1,
-},
-talent: {
+  },
+  talent: {
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_4,
-    marginBottom:correctSize(5)
-},
-socialRow: {
+    marginBottom: correctSize(5),
+  },
+  socialRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(4),
-    marginBottom:correctSize(5)
+    marginBottom: correctSize(5),
   },
   socailText: {
     fontSize: 12,
@@ -203,19 +227,19 @@ socialRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
     gap: correctSize(8),
-    marginVertical:correctSize(16)
+    marginVertical: correctSize(16),
   },
-  camera:{
-    width:correctSize(24),
-    height:correctSize(24),
-    borderRadius:100,
-    borderWidth:1,
-    borderColor:colors.white,
-    backgroundColor:colors.primary,
-    alignItems:"center",
-    justifyContent:"center",
-    position:"absolute",
-    bottom:correctSize(-12),
-    right:correctSize(-12)
-  }
+  camera: {
+    width: correctSize(24),
+    height: correctSize(24),
+    borderRadius: 100,
+    borderWidth: 1,
+    borderColor: colors.white,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    bottom: correctSize(-12),
+    right: correctSize(-12),
+  },
 });

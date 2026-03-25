@@ -1,11 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
-  ScrollView,
 } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
@@ -22,12 +20,64 @@ import EditMeasurments from './EditMeasurments';
 import EditSocailMedia from './EditSocailMedia';
 import CustomButton from '../../common/CustomButton';
 import { SlideLeftFade } from '../../Animation';
+import { useProfile } from '../../../hooks/useProfile';
+
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
 }
 
 const EditActionSheet = ({ actionSheetRef }: Props) => {
   const STAGGER = 150;
+  const { profile } = useProfile();
+
+  // Basic Info
+  const [name, setName] = useState(profile?.name ?? '');
+  const [handle, setHandle] = useState(profile?.handle ?? '');
+  const [bio, setBio] = useState(profile?.bio ?? '');
+  const [category, setCategory] = useState(profile?.category ?? '');
+  const [location, setLocation] = useState(profile?.location ?? '');
+
+  // Measurements
+  const [height, setHeight] = useState(String(profile?.height ?? ''));
+  const [weight, setWeight] = useState(String(profile?.weight ?? ''));
+  const [bust, setBust] = useState(String(profile?.bust ?? ''));
+  const [waist, setWaist] = useState(String(profile?.waist ?? ''));
+  const [hips, setHips] = useState(String(profile?.hips ?? ''));
+  const [shoeSize, setShoeSize] = useState(String(profile?.shoeSize ?? ''));
+  const [clothingSize, setClothingSize] = useState(profile?.clothingSize ?? '');
+  const [experience, setExperience] = useState(String(profile?.experience ?? ''));
+
+  // Specialties & Languages
+  const [specialties, setSpecialties] = useState<string[]>(profile?.specialties ?? []);
+  const [languages, setLanguages] = useState<string[]>(profile?.languages ?? []);
+
+  // Social
+  const [instagramHandle, setInstagramHandle] = useState(profile?.instagramHandle ?? '');
+  const [tiktokHandle, setTiktokHandle] = useState(profile?.tiktokHandle ?? '');
+
+  const handleSave = () => {
+    const payload = {
+      name,
+      handle,
+      bio,
+      category,
+      location,
+      height: Number(height),
+      weight: Number(weight),
+      bust: Number(bust),
+      waist: Number(waist),
+      hips: Number(hips),
+      shoeSize: Number(shoeSize),
+      clothingSize,
+      experience: Number(experience),
+      specialties,
+      languages,
+      instagramHandle,
+      tiktokHandle,
+    };
+    console.log('SAVE PAYLOAD:', JSON.stringify(payload, null, 2));
+  };
+
   return (
     <ActionSheet
       ref={actionSheetRef}
@@ -43,7 +93,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
           <BackIcon width={16} height={16} color={colors.darkgray_1} />
         </TouchableOpacity>
         <Text style={styles.title}>Edit Profile</Text>
-        <TouchableOpacity style={styles.saveBtn}>
+        <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
           <SaveIcon />
           <Text style={styles.saveBtnText}>Save</Text>
         </TouchableOpacity>
@@ -56,25 +106,47 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       >
         <EditBanner />
         <View style={styles.body}>
-          <EditProfileImage />
+          <EditProfileImage image={profile?.avatarUrl}/>
           <SlideLeftFade delay={STAGGER * 1}>
-            <EditBasicInfo />
+            <EditBasicInfo
+              name={name} setName={setName}
+              handle={handle} setHandle={setHandle}
+              bio={bio} setBio={setBio}
+              category={category} setCategory={setCategory}
+              location={location} setLocation={setLocation}
+            />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 2}>
-            <EditSpeciality />
+            <EditSpeciality
+              specialties={specialties} setSpecialties={setSpecialties}
+              languages={languages} setLanguages={setLanguages}
+            />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 3}>
-            <EditMeasurments />
+            <EditMeasurments
+              height={height} setHeight={setHeight}
+              weight={weight} setWeight={setWeight}
+              bust={bust} setBust={setBust}
+              waist={waist} setWaist={setWaist}
+              hips={hips} setHips={setHips}
+              shoeSize={shoeSize} setShoeSize={setShoeSize}
+              clothingSize={clothingSize} setClothingSize={setClothingSize}
+              experience={experience} setExperience={setExperience}
+            />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 4}>
-            <EditSocailMedia />
+            <EditSocailMedia
+              instagramHandle={instagramHandle} setInstagramHandle={setInstagramHandle}
+              tiktokHandle={tiktokHandle} setTiktokHandle={setTiktokHandle}
+            />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 5}>
             <CustomButton
               style={[styles.saveBtn, styles.footerBtn]}
               textStyle={[styles.saveBtnText, styles.footerBtnText]}
-              title=" Save Changes"
+              title="Save Changes"
               icon={<SaveIcon width={16} height={16} />}
+              onPress={handleSave}
             />
           </SlideLeftFade>
         </View>

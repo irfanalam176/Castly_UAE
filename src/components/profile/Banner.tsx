@@ -6,7 +6,10 @@ import EditIcon from '../../assets/svg/common/EditIcon';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
-const Banner = () => {
+interface BannerProps{
+  onEdit?:()=>void
+}
+const Banner = ({onEdit}:BannerProps) => {
   return (
        <View style={styles.banner}>
         <FastImage
@@ -14,7 +17,7 @@ const Banner = () => {
           resizeMode={FastImage.resizeMode.cover}
           style={styles.bannerImage}
         />
-        <TouchableOpacity style={styles.editBtn}>
+        <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
           <EditIcon/>
           <Text style={styles.editBtnText}>Edit Profile</Text>
         </TouchableOpacity>
