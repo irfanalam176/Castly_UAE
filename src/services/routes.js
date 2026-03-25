@@ -71,7 +71,7 @@ export const ROUTES = {
   create_media: 'portfolio/create-media',
   delete_portfolio_media: 'portfolio/delete-media',
   update_description: 'portfolio/update-description',
-  all_jobs: 'projects/get-all-projects',
+  all_jobs: '/jobs', //projects/get-all-projects
   specific_job: 'projects/',
   specific_applied_job: 'project-apply/applications/',
   project_apply: 'project-apply/',

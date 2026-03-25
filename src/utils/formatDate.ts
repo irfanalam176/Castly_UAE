@@ -20,3 +20,7 @@ export const formatDate = (dateInput: string | Date | null | undefined): string 
 
   return date.toLocaleDateString('en-US', options);
 };
+
+export const formatCurrency = (amount: number): string => {
+  return `AED ${Math.round(amount).toLocaleString()}`
+}

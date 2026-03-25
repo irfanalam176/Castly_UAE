@@ -67,12 +67,14 @@ const HorizontalJobCard = ({
         [],
     );
 
+    console.log('fhbdjd', item)
+
     return (
         <AnimatedWrapper style={styles.container}>
             {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
             {/* Header: Logo, Title, Bookmark */}
             <View style={styles.jobImageContainer}>
-                <FastImage source={item.image} style={styles.jobImage} />
+                <FastImage source={{ uri: item.coverImageUrl }} style={styles.jobImage} />
                 <View style={StyleSheet.absoluteFill}>
                     <View style={styles.content}>
                         <View style={styles.tagsContainer}>
@@ -156,12 +158,12 @@ const HorizontalJobCard = ({
                         {item.logo ? (
                             <FastImage source={{ uri: item.logo }} style={styles.logo} />
                         ) : (
-                            <Text style={styles.logoInitial}>{item?.user?.companyName[0] || '...'}</Text>
+                            <Text style={styles.logoInitial}>{item?.brand?.brandName[0] || '...'}</Text>
                         )}
                     </View>
 
                     <View style={styles.titleContainer}>
-                        <Text style={styles.companyName}>{item?.user?.companyName || '...'}</Text>
+                        <Text style={styles.companyName}>{item?.brand?.brandName || '...'}</Text>
                         {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
@@ -183,8 +185,8 @@ const HorizontalJobCard = ({
                 {/* Fee's and Time left to apply */}
                 <View style={styles.feeAndTimeLeft}>
                     <View>
-                        <Text style={styles.fee}>{`AED ${item.fee}`}</Text>
-                        <Text style={styles.perDayText}>{`/day ${item.days} d`}</Text>
+                        <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
+                        <Text style={styles.perDayText}>{`${item.dailyRate} /day ${item.shootDays} d`}</Text>
                         {/* //AED ${perDay} */}
                     </View>
                     <View>
