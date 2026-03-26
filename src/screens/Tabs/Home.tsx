@@ -44,7 +44,7 @@ const Home = () => {
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
   const params = useMemo(
-    () => ({ page, limit: 20, status: 'ACTIVE', isPublished: true }),
+    () => ({ page, pageSize: 20 }), //status: 'ACTIVE', isPublished: true
     [page],
   );
 
@@ -93,7 +93,7 @@ const Home = () => {
 
   const handleApplyJob = useCallback((item: any) => {
     setSelectedJob(item);
-    navigation.navigate(stackRoutes.ApplyJobScreen as any);
+    navigation.navigate(stackRoutes.ApplyJobScreen as any, { item: item });
     // requestAnimationFrame(() => {
     //   actionSheetRef.current?.show();
     // });
@@ -101,7 +101,7 @@ const Home = () => {
 
   const handleLoadMore = useCallback(() => {
     if (!isFetchingMore) {
-      if (jobResponse?.data?.items?.length === 0) {
+      if (jobResponse?.data?.length === 0) {
         Toast.show({ type: 'info', text1: 'No more jobs to load' });
         return;
       }
@@ -113,11 +113,11 @@ const Home = () => {
   // ─── Effects ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (jobResponse?.data?.items) {
+    if (jobResponse?.data) {
       if (page === 1) {
-        setJobs(jobResponse.data.items);
+        setJobs(jobResponse.data);
       } else {
-        setJobs(prev => [...prev, ...jobResponse.data.items]);
+        setJobs(prev => [...prev, ...jobResponse.data]);
         setIsFetchingMore(false);
       }
     }
@@ -130,7 +130,7 @@ const Home = () => {
     ({ item, index }: { item: any; index: number }) => (
       <JobCard
         item={item}
-        index={index}
+        // index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
         onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
@@ -144,7 +144,7 @@ const Home = () => {
     ({ item, index }: { item: any; index: number }) => (
       <HorizontalJobCard
         item={item}
-        index={index}
+        // index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
         onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
@@ -236,7 +236,7 @@ const Home = () => {
             renderSkeleton
             : */}
             <FlatList
-              data={applicationsList}
+              data={jobs} //applicationsList
               keyExtractor={keyExtractor}
               renderItem={renderHorizontalItem}
               // ListHeaderComponent={() => renderListHeader}
@@ -263,11 +263,11 @@ const Home = () => {
             renderSkeleton
             : */}
             <FlatList
-              data={applicationsList}
+              data={jobs}
               keyExtractor={keyExtractor}
               renderItem={renderItem}
               ListHeaderComponent={() => renderListHeader}
-              ListFooterComponent={() => renderListFooter}
+              // ListFooterComponent={() => renderListFooter}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
             />
@@ -287,11 +287,11 @@ const styles = StyleSheet.create({
   },
   horizontalListContainer: {
     gap: correctSize(12),
+    paddingBottom: correctSize(12),
   },
   hotPickJobs: {
     marginHorizontal: correctSize(16),
     marginTop: correctSize(24),
-    paddingBottom: correctSize(12),
     borderBottomWidth: 1,
     borderColor: colors.white_1,
   },

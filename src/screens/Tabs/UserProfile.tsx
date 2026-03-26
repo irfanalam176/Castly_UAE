@@ -12,6 +12,7 @@ import SettingsTab from '../../components/profile/settings/SettingsTab';
 import { SlideLeftFade, SlideUpFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
 
 const STAGGER = 150;
 
@@ -37,6 +38,7 @@ const UserProfile = () => {
     }
   return (
     <ScreenWrapper>
+       <EditActionSheet actionSheetRef={sheetRef} />
       <ScrollView contentContainerStyle={styles.content}>
         <Banner onEdit={handleEdit}/>
 

@@ -1,24 +1,27 @@
 import * as React from "react"
-import Svg, { SvgProps, G, Path, Defs, ClipPath } from "react-native-svg"
+import Svg, { SvgProps, Path } from "react-native-svg"
 
 const MapIcon = (props: SvgProps) => (
   <Svg
-    width={16}
-    height={14}
+    width={18}
+    height={18}
     fill="none"
     {...props}
   >
-    <G clipPath="url(#a)">
-      <Path
-        d="M11.156 3.281c0 1.493-1.999 4.154-2.876 5.25a.514.514 0 0 1-.81 0c-.877-1.096-2.876-3.757-2.876-5.25a3.28 3.28 0 1 1 6.562 0Zm.219 2.199c.096-.189.183-.378.262-.564l.041-.1 3.172-1.27c.432-.172.9.145.9.61v7.405a.66.66 0 0 1-.413.61l-3.962 1.583V5.48ZM3.763 3.782c.065.385.196.773.35 1.134.079.186.166.375.262.564v6.874L.9 13.746a.656.656 0 0 1-.9-.61V5.73a.66.66 0 0 1 .413-.61l3.352-1.34h-.002Zm5.2 5.296c.38-.476.976-1.25 1.537-2.105v6.817l-5.25-1.502V6.973a28.53 28.53 0 0 0 1.537 2.105c.56.7 1.616.7 2.176 0ZM7.875 4.156a1.094 1.094 0 1 0 0-2.187 1.094 1.094 0 0 0 0 2.187Z"
-        fill="#374151"
-      />
-    </G>
-    <Defs>
-      <ClipPath id="a">
-        <Path d="M0 0h15.75v14H0V0Z" fill="#fff" />
-      </ClipPath>
-    </Defs>
+    <Path
+      d="M14.992 7.496c0 3.742-4.152 7.64-5.547 8.844a.75.75 0 0 1-.9 0C7.15 15.136 2.997 11.24 2.997 7.496a5.997 5.997 0 0 1 11.994 0Z"
+      stroke="#EF4444"
+      strokeWidth={1.499}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M8.995 9.745a2.249 2.249 0 1 0 0-4.498 2.249 2.249 0 0 0 0 4.498Z"
+      stroke="#EF4444"
+      strokeWidth={1.499}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </Svg>
 )
 

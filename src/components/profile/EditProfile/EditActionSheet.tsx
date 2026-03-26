@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
 import SaveIcon from '../../../assets/svg/common/SaveIcon';
@@ -45,14 +40,22 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
   const [hips, setHips] = useState(String(profile?.hips ?? ''));
   const [shoeSize, setShoeSize] = useState(String(profile?.shoeSize ?? ''));
   const [clothingSize, setClothingSize] = useState(profile?.clothingSize ?? '');
-  const [experience, setExperience] = useState(String(profile?.experience ?? ''));
+  const [experience, setExperience] = useState(
+    String(profile?.experience ?? ''),
+  );
 
   // Specialties & Languages
-  const [specialties, setSpecialties] = useState<string[]>(profile?.specialties ?? []);
-  const [languages, setLanguages] = useState<string[]>(profile?.languages ?? []);
+  const [specialties, setSpecialties] = useState<string[]>(
+    profile?.specialties ?? [],
+  );
+  const [languages, setLanguages] = useState<string[]>(
+    profile?.languages ?? [],
+  );
 
   // Social
-  const [instagramHandle, setInstagramHandle] = useState(profile?.instagramHandle ?? '');
+  const [instagramHandle, setInstagramHandle] = useState(
+    profile?.instagramHandle ?? '',
+  );
   const [tiktokHandle, setTiktokHandle] = useState(profile?.tiktokHandle ?? '');
 
   const handleSave = () => {
@@ -81,7 +84,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
   return (
     <ActionSheet
       ref={actionSheetRef}
-      gestureEnabled
+      gestureEnabled={false}
       containerStyle={styles.actionSheet}
       keyboardHandlerEnabled={false}
     >
@@ -106,38 +109,55 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       >
         <EditBanner />
         <View style={styles.body}>
-          <EditProfileImage image={profile?.avatarUrl}/>
+          <EditProfileImage image={profile?.avatarUrl} />
           <SlideLeftFade delay={STAGGER * 1}>
             <EditBasicInfo
-              name={name} setName={setName}
-              handle={handle} setHandle={setHandle}
-              bio={bio} setBio={setBio}
-              category={category} setCategory={setCategory}
-              location={location} setLocation={setLocation}
+              name={name}
+              setName={setName}
+              handle={handle}
+              setHandle={setHandle}
+              bio={bio}
+              setBio={setBio}
+              category={category}
+              setCategory={setCategory}
+              location={location}
+              setLocation={setLocation}
             />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 2}>
             <EditSpeciality
-              specialties={specialties} setSpecialties={setSpecialties}
-              languages={languages} setLanguages={setLanguages}
+              specialties={specialties}
+              setSpecialties={setSpecialties}
+              languages={languages}
+              setLanguages={setLanguages}
             />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 3}>
             <EditMeasurments
-              height={height} setHeight={setHeight}
-              weight={weight} setWeight={setWeight}
-              bust={bust} setBust={setBust}
-              waist={waist} setWaist={setWaist}
-              hips={hips} setHips={setHips}
-              shoeSize={shoeSize} setShoeSize={setShoeSize}
-              clothingSize={clothingSize} setClothingSize={setClothingSize}
-              experience={experience} setExperience={setExperience}
+              height={height}
+              setHeight={setHeight}
+              weight={weight}
+              setWeight={setWeight}
+              bust={bust}
+              setBust={setBust}
+              waist={waist}
+              setWaist={setWaist}
+              hips={hips}
+              setHips={setHips}
+              shoeSize={shoeSize}
+              setShoeSize={setShoeSize}
+              clothingSize={clothingSize}
+              setClothingSize={setClothingSize}
+              experience={experience}
+              setExperience={setExperience}
             />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 4}>
             <EditSocailMedia
-              instagramHandle={instagramHandle} setInstagramHandle={setInstagramHandle}
-              tiktokHandle={tiktokHandle} setTiktokHandle={setTiktokHandle}
+              instagramHandle={instagramHandle}
+              setInstagramHandle={setInstagramHandle}
+              tiktokHandle={tiktokHandle}
+              setTiktokHandle={setTiktokHandle}
             />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 5}>

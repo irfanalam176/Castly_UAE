@@ -708,14 +708,60 @@ export const applicationsList = [
       companyName: 'Nike Middle East',
     },
     facilities: ['Wardrobe Provided', 'Hair & Makeup', 'Catering', 'Catering'],
+    requirements: {
+      height: '175–185',
+      clothingSize: 'S or M (EU 36–38)',
+      shoeSize: 'EU 38–40',
+      other: ['Well-maintained physique — athletic build preferred', 'Clear, healthy skin tone', 'Available for ALL 3 shoot days'],
+      experience: ['Minimum 1 year professional modeling experience', 'Comfortable with both studio and outdoor shoots', 'Ability to take direction quickly and adapt poses', 'Professional portfolio or Castly profile (90%+ complete)'],
+      documents: ['Valid UAE residency or visit visa', 'Valid Emirates ID or Passport', 'Signed NDA & usage rights form (provided by Nike)']
+    },
     specifyLocation: 'Dubai Marina',
     date: 'Dec 20, 2024',
     fee: '2,500',
     days: '3',
-    appyTime: '2 days ago',
+    appyTime: '2',
     status: 'pending',
     daysLeft: 3,
-    spots: '3'
+    spots: '3',
+    relatedTo: 'Sports & Lifestyle',
+    rating: '4',
+    jobPosted: '35',
+    weblink: 'nike.com/me',
+    instalink: '@nikemiddleeast',
+    taken: '1',
+    duration: '3',
+    applicants: '47',
+    deadline: 'Dec 20, 2026',
+    location: 'Dubai Mall Fashion Studio',
+    locationDetail: 'Level 2, Fashion Avenue, Dubai Mall',
+    country: 'Dubai, UAE',
+    paymentTerms: 'Within 14 business days after job completion',
+    bonus: "AED 500 usage fee if images go live on global site",
+    parking: 'Valet parking & metro access provided',
+    aboutJob: `Nike Middle East is casting for its Winter Collection '25 campaign featuring our latest performance and lifestyle apparel line.  This is a multi-day paid shoot that will be used across Nike's regional digital channels, in-store displays, and selected global web placements. Models will work with our award-winning creative director and a team of international photographers.  We're looking for models who embody confidence, athletic energy, and an authentic Dubai lifestyle. No previous Nike experience required — we love fresh faces that represent our community.`,
+    shootsDay: [{
+      day: '1',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Fitting & Test Shots',
+      Date: 'Dec 18'
+    },
+    {
+      day: '2',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Main Campaign Shoot',
+      Date: 'Dec 19'
+    },
+    {
+      day: '3',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Lifestyle & Alternate Looks',
+      Date: 'Dec 20'
+    }
+    ]
   },
   {
     id: 2,
@@ -729,10 +775,48 @@ export const applicationsList = [
     date: 'Dec 22, 2024',
     fee: '1,800',
     days: '3',
-    appyTime: '3 days ago',
+    appyTime: '3',
     status: 'pending',
     daysLeft: 3,
-    spots: '2'
+    spots: '2',
+    relatedTo: 'Sports & Lifestyle',
+    rating: '4',
+    jobPosted: '35',
+    weblink: 'nike.com/me',
+    instalink: '@nikemiddleeast',
+    taken: '1',
+    duration: '3',
+    applicants: '47',
+    deadline: 'Dec 20, 2026',
+    location: 'Dubai Mall Fashion Studio',
+    locationDetail: 'Level 2, Fashion Avenue, Dubai Mall',
+    country: 'Dubai, UAE',
+    paymentTerms: 'Within 14 business days after job completion',
+    bonus: "AED 500 usage fee if images go live on global site",
+    parking: 'Valet parking & metro access provided',
+    aboutJob: `Nike Middle East is casting for its Winter Collection '25 campaign featuring our latest performance and lifestyle apparel line.  This is a multi-day paid shoot that will be used across Nike's regional digital channels, in-store displays, and selected global web placements. Models will work with our award-winning creative director and a team of international photographers.  We're looking for models who embody confidence, athletic energy, and an authentic Dubai lifestyle. No previous Nike experience required — we love fresh faces that represent our community.`,
+    shootsDay: [{
+      day: '1',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Fitting & Test Shots',
+      Date: 'Dec 18'
+    },
+    {
+      day: '2',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Main Campaign Shoot',
+      Date: 'Dec 19'
+    },
+    {
+      day: '3',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Lifestyle & Alternate Looks',
+      Date: 'Dec 20'
+    }
+    ]
   },
   {
     id: 3,
@@ -746,10 +830,48 @@ export const applicationsList = [
     date: 'Dec 25, 2024',
     fee: '2,200',
     days: '3',
-    appyTime: '1 week ago',
+    appyTime: '1',
     status: 'pending',
     daysLeft: 3,
-    spots: '3'
+    spots: '3',
+    relatedTo: 'Sports & Lifestyle',
+    rating: '4',
+    jobPosted: '35',
+    weblink: 'nike.com/me',
+    instalink: '@nikemiddleeast',
+    taken: '1',
+    duration: '3',
+    applicants: '47',
+    deadline: 'Dec 20, 2026',
+    location: 'Dubai Mall Fashion Studio',
+    locationDetail: 'Level 2, Fashion Avenue, Dubai Mall',
+    country: 'Dubai, UAE',
+    paymentTerms: 'Within 14 business days after job completion',
+    bonus: "AED 500 usage fee if images go live on global site",
+    parking: 'Valet parking & metro access provided',
+    aboutJob: `Nike Middle East is casting for its Winter Collection '25 campaign featuring our latest performance and lifestyle apparel line.  This is a multi-day paid shoot that will be used across Nike's regional digital channels, in-store displays, and selected global web placements. Models will work with our award-winning creative director and a team of international photographers.  We're looking for models who embody confidence, athletic energy, and an authentic Dubai lifestyle. No previous Nike experience required — we love fresh faces that represent our community.`,
+    shootsDay: [{
+      day: '1',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Fitting & Test Shots',
+      Date: 'Dec 18'
+    },
+    {
+      day: '2',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Main Campaign Shoot',
+      Date: 'Dec 19'
+    },
+    {
+      day: '3',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Lifestyle & Alternate Looks',
+      Date: 'Dec 20'
+    }
+    ]
   },
   {
     id: 4,
@@ -763,10 +885,48 @@ export const applicationsList = [
     date: 'Dec 28, 2024',
     fee: '1,500',
     days: '3',
-    appyTime: '5 days ago',
+    appyTime: '5',
     status: 'pending',
     daysLeft: 3,
-    spots: '3'
+    spots: '3',
+    relatedTo: 'Sports & Lifestyle',
+    rating: '4',
+    jobPosted: '35',
+    weblink: 'nike.com/me',
+    instalink: '@nikemiddleeast',
+    taken: '1',
+    duration: '3',
+    applicants: '47',
+    deadline: 'Dec 20, 2026',
+    location: 'Dubai Mall Fashion Studio',
+    locationDetail: 'Level 2, Fashion Avenue, Dubai Mall',
+    country: 'Dubai, UAE',
+    paymentTerms: 'Within 14 business days after job completion',
+    bonus: "AED 500 usage fee if images go live on global site",
+    parking: 'Valet parking & metro access provided',
+    aboutJob: `Nike Middle East is casting for its Winter Collection '25 campaign featuring our latest performance and lifestyle apparel line.  This is a multi-day paid shoot that will be used across Nike's regional digital channels, in-store displays, and selected global web placements. Models will work with our award-winning creative director and a team of international photographers.  We're looking for models who embody confidence, athletic energy, and an authentic Dubai lifestyle. No previous Nike experience required — we love fresh faces that represent our community.`,
+    shootsDay: [{
+      day: '1',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Fitting & Test Shots',
+      Date: 'Dec 18'
+    },
+    {
+      day: '2',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Main Campaign Shoot',
+      Date: 'Dec 19'
+    },
+    {
+      day: '3',
+      startTime: '08:00',
+      endTime: '08:00',
+      shootType: 'Lifestyle & Alternate Looks',
+      Date: 'Dec 20'
+    }
+    ]
   },
 ];
 
