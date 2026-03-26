@@ -9,7 +9,7 @@ import { colors } from '../../utils/colors';
 import PortfolioTab from '../../components/profile/portfolio/PortfolioTab';
 import MyStatsTab from '../../components/profile/myStats/MyStatsTab';
 import SettingsTab from '../../components/profile/settings/SettingsTab';
-import { SlideLeftFade, SlideUpFade } from '../../components/Animation';
+import { SlideLeftFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
@@ -40,22 +40,23 @@ const UserProfile = () => {
     <ScreenWrapper>
        <EditActionSheet actionSheetRef={sheetRef} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Banner onEdit={handleEdit}/>
+        <Banner onEdit={handleEdit} image={profile?.coverUrl}/>
 
         <View style={styles.body}>
           {/* 2 — User Info */}
           <SlideLeftFade delay={STAGGER * 2}>
             <UserInfo
+               onProfilePress={handleEdit}
               profileImage={profile?.avatarUrl}
               name={profile?.name}
-              username={`@${profile?.handle}`}
+              username={`@${profile?.instagramHandle || ""}`}
               role={profile?.category}
               rating={profile?.rating}
               reviews={profile?.reviewCount}
               location={profile?.location}
               followers={profile?.instagramFollowers || 0}
               badges={profile?.specialties}
-              jobsDone={45}
+              jobsDone={profile?.totalJobsDone}
               avgRating={profile?.rating}
               totalEarned={`AED ${profile?.wallet.totalEarned}`}
             />

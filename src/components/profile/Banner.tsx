@@ -6,14 +6,16 @@ import EditIcon from '../../assets/svg/common/EditIcon';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import { ROUTES } from '../../services/routes';
 interface BannerProps{
   onEdit?:()=>void
+  image?:string | null
 }
-const Banner = ({onEdit}:BannerProps) => {
+const Banner = ({onEdit,image}:BannerProps) => {
   return (
        <View style={styles.banner}>
         <FastImage
-          source={images.dummyBanner}
+          source={{uri:`${ROUTES.MEDIA_URL}${image}`}}
           resizeMode={FastImage.resizeMode.cover}
           style={styles.bannerImage}
         />
@@ -31,7 +33,8 @@ const styles = StyleSheet.create({
     height: correctSize(176),
     width: '100%',
     overflow: 'hidden',
-    paddingHorizontal:16
+    paddingHorizontal:16,
+    backgroundColor:colors.gray_3rgb
   },
   bannerImage: {
     position: 'absolute',

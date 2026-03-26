@@ -9,20 +9,26 @@ import { SlideLeftFade } from '../../Animation';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
 import { useProfile } from '../../../hooks/useProfile';
+import AddAccountActionSheet from './AddAccountActionSheet';
 
 const STAGGER = 150;
 
 const PortfolioTab = () => {
   const { profile } = useProfile();
   const sheetRef = useRef<ActionSheetRef>(null);
+  const addSheetRef = useRef<ActionSheetRef>(null);
 
   function handleEdit() {
     sheetRef.current?.show();
+  }
+  function handleAddAccount() { 
+    addSheetRef.current?.show();
   }
 
   return (
     <View>
       <EditActionSheet actionSheetRef={sheetRef} />
+      <AddAccountActionSheet actionSheetRef={addSheetRef}/>
       {/* 1 — About Me */}
       <SlideLeftFade delay={STAGGER * 1}>
         <AboutMeCard
@@ -52,7 +58,7 @@ const PortfolioTab = () => {
           hips={profile?.hips}
           shoeSize={profile?.shoeSize}
           clothingSize={profile?.clothingSize}
-          experience={profile?.experience || 0} 
+          experience={profile?.experience || "0 Years"} 
         />
       </SlideLeftFade>
 
@@ -63,7 +69,7 @@ const PortfolioTab = () => {
 
       {/* 5 — Social Media */}
       <SlideLeftFade delay={STAGGER * 5}>
-        <SocialMediaCard onPress={handleEdit} />
+        <SocialMediaCard onPress={handleEdit} onAddAccount={handleAddAccount}/>
       </SlideLeftFade>
     </View>
   );

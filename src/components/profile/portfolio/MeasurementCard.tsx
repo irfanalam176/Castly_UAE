@@ -15,7 +15,7 @@ interface MeasurementCardProps {
   hips?: number | null;
   shoeSize?: number | null;
   clothingSize?: string | null;
-  experience?: string | null;
+  experience?: string | null ;
 }
 
 const MeasurementCard = ({

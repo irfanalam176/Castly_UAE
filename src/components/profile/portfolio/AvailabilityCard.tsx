@@ -15,7 +15,7 @@ type Props = {
 const AvailabilityCard = ({ availableDays}: Props) => {
   const [selectedDays, setSelectedDays] = useState<string[]>(availableDays??[]);
 
-  const toggleDay = (day: string) => { 
+  const toggleDay = (day: string) => {
     setSelectedDays(prev =>
       prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day],
     );

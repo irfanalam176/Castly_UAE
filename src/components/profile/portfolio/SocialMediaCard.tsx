@@ -9,10 +9,11 @@ import BlueTick from '../../../assets/svg/Profile/BlueTick';
 import CustomButton from '../../common/CustomButton';
 import PlusIcon from '../../../assets/svg/common/PlusIcon';
 
-interface SocialMediaCardProps{
-  onPress?:()=>void
+interface SocialMediaCardProps {
+  onPress?: () => void;
+  onAddAccount?: () => void;
 }
-const SocialMediaCard = ({onPress}:SocialMediaCardProps) => {
+const SocialMediaCard = ({ onPress, onAddAccount }: SocialMediaCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
@@ -26,7 +27,7 @@ const SocialMediaCard = ({onPress}:SocialMediaCardProps) => {
       <View style={styles.socialMedia}>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <InstagramIcon width={14} height={14} color={colors.white}/>
+            <InstagramIcon width={14} height={14} color={colors.white} />
           </View>
           <Text style={styles.plateformName}>followers · Instagram</Text>
         </View>
@@ -37,7 +38,7 @@ const SocialMediaCard = ({onPress}:SocialMediaCardProps) => {
       <View style={styles.socialMedia}>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
-            <InstagramIcon width={14} height={14} color={colors.white}/>
+            <InstagramIcon width={14} height={14} color={colors.white} />
           </View>
           <Text style={styles.plateformName}>followers · TikTok</Text>
         </View>
@@ -45,7 +46,13 @@ const SocialMediaCard = ({onPress}:SocialMediaCardProps) => {
         <Text style={styles.connectBtn}>Connect</Text>
       </View>
 
-      <CustomButton icon={<PlusIcon width={14} height={14} color={colors.darkgray}/>} title=' Add Social Account' style={styles.button} textStyle={styles.buttonText}/>
+      <CustomButton
+        icon={<PlusIcon width={14} height={14} color={colors.darkgray} />}
+        title=" Add Social Account"
+        style={styles.button}
+        textStyle={styles.buttonText}
+        onPress={onAddAccount}
+      />
     </View>
   );
 };
@@ -84,42 +91,42 @@ const styles = StyleSheet.create({
   socialMedia: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent:"space-between",
-    borderRadius:14,
-    backgroundColor:colors.lightBlue_5,
-    padding:correctSize(12),
-    marginBottom:correctSize(12)
+    justifyContent: 'space-between',
+    borderRadius: 14,
+    backgroundColor: colors.lightBlue_5,
+    padding: correctSize(12),
+    marginBottom: correctSize(12),
   },
   iconContainer: {
-    width:correctSize(32),
-    height:correctSize(32),
-    borderRadius:10,
-    alignItems:"center",
-    justifyContent:"center",
-    backgroundColor:colors.darkgray_1
+    width: correctSize(32),
+    height: correctSize(32),
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.darkgray_1,
   },
   plateformName: {
-    fontSize:11,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.gray_3
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(12),
   },
-  connectBtn:{
-    fontSize:11,
-    fontFamily:Fonts.Inter_Medium,
-    color:colors.blue_5
+  connectBtn: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.blue_5,
   },
-  button:{
-    backgroundColor:colors.white_1,
-    borderRadius:14
+  button: {
+    backgroundColor: colors.white_1,
+    borderRadius: 14,
   },
-  buttonText:{
-    fontSize:12,
-    fontFamily:Fonts.Inter_Bold,
-    color:colors.darkgray
-  }
+  buttonText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray,
+  },
 });

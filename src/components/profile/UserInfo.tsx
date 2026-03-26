@@ -1,9 +1,8 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import FastImage from 'react-native-fast-image';
-import { images } from '../../assets/images';
 import BlueTick from '../../assets/svg/Profile/BlueTick';
 import { Fonts } from '../../assets/fonts';
 import StartIcon from '../../assets/svg/Profile/StartIcon';
@@ -29,28 +28,34 @@ interface UserInfoProps {
   jobsDone?: number;
   avgRating?: number;
   totalEarned?: string;
+  onProfilePress?: () => void;
 }
 
 const UserInfo: React.FC<UserInfoProps> = ({
-  name ,
-  username ,
-  role ,
-  rating=4.5 ,
-  reviews  ,
-  location ,
+  name,
+  username,
+  role,
+  rating = 4.5,
+  reviews,
+  location,
   followers,
-  profileImage ,
+  profileImage,
   badges,
   jobsDone,
-  avgRating ,
+  avgRating,
   totalEarned,
+  onProfilePress,
 }) => {
   return (
     <View>
       {/* Profile Image */}
-      <View style={styles.profileImageContainer}>
+      <TouchableOpacity
+        style={styles.profileImageContainer}
+        activeOpacity={0.7}
+        onPress={onProfilePress}
+      >
         <FastImage
-          source={{uri:`${ROUTES.MEDIA_URL}${profileImage}`}}
+          source={{ uri: `${ROUTES.MEDIA_URL}${profileImage}` }}
           resizeMode={FastImage.resizeMode.cover}
           style={styles.profileImage}
         />
@@ -58,7 +63,7 @@ const UserInfo: React.FC<UserInfoProps> = ({
         <View style={styles.camera}>
           <CameraIcon width={11} height={11} color={colors.darkgray_1} />
         </View>
-      </View>
+      </TouchableOpacity>
 
       {/* Name */}
       <View style={styles.nameRow}>
@@ -174,7 +179,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   profileImage: {
-    width:"100%",
+    width: '100%',
     flex: 1,
     borderRadius: 16,
   },

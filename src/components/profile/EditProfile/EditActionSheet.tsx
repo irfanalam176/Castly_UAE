@@ -16,6 +16,8 @@ import EditSocailMedia from './EditSocailMedia';
 import CustomButton from '../../common/CustomButton';
 import { SlideLeftFade } from '../../Animation';
 import { useProfile } from '../../../hooks/useProfile';
+import { useUpdateProfileMutation } from '../../../services/profileAPI';
+import Toast from 'react-native-toast-message';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -41,7 +43,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
   const [shoeSize, setShoeSize] = useState(String(profile?.shoeSize ?? ''));
   const [clothingSize, setClothingSize] = useState(profile?.clothingSize ?? '');
   const [experience, setExperience] = useState(
-    String(profile?.experience ?? ''),
+    String(profile?.experience ?? '0 Years'),
   );
 
   // Specialties & Languages
@@ -58,7 +60,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
   );
   const [tiktokHandle, setTiktokHandle] = useState(profile?.tiktokHandle ?? '');
 
-  const handleSave = () => {
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
+
+  const [updateProfile, { isLoading, isSuccess, isError, error }] =
+    useUpdateProfileMutation();
+
+  const handleSave = async () => {
     const payload = {
       name,
       handle,
@@ -72,13 +80,32 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       hips: Number(hips),
       shoeSize: Number(shoeSize),
       clothingSize,
-      experience: Number(experience),
+      experience,
       specialties,
       languages,
       instagramHandle,
       tiktokHandle,
+      ...(avatarUrl !== null && { avatarUrl }),
+      ...(coverUrl !== null && { coverUrl }),
     };
-    console.log('SAVE PAYLOAD:', JSON.stringify(payload, null, 2));
+
+    try {
+      const res = await updateProfile(payload).unwrap();
+
+      Toast.show({
+        type: 'success',
+        text1: 'Profile updated successfully',
+      });
+    } catch (err) {
+      console.log('error', err);
+      
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to update profile',
+      });
+    }finally{
+      actionSheetRef.current?.hide();
+    }
   };
 
   return (
@@ -92,11 +119,15 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
         <TouchableOpacity
           style={styles.iconContainer}
           onPress={() => actionSheetRef.current?.hide()}
+          disabled={isLoading}
         >
           <BackIcon width={16} height={16} color={colors.darkgray_1} />
         </TouchableOpacity>
         <Text style={styles.title}>Edit Profile</Text>
-        <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+        <TouchableOpacity
+          style={[styles.saveBtn, isLoading && styles.disabled]}
+          onPress={handleSave}
+        >
           <SaveIcon />
           <Text style={styles.saveBtnText}>Save</Text>
         </TouchableOpacity>
@@ -107,9 +138,15 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
         showsVerticalScrollIndicator={false}
         bottomOffset={20}
       >
-        <EditBanner />
+        <EditBanner
+          onKeyChange={key => setCoverUrl(key)}
+          image={profile?.coverUrl}
+        />
         <View style={styles.body}>
-          <EditProfileImage image={profile?.avatarUrl} />
+          <EditProfileImage
+            image={profile?.avatarUrl}
+            onKeyChange={key => setAvatarUrl(key)}
+          />
           <SlideLeftFade delay={STAGGER * 1}>
             <EditBasicInfo
               name={name}
@@ -167,6 +204,8 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
               title="Save Changes"
               icon={<SaveIcon width={16} height={16} />}
               onPress={handleSave}
+              loading={isLoading}
+              disabled={isLoading}
             />
           </SlideLeftFade>
         </View>
@@ -225,5 +264,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
+  },
+  disabled: {
+    opacity: 0.5,
   },
 });
