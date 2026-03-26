@@ -1,7 +1,7 @@
 
 const BASE_URL = 'https://uat-api.castly.co/v1';
 
-const MEDIA_URL = 'https://quri-staging.s3.me-central-1.amazonaws.com/'
+const MEDIA_URL = 'https://castly.s3.ap-south-1.amazonaws.com/'
 
 export const ROUTES = {
   BASE_URL,

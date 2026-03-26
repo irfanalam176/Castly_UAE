@@ -9,11 +9,11 @@ import DayRadio from '../../onboarding/DayRadio';
 const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 type Props = {
-  availableDays?: string[];
+  availableDays?: string[] | null;
 };
 
-const AvailabilityCard = ({ availableDays = ['MON', 'TUE', 'WED', 'THU', 'FRI'] }: Props) => {
-  const [selectedDays, setSelectedDays] = useState<string[]>(availableDays);
+const AvailabilityCard = ({ availableDays}: Props) => {
+  const [selectedDays, setSelectedDays] = useState<string[]>(availableDays??[]);
 
   const toggleDay = (day: string) => {
     setSelectedDays(prev =>

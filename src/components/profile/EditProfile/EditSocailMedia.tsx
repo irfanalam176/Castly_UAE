@@ -1,38 +1,48 @@
-import { View, Text, StyleSheet } from 'react-native'
-import React from 'react'
-import { Fonts } from '../../../assets/fonts'
-import { colors } from '../../../utils/colors'
-import { correctSize } from '../../../utils'
-import CustomInput from '../../common/CustomInput'
-import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon'
+import { View, Text, StyleSheet } from 'react-native';
+import React from 'react';
+import { Fonts } from '../../../assets/fonts';
+import { colors } from '../../../utils/colors';
+import { correctSize } from '../../../utils';
+import CustomInput from '../../common/CustomInput';
+import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon';
 
-const EditSocailMedia = () => {
+type Props = {
+  instagramHandle: string; setInstagramHandle: (v: string) => void;
+  tiktokHandle: string; setTiktokHandle: (v: string) => void;
+};
+
+const EditSocailMedia = ({ instagramHandle, setInstagramHandle, tiktokHandle, setTiktokHandle }: Props) => {
   return (
     <View>
       <Text style={styles.title}>Social Media</Text>
-       <CustomInput
+      <CustomInput
         label="Instagram"
+        value={instagramHandle}
+        onChangeText={setInstagramHandle}
         inputContainerStyle={styles.input}
         inputStyle={styles.inputText}
         labelStyle={styles.inputLabel}
         leftSvgIcon={<AtTheRateIcon />}
-        placeholder='@handle'
+        placeholder="@handle"
         placeholderTextColor={colors.gray_7}
       />
-       <CustomInput
+      <CustomInput
         label="TikTok"
+        value={tiktokHandle}
+        onChangeText={setTiktokHandle}
         inputContainerStyle={styles.input}
         inputStyle={styles.inputText}
         labelStyle={styles.inputLabel}
         leftSvgIcon={<AtTheRateIcon />}
-          placeholder='@handle'
+        placeholder="@handle"
         placeholderTextColor={colors.gray_7}
       />
     </View>
-  )
-}
+  );
+};
 
-export default EditSocailMedia
+export default EditSocailMedia;
+
 const styles = StyleSheet.create({
   title: {
     fontSize: 14,
@@ -47,7 +57,7 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(13),
   },
   inputText: {
-    color: colors.gray_7,
+    color: colors.darkgray_1,
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
   },
@@ -57,4 +67,5 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.gray_3,
     marginBottom: correctSize(5),
-  }})
+  },
+});

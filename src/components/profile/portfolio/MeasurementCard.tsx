@@ -6,34 +6,49 @@ import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 
-type MeasurementItem = {
-  label: string;
-  value: string;
-};
-
-const MEASUREMENTS: MeasurementItem[][] = [
-  [
-      { label: 'Height', value: '5\'9"' },
-      { label: 'Weight', value: '65 kg' },
-    ],
-    [
-        { label: 'Bust', value: '38"' },
-        { label: 'Waist', value: '32"' },
-    ],
-    [
-        { label: 'Hips', value: '36"' },
-        { label: 'Shoe', value: 'UK 9' },
-    ],
-    [
-        { label: 'Clothing', value: '54' },
-        { label: 'Experience', value: '4 Years' },
-  ],
-];
-
-interface MeasurementCardProps{
-  onPress?:()=>void
+interface MeasurementCardProps {
+  onPress?: () => void;
+  height?: number | null;
+  weight?: number | null;
+  bust?: number | null;
+  waist?: number | null;
+  hips?: number | null;
+  shoeSize?: number | null;
+  clothingSize?: string | null;
+  experience?: string | null ;
 }
-const MeasurementCard = ({onPress}:MeasurementCardProps) => {
+
+const MeasurementCard = ({
+  onPress,
+  height,
+  weight,
+  bust,
+  waist,
+  hips,
+  shoeSize,
+  clothingSize,
+  experience,
+}: MeasurementCardProps) => {
+
+  const MEASUREMENTS = [
+    [
+      { label: 'Height', value: height ? `${height} cm` : '—' },
+      { label: 'Weight', value: weight ? `${weight} kg` : '—' },
+    ],
+    [
+      { label: 'Bust', value: bust ? `${bust}"` : '—' },
+      { label: 'Waist', value: waist ? `${waist}"` : '—' },
+    ],
+    [
+      { label: 'Hips', value: hips ? `${hips}"` : '—' },
+      { label: 'Shoe', value: shoeSize ? `UK ${shoeSize}` : '—' },
+    ],
+    [
+      { label: 'Clothing', value: clothingSize ?? '—' },
+      { label: 'Experience', value: experience ?? '—' },
+    ],
+  ];
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -51,23 +66,16 @@ const MeasurementCard = ({onPress}:MeasurementCardProps) => {
       {/* Grid */}
       <View>
         {MEASUREMENTS.map((row, rowIndex) => {
-          const isFirst = rowIndex === 0;
           const isLast = rowIndex === MEASUREMENTS.length - 1;
           return (
             <View
               key={rowIndex}
-              style={[
-                styles.row,
-                !isLast && styles.rowBorder,
-              ]}
+              style={[styles.row, !isLast && styles.rowBorder]}
             >
               {row.map((item, colIndex) => (
                 <View
                   key={colIndex}
-                  style={[
-                    styles.cell,
-                    colIndex === 0 && styles.cellBorder,
-                  ]}
+                  style={[styles.cell, colIndex === 0 && styles.cellBorder]}
                 >
                   <Text style={styles.cellLabel}>{item.label}</Text>
                   <Text style={styles.cellValue}>{item.value}</Text>
@@ -90,7 +98,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white_1,
     backgroundColor: colors.white,
     overflow: 'hidden',
-    marginBottom:correctSize(16)
+    marginBottom: correctSize(16),
   },
   cardHeader: {
     flexDirection: 'row',
@@ -134,8 +142,8 @@ const styles = StyleSheet.create({
   cellBorder: {
     borderRightWidth: 0.7,
     borderRightColor: colors.lightBlue_5,
-   paddingLeft:correctSize(16),
-   marginRight:correctSize(16)
+    paddingLeft: correctSize(16),
+    marginRight: correctSize(16),
   },
   cellLabel: {
     fontSize: 10,

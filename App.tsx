@@ -13,8 +13,6 @@ import { setTokens, logout } from './src/redux/reducers/userSlice';
 import { useRefreshTokenMutation } from './src/services/authApi';
 import { stackRoutes } from './src/navigation/screenIds';
 import { StatsCard } from './src/components/StatsCard';
-import { SheetProvider } from 'react-native-actions-sheet';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -32,6 +30,7 @@ const AppContent = () => {
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const storedRefreshToken = useSelector((state: RootState) => state.user.refreshToken);
   const onboarding = useSelector((state: RootState) => state.onboarding);
+
 
   useEffect(() => {
     const bootstrap = async () => {

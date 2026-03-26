@@ -135,7 +135,12 @@ export const getPresignedUrl = async (
     },
   );
 
-  if (!response.ok) throw new Error('Failed to get presigned URL');
+  if (!response.ok) {
+    const errorBody = await response.text(); // 👈 add this
+    console.log('Presign failed — status:', response.status, 'body:', errorBody);
+    throw new Error(`Failed to get presigned URL (${response.status})`);
+  }
+
   return response.json();
 };
 
@@ -176,13 +181,12 @@ export const presignAndUpload = async (
   fileName: string,
   type: string,
   accessToken: string,
-): Promise<string> => {
+): Promise<{ fileUrl: string; key: string }> => {  // ✅ return both
   const presign = await getPresignedUrl(fileName, accessToken);
-
-  console.log('Presign response:', presign); // 👈 check what contentType comes back
-
-  // ✅ pass presign.contentType to uploadToS3 so they always match
+  console.log('Presign response:', presign);
   await uploadToS3(presign.uploadUrl, { uri, fileName, type }, presign.contentType);
-
-  return presign.fileUrl;
+  return {
+    fileUrl: presign.fileUrl,
+    key: presign.key, // ✅
+  };
 };

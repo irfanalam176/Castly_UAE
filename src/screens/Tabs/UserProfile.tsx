@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import { correctSize } from '../../utils';
 import Banner from '../../components/profile/Banner';
@@ -9,12 +9,16 @@ import { colors } from '../../utils/colors';
 import PortfolioTab from '../../components/profile/portfolio/PortfolioTab';
 import MyStatsTab from '../../components/profile/myStats/MyStatsTab';
 import SettingsTab from '../../components/profile/settings/SettingsTab';
-import { SlideLeftFade, SlideUpFade } from '../../components/Animation';
+import { SlideLeftFade } from '../../components/Animation';
+import { useProfile } from '../../hooks/useProfile';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
 
 const STAGGER = 150;
 
 const UserProfile = () => {
   const [activeTab, setActiveTab] = useState<Tab>('Portfolio');
+  const { profile } = useProfile();
 
   const renderTab = () => {
     switch (activeTab) {
@@ -27,27 +31,41 @@ const UserProfile = () => {
     }
   };
 
+   const sheetRef = useRef<ActionSheetRef>(null);
+  
+    function handleEdit() { 
+      sheetRef.current?.show();
+    }
   return (
     <ScreenWrapper>
+       <EditActionSheet actionSheetRef={sheetRef} />
       <ScrollView contentContainerStyle={styles.content}>
-
-          <Banner />
+        <Banner onEdit={handleEdit} image={profile?.coverUrl}/>
 
         <View style={styles.body}>
-
           {/* 2 — User Info */}
           <SlideLeftFade delay={STAGGER * 2}>
-            <UserInfo />
+            <UserInfo
+               onProfilePress={handleEdit}
+              profileImage={profile?.avatarUrl}
+              name={profile?.name}
+              username={`@${profile?.instagramHandle || ""}`}
+              role={profile?.category}
+              rating={profile?.rating}
+              reviews={profile?.reviewCount}
+              location={profile?.location}
+              followers={profile?.instagramFollowers || 0}
+              badges={profile?.specialties}
+              jobsDone={profile?.totalJobsDone}
+              avgRating={profile?.rating}
+              totalEarned={`AED ${profile?.wallet.totalEarned}`}
+            />
           </SlideLeftFade>
 
-   
-            <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
+          <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
           {/* 4 — Tab Content */}
-          <View style={styles.tabContent}>
-            {renderTab()}
-          </View>
-
+          <View style={styles.tabContent}>{renderTab()}</View>
         </View>
       </ScrollView>
     </ScreenWrapper>

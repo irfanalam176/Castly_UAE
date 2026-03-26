@@ -13,7 +13,6 @@ import Home from '../screens/Tabs/Home';
 import Applications from '../screens/Tabs/applications/Applications';
 import Messages from '../screens/Tabs/Messages';
 import UserProfile from '../screens/Tabs/UserProfile';
-import Wallet from '../screens/Tabs/kyc/Wallet';
 import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +22,7 @@ import FolderIcon from '../assets/svg/tabs/FolderIcon';
 import WalletIcon from '../assets/svg/tabs/WalletIcon';
 import ChatIcon from '../assets/svg/tabs/ChatIcon';
 import ProfileIcon from '../assets/svg/tabs/ProfileIcon';
+import MyJobs from '../screens/Tabs/myJobs/MyJobs';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -220,7 +220,7 @@ const TabNavigator: React.FC = () => {
             />
             <Tab.Screen
                 name={stackRoutes.Wallet}
-                component={Wallet}
+                component={MyJobs}
                 options={{
                     tabBarLabel: 'My Jobs',
                     tabBarIcon: ({ color }: { color: string }) => (

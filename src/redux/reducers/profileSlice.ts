@@ -56,6 +56,13 @@ export interface ProfileWallet {
   thisMonthEarned: number;
 }
 
+export interface MyStates{
+  totalJobsDone: number,
+    rating: number,
+    reviewCount: number,
+    totalEarned: number
+}
+
 export interface TalentProfile {
   id: string;
   name: string;
@@ -101,6 +108,9 @@ export interface TalentProfile {
   skills?: ProfileSkill[];
   measurements?: ProfileMeasurements;
   userBankAccounts?: ProfileBankAccount[];
+  experience?:string | null;
+  myStats?:MyStates;
+  totalJobsDone?:number
 }
 
 interface ProfileState {
@@ -126,6 +136,13 @@ const profileSlice = createSlice({
     builder.addMatcher(profileApi.endpoints.getProfile.matchFulfilled, (state, { payload }) => {
       state.data = payload.data ?? payload;
     });
+
+    builder.addMatcher(
+    profileApi.endpoints.updateProfile.matchFulfilled,
+    (state, { payload }) => {
+      state.data = payload.data ?? payload;
+    }
+  );
   },
 });
 
