@@ -5,6 +5,8 @@ import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import DayRadio from '../../onboarding/DayRadio';
+import { useAddAvailabilityMutation } from '../../../services/profileAPI';
+import Toast from 'react-native-toast-message';
 
 const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
@@ -12,13 +14,27 @@ type Props = {
   availableDays?: string[] | null;
 };
 
-const AvailabilityCard = ({ availableDays}: Props) => {
-  const [selectedDays, setSelectedDays] = useState<string[]>(availableDays??[]);
+const AvailabilityCard = ({ availableDays }: Props) => {
+  const [selectedDays, setSelectedDays] = useState<string[]>(
+    availableDays ?? [],
+  );
+  const [addAvailability, { isLoading }] = useAddAvailabilityMutation();
 
-  const toggleDay = (day: string) => {
-    setSelectedDays(prev =>
-      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day],
-    );
+  const toggleDay = async (day: string) => {
+    const updatedDays = selectedDays.includes(day)
+      ? selectedDays.filter(d => d !== day)
+      : [...selectedDays, day];
+
+    setSelectedDays(updatedDays);
+
+    try {
+      await addAvailability({ days: updatedDays }).unwrap();
+    } catch (err) {
+      console.log("Avail", err);
+      
+      setSelectedDays(selectedDays);
+      Toast.show({ type: 'error', text1: 'Failed to update availability' });
+    }
   };
 
   return (
@@ -34,13 +50,14 @@ const AvailabilityCard = ({ availableDays}: Props) => {
             key={day}
             day={day}
             isActive={selectedDays.includes(day)}
-            onPress={() => toggleDay(day)}
+            onPress={() => !isLoading && toggleDay(day)}
           />
         ))}
       </View>
 
       <Text style={styles.summary}>
-        {selectedDays.length} day{selectedDays.length !== 1 ? 's' : ''} / week available
+        {selectedDays.length} day{selectedDays.length !== 1 ? 's' : ''} / week
+        available
       </Text>
     </View>
   );
@@ -55,7 +72,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white_1,
     backgroundColor: colors.white,
     padding: correctSize(16),
-    marginBottom:correctSize(16)
+    marginBottom: correctSize(16),
   },
   header: {
     flexDirection: 'row',

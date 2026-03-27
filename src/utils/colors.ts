@@ -62,6 +62,7 @@ export const colors = {
   purple_4: "#6B21A8",
   purple_5: "#9333EA",
   purple_6: "#C084FC",
+  purple_7: "#F5F3FF",
   pink: '#EC4899',
   pink_1: '#FCE7F3',
   pink_2: '#FECACA',
@@ -75,6 +76,7 @@ export const colors = {
   darkGreen_4: "#0D9488",
   darkGreen_5: "#14532D",
   darkGreen_6: "#34D399",
+  darkGreen_7: "#059669",
   green_1: '#F0FDF4',
   green_2: '#A7F3D0',
   green_3: '#ECFDF5',
@@ -109,5 +111,6 @@ export const colors = {
   darkBrown: '#78350F',
   darkBrown_1: '#B45309',
   darkBrown_2: '#92400E',
+  overlay: '#0000006f',
 
 };

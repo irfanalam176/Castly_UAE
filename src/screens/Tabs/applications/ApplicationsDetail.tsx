@@ -1,403 +1,208 @@
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
   ScrollView,
+  StyleSheet,
+  Text,
   TouchableOpacity,
+  View,
 } from 'react-native';
 import React from 'react';
-import NavBar from '../../../components/common/NavBar';
-import { colors } from '../../../utils/colors';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
-import InfoBanner from '../../../components/common/InfoBanner';
-import { Fonts } from '../../../assets/fonts';
-import StarIcon from '../../../assets/svg/applications/StarIcon';
-import BriefCaseIcon from '../../../components/vectorIcons/BriefCaseIcon';
-import JobHeader from '../../../components/applications/JobHeader';
-import JobInfoBadge from '../../../components/applications/JobInfoBadge';
-import { timelineList } from '../../../utils/array';
-import CheckCircleIcon from '../../../assets/svg/applications/CheckCircleIcon';
-import ShieldIcon from '../../../assets/svg/applications/ShieldIcon';
-import ArrowRight from '../../../assets/svg/applications/ArrowRight';
-import AboutBrandCard from '../../../components/applications/AboutBrandCard';
-import TimelineCard from '../../../components/applications/TimelineCard';
-import TimelineRow from '../../../components/applications/TimelineRow';
-import CustomButton from '../../../components/common/CustomButton';
-import ChatIcon from '../../../assets/svg/applications/ChatIcon';
-import CrossIcon from '../../../components/vectorIcons/CrossIcon';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { colors } from '../../../utils/colors';
+import ApplicationHeaderCard from '../../../components/applications/ApplicationHeaderCard';
+import ApplicationDetailCard from '../../../components/applications/ApplicationDetailCard';
+import PaymentDurationCard from '../../../components/applications/PaymentDurationCard';
 import { correctSize } from '../../../utils';
-import screenIds from '../../../navigation/screenIds';
-import { useGetSpecificAppliedJobsQuery } from '../../../services/applicationApi';
-import CalendarIcon2 from '../../../assets/svg/applications/CalendarIcon2';
-import ClockOutlineIcon from '../../../assets/svg/applications/ClockOutlineIcon';
-import PinIcon2 from '../../../assets/svg/applications/PinIcon2';
-import CashIcon from '../../../assets/svg/applications/CashIcon';
-import { formatDate } from '../../../utils/formatDate';
-import { formatTime } from '../../../utils/formatTime';
-import { formatDateRange } from '../../../utils/formatDateRange';
-import { NavProp } from '../../../navigation/navigationTypes';
-import ApplicationsDetailSkeleton from '../../../components/applications/ApplicationsDetailSkeleton';
+import ApplicationInfoCard from '../../../components/applications/ApplicationInfoCard';
+import LocationCard from '../../../components/applications/LocationCard';
+import { Fonts } from '../../../assets/fonts';
+import ShootScheduleCard from '../../../components/applications/ShootScheduleCard';
+import CompensationCard from '../../../components/applications/CompensationCard';
+import RequirementsCard from '../../../components/applications/RequirementsCard';
+import ProvidedCard from '../../../components/applications/ProvidedCard';
+import ClothIcon from '../../../assets/svg/Profile/ClothIcon';
+import CameraIcon from '../../../assets/svg/common/CameraIcon';
+import ShineIcon from '../../../assets/svg/Profile/ShineIcon';
+import FlashIcon from '../../../assets/svg/Profile/FlashIcon';
+import HeartIcon from '../../../assets/svg/Profile/HeartIcon';
+import FAQ from '../../../components/applications/FAQ';
+import ChatIcon from '../../../assets/svg/tabs/ChatIcon';
+import CustomButton from '../../../components/common/CustomButton';
+import FlashIconFill from '../../../assets/svg/Profile/FlashIconFill';
+import { stackRoutes } from '../../../navigation/screenIds';
 
-const ApplicationsDetail = () => {
-  const navigation = useNavigation<NavProp>();
-  const route = useRoute<RouteProp<{ params: { id: string } }>>();
-  const params = {
-    id: route.params?.id,
-  };
-  const { data, isLoading, isError } = useGetSpecificAppliedJobsQuery(params);
-  const { data: projectData } = data || {};
-  const { application } = projectData || {};
-  const { project } = application || {};
+interface ApplicationsDetailScreenProps {
+  route: any;
+  navigation: any;
+}
+export default function ApplicationsDetail({
+  route,
+  navigation,
+}: ApplicationsDetailScreenProps) {
+  const { item } = route.params || {};
 
-  const jobInfoList = [
-    {
-      id: 1,
-      label: 'Shoot Date',
-      value: formatDate(project?.startDate),
-      icon: <CalendarIcon2 />,
-    },
-    {
-      id: 2,
-      label: 'Duration',
-      value: formatDateRange(project?.startDate, project?.endDate),
-      icon: <ClockOutlineIcon />,
-    },
-    {
-      id: 3,
-      label: 'Location',
-      value: project?.specifyLocation,
-      icon: <PinIcon2 />,
-    },
-    {
-      id: 4,
-      label: 'Payment',
-      value: `${application?.currency} ${application?.expectedRate}`,
-      icon: <CashIcon />,
-      withGradient: true,
-    },
-  ];
-
-  if (isLoading) {
-    return (
-      <ScreenWrapper>
-        <NavBar
-          title="Application Details"
-          hideLeftIcon={false}
-          showRightIcon={true}
-          rightIconName="ellipsis-vertical"
-          rightIconFamily="FontAwesome6"
-          rightIconColor={colors.black}
-          rightButtonColor={colors.white_1}
-          border={true}
-          onRightPress={() => {}}
-        />
-        <ApplicationsDetailSkeleton />
-      </ScreenWrapper>
-    );
+  function handleNavigation(){
+    navigation.navigate(stackRoutes.ApplyJobScreen, {item})
   }
 
   return (
-    <ScreenWrapper>
-      <NavBar
-        title="Application Details"
-        hideLeftIcon={false}
-        showRightIcon={true}
-        rightIconName="ellipsis-vertical"
-        rightIconFamily="FontAwesome6"
-        rightIconColor={colors.black}
-        rightButtonColor={colors.white_1}
-        border={true}
-        onRightPress={() => {}}
+    <ScreenWrapper backgroundColor={colors.lightBlue_5}>
+      <ApplicationHeaderCard
+        item={item}
+        onBookmark={() => console.log('Bookmark', item.id)}
+        navigation={navigation}
       />
-
-      <View style={styles.wrapper}>
-        <ScrollView>
-          <View style={styles.container}>
-            <TimelineRow status={application?.status} />
-
-            <InfoBanner
-              containerborderColor={colors.lightBlue_3}
-              gradient={true}
-              gradientColor={[colors.lightBlue_2, colors.lightBlue_4]}
-              containerMarginBottom={correctSize(13)}
-              headingFamily={Fonts.InriaSerif_Bold}
-              descriptionFamily={Fonts.Inter_Regular}
-              showIcon
-              svgIcon={<StarIcon />}
-              iconBg={colors.gray_1}
-              headingSize={14}
-              heading={`Congratulations! You've been shortlisted`}
-              headingColor={colors.darkgray_1}
-              description={
-                'The brand is interested in your profile. They may reach out soon to confirm booking.'
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        <ApplicationDetailCard item={item} />
+        <PaymentDurationCard item={item} />
+        <ApplicationInfoCard heading="Location">
+          <LocationCard
+            location={item.location}
+            locationDetail={item.locationDetail}
+            country={item.country}
+            parking={item.parking}
+          />
+        </ApplicationInfoCard>
+        <ApplicationInfoCard heading="Shoot Schedule">
+          <ShootScheduleCard item={item} />
+        </ApplicationInfoCard>
+        <ApplicationInfoCard heading="Compensation">
+          <CompensationCard item={item} />
+        </ApplicationInfoCard>
+        <ApplicationInfoCard heading="About This Job">
+          <View>
+            <Text style={styles.jobDescription}>{item?.aboutJob}</Text>
+          </View>
+        </ApplicationInfoCard>
+        <ApplicationInfoCard heading="Requirements">
+          <RequirementsCard item={item} />
+        </ApplicationInfoCard>
+        <ApplicationInfoCard heading={`What's Provided`}>
+          <View style={styles.providedGrid}>
+            <ProvidedCard
+              icon={<ClothIcon />}
+              text="All wardrobe & styling provided by Nike"
+              bgColor={colors.purple_7}
+            />
+            <ProvidedCard
+              icon={<CameraIcon width={16} height={16} color={colors.blue_7} />}
+              text="Professional hair & makeup artists on site"
+              bgColor={colors.lightBlue_7}
+            />
+            <ProvidedCard
+              icon={<ShineIcon />}
+              text="Catering & refreshments throughout all days"
+              bgColor={colors.lightYellow}
+            />
+            <ProvidedCard
+              icon={
+                <FlashIcon width={13} height={13} color={colors.darkGreen_7} />
               }
-              descriptionColor={colors.gray_1}
+              text="Professional BTS photos sent after shoot"
+              bgColor={colors.green_1}
             />
           </View>
+        </ApplicationInfoCard>
 
-          <View style={styles.container}>
-            <JobHeader
-              title={project?.title}
-              brand={project?.user?.companyName}
-              icon={<BriefCaseIcon fillColor={colors.white} />}
-            >
-              <View style={styles.row}>
-                <View style={styles.rating}>
-                  <StarIcon color={colors.orange} />
-                  <Text style={styles.ratingText}>4.8</Text>
-                </View>
-                <View style={styles.dot} />
-                <Text style={styles.locationText}>
-                  {project?.specifyLocation}
-                </Text>
-              </View>
-            </JobHeader>
-
-            <View style={styles.jobBadges}>
-              {jobInfoList.map(item => (
-                <JobInfoBadge
-                  label={item.label}
-                  value={item.value}
-                  icon={item.icon}
-                  withGradient={item.withGradient}
-                  key={item.id}
-                />
-              ))}
-            </View>
-
-            <Text style={styles.roleText}>Role Description</Text>
-
-            <Text style={styles.roleDescription}>
-              Looking for a confident female model aged 20- 28 for our summer
-              fashion campaign. The shoot will feature beachwear and casual
-              summer outfits.
+        <ApplicationInfoCard heading={`Perks & Benefits`}>
+          <View style={styles.benifits}>
+            <HeartIcon />
+            <Text style={styles.benifitsText}>
+              Nike gear gifted after the shoot (worth AED 800+)
             </Text>
-
-            <View style={styles.requirements}>
-              <CheckCircleIcon />
-              <Text style={styles.requirementsText}>
-                Professional modeling experience preferred
-              </Text>
-            </View>
-
-            <View style={styles.requirements}>
-              <CheckCircleIcon />
-              <Text style={styles.requirementsText}>Height: 165cm - 180cm</Text>
-            </View>
-
-            <View style={styles.requirements}>
-              <CheckCircleIcon />
-              <Text style={styles.requirementsText}>
-                Comfortable with outdoor shoots
-              </Text>
-            </View>
-
-            <View style={styles.jobFooter}>
-              <Text style={styles.smText}>Applied on</Text>
-              <Text style={styles.dateTime}>
-                {formatDate(application?.createdAt)} at{' '}
-                {formatTime(application?.createdAt)}
-              </Text>
-            </View>
           </View>
-
-          <View style={styles.container}>
-            <InfoBanner
-              heading="Payment Protected"
-              description="Funds secured in escrow"
-              headingFamily={Fonts.Inter_SemiBold}
-              descriptionFamily={Fonts.Inter_Regular}
-              showIcon
-              svgIcon={<ShieldIcon />}
-              iconBg={colors.lightGreen_1}
-              containerborderColor="transparent"
-              containerPadding={0}
-            />
-
-            <InfoBanner
-              description="AED 2,500 has been secured by the brand. Payment will be released to you within 24 hours after job completion confirmation."
-              headingFamily={Fonts.Inter_SemiBold}
-              descriptionFamily={Fonts.Inter_Regular}
-              containerborderColor={colors.lightGreen_1}
-              containerbgColor={colors.green_1}
-              containerPadding={17}
-              withIcon={false}
-              containerMarginTop={correctSize(16)}
-            />
+          <View style={styles.benifits}>
+            <HeartIcon />
+            <Text style={styles.benifitsText}>
+              Nike gear gifted after the shoot (worth AED 800+)
+            </Text>
           </View>
+        </ApplicationInfoCard>
 
-          <View style={styles.container}>
-            <Text style={styles.mainHeading}>About the Brand</Text>
+        <ApplicationInfoCard heading={`FAQs from Brand`}>
+          <FAQ
+            question="Can I bring a manager or agent?"
+            answer="Yes one representative is welcome and sit all the time"
+          />
+          <FAQ
+            question="Can I bring a manager or agent?"
+            answer="Yes one representative is welcome and sit all the time"
+          />
+        </ApplicationInfoCard>
+        <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
+      </ScrollView>
 
-            <AboutBrandCard
-              title={project?.user?.companyName}
-              rating={4.8}
-              jobCount={project?.user?.jobPosted || 0}
-            />
-          </View>
-
-          <View style={styles.container}>
-            <Text style={styles.mainHeading}>Application Timeline</Text>
-
-            <TimelineCard status={application?.status || 'SHORTLISTED'} />
-          </View>
-          <View style={[styles.container, styles.footer]}>
-            <View style={styles.footerButton}>
-              <CustomButton
-                title="Message Brand"
-                onPress={() => navigation.navigate(screenIds.stack.ChatScreen)}
-                style={styles.button}
-                textStyle={styles.buttonText}
-                icon={<ChatIcon />}
-              />
-            </View>
-
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => navigation.goBack()}
-            >
-              <CrossIcon
-                width={12.51}
-                height={12.51}
-                fillColor={colors.red_3}
-              />
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.chatBtn}>
+          <ChatIcon width={18} height={18} color={colors.darkgray} />
+        </TouchableOpacity>
+        <CustomButton
+          icon={<FlashIconFill width={16} height={16} color={colors.black} />}
+          title="Apply Now — AED 2,500/day"
+          style={styles.applyBtn}
+          onPress={handleNavigation}
+        />
       </View>
     </ScreenWrapper>
   );
-};
-
-export default ApplicationsDetail;
+}
 
 const styles = StyleSheet.create({
-  wrapper: {
-    flex: 1,
-    backgroundColor: colors.lightBlue_5,
-    // paddingBottom: correctSize(50),
-  },
   container: {
-    padding: correctSize(24),
-    backgroundColor: colors.white,
-    marginBottom: correctSize(8),
+    paddingHorizontal: correctSize(16),
+    paddingBottom: correctSize(20),
+  },
+  jobDescription: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 13,
+    color: colors.darkgray,
+    lineHeight: 21,
+  },
+  providedGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: correctSize(10),
+  },
+  benifits: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(10),
+    marginBottom: correctSize(10),
+  },
+  benifitsText: {
+    fontSize: 13,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray,
+    lineHeight: 20,
+    flex: 1,
+  },
+  jobIdText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 11,
+    color: colors.gray_3,
+    textAlign: 'center',
+  },
+  chatBtn: {
+    width: correctSize(48),
+    height: correctSize(48),
+    backgroundColor: colors.white_1,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  footerButton: {
-    flex: 1,
-    marginRight: correctSize(12),
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: correctSize(12),
-  },
-  rating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: correctSize(4),
-  },
-  dot: {
-    width: 9,
-    height: 9,
-    borderRadius: 50,
-    backgroundColor: colors.gray_5,
-    marginHorizontal: correctSize(8),
-  },
-  ratingText: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.darkgray_1,
-  },
-  locationText: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_1,
-  },
-  jobBadges: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: correctSize(16),
-    marginVertical: correctSize(24),
-  },
-  roleText: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.darkgray_1,
-    marginBottom: correctSize(12),
-  },
-  roleDescription: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_Regular,
-    lineHeight: 23,
-    color: colors.gray_1,
-  },
-  requirements: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingHorizontal: correctSize(20),
     gap: correctSize(8),
-    marginTop: correctSize(8),
+    paddingVertical: correctSize(13),
+    backgroundColor: colors.white,
   },
-  requirementsText: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.darkgray,
-  },
-  jobFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: colors.white_1,
-    paddingTop: correctSize(17),
-    marginVertical: correctSize(24),
-  },
-  smText: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_4,
-  },
-  dateTime: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.darkgray_1,
-  },
-  mainHeading: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_SemiBold,
-    color: colors.darkgray_1,
-    marginBottom: correctSize(16),
-  },
-  closeBtn: {
-    backgroundColor: colors.light_red,
-    borderWidth: 1,
-    borderColor: colors.pink_2,
-    borderRadius: 12,
-    width: correctSize(56),
-    height: correctSize(56),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  button: {
+  applyBtn: {
+    flex: 1,
     backgroundColor: colors.primary,
-    borderRadius: 12,
-    height: correctSize(56),
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 0,
-  },
-  buttonText: {
-    fontSize: 16,
-    fontFamily: Fonts.Inter_SemiBold,
-    color: colors.black,
-    textTransform: 'capitalize',
-    textAlign: 'center',
   },
 });

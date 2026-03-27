@@ -3,6 +3,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { correctSize } from '../../../utils';
@@ -13,6 +14,11 @@ import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../../utils/permissions';
 import { ROUTES } from '../../../services/routes';
+import { useAddPortfolioMutation } from '../../../services/profileAPI';
+import { presignAndUpload } from '../../../utils/uploadToS3';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/stores/store';
+import Toast from 'react-native-toast-message';
 
 const MAX_PHOTOS = 6;
 
@@ -20,6 +26,7 @@ type GalleryImage = {
   id: string;
   uri: string;
   isLocal?: boolean;
+  isUploading?: boolean;
 };
 
 const resolveUri = (url: string): string =>
@@ -28,10 +35,7 @@ const resolveUri = (url: string): string =>
 const pickImage = async (): Promise<string | null> => {
   const granted = await requestPhotoLibraryPermission();
   if (!granted) return null;
-  const response = await launchImageLibrary({
-    mediaType: 'photo',
-    selectionLimit: 1,
-  });
+  const response = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
   if (response.didCancel || response.errorCode) return null;
   return response.assets?.[0]?.uri ?? null;
 };
@@ -41,6 +45,9 @@ interface GalleryProps {
 }
 
 const Gallery = ({ portfolioImages }: GalleryProps) => {
+  const accessToken = useSelector((state: RootState) => state.user.accessToken);
+  const [addPortfolio] = useAddPortfolioMutation();
+
   const [images, setImages] = useState<GalleryImage[]>(
     portfolioImages.map((url, index) => ({
       id: `api-${index}`,
@@ -65,12 +72,36 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
 
   const handleAdd = async () => {
     if (!canAddMore) return;
+
     const uri = await pickImage();
     if (!uri) return;
+
+    const tempId = `local-${Date.now()}`;
     setImages(prev => [
       ...prev,
-      { id: `local-${Date.now()}`, uri, isLocal: true },
+      { id: tempId, uri, isLocal: true, isUploading: true },
     ]);
+
+    try {
+      if (!accessToken) throw new Error('No access token');
+
+      const filename = uri.split('/').pop() ?? `portfolio_${Date.now()}.jpg`;
+
+      const { key } = await presignAndUpload(uri, filename, 'image/jpeg', accessToken);
+
+       await addPortfolio({ key }).unwrap();
+
+      setImages(prev =>
+        prev.map(img =>
+          img.id === tempId ? { ...img, isUploading: false } : img
+        )
+      );
+
+      Toast.show({ type: 'success', text1: 'Photo added to portfolio' });
+    } catch (err) {
+      setImages(prev => prev.filter(img => img.id !== tempId));
+      Toast.show({ type: 'error', text1: 'Failed to upload photo' });
+    }
   };
 
   return (
@@ -95,6 +126,11 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
               style={styles.image}
               resizeMode={FastImage.resizeMode.cover}
             />
+            {img.isUploading && (
+              <View style={styles.uploadingOverlay}>
+                <ActivityIndicator color={colors.white_1} size="small" />
+              </View>
+            )}
           </View>
         ))}
 
@@ -113,9 +149,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
 export default Gallery;
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: correctSize(16),
-  },
+  container: { marginBottom: correctSize(16) },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -137,10 +171,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Medium,
     color: colors.blue_5,
   },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
+  image: { width: '100%', height: '100%' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -152,10 +183,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  addSlotWrapper: {
-    width: '31%',
-    aspectRatio: 1,
+  uploadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  addSlotWrapper: { width: '31%', aspectRatio: 1 },
   addSlot: {
     flex: 1,
     borderRadius: 10,

@@ -65,22 +65,22 @@ const RequirementsCard = ({ item }: RequirementsCardProps) => {
                 <Text style={styles.physicalotherRequirements}>Shoe Size: {item?.requirements?.shoeSize}</Text>
             </View>
             <FlatList
-                data={item.requirements.other}
-                keyExtractor={item.requirements.other.index}
+                data={item?.requirements?.other}
+                keyExtractor={item?.requirements?.other?.index}
                 renderItem={renderPhysicalItem}
                 style={styles.list}
             />
             <Text style={styles.headingText}>Experience</Text>
             <FlatList
-                data={item.requirements.experience}
-                keyExtractor={item.requirements.experience.index}
+                data={item?.requirements?.experience}
+                keyExtractor={item?.requirements?.experience?.index}
                 renderItem={renderExperienceItem}
                 style={styles.list}
             />
             <Text style={styles.headingText}>Documents</Text>
             <FlatList
-                data={item.requirements.documents}
-                keyExtractor={item.requirements.documents.index}
+                data={item?.requirements?.documents}
+                keyExtractor={item?.requirements?.documents?.index}
                 renderItem={renderDocumentItem}
             />
         </View>
