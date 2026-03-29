@@ -93,7 +93,7 @@ const Home = () => {
 
   const handleApplyJob = useCallback((item: any) => {
     setSelectedJob(item);
-    navigation.navigate(stackRoutes.ApplyJobScreen as any, { item: item });
+    navigation.navigate(stackRoutes.ApplicationsDetail as any, { item: item });
     // requestAnimationFrame(() => {
     //   actionSheetRef.current?.show();
     // });

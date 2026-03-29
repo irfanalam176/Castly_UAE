@@ -11,7 +11,7 @@ interface ShootScheduleCardProps {
 }
 
 const ShootScheduleCard = ({ item }: ShootScheduleCardProps) => {
-    const itemsLength = item.shootsDay.length;
+    const itemsLength = item?.shootsDay?.length;
     const renderItem = ({ item, index }: any) => {
         return (
             <View style={styles.container}>
@@ -24,13 +24,13 @@ const ShootScheduleCard = ({ item }: ShootScheduleCardProps) => {
                     )}
                 </View>
                 <View style={styles.scheduleContainer}>
-                    <Text style={styles.shootDate}>Day {item.day} - {item.Date}</Text>
+                    <Text style={styles.shootDate}>Day {item?.day} - {item?.Date}</Text>
                     <View style={styles.direction}>
                         <ClockOutlineIcon />
-                        <Text style={styles.shootTime}>{item.startTime} AM - {item.endTime} PM</Text>
+                        <Text style={styles.shootTime}>{item?.startTime} AM - {item?.endTime} PM</Text>
                     </View>
                     <View style={styles.shootTypeContainer}>
-                        <Text style={styles.shootType}>{item.shootType}</Text>
+                        <Text style={styles.shootType}>{item?.shootType}</Text>
                     </View>
                 </View>
             </View>
@@ -39,8 +39,8 @@ const ShootScheduleCard = ({ item }: ShootScheduleCardProps) => {
     return (
         <View>
             <FlatList
-                data={item.shootsDay}
-                keyExtractor={item.shootsDay.index}
+                data={item?.shootsDay}
+                keyExtractor={item?.shootsDay?.index}
                 renderItem={renderItem}
                 scrollEnabled={false}
             />

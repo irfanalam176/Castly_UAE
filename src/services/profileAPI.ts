@@ -110,7 +110,25 @@ export const profileApi = createApi({
       }),
       invalidatesTags: ['Profile'],
     }),
+
+    addPortfolio: builder.mutation({
+      query: (payload) => ({
+        url: ROUTES.talent_portfolio_add,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Profile'],
+    }),
+    addAvailability: builder.mutation({
+      query: (payload) => ({
+        url: ROUTES.talent_availability,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Profile'],
+    }),
   }),
+
 });
 
 export const {
@@ -126,4 +144,6 @@ export const {
   useUpdateBankAccountMutation,
   useCreateMediaMutation,
   useUpdateProfileMutation,
+  useAddPortfolioMutation,
+  useAddAvailabilityMutation
 } = profileApi;

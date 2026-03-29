@@ -24,7 +24,7 @@ import TransactionHistory from '../screens/Tabs/kyc/TransactionHistory';
 import PaymentStatus from '../screens/Tabs/kyc/PaymentStatus';
 import HelpCenter from '../screens/HelpCenter/HelpCenter';
 import Filter from '../screens/Tabs/Filter';
-import ApplyJobScreen from '../screens/Tabs/applications/ApplyJobScreen';
+import ApplyJobScreen from '../screens/Tabs/applications/applyJob/ApplyJobScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
