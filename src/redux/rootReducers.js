@@ -10,6 +10,11 @@ import { profileApi } from '../services/profileAPI';
 import { applicationApi } from '../services/applicationApi';
 import { notificationsApi } from '../services/notificationsApi';
 import onboardingSlice from './reducers/onboardingSlice';
+import confirmProfileSlice from './reducers/confirmProfileSlice';
+import availabilitySlice from './reducers/availabilitySlice';
+import portfolioSlice from './reducers/portfolioSlice';
+import messageSlice from './reducers/messageSlice';
+import applyJobProgressSlice from './reducers/applyJobProgressSlice';
 import { signupApi } from '../services/signupApi';
 const persistConfig = {
   key: 'root',
@@ -19,6 +24,11 @@ const persistConfig = {
     authApi.reducerPath,
     profileApi.reducerPath,
     applicationApi.reducerPath,
+    'confirmProfile',
+    'availability',
+    'portfolio',
+    'message',
+    'applyJobProgress',
   ],
 };
 
@@ -28,6 +38,11 @@ const rootReducer = combineReducers({
   application: applicationSlice,
   profile: profileSlice,
   onboarding: onboardingSlice,
+  confirmProfile: confirmProfileSlice,
+  availability: availabilitySlice,
+  portfolio: portfolioSlice,
+  message: messageSlice,
+  applyJobProgress:applyJobProgressSlice,
   [signupApi.reducerPath]: signupApi.reducer,
   [authApi.reducerPath]: authApi.reducer,
   [profileApi.reducerPath]: profileApi.reducer,

@@ -25,7 +25,7 @@ export type AppStackParamList = {
   VerificationKycUpload: { documentType: string } | undefined;
 
   // Main App
-  TabNavigator: undefined;
+   TabNavigator: NavigatorScreenParams<TabParamList>;
 
   // Notifications
   Notifications: undefined;
@@ -38,7 +38,7 @@ export type AppStackParamList = {
   BookingRequest: undefined;
   ApplyForJob: { id: string };
   ReviewApplication: { applicationId: string };
-
+  ApplicationSubmit: undefined;
   // Chat
   ChatScreen: undefined;
 

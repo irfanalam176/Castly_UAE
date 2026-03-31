@@ -1324,3 +1324,16 @@ export const helpResourcesList = [
   { id: 3, title: "Terms of Service", icon: <FileIcon width={13.5} height={18} color={colors.purple} /> },
   { id: 4, title: "Privacy Policy", icon: <LockIcon width={15.75} height={18} color={colors.purple} /> }
 ]
+
+export const dummyAvailability=[
+  "Day 1 confirmed ✓",
+  "Day 2 confirmed ✓",
+  "Day 3 confirmed ✓",
+]
+export const dummyPortfolio=[
+  "Nike AW24 TVC — Commercial",
+  "Vogue Arabia — Oct '24 — Editorial",
+]
+export const dummyMessage=[
+  "No message added",
+]

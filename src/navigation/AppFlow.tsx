@@ -29,6 +29,7 @@ import WelcomeScreen from '../screens/WelcomeScreen';
 import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
 import StartBrowsing from '../screens/onboarding/StartBrowsing';
+import ApplicationSubmit from '../screens/Tabs/applications/applyJob/ApplicationSubmit';
 
 const Stack = createNativeStackNavigator();
 
@@ -84,6 +85,7 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
         component={BookingRequest}
       />
       <Stack.Screen name={stackRoutes.ApplyForJob} component={ApplyForJob} />
+      <Stack.Screen name={stackRoutes.ApplicationSubmit} component={ApplicationSubmit} />
       <Stack.Screen
         name={stackRoutes.ReviewApplication}
         component={ReviewApplication}

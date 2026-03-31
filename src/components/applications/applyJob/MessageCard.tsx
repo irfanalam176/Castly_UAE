@@ -1,11 +1,25 @@
 import { View, Text, StyleSheet, TextInput } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import { correctSize } from '../../../utils';
+import { useDispatch, useSelector } from 'react-redux';
+import { setMessage } from '../../../redux/reducers/messageSlice';
+import { RootState } from '../../../redux/stores/store';
+
+const MAX = 400;
 
 const MessageCard = () => {
-  const MAX = 400;
+  const dispatch = useDispatch();
+  const message = useSelector((state: RootState) => state.message.message);
+  const progress = Math.min(message.length / MAX, 1);
+  const { data } = useSelector((state: RootState) => state.applyJobProgress);
+   
+  useEffect(() => {
+    if (!data?.messageDraft) return;
+    dispatch(setMessage(data.messageDraft));
+  }, [data?.messageDraft]);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -21,13 +35,18 @@ const MessageCard = () => {
           style={styles.textArea}
           placeholder={`Introduce yourself and explain why you're perfect for this role...`}
           placeholderTextColor={colors.gray_5}
+          value={message}
+          onChangeText={text => {
+            if (text.length <= MAX) dispatch(setMessage(text));
+          }}
+          maxLength={MAX}
         />
 
         <View style={styles.countRow}>
-          <Text style={styles.count}>0 / {MAX}</Text>
+          <Text style={styles.count}>{message.length} / {MAX}</Text>
 
           <View style={styles.progressBar}>
-            <View style={[styles.progress]} />
+            <View style={[styles.progress, { width: `${progress * 100}%` }]} />
           </View>
         </View>
       </View>
@@ -36,12 +55,14 @@ const MessageCard = () => {
 };
 
 export default MessageCard;
+
 const styles = StyleSheet.create({
   container: {
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.white_1,
     backgroundColor: colors.white,
+    marginBottom: correctSize(12),
   },
   title: {
     fontSize: 14,
@@ -87,8 +108,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopColor:colors.lightBlue_5,
-    borderTopWidth:1,
-    paddingTop:correctSize(10)
+    borderTopColor: colors.lightBlue_5,
+    borderTopWidth: 1,
+    paddingTop: correctSize(10),
   },
 });

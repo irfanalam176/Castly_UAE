@@ -1,82 +1,92 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
 import { Fonts } from '../../../../assets/fonts';
 import { colors } from '../../../../utils/colors';
 import { correctSize } from '../../../../utils';
+
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
 import AvailabilityCard from '../../../../components/applications/applyJob/AvailabilityCard';
 import MapPin from '../../../../assets/svg/common/MapPin';
+import { RootState } from '../../../../redux/stores/store';
+
+import {
+  setDays,
+  updateDayConfirmation,
+} from '../../../../redux/reducers/availabilitySlice';
+import { formatTime } from '../../../../utils/formatTime';
+import { SlideLeftFade } from '../../../../components/Animation';
 
 const Availability = () => {
-  const days = [
-    {
-      id: 1,
-      day: 'Day 1 — Dec 18',
-      time: '08:00 AM – 06:00 PM · 10h',
-      badge: 'Fitting & Test Shots',
-    },
-    {
-      id: 2,
-      day: 'Day 2 — Dec 19',
-      time: '09:00 AM – 05:00 PM · 8h',
-      badge: 'Main Shoot',
-    },
-    {
-      id: 3,
-      day: 'Day 3 — Dec 20',
-      time: '10:00 AM – 04:00 PM · 6h',
-      badge: 'Wrap Up',
-    },
-  ];
+  const dispatch = useDispatch();
+  const days = useSelector((state: RootState) => state.availability.days);
+  const { data } = useSelector((state: RootState) => state.applyJobProgress);
 
-  const [selectedDays, setSelectedDays] = useState<number[]>([]);
+  useEffect(() => {
+    if (!data?.availabilitySelections?.length) return;
+    dispatch(setDays(data.availabilitySelections));
+  }, [data?.availabilitySelections]);
 
-  const toggleDay = (id: number) => {
-    setSelectedDays(prev =>
-      prev.includes(id)
-        ? prev.filter(item => item !== id)
-        : [...prev, id]
-    );
+  const toggleDay = (dayNumber: number) => {
+    const currentDay = days.find(d => d.dayNumber === dayNumber);
+    if (currentDay) {
+      dispatch(
+        updateDayConfirmation({ dayNumber, confirmed: !currentDay.confirmed }),
+      );
+    }
   };
 
-  const allSelected = selectedDays.length === days.length;
+  const jobLocation = data?.availabilitySelections?.[0]?.location ?? '...';
 
+  const STAGGER = 150;
   return (
     <View>
-      <Text style={styles.title}>Confirm Availability</Text>
-      <Text style={styles.subHeading}>
-        Confirm you are available for all shoot days.
-      </Text>
-
-      <View style={styles.infoCard}>
-        <InfoIcon />
-        <Text style={styles.infoText}>
-          This job requires availability for{' '}
-          <Text style={styles.boldText}>all 3</Text> days. Please confirm you are
-          free for each day below.
+      <SlideLeftFade delay={STAGGER * 1}>
+        <Text style={styles.title}>Confirm Availability</Text>
+        <Text style={styles.subHeading}>
+          Confirm you are available for all shoot days.
         </Text>
-      </View>
-
+      </SlideLeftFade>
+      <SlideLeftFade delay={STAGGER * 2}>
+        <View style={styles.infoCard}>
+          <InfoIcon />
+          <Text style={styles.infoText}>
+            This job requires availability for{' '}
+            <Text style={styles.boldText}>{days.length}</Text> days. Please
+            confirm you are free for each day below.
+          </Text>
+        </View>
+      </SlideLeftFade>
       <View style={{ marginTop: correctSize(16) }}>
-        {days.map(item => (
-          <AvailabilityCard
-            key={item.id}
-            checked={selectedDays.includes(item.id)}
-            onPress={() => toggleDay(item.id)}
-            day={item.day}
-            time={item.time}
-            badge={item.badge}
-          />
+        {days.map((item, index) => (
+          <SlideLeftFade key={item.dayNumber} delay={STAGGER * (3 + index)}>
+            <AvailabilityCard
+              checked={item.confirmed}
+              onPress={() => toggleDay(item.dayNumber)}
+              day={item.label || `Day ${item.dayNumber}`}
+              time={
+                item.startTimeLabel && item.endTimeLabel
+                  ? `${formatTime(item.startTimeLabel)} – ${formatTime(
+                      item.endTimeLabel,
+                    )}`
+                  : '..:.. – ..:..'
+              }
+              badge={item?.label || '...'}
+            />
+          </SlideLeftFade>
         ))}
       </View>
 
-      <View style={styles.locationCard}>
-        <Text style={styles.locationTitle}>Location</Text>
-        <View style={styles.locationRow}>
-            <MapPin color={colors.red}/>
-        <Text style={styles.location}>Dubai Mall Fashion Studio, Level 2</Text>
+      <SlideLeftFade delay={STAGGER * 4}>
+        <View style={styles.locationCard}>
+          <Text style={styles.locationTitle}>Location</Text>
+          <View style={styles.locationRow}>
+            <MapPin color={colors.red} />
+            <Text style={styles.location}>{jobLocation}</Text>
+          </View>
         </View>
-      </View>
+      </SlideLeftFade>
     </View>
   );
 };
@@ -114,27 +124,27 @@ const styles = StyleSheet.create({
   boldText: {
     fontFamily: Fonts.Inter_Bold,
   },
-  locationCard:{
-    padding:correctSize(16.7),
-    backgroundColor:colors.white,
-    borderWidth:1,
-    borderColor:colors.white_1,
-    borderRadius:14
+  locationCard: {
+    padding: correctSize(16.7),
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.white_1,
+    borderRadius: 14,
   },
-  locationTitle:{
-    fontSize:11,
-    fontFamily:Fonts.Inter_SemiBold,
-    color:colors.darkgray
+  locationTitle: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray,
   },
-  location:{
-    fontSize:13,
-    fontFamily:Fonts.Inter_Regular,
-    color:colors.gray_4
+  location: {
+    fontSize: 13,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_4,
   },
-  locationRow:{
-    marginTop:correctSize(5),
-    flexDirection:"row",
-    alignItems:"center",
-    gap:correctSize(10)
-  }
+  locationRow: {
+    marginTop: correctSize(5),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(10),
+  },
 });

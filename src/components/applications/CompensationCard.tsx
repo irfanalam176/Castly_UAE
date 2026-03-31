@@ -13,23 +13,23 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
         <View>
             <View style={styles.container}>
                 <Text style={styles.compensationTypeText}>Daily Rate</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Bold, fontSize: 14, color: colors.darkgray_1 }]}>{item.dailyRate} / day</Text>
+                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Bold, fontSize: 14, color: colors.darkgray_1 }]}>{item?.dailyRate} / day</Text>
             </View>
             <View style={styles.container}>
                 <Text style={styles.compensationTypeText}>Total Days</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_SemiBold, fontSize: 14, color: colors.darkgray_1 }]}>{item.shootDays} Days</Text>
+                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_SemiBold, fontSize: 14, color: colors.darkgray_1 }]}>{item?.shootDays} Days</Text>
             </View>
             <View style={styles.container}>
                 <Text style={styles.compensationTypeText}>Base Pay</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Bold, fontSize: 15, color: colors.green_7 }]}>AED {item.totalBudget}</Text>
+                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Bold, fontSize: 15, color: colors.green_7 }]}>AED {item?.totalBudget}</Text>
             </View>
             <View style={styles.container}>
                 <Text style={styles.compensationTypeText}>Bonus</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Medium, fontSize: 13, color: colors.darkgray_1 }]}>{item.bonus}</Text>
+                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Medium, fontSize: 13, color: colors.darkgray_1 }]}>{item?.bonus || "STATIC"}</Text>
             </View>
             <View style={styles.container}>
                 <Text style={styles.compensationTypeText}>Payment Terms</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Regular, fontSize: 12, color: colors.darkgray }]}>{item.paymentTerms}</Text>
+                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Regular, fontSize: 12, color: colors.darkgray }]}>{item?.paymentTerms}</Text>
             </View>
         </View>
     )

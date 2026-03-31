@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Fonts } from '../../../../assets/fonts';
 import { colors } from '../../../../utils/colors';
 import { correctSize } from '../../../../utils';
@@ -11,6 +11,16 @@ import UploadMediaBtn from '../../../../components/applications/applyJob/UploadM
 import CheckIcon from '../../../../assets/svg/applications/CheckIcon';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../../../utils/permissions';
+import { presignAndUpload } from '../../../../utils/uploadToS3';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../../redux/stores/store';
+import {
+  addSelection,
+  removeSelection,
+  resetPortfolio,
+} from '../../../../redux/reducers/portfolioSlice';
+import Toast from 'react-native-toast-message';
+import { SlideLeftFade } from '../../../../components/Animation';
 
 const MAX_SELECTED = 4;
 
@@ -21,9 +31,32 @@ type GridImage = {
 };
 
 const Portfolio = () => {
+  const dispatch = useDispatch();
   const { profile } = useProfile();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const accessToken = useSelector((state: RootState) => state.user.accessToken);
+  const selections = useSelector(
+    (state: RootState) => state.portfolio.selections,
+  );
+  const { data } = useSelector((state: RootState) => state.applyJobProgress);
+
   const [localImages, setLocalImages] = useState<GridImage[]>([]);
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!data?.portfolioSelections?.length) return;
+    dispatch(resetPortfolio());
+    data.portfolioSelections.forEach(s => {
+      dispatch(
+        addSelection({
+          sourcePortfolioImageId: s.id,
+          assetUrl: s.assetUrl,
+          title: s.title ?? '',
+          category: s.category ?? '',
+          isUploaded: s.isUploaded,
+        }),
+      );
+    });
+  }, [data?.portfolioSelections]);
 
   const apiImages: GridImage[] = (profile?.portfolioImages ?? []).map(item => ({
     id: item.id,
@@ -31,82 +64,150 @@ const Portfolio = () => {
     isLocal: false,
   }));
 
-  const allImages = [...apiImages, ...localImages];
+  const progressImages: GridImage[] = (data?.portfolioSelections ?? [])
+    .filter(s => !apiImages.find(a => a.id === s.id))
+    .map(s => ({
+      id: s.id,
+      uri: `${ROUTES.MEDIA_URL}${s.assetUrl}`,
+      isLocal: false,
+    }));
 
-  const toggleSelect = (id: string) => {
-    const isSelected = selectedIds.includes(id);
-    if (!isSelected && selectedIds.length >= MAX_SELECTED) return; // max reached
-    setSelectedIds(prev =>
-      isSelected ? prev.filter(s => s !== id) : [...prev, id]
-    );
+  const allImages = [...apiImages, ...progressImages, ...localImages];
+
+  const selectedIds = selections.map((s: any) => s.sourcePortfolioImageId);
+
+  const toggleSelect = (image: GridImage) => {
+    const isSelected = selectedIds.includes(image.id);
+
+    if (!isSelected && selectedIds.length >= MAX_SELECTED) return;
+
+    if (isSelected) {
+      dispatch(removeSelection(image.id));
+    } else {
+      if (!image.isLocal) {
+        const apiItem = profile?.portfolioImages?.find(p => p.id === image.id);
+        dispatch(
+          addSelection({
+            sourcePortfolioImageId: image.id,
+            assetUrl: apiItem?.url ?? '',
+            isUploaded: false,
+          }),
+        );
+      }
+    }
   };
 
   const handleUpload = async () => {
     const granted = await requestPhotoLibraryPermission();
     if (!granted) return;
 
-    const response = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
+    const response = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+    });
     if (response.didCancel || response.errorCode) return;
 
-    const uri = response.assets?.[0]?.uri;
-    if (!uri) return;
+    const asset = response.assets?.[0];
+    if (!asset?.uri || !accessToken) return;
 
-    const newImage: GridImage = { id: `local-${Date.now()}`, uri, isLocal: true };
+    const tempId = `local-${Date.now()}`;
+    const newImage: GridImage = { id: tempId, uri: asset.uri, isLocal: true };
+
     setLocalImages(prev => [...prev, newImage]);
+    setUploadingId(tempId);
 
-    // auto-select only if under limit
-    if (selectedIds.length < MAX_SELECTED) {
-      setSelectedIds(prev => [...prev, newImage.id]);
+    try {
+      const { key } = await presignAndUpload(
+        asset.uri,
+        asset.fileName ?? `portfolio_${Date.now()}.jpg`,
+        asset.type ?? 'image/jpeg',
+        accessToken,
+      );
+
+      setLocalImages(prev =>
+        prev.map(img => (img.id === tempId ? { ...img, id: key } : img)),
+      );
+
+      if (selectedIds.length < MAX_SELECTED) {
+        dispatch(
+          addSelection({
+            sourcePortfolioImageId: key,
+            assetUrl: key,
+            title: '',
+            category: '',
+            isUploaded: true,
+          }),
+        );
+      }
+    } catch (err) {
+      console.log('Portfolio upload error:', err);
+      setLocalImages(prev => prev.filter(img => img.id !== tempId));
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: 'Could not upload image. Please try again.',
+      });
+    } finally {
+      setUploadingId(null);
     }
   };
 
   const isMaxReached = selectedIds.length >= MAX_SELECTED;
 
+  const STAGGER = 150;
   return (
     <View>
-      <Text style={styles.title}>Select Portfolio Samples</Text>
-      <Text style={styles.subHeading}>Showcase your most relevant work.</Text>
+      <SlideLeftFade delay={STAGGER * 1}>
+        <Text style={styles.title}>Select Portfolio Samples</Text>
+        <Text style={styles.subHeading}>Showcase your most relevant work.</Text>
+      </SlideLeftFade>
 
-      {/* Pass count to WorkSampleCard */}
-      <WorkSampleCard count={selectedIds.length} />
+      <SlideLeftFade delay={STAGGER * 2}>
+        <WorkSampleCard count={selectedIds.length} />
+      </SlideLeftFade>
+      <SlideLeftFade delay={STAGGER * 3}>
+        <View style={styles.grid}>
+          {allImages.map(item => {
+            const isSelected = selectedIds.includes(item.id);
+            const isUploading = uploadingId === item.id;
+            const isDisabled = (isMaxReached && !isSelected) || isUploading;
 
-      <View style={styles.grid}>
-        {allImages.map(item => {
-          const isSelected = selectedIds.includes(item.id);
-          const isDisabled = isMaxReached && !isSelected; // not selected + max reached
+            return (
+              <TouchableOpacity
+                activeOpacity={0.8}
+                key={item.id}
+                style={styles.imageContainer}
+                onPress={() => toggleSelect(item)}
+                disabled={isDisabled}
+              >
+                <FastImage
+                  source={{ uri: item.uri }}
+                  resizeMode={FastImage.resizeMode.cover}
+                  style={styles.image}
+                />
 
-          return (
-            <TouchableOpacity
-              activeOpacity={0.8}
-              key={item.id}
-              style={styles.imageContainer}
-              onPress={() => toggleSelect(item.id)}
-              disabled={isDisabled}
-            >
-              <FastImage
-                source={{ uri: item.uri }}
-                resizeMode={FastImage.resizeMode.cover}
-                style={styles.image}
-              />
+                {isUploading && <View style={styles.disabledOverlay} />}
 
-              {/* Dim overlay for disabled unselected images */}
-              {isDisabled && <View style={styles.disabledOverlay} />}
+                {isDisabled && !isUploading && (
+                  <View style={styles.disabledOverlay} />
+                )}
 
-              {/* Selected overlay */}
-              {isSelected && <View style={styles.overlay} />}
+                {isSelected && <View style={styles.overlay} />}
 
-              {/* Check icon — top right, only when selected */}
-              {isSelected && (
-                <View style={styles.iconContainer}>
-                  <CheckIcon color={colors.primary} />
-                </View>
-              )}
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+                {isSelected && (
+                  <View style={styles.iconContainer}>
+                    <CheckIcon color={colors.primary} />
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </SlideLeftFade>
 
-      <UploadMediaBtn onPress={handleUpload} />
+      <SlideLeftFade delay={STAGGER * 4}>
+        <UploadMediaBtn onPress={handleUpload} />
+      </SlideLeftFade>
     </View>
   );
 };
@@ -131,7 +232,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     rowGap: correctSize(12),
-    marginBottom:correctSize(14)
+    marginBottom: correctSize(14),
   },
   imageContainer: {
     height: correctSize(111),
@@ -158,7 +259,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(255,255,255,0.55)', // light blur effect
+    backgroundColor: 'rgba(255,255,255,0.55)',
   },
   iconContainer: {
     position: 'absolute',

@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
 import { colors } from '../../../../utils/colors';
 import ApplyJobHeader from '../../../../components/applications/applyJob/ApplyJobHeader';
@@ -10,57 +10,241 @@ import { correctSize } from '../../../../utils';
 import Availability from './Availability';
 import Portfolio from './Portfolio';
 import Message from './Message';
+import Review from './Review';
+import { stackRoutes } from '../../../../navigation/screenIds';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NavProp } from '../../../../navigation/navigationTypes';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../../redux/stores/store';
+import { useProfile } from '../../../../hooks/useProfile';
+import { setConfirmProfileField } from '../../../../redux/reducers/confirmProfileSlice';
+import Toast from 'react-native-toast-message';
+import {
+  useSaveApplicationProfileMutation,
+  useSaveApplicationAvailabilityMutation,
+  useSaveApplicationPortfolioMutation,
+  useSaveApplicationMessageMutation,
+  useSubmitApplicationMutation,
+  useLazyGetApplyProgressQuery,
+} from '../../../../services/applicationApi';
+import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
+
+const STEPS = [
+  { title: 'Profile' },
+  { title: 'Availability' },
+  { title: 'Portfolio' },
+  { title: 'Message' },
+  { title: 'Review' },
+];
+
+const showSuccess = (message: string) =>
+  Toast.show({ type: 'success', text1: 'Success', text2: message });
+
+const showError = (message: string) =>
+  Toast.show({ type: 'error', text1: 'Error', text2: message });
 
 const ApplyJobScreen = () => {
-  const STEPS = [
-    { title: 'Profile' },
-    { title: 'Availability' },
-    { title: 'Portfolio' },
-    { title: 'Message' },
-    { title: 'Review' },
-  ];
-
+  const route = useRoute<any>();
+  const { id } = route.params || {};
+  const navigation = useNavigation<NavProp>();
+  const dispatch = useDispatch();
+  const { profile } = useProfile();
   const [currentStep, setCurrentStep] = useState(0);
+
+  const confirmProfile = useSelector(
+    (state: RootState) => state.confirmProfile,
+  );
+  const { days } = useSelector((state: RootState) => state.availability);
+  const { selections } = useSelector((state: RootState) => state.portfolio);
+  const message = useSelector((state: RootState) => state.message.message);
+
+  const [saveApplicationProfile, { isLoading: profileLoading }] =
+    useSaveApplicationProfileMutation();
+  const [saveApplicationAvailability, { isLoading: availabilityLoading }] =
+    useSaveApplicationAvailabilityMutation();
+  const [saveApplicationPortfolio, { isLoading: portfolioLoading }] =
+    useSaveApplicationPortfolioMutation();
+  const [saveApplicationMessage, { isLoading: messageLoading }] =
+    useSaveApplicationMessageMutation();
+  const [submitApplication, { isLoading: submitLoading }] =
+    useSubmitApplicationMutation();
+  const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
+
+  const refreshProgress = async () => {
+  const response = await getApplyProgress(id).unwrap();
+  if (response) {
+    dispatch(setApplyJobProgress(response));
+  }
+};
+
+  useEffect(() => {
+    async function getDraft() {
+      if (id) {
+        const response = await getApplyProgress(id).unwrap();
+        if (response) {
+          dispatch(setApplyJobProgress(response));
+        }
+      }
+    }
+    getDraft();
+  }, [id]);
+  const isLoading =
+    profileLoading ||
+    availabilityLoading ||
+    portfolioLoading ||
+    messageLoading ||
+    submitLoading;
+
+  useEffect(() => {
+    if (!profile) return;
+    dispatch(
+      setConfirmProfileField({
+        fullName: profile.name ?? '',
+        handle: profile.handle ?? '',
+        location: profile.location ?? '',
+        experience: profile.experience ?? '',
+        bio: profile.bio ?? '',
+        phoneNumberPrefix: profile.phoneNumberPrefix ?? '',
+      }),
+    );
+  }, [profile]);
 
   const renderStep = (step: number) => {
     switch (step) {
       case 0:
         return <ConfirmProfile />;
       case 1:
-         return <Availability/>  
+        return <Availability />;
       case 2:
-         return <Portfolio/>
+        return <Portfolio />;
       case 3:
-         return <Message/>
+        return <Message />;
+      case 4:
+        return <Review id={id} />;
       default:
         return null;
     }
   };
 
-  const handleNext = () => {
-    setCurrentStep((prev) => (prev < STEPS.length - 1 ? prev + 1 : prev));
+  const handleNext = async () => {
+    try {
+      if (currentStep === 0) {
+        const res = await saveApplicationProfile({
+          jobId: id,
+          payload: confirmProfile,
+        }).unwrap();
+         await refreshProgress();
+        showSuccess('Profile saved successfully.');
+      }
+
+      if (currentStep === 1) {
+        const payload = days.map(d => ({
+          dayNumber: d.dayNumber,
+          confirmed: d.confirmed,
+        }));
+        const res = await saveApplicationAvailability({
+          jobId: id,
+          payload: { days: payload },
+        }).unwrap();
+         await refreshProgress();
+        showSuccess('Availability saved successfully.');
+      }
+
+      if (currentStep === 2) {
+        const res = await saveApplicationPortfolio({
+          jobId: id,
+          payload: { selections },
+        }).unwrap();
+         await refreshProgress();
+        showSuccess('Portfolio saved successfully.');
+      }
+
+      if (currentStep === 3) {
+        const res = await saveApplicationMessage({
+          jobId: id,
+          payload: { message },
+        }).unwrap();
+         await refreshProgress();
+        showSuccess('Message saved successfully.');
+      }
+
+      if (currentStep < STEPS.length - 1) {
+        setCurrentStep(prev => prev + 1);
+      } else {
+        const res = await submitApplication(id).unwrap();
+        showSuccess('Application submitted successfully!');
+        navigation.navigate(stackRoutes.ApplicationSubmit);
+      }
+    } catch (error: any) {
+
+
+
+      const errMsg =
+        error?.data?.message ?? 'Something went wrong. Please try again.';
+        showError(errMsg);
+    }
   };
 
   const handleBack = () => {
-    setCurrentStep((prev) => (prev > 0 ? prev - 1 : prev));
+    setCurrentStep(prev => (prev > 0 ? prev - 1 : prev));
+    if (currentStep === 0) {
+      navigation.goBack();
+    }
   };
+
+  const isStepValid = (): boolean => {
+  switch (currentStep) {
+    case 0:
+  return !!(
+    confirmProfile.fullName?.trim() &&
+    confirmProfile.handle?.trim() &&
+    confirmProfile.location?.trim() &&
+    confirmProfile.experience?.trim() &&
+    confirmProfile.bio?.trim() &&
+    confirmProfile.phoneNumber?.trim() &&
+    confirmProfile.email?.trim() &&
+    confirmProfile.clothingSize?.trim() &&
+    confirmProfile.avatarUrl?.trim() &&
+    Number(confirmProfile.height) > 0 &&
+    Number(confirmProfile.weight) > 0 &&
+    Number(confirmProfile.bust) > 0 &&
+    Number(confirmProfile.waist) > 0 &&
+    Number(confirmProfile.hips) > 0 &&
+    Number(confirmProfile.shoeSize) > 0
+  );
+
+    case 1:
+      return days.length > 0 && days.every(d => d.confirmed);
+
+    case 2:
+      return selections.length > 0;
+
+    case 3:
+      return message.trim().length > 0;
+
+    default:
+      return true;
+  }
+};
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
-      <ApplyJobHeader 
-        title={STEPS[currentStep].title} 
-        step={currentStep+1}
-        onBack={handleBack} 
+      <ApplyJobHeader
+        title={STEPS[currentStep]?.title}
+        step={currentStep + 1}
+        onBack={handleBack}
       />
 
       <KeyboardAwareScrollView contentContainerStyle={styles.body}>
         {renderStep(currentStep)}
       </KeyboardAwareScrollView>
 
-      <FooterStep 
-        totalSteps={STEPS.length} 
-        currentStep={currentStep} 
-        onPress={handleNext} 
+      <FooterStep
+        totalSteps={STEPS.length}
+        currentStep={currentStep}
+        onPress={handleNext}
+        loading={isLoading}
+        disabled={isLoading || !isStepValid()}
       />
     </ScreenWrapper>
   );
@@ -72,6 +256,6 @@ const styles = StyleSheet.create({
   body: {
     flexGrow: 1,
     padding: correctSize(16),
-    paddingBottom: correctSize(50), 
+    paddingBottom: correctSize(50),
   },
 });

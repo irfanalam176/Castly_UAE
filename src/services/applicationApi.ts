@@ -16,9 +16,11 @@ export const applicationApi = createApi({
     }),
 
     getSpecificJobs: builder.query({
-      query: params => ({
-        url: `${ROUTES.specific_job}${params.id}`,
-      }),
+      query: params => {
+        return {
+          url: `${ROUTES.jobs}/${params.id}`,
+        };
+      },
     }),
     getSpecificAppliedJobs: builder.query({
       query: params => ({
@@ -32,17 +34,96 @@ export const applicationApi = createApi({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags:["Applications"],
+      invalidatesTags: ['Applications'],
     }),
 
     getAppliedProjects: builder.query({
-      query: (params) => ({
+      query: params => ({
         url: ROUTES.get_applied_projects,
         params,
       }),
-      providesTags:["Applications"]
-    })
+      providesTags: ['Applications'],
+    }),
+
+    // Add these endpoints inside your existing applicationApi endpoints builder:
+
+    // ── Step 1: Profile ───────────────────────────────────────────────────────────
+    saveApplicationProfile: builder.mutation({
+      query: ({ jobId, payload }) => ({
+        url: `${ROUTES.job_Apply}${jobId}/profile`,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    // ── Step 2: Availability ──────────────────────────────────────────────────────
+    saveApplicationAvailability: builder.mutation({
+      query: ({ jobId, payload }) => ({
+        url: `${ROUTES.job_Apply}${jobId}/availability`,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    // ── Step 3: Portfolio ─────────────────────────────────────────────────────────
+    saveApplicationPortfolio: builder.mutation({
+      query: ({ jobId, payload }) => ({
+        url: `${ROUTES.job_Apply}${jobId}/portfolio`,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    // ── Step 4: Message ───────────────────────────────────────────────────────────
+    saveApplicationMessage: builder.mutation({
+      query: ({ jobId, payload }) => ({
+        url: `${ROUTES.job_Apply}${jobId}/message`,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    // ── Step 5: Review (GET) ──────────────────────────────────────────────────────
+    getApplicationReview: builder.query({
+      query: (jobId: any) => ({
+        url: `${ROUTES.job_Apply}${jobId}/review`,
+      }),
+      providesTags: ['Applications'],
+    }),
+
+    // ── Submit ────────────────────────────────────────────────────────────────────
+    submitApplication: builder.mutation({
+      query: (jobId: string) => ({
+        url: `${ROUTES.job_Apply}${jobId}/submit`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    getApplyProgress: builder.query({
+      query: (id: any) => ({
+        url: `${ROUTES.get_apply_progress}/${id}`,
+      }),
+      providesTags: ['Applications'],
+    }),
   }),
 });
 
-export const { useGetAllJobsQuery,useApplyToProjectMutation,useGetAppliedProjectsQuery,useGetSpecificJobsQuery,useGetSpecificAppliedJobsQuery} = applicationApi;
+export const {
+  useGetAllJobsQuery,
+  useApplyToProjectMutation,
+  useGetAppliedProjectsQuery,
+  useGetSpecificJobsQuery,
+  useGetSpecificAppliedJobsQuery,
+  useSaveApplicationProfileMutation,
+  useSaveApplicationAvailabilityMutation,
+  useSaveApplicationPortfolioMutation,
+  useGetApplicationReviewQuery,
+  useSubmitApplicationMutation,
+  useSaveApplicationMessageMutation,
+  useLazyGetApplyProgressQuery
+} = applicationApi;

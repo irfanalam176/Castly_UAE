@@ -36,10 +36,12 @@ export const ROUTES = {
 
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',
+  job_Apply: 'talent/applications/job/',
   jobs_publish: 'jobs/publish',
 
   // ─── Applications ────────────────────────────────────────────────────────────
   talent_applications: 'talent/applications',
+  get_apply_progress:"applications",
 
   // ─── Messages ────────────────────────────────────────────────────────────────
   messages_inbox: 'messages/inbox',
