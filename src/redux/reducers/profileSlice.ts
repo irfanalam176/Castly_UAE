@@ -110,7 +110,8 @@ export interface TalentProfile {
   userBankAccounts?: ProfileBankAccount[];
   experience?:string | null;
   myStats?:MyStates;
-  totalJobsDone?:number
+  totalJobsDone?:number;
+  phoneNumberPrefix:string | undefined;
 }
 
 interface ProfileState {

@@ -4,16 +4,26 @@ import { Fonts } from '../../../../assets/fonts';
 import { colors } from '../../../../utils/colors';
 import { correctSize } from '../../../../utils';
 import MessageCard from '../../../../components/applications/applyJob/MessageCard';
+import AIPromptCard from '../../../../components/applications/applyJob/AIPromptCard';
+import { SlideLeftFade } from '../../../../components/Animation';
 
 const Message = () => {
+  const STAGGER = 150
   return (
     <View>
-      <Text style={styles.title}>Write a Message</Text>
+     <SlideLeftFade delay={STAGGER * 1}>
+       <Text style={styles.title}>Write a Message</Text>
       <Text style={styles.subHeading}>
         Stand out with a personal note to the brand.
       </Text>
+     </SlideLeftFade>
 
-      <MessageCard/>
+      <SlideLeftFade delay={STAGGER*2}>
+        <MessageCard/>
+      </SlideLeftFade>
+      <SlideLeftFade delay={STAGGER*3}>
+      <AIPromptCard/>
+      </SlideLeftFade>
     </View>
   );
 };

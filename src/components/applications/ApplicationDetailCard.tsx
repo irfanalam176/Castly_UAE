@@ -17,6 +17,8 @@ interface ApplicationDetailCardProps {
 }
 
 const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
+
+  
   const rating = item?.rating || 0;
   const renderStars = () => {
     const stars = [];
@@ -36,11 +38,11 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
           <View
             style={[
               styles.logoContainer,
-              { backgroundColor: item.logoColor || colors.darkgray_1 },
+              { backgroundColor: item?.logoColor || colors.darkgray_1 },
             ]}
           >
             <Text style={styles.logoInitial}>
-              {item?.brand?.brandName[0] || '...'}
+              {item?.title[0] || '...'}
             </Text>
           </View>
 
@@ -56,7 +58,7 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
                 color={colors.blue_7}
               />
             </View>
-            <Text style={styles.jobTitle}>{item.relatedTo}</Text>
+            <Text style={styles.jobTitle}>{item?.brand?.brandIndustry || '...'}</Text>
             <View style={styles.starsContainer}>{renderStars()}</View>
             {/* <StarIcon />
                         <StarOutlineIcon /> */}
@@ -73,15 +75,15 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
       <View style={styles.socialDetailContainer}>
         <View style={styles.socialDetail}>
           <AwardIcon />
-          <Text style={styles.socialText}>{item.jobPosted} jobs posted</Text>
+          <Text style={styles.socialText}>{item?.brand?.totalJobsPosted} jobs posted</Text>
         </View>
         <View style={styles.socialDetail}>
           <GlobeIcon />
-          <Text style={styles.socialText}>{item.weblink}</Text>
+          <Text style={styles.socialText}>{item?.brand?.brandWebsite}</Text>
         </View>
         <View style={styles.socialDetail}>
           <InstaIcon />
-          <Text style={styles.socialText}>{item.instalink}</Text>
+          <Text style={styles.socialText}>{item?.brand?.instagramHandle}</Text>
         </View>
       </View>
     </View>
@@ -174,6 +176,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.darkgray,
     marginStart: correctSize(6),
+    flexShrink:1
   },
   starsContainer: {
     flexDirection: 'row',

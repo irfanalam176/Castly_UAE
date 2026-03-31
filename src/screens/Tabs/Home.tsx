@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   View,
   StyleSheet,
@@ -7,6 +13,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Dimensions,
+  RefreshControl,
 } from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
@@ -32,12 +39,13 @@ import JobCardSkeleton from '../../components/home/JobCardSkeleton';
 import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
+import HorizontalJobCardSkeleton from '../../components/home/HorizontalJobCardSkeleton';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   const actionSheetRef = useRef<ActionSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
-
+  const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
@@ -48,17 +56,19 @@ const Home = () => {
     [page],
   );
 
-  const { isLoading, data: jobResponse } = useGetAllJobsQuery(params);
+  const { isLoading, data: jobResponse, refetch } = useGetAllJobsQuery(params);
 
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
-  
+
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
-    const profileMedia = (profile?.media ?? profile?.portfolioImages ?? []).find(
-      (m: any) => m.type === 'PROFILE',
-    );
+    const profileMedia = (
+      profile?.media ??
+      profile?.portfolioImages ??
+      []
+    ).find((m: any) => m.type === 'PROFILE');
     return profileMedia ? `${ROUTES.MEDIA_URL}${profileMedia.url}` : null;
   }, [profile]);
 
@@ -91,13 +101,18 @@ const Home = () => {
     [navigation],
   );
 
-  const handleApplyJob = useCallback((item: any) => {
-    setSelectedJob(item);
-    navigation.navigate(stackRoutes.ApplicationsDetail as any, { item: item });
-    // requestAnimationFrame(() => {
-    //   actionSheetRef.current?.show();
-    // });
-  }, [navigation]);
+  const handleApplyJob = useCallback(
+    (item: any) => {
+      setSelectedJob(item);
+      navigation.navigate(stackRoutes.ApplicationsDetail as any, {
+        id: item.id,
+      });
+      // requestAnimationFrame(() => {
+      //   actionSheetRef.current?.show();
+      // });
+    },
+    [navigation],
+  );
 
   const handleLoadMore = useCallback(() => {
     if (!isFetchingMore) {
@@ -110,6 +125,17 @@ const Home = () => {
     }
   }, [isFetchingMore, jobResponse]);
 
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    setPage(1);
+    setJobs([]);
+    const result = await refetch();
+    if (result?.data?.data) {
+      setJobs(result.data.data);
+    }
+    setRefreshing(false);
+  }, [refetch]);
+
   // ─── Effects ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
@@ -121,10 +147,20 @@ const Home = () => {
         setIsFetchingMore(false);
       }
     }
-  }, [jobResponse]);
+  }, [jobResponse]); 
 
-  // ─── FlatList Render Functions ─────────────────────────────────────────────
+  const verticalSkeleton = useMemo(
+    () => Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />),
+    [],
+  );
 
+  const horizontalSkeleton = useMemo(
+    () =>
+      Array.from({ length: 4 }).map((_, i) => (
+        <HorizontalJobCardSkeleton key={i} />
+      )),
+    [],
+  );
   // useCallback so FlatList doesn't re-render rows unnecessarily
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
@@ -184,30 +220,26 @@ const Home = () => {
     [isFetchingMore, handleLoadMore],
   );
 
-  // ──────────────────────────────────────────────────────────────────────────
-
-  const { height } = useMemo(() => Dimensions.get('window'), []);
-  const SKELETON_COUNT = 5;
-
-  const renderSkeleton = useMemo(
-    () => (
-      <View style={[styles.listContent, { minHeight: height }]}>
-        <View style={styles.listHeader}>
-          <View style={{ width: '50%', height: 20, backgroundColor: colors.gray, borderRadius: 6 }} />
-          <View style={{ width: '15%', height: 14, backgroundColor: colors.gray, borderRadius: 6 }} />
-        </View>
-        {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-          <JobCardSkeleton key={i} />
-        ))}
-      </View>
-    ),
-    [height],
-  );
-
   return (
-    <ScreenWrapper statusBarColor={colors.darkgray_1} statusBarStyle='light-content' backgroundColor={colors.darkgray_1}>
+    <ScreenWrapper
+      statusBarColor={colors.darkgray_1}
+      statusBarStyle="light-content"
+      backgroundColor={colors.darkgray_1}
+    >
       <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
-      <ScrollView nestedScrollEnabled={true} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            progressBackgroundColor={colors.darkgray_1}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
+      >
         <View style={styles.mainContainer}>
           <HomeHeader
             userName={userName || '••••'}
@@ -232,20 +264,23 @@ const Home = () => {
               <Text style={styles.listHeaderText}>Hot Picks</Text>
               <Text style={styles.listHeaderSubText}>See all</Text>
             </View>
-            {/* {isLoading || jobs.length == 0 ?
-            renderSkeleton
-            : */}
-            <FlatList
-              data={jobs} //applicationsList
-              keyExtractor={keyExtractor}
-              renderItem={renderHorizontalItem}
-              // ListHeaderComponent={() => renderListHeader}
-              // ListFooterComponent={() => renderListFooter}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalListContainer}
-            />
-            {/* } */}
+            {(isLoading || refreshing) && jobs.length === 0 ? (
+              <ScrollView
+                horizontal
+                contentContainerStyle={styles.horizontalListContainer}
+              >
+                {horizontalSkeleton}
+              </ScrollView>
+            ) : (
+              <FlatList
+                data={jobs}
+                keyExtractor={keyExtractor}
+                renderItem={renderHorizontalItem}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontalListContainer}
+              />
+            )}
           </View>
 
           <View style={styles.filterBadgeContainer}>
@@ -259,19 +294,18 @@ const Home = () => {
           {/* <ScrollView ref={scrollRef} contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}> */}
           <View style={styles.listWrapper}>
-            {/* {isLoading || jobs.length == 0 ?
-            renderSkeleton
-            : */}
-            <FlatList
-              data={jobs}
-              keyExtractor={keyExtractor}
-              renderItem={renderItem}
-              ListHeaderComponent={() => renderListHeader}
-              // ListFooterComponent={() => renderListFooter}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.listContent}
-            />
-            {/* } */}
+            {(isLoading || refreshing) && jobs.length === 0 ? (
+              <View style={styles.listContent}>{verticalSkeleton}</View>
+            ) : (
+              <FlatList
+                data={jobs}
+                keyExtractor={keyExtractor}
+                renderItem={renderItem}
+                ListHeaderComponent={() => renderListHeader}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.listContent}
+              />
+            )}
           </View>
           {/* </ScrollView> */}
         </View>
@@ -296,11 +330,11 @@ const styles = StyleSheet.create({
     borderColor: colors.white_1,
   },
   listWrapper: {
-    flex: 1
+    flex: 1,
   },
   mainContainer: {
     flex: 1,
-    backgroundColor: colors.lightBlue_5
+    backgroundColor: colors.lightBlue_5,
   },
   container: {
     flexGrow: 1,
@@ -339,7 +373,7 @@ const styles = StyleSheet.create({
     paddingVertical: correctSize(12),
     marginHorizontal: correctSize(16),
     borderBottomWidth: 1,
-    borderColor: colors.black
+    borderColor: colors.black,
   },
   button: {
     backgroundColor: colors.white,
@@ -360,4 +394,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Home; 
+export default Home;

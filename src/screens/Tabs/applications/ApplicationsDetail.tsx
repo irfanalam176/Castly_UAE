@@ -29,6 +29,8 @@ import ChatIcon from '../../../assets/svg/tabs/ChatIcon';
 import CustomButton from '../../../components/common/CustomButton';
 import FlashIconFill from '../../../assets/svg/Profile/FlashIconFill';
 import { stackRoutes } from '../../../navigation/screenIds';
+import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
+import { SlideLeftFade } from '../../../components/Animation';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -38,100 +40,138 @@ export default function ApplicationsDetail({
   route,
   navigation,
 }: ApplicationsDetailScreenProps) {
-  const { item } = route.params || {};
+  const { id } = route.params || {};
+  const { data } = useGetSpecificJobsQuery({ id });
+  const { id: jobId } = route.params || {};
 
-  function handleNavigation(){
-    navigation.navigate(stackRoutes.ApplyJobScreen, {item})
+  function handleNavigation() {
+    navigation.navigate(stackRoutes.ApplyJobScreen, { id: jobId });
   }
 
+  const STAGGER = 150;
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ApplicationHeaderCard
-        item={item}
-        onBookmark={() => console.log('Bookmark', item.id)}
+        item={data}
+        onBookmark={() => console.log('Bookmark', jobId)}
         navigation={navigation}
       />
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <ApplicationDetailCard item={item} />
-        <PaymentDurationCard item={item} />
-        <ApplicationInfoCard heading="Location">
-          <LocationCard
-            location={item.location}
-            locationDetail={item.locationDetail}
-            country={item.country}
-            parking={item.parking}
-          />
-        </ApplicationInfoCard>
-        <ApplicationInfoCard heading="Shoot Schedule">
-          <ShootScheduleCard item={item} />
-        </ApplicationInfoCard>
-        <ApplicationInfoCard heading="Compensation">
-          <CompensationCard item={item} />
-        </ApplicationInfoCard>
-        <ApplicationInfoCard heading="About This Job">
-          <View>
-            <Text style={styles.jobDescription}>{item?.aboutJob}</Text>
-          </View>
-        </ApplicationInfoCard>
-        <ApplicationInfoCard heading="Requirements">
-          <RequirementsCard item={item} />
-        </ApplicationInfoCard>
-        <ApplicationInfoCard heading={`What's Provided`}>
-          <View style={styles.providedGrid}>
-            <ProvidedCard
-              icon={<ClothIcon />}
-              text="All wardrobe & styling provided by Nike"
-              bgColor={colors.purple_7}
-            />
-            <ProvidedCard
-              icon={<CameraIcon width={16} height={16} color={colors.blue_7} />}
-              text="Professional hair & makeup artists on site"
-              bgColor={colors.lightBlue_7}
-            />
-            <ProvidedCard
-              icon={<ShineIcon />}
-              text="Catering & refreshments throughout all days"
-              bgColor={colors.lightYellow}
-            />
-            <ProvidedCard
-              icon={
-                <FlashIcon width={13} height={13} color={colors.darkGreen_7} />
-              }
-              text="Professional BTS photos sent after shoot"
-              bgColor={colors.green_1}
-            />
-          </View>
-        </ApplicationInfoCard>
+        <SlideLeftFade delay={STAGGER * 2}>
+          <ApplicationDetailCard item={data} />
+        </SlideLeftFade>
 
-        <ApplicationInfoCard heading={`Perks & Benefits`}>
-          <View style={styles.benifits}>
-            <HeartIcon />
-            <Text style={styles.benifitsText}>
-              Nike gear gifted after the shoot (worth AED 800+)
-            </Text>
-          </View>
-          <View style={styles.benifits}>
-            <HeartIcon />
-            <Text style={styles.benifitsText}>
-              Nike gear gifted after the shoot (worth AED 800+)
-            </Text>
-          </View>
-        </ApplicationInfoCard>
+        <SlideLeftFade delay={STAGGER * 3}>
+          <PaymentDurationCard item={data} />
+        </SlideLeftFade>
 
-        <ApplicationInfoCard heading={`FAQs from Brand`}>
-          <FAQ
-            question="Can I bring a manager or agent?"
-            answer="Yes one representative is welcome and sit all the time"
-          />
-          <FAQ
-            question="Can I bring a manager or agent?"
-            answer="Yes one representative is welcome and sit all the time"
-          />
-        </ApplicationInfoCard>
-        <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
+        <SlideLeftFade delay={STAGGER * 4}>
+          <ApplicationInfoCard heading="Location">
+            <LocationCard
+              location={data?.location}
+              locationDetail={'static'}
+              country={'static'}
+              parking={data?.additionalNotes}
+            />
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 5}>
+          <ApplicationInfoCard heading="Shoot Schedule">
+            <ShootScheduleCard item={data} />
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 6}>
+          <ApplicationInfoCard heading="Compensation">
+            <CompensationCard item={data} />
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 7}>
+          <ApplicationInfoCard heading="About This Job">
+            <View>
+              <Text style={styles.jobDescription}>
+                {data?.description || 'STATIC'}
+              </Text>
+            </View>
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 8}>
+          <ApplicationInfoCard heading="Requirements">
+            <RequirementsCard item={data} />
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 9}>
+          <ApplicationInfoCard heading={`What's Provided`}>
+            <View style={styles.providedGrid}>
+              <ProvidedCard
+                icon={<ClothIcon />}
+                text="All wardrobe & styling provided by Nike"
+                bgColor={colors.purple_7}
+              />
+              <ProvidedCard
+                icon={
+                  <CameraIcon width={16} height={16} color={colors.blue_7} />
+                }
+                text="Professional hair & makeup artists on site"
+                bgColor={colors.lightBlue_7}
+              />
+              <ProvidedCard
+                icon={<ShineIcon />}
+                text="Catering & refreshments throughout all days"
+                bgColor={colors.lightYellow}
+              />
+              <ProvidedCard
+                icon={
+                  <FlashIcon
+                    width={13}
+                    height={13}
+                    color={colors.darkGreen_7}
+                  />
+                }
+                text="Professional BTS photos sent after shoot"
+                bgColor={colors.green_1}
+              />
+            </View>
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 10}>
+          <ApplicationInfoCard heading={`Perks & Benefits`}>
+            <View style={styles.benifits}>
+              <HeartIcon />
+              <Text style={styles.benifitsText}>
+                Nike gear gifted after the shoot (worth AED 800+)
+              </Text>
+            </View>
+            <View style={styles.benifits}>
+              <HeartIcon />
+              <Text style={styles.benifitsText}>
+                Nike gear gifted after the shoot (worth AED 800+)
+              </Text>
+            </View>
+          </ApplicationInfoCard>
+        </SlideLeftFade>
+
+        <SlideLeftFade delay={STAGGER * 11}>
+          <ApplicationInfoCard heading={`FAQs from Brand`}>
+            <FAQ
+              question="Can I bring a manager or agent?"
+              answer="Yes one representative is welcome and sit all the time"
+            />
+            <FAQ
+              question="Can I bring a manager or agent?"
+              answer="Yes one representative is welcome and sit all the time"
+            />
+          </ApplicationInfoCard>
+          <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
+        </SlideLeftFade>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -140,7 +180,7 @@ export default function ApplicationsDetail({
         </TouchableOpacity>
         <CustomButton
           icon={<FlashIconFill width={16} height={16} color={colors.black} />}
-          title="Apply Now — AED 2,500/day"
+          title={`Apply Now — ${data?.currency} ${data?.dailyRate}/day`}
           style={styles.applyBtn}
           onPress={handleNavigation}
         />

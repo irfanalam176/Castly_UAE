@@ -75,6 +75,7 @@ const JobCard = ({
       {/* Header: Logo, Title, Bookmark */}
       <View style={styles.jobImageContainer}>
         <FastImage source={{ uri: item.coverImageUrl }} style={styles.jobImage} />
+        <View style={styles.overlay}/>
         <View style={StyleSheet.absoluteFill}>
           <View style={styles.content}>
             <View style={styles.tagsContainer}>
@@ -191,6 +192,7 @@ const JobCard = ({
             </View>
           </View>
         </View>
+        
       </View>
       <View style={styles.jobContentContainer}>
         {/* Info Rows */}
@@ -309,7 +311,16 @@ const styles = StyleSheet.create({
   },
   jobImageContainer: {
     flex: 1,
+    position:"relative",
   },
+    overlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0,0,0,0.4)',
+      width: '100%',
+      height: '100%',
+      borderTopLeftRadius: 26,
+      borderTopRightRadius: 26,
+    },
   content: {
     flex: 1,
     padding: correctSize(12),

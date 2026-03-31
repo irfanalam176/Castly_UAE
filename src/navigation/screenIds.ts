@@ -3,6 +3,7 @@ const screenIds = {
 
     WelcomeScreen:"WelcomeScreen",
     StartBrowsing:"StartBrowsing",
+    ApplicationSubmit:"ApplicationSubmit",
 
 
     initalStack: 'initalStack',
