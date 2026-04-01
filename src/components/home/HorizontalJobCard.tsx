@@ -78,101 +78,98 @@ const HorizontalJobCard = ({
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
-      <TouchableOpacity
-        style={styles.jobImageContainer}
-        onPress={onApply}
-        activeOpacity={0.5}
-      >
-        <FastImage
-          source={{ uri: item.coverImageUrl }}
-          style={styles.jobImage}
-        />
-        <View style={StyleSheet.absoluteFill}>
-          <View style={styles.content}>
-            <View style={styles.tagsContainer}>
-              {/* Tags Row */}
-              <View style={styles.tagsRow}>
-                {/* {item.matchScore && ( */}
-                <View
-                  style={[styles.tag, { backgroundColor: colors.black_rgb }]}
-                >
-                  <Text style={styles.matchScoreText}>
-                    {item.matchPct || '0'}% Match
-                  </Text>
+      <TouchableOpacity activeOpacity={0.5} onPress={onApply}>
+        <View style={styles.jobImageContainer}>
+          <FastImage
+            source={{ uri: item.coverImageUrl }}
+            style={styles.jobImage}
+          />
+          <View style={StyleSheet.absoluteFill}>
+            <View style={styles.content}>
+              <View style={styles.tagsContainer}>
+                {/* Tags Row */}
+                <View style={styles.tagsRow}>
+                  {/* {item.matchScore && ( */}
+                  <View
+                    style={[styles.tag, { backgroundColor: colors.black_rgb }]}
+                  >
+                    <Text style={styles.matchScoreText}>
+                      {item.matchPct || '0'}% Match
+                    </Text>
+                  </View>
+                  {/* )} */}
                 </View>
-                {/* )} */}
+                <TouchableOpacity
+                  onPress={() => {
+                    onBookmark && onBookmark();
+                    setIsBookmarked(!isBookmarked);
+                  }}
+                  style={[
+                    styles.bookmarkButton,
+                    {
+                      backgroundColor: isBookmarked
+                        ? colors.lightBlue_2
+                        : colors.black_rgb1,
+                    },
+                  ]}
+                >
+                  <Icons
+                    family="Ionicons"
+                    name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
+                    size={14}
+                    color={isBookmarked ? colors.gray_1 : colors.white}
+                  />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                onPress={() => {
-                  onBookmark && onBookmark();
-                  setIsBookmarked(!isBookmarked);
-                }}
-                style={[
-                  styles.bookmarkButton,
-                  {
-                    backgroundColor: isBookmarked
-                      ? colors.lightBlue_2
-                      : colors.black_rgb1,
-                  },
-                ]}
-              >
-                <Icons
-                  family="Ionicons"
-                  name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
-                  size={14}
-                  color={isBookmarked ? colors.gray_1 : colors.white}
-                />
-              </TouchableOpacity>
             </View>
           </View>
         </View>
-      </TouchableOpacity>
-      {item.urgent && (
-        <View
-          style={[
-            styles.tag,
-            {
-              alignSelf:"flex-start",
-              marginBottom:correctSize(10),
-              marginLeft:correctSize(10),  
-              backgroundColor:
-                item.tag === 'Premium'
-                  ? colors.lightBlue_9
-                  : colors.light_orange,
-            },
-          ]}
-        >
-          <Icons
-            family={'FontAwesome6'}
-            name={'fire'}
-            size={14}
-            color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
-          />
-          <Text style={styles.urgentTagText}> Urgent</Text>
-        </View>
-      )}
-      <View style={styles.jobContentContainer}>
-        <View style={styles.header}>
+        {item.urgent && (
           <View
             style={[
-              styles.logoContainer,
-              { backgroundColor: item.logoColor || colors.darkgray },
+              styles.tag,
+              {
+                alignSelf: 'flex-start',
+                marginBottom: correctSize(10),
+                marginLeft: correctSize(10),
+                backgroundColor:
+                  item.tag === 'Premium'
+                    ? colors.lightBlue_9
+                    : colors.light_orange,
+              },
             ]}
           >
-            {item.logo ? (
-              <FastImage source={{ uri: item.logo }} style={styles.logo} />
-            ) : (
-              <Text style={styles.logoInitial}>
-                {item?.brand?.brandName[0] || '...'}
-              </Text>
-            )}
+            <Icons
+              family={'FontAwesome6'}
+              name={'fire'}
+              size={14}
+              color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
+            />
+            <Text style={styles.urgentTagText}> Urgent</Text>
           </View>
+        )}
+        <View style={styles.jobContentContainer}>
+          <View style={styles.header}>
+            <View
+              style={[
+                styles.logoContainer,
+                { backgroundColor: item.logoColor || colors.darkgray },
+              ]}
+            >
+              {item.logo ? (
+                <FastImage source={{ uri: item.logo }} style={styles.logo} />
+              ) : (
+                <Text style={styles.logoInitial}>
+                  {item?.brand?.brandName[0] || '...'}
+                </Text>
+              )}
+            </View>
 
-          <View style={styles.titleContainer}>
-            <Text style={styles.companyName}>
-              {item?.brand?.brandName || '...'}
-            </Text>
-            {/* <View style={styles.ratingRow}>
+            <View style={styles.titleContainer}>
+              <Text style={styles.companyName}>
+                {item?.brand?.brandName || '...'}
+              </Text>
+              {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
                     name="star"
@@ -185,28 +182,29 @@ const HorizontalJobCard = ({
                     ({item.reviews || 0} reviews)
                   </Text>
                 </View> */}
+            </View>
+          </View>
+          <Text style={styles.jobTitle}>{item.title}</Text>
+          {/* Fee's and Time left to apply */}
+          <View style={styles.feeAndTimeLeft}>
+            <View>
+              <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
+              <Text
+                style={styles.perDayText}
+              >{`${item.dailyRate} /day ${item.shootDays}`}</Text>
+              {/* //AED ${perDay} */}
+            </View>
+            <View>
+              <CustomButton
+                title="Apply"
+                onPress={onPress}
+                style={styles.button}
+                textStyle={styles.buttonText}
+              />
+            </View>
           </View>
         </View>
-        <Text style={styles.jobTitle}>{item.title}</Text>
-        {/* Fee's and Time left to apply */}
-        <View style={styles.feeAndTimeLeft}>
-          <View>
-            <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-            <Text
-              style={styles.perDayText}
-            >{`${item.dailyRate} /day ${item.shootDays}`}</Text>
-            {/* //AED ${perDay} */}
-          </View>
-          <View>
-            <CustomButton
-              title="Apply"
-              onPress={onPress}
-              style={styles.button}
-              textStyle={styles.buttonText}
-            />
-          </View>
-        </View>
-      </View>
+      </TouchableOpacity>
       {/* </TouchableOpacity> */}
     </AnimatedWrapper>
   );
