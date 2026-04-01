@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 14,
     paddingHorizontal: correctSize(10),
+    paddingVertical: correctSize(12),
     borderColor: colors.gray,
   },
   inputFocused: {
@@ -222,9 +223,8 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    height: '100%',
     color: colors.black,
-    padding: correctSize(0),
+    padding: 0,
     fontSize: 16,
     textAlign: 'left',
     textAlignVertical: 'center',

@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: correctSize(20),
-    paddingBottom: correctSize(120), 
+    paddingBottom: correctSize(120),
     paddingTop: correctSize(20),
   },
   header: {

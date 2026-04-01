@@ -59,7 +59,12 @@ export default function ApplicationsDetail({
   }, [data, dispatch]);
   const STAGGER = 150;
   return (
-    <ScreenWrapper backgroundColor={colors.lightBlue_5}>
+    <ScreenWrapper
+      backgroundColor={colors.lightBlue_5}
+      statusBarStyle="light-content"
+      statusBarColor="transparent"
+      edges={['bottom']}
+    >
       <ApplicationHeaderCard
         item={data}
         onBookmark={() => console.log('Bookmark', jobId)}

@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     applicantAndDeadlineSub: {
-        flex:1,
+        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: colors.darkgray,
         marginStart: correctSize(6),
-        flexShrink:1
+        flexShrink: 1
     },
     line: {
         height: correctSize(13),
