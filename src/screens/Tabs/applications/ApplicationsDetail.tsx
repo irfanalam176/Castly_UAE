@@ -47,7 +47,6 @@ export default function ApplicationsDetail({
   const { data } = useGetSpecificJobsQuery({ id });
   const { id: jobId } = route.params || {};
 
-  console.log("dataaa",data);
   
   function handleNavigation() {
     navigation.navigate(stackRoutes.ApplyJobScreen, { id: jobId,matchPercent:data?.matchPct });
