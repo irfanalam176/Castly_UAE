@@ -1,7 +1,7 @@
 import React, { ReactNode, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, StatusBar, StyleProp, ViewStyle, Platform } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets, SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { colors } from '../../utils/colors';
 
 interface containerProps {
@@ -11,6 +11,7 @@ interface containerProps {
     statusBarColor?: string;
     statusBarStyle?: 'default' | 'light-content' | 'dark-content';
     backgroundColor?: string;
+    edges?: Edge[];
 }
 
 
@@ -20,7 +21,8 @@ const ScreenWrapper: React.FC<containerProps> = ({
     scrollable = false,
     statusBarColor = colors.white,
     statusBarStyle = 'dark-content',
-    backgroundColor = 'white'
+    backgroundColor = 'white',
+    edges = ['top'],
 }) => {
     const isFocused = useIsFocused();
 
@@ -35,7 +37,7 @@ const ScreenWrapper: React.FC<containerProps> = ({
     }, [isFocused, statusBarStyle, statusBarColor]);
 
     return (
-        <SafeAreaView style={[styles.safeArea, { backgroundColor: backgroundColor }]} edges={["top"]}>
+        <SafeAreaView style={[styles.safeArea, { backgroundColor: backgroundColor }]} edges={edges}>
             <StatusBar
                 backgroundColor={statusBarColor}
                 barStyle={statusBarStyle}

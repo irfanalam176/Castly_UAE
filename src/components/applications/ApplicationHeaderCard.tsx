@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { SlideLeftFade } from '../Animation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ApplicationHeaderCardProps {
   item: any;
@@ -19,6 +20,7 @@ const ApplicationHeaderCard = ({
   navigation,
 }: ApplicationHeaderCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(false);
+  const insets = useSafeAreaInsets();
   return (
     <View>
       <View style={styles.coverContainer}>
@@ -29,7 +31,7 @@ const ApplicationHeaderCard = ({
         <View style={styles.overlay} />
       </View>
       <View style={StyleSheet.absoluteFill}>
-        <SlideLeftFade delay={150} style={styles.content}>
+        <SlideLeftFade delay={150} style={[styles.content, { paddingTop: insets.top + correctSize(8) }]}>
           <View style={styles.tagsContainer}>
             {/* Tags Row */}
             <View style={styles.rightBtn}>

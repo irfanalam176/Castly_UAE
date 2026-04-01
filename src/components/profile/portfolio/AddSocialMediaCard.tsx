@@ -58,12 +58,14 @@ const AddSocialMediaCard = ({
   const showFollowers = connected && followers != null;
 
   return (
-    <LinearGradient
-      colors={gradient.card}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.card}
-    >
+    <View style={styles.card}>
+      {/* Gradient is purely decorative background — never clips children */}
+      <LinearGradient
+        colors={gradient.card}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.header}>
         <LinearGradient
           colors={gradient.icon}
@@ -105,7 +107,7 @@ const AddSocialMediaCard = ({
         placeholder="yourusername"
         placeholderTextColor={colors.gray_3}
       />
-    </LinearGradient>
+    </View>
   );
 };
 
@@ -164,9 +166,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
   },
-  inputContainer: {
-    paddingVertical: correctSize(12),
-  },
+  inputContainer: {},
   inputLabel: {
     fontSize: 11,
     fontFamily: Fonts.Inter_Bold,

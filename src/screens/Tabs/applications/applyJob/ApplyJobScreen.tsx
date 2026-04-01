@@ -71,11 +71,11 @@ const ApplyJobScreen = () => {
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
 
   const refreshProgress = async () => {
-  const response = await getApplyProgress(id).unwrap();
-  if (response) {
-    dispatch(setApplyJobProgress(response));
-  }
-};
+    const response = await getApplyProgress(id).unwrap();
+    if (response) {
+      dispatch(setApplyJobProgress(response));
+    }
+  };
 
   useEffect(() => {
     async function getDraft() {
@@ -133,7 +133,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: confirmProfile,
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Profile saved successfully.');
       }
 
@@ -146,7 +146,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { days: payload },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Availability saved successfully.');
       }
 
@@ -155,7 +155,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { selections },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Portfolio saved successfully.');
       }
 
@@ -164,7 +164,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { message },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Message saved successfully.');
       }
 
@@ -181,7 +181,7 @@ const ApplyJobScreen = () => {
 
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
-        showError(errMsg);
+      showError(errMsg);
     }
   };
 
@@ -193,39 +193,39 @@ const ApplyJobScreen = () => {
   };
 
   const isStepValid = (): boolean => {
-  switch (currentStep) {
-    case 0:
-  return !!(
-    confirmProfile.fullName?.trim() &&
-    confirmProfile.handle?.trim() &&
-    confirmProfile.location?.trim() &&
-    confirmProfile.experience?.trim() &&
-    confirmProfile.bio?.trim() &&
-    confirmProfile.phoneNumber?.trim() &&
-    confirmProfile.email?.trim() &&
-    confirmProfile.clothingSize?.trim() &&
-    confirmProfile.avatarUrl?.trim() &&
-    Number(confirmProfile.height) > 0 &&
-    Number(confirmProfile.weight) > 0 &&
-    Number(confirmProfile.bust) > 0 &&
-    Number(confirmProfile.waist) > 0 &&
-    Number(confirmProfile.hips) > 0 &&
-    Number(confirmProfile.shoeSize) > 0
-  );
+    switch (currentStep) {
+      case 0:
+        return !!(
+          confirmProfile.fullName?.trim() &&
+          confirmProfile.handle?.trim() &&
+          confirmProfile.location?.trim() &&
+          // confirmProfile.experience?.trim() &&
+          confirmProfile.bio?.trim() &&
+          confirmProfile.phoneNumber?.trim() &&
+          confirmProfile.email?.trim() &&
+          confirmProfile.clothingSize?.trim() &&
+          confirmProfile.avatarUrl?.trim() &&
+          Number(confirmProfile.height) > 0 &&
+          Number(confirmProfile.weight) > 0 &&
+          Number(confirmProfile.bust) > 0 &&
+          Number(confirmProfile.waist) > 0 &&
+          Number(confirmProfile.hips) > 0 &&
+          Number(confirmProfile.shoeSize) > 0
+        );
 
-    case 1:
-      return days.length > 0 && days.every(d => d.confirmed);
+      case 1:
+        return days.length > 0 && days.every(d => d.confirmed);
 
-    case 2:
-      return selections.length > 0;
+      case 2:
+        return selections.length > 0;
 
-    case 3:
-      return message.trim().length > 0;
+      case 3:
+        return message.trim().length > 0;
 
-    default:
-      return true;
-  }
-};
+      default:
+        return true;
+    }
+  };
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>

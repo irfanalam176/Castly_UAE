@@ -7,7 +7,7 @@ import { Fonts } from '../../assets/fonts';
 interface MyJobFiltersProps {
   label?: string;
   count?: string;
-  selected?: boolean; 
+  selected?: boolean;
   onPress?: () => void;
 }
 
@@ -21,9 +21,11 @@ const MyJobFilters = ({ label, count, selected = false, onPress }: MyJobFiltersP
       <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
         {label}
       </Text>
-      <Text style={[styles.filterCount, selected && styles.filterCountSelected]}>
-        {count}
-      </Text>
+      <View style={[styles.filterCount, selected && styles.filterCountSelected]}>
+        <Text style={[styles.filterCountText, selected && styles.filterCountTextSelected]}>
+          {count}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -52,18 +54,22 @@ const styles = StyleSheet.create({
     color: colors.white, // selected text
   },
   filterCount: {
-    fontSize: 10,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.darkgray_1,
     width: correctSize(19),
     height: correctSize(19),
     borderRadius: 100,
-    textAlignVertical: 'center',
-    textAlign: 'center',
     backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   filterCountSelected: {
-    color: colors.white,
     backgroundColor: colors.gray_8,
+  },
+  filterCountText: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+  },
+  filterCountTextSelected: {
+    color: colors.white,
   },
 });
