@@ -18,10 +18,12 @@ import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../../navigation/screenIds';
 import { SlideLeftFade } from '../../../../components/Animation';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../../redux/stores/store';
 
 const ApplicationSubmit = () => {
   const navigation = useNavigation<NavProp>();
-
+  const {data:jobData}:any = useSelector((state:RootState)=>state.JobData)
   const handleBackToJobs = () => {
     navigation.navigate(stackRoutes.TabNavigator, { screen: stackRoutes.Home });
   };
@@ -46,7 +48,7 @@ const ApplicationSubmit = () => {
             <Text style={styles.title}>Application Submitted!</Text>
             <Text style={styles.description}>
               Your application to{' '}
-              <Text style={styles.companyName}>Nike Middle East</Text> has been
+              <Text style={styles.companyName}>{jobData?.brand?.brandName}</Text> has been
               sent to the casting team.
             </Text>
           </SlideLeftFade>
@@ -62,11 +64,11 @@ const ApplicationSubmit = () => {
           />
         </SlideLeftFade>
         <SlideLeftFade delay={STAGGER * 5}>
-          <TouchableOpacity>
+          {/* <TouchableOpacity>
             <Text style={styles.viewApplicationsText}>
               View My Applications
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </SlideLeftFade>
       </ScrollView>
     </ScreenWrapper>

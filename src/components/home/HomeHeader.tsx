@@ -28,7 +28,14 @@ interface HomeHeaderProps {
   onFilterPress?: () => void;
   onProfilePress?: () => void;
   onNotificationPress?: () => void;
-  location?: string;
+  location?: string | null;
+  states?:{
+     totalApplied: number | string,
+  totalShortlisted: number | string,
+  totalBooked: number | string,
+  totalLiveJobs: number | string,
+  totalMatchingJobs: number | string
+  }
 }
 
 const HomeHeader = ({
@@ -40,6 +47,7 @@ const HomeHeader = ({
   onFilterPress,
   onProfilePress,
   onNotificationPress,
+  states
 }: HomeHeaderProps) => {
 
   return (
@@ -137,19 +145,19 @@ const HomeHeader = ({
       <View style={styles.jobInfo}>
         <View style={styles.appliedContainer}>
           <BriefCaseIcon />
-          <Text style={styles.jobInfoText}>2 Applied</Text>
+          <Text style={styles.jobInfoText}>{states?.totalApplied || 0} Applied</Text>
         </View>
         <View style={styles.appliedContainer}>
           <StarIcon />
-          <Text style={styles.jobInfoText}>1 Shortlisted</Text>
+          <Text style={styles.jobInfoText}>{states?.totalShortlisted || 0} Shortlisted</Text>
         </View>
         <View style={styles.appliedContainer}>
           <CheckIcon />
-          <Text style={styles.jobInfoText}>1 Booked</Text>
+          <Text style={styles.jobInfoText}>{states?.totalBooked || 0} Booked</Text>
         </View>
         <View style={styles.appliedContainer}>
           <TrendingIcon />
-          <Text style={styles.jobInfoText}>5 Live Jobs</Text>
+          <Text style={styles.jobInfoText}>{states?.totalLiveJobs || 0} Live Jobs</Text>
         </View>
       </View>
     </View>

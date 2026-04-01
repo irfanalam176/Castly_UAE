@@ -1,5 +1,12 @@
 import React, { useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Text, FlatList } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Text,
+  FlatList,
+} from 'react-native';
 import { MotiView } from 'moti';
 import Icons from '../vectorIcons/Icons';
 import { colors } from '../../utils/colors';
@@ -17,14 +24,15 @@ import UserIcon from '../../assets/svg/Home/UserIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
+import { getDaysLeft } from '../../utils/getDaysLeft';
 
 interface JobCardProps {
-  item: any,
-  index: number,
-  onPress: () => void,
-  onApply: () => void,
-  onShare: () => void,
-  onBookmark: () => void
+  item: any;
+  index: number;
+  onPress: () => void;
+  onApply: () => void;
+  onShare: () => void;
+  onBookmark: () => void;
 }
 
 const JobCard = ({
@@ -54,9 +62,7 @@ const JobCard = ({
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
       <View style={styles.listContainer}>
-        <Text style={styles.itemText}>
-          {item}
-        </Text>
+        <Text style={styles.itemText}>{item}</Text>
       </View>
       // <JobCard
       //   item={item}
@@ -73,23 +79,33 @@ const JobCard = ({
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
-      <View style={styles.jobImageContainer}>
-        <FastImage source={{ uri: item.coverImageUrl }} style={styles.jobImage} />
-        <View style={styles.overlay}/>
+     <TouchableOpacity onPress={onApply} activeOpacity={0.5}>
+       <View
+        style={styles.jobImageContainer}
+      >
+        <FastImage
+          source={{ uri: item.coverImageUrl }}
+          style={styles.jobImage}
+        />
+        <View style={styles.overlay} />
         <View style={StyleSheet.absoluteFill}>
           <View style={styles.content}>
             <View style={styles.tagsContainer}>
               {/* Tags Row */}
               <View style={styles.tagsRow}>
                 {/* {item.matchScore && ( */}
-                <View style={[styles.tag, { backgroundColor: colors.black_rgb }]}>
+                <View
+                  style={[styles.tag, { backgroundColor: colors.black_rgb }]}
+                >
                   <Text style={styles.matchScoreText}>
-                    {item.matchScore || '100'}% Match
+                    {item.matchPct || '0'}% Match
                   </Text>
                 </View>
                 {/* )} */}
-                {/* {item.isVerified && ( */}
-                <View style={[styles.tag, { backgroundColor: colors.green_5_rgb }]}>
+                {item.status=="ACTIVE" && (
+                <View
+                  style={[styles.tag, { backgroundColor: colors.green_5_rgb }]}
+                >
                   <Icons
                     family="MaterialIcons"
                     name="verified"
@@ -98,8 +114,8 @@ const JobCard = ({
                   />
                   <Text style={styles.verifiedText}> Verified</Text>
                 </View>
-                {/* )} */}
-                {item.tag && (
+                )}
+                {item.urgent && (
                   <View
                     style={[
                       styles.tag,
@@ -113,23 +129,17 @@ const JobCard = ({
                   >
                     <Icons
                       family={
-                        item.tag === 'Premium'
-                          ? 'MaterialCommunityIcons'
-                          : 'MaterialIcons'
+                        
+                          'FontAwesome6'
                       }
-                      name={item.tag === 'Premium' ? 'trophy' : 'access-time'}
+                      name={"fire"}
                       size={14}
-                      color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
-                    />
-                    <Text
-                      style={
-                        item.tag === 'Premium'
-                          ? styles.premiumTagText
-                          : styles.urgentTagText
+                      color={
+                        item.tag === 'Premium' ? colors.blue_6 : colors.red_2
                       }
-                    >
-                      {' '}
-                      {item.tag}
+                    />
+                    <Text style={styles.urgentTagText}>
+                    {" "}Urgent
                     </Text>
                   </View>
                 )}
@@ -166,15 +176,17 @@ const JobCard = ({
                 {item.logo ? (
                   <FastImage source={{ uri: item.logo }} style={styles.logo} />
                 ) : (
-                  <Text style={styles.logoInitial}>{item?.brand?.brandName[0] || '...'}</Text>
+                  <Text style={styles.logoInitial}>
+                    {item?.brand?.brandName[0] || '...'}
+                  </Text>
                 )}
               </View>
 
               <View style={styles.titleContainer}>
-                <Text style={styles.companyName}>{item?.brand?.brandName || '...'}</Text>
-                <Text style={styles.jobTitle}>
-                  {item.title}
+                <Text style={styles.companyName}>
+                  {item?.brand?.brandName || '...'}
                 </Text>
+                <Text style={styles.jobTitle}>{item.title}</Text>
                 {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
@@ -192,7 +204,6 @@ const JobCard = ({
             </View>
           </View>
         </View>
-        
       </View>
       <View style={styles.jobContentContainer}>
         {/* Info Rows */}
@@ -206,9 +217,7 @@ const JobCard = ({
                 size={16}
                 color={colors.gray_1}
               /> */}
-              <Text style={styles.infoText}>
-                {item.location || 'N/A'}
-              </Text>
+              <Text style={styles.infoText}>{item.location || 'N/A'}</Text>
             </View>
             <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
               {/* <Icons
@@ -238,20 +247,22 @@ const JobCard = ({
         </View>
 
         {/* Job Type */}
-        <View>
-
-        </View>
+        <View></View>
 
         {/* Fee's and Time left to apply */}
         <View style={styles.feeAndTimeLeft}>
           <View>
             <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-            <Text style={styles.perDayText}>{`AED ${item.dailyRate}/day ${item.shootDays} days`}</Text>
+            <Text
+              style={styles.perDayText}
+            >{`AED ${item.dailyRate}/day ${item.shootDays} days`}</Text>
           </View>
           <View>
             <View style={styles.direction}>
               <ClockIcon />
-              <Text style={styles.daysLeftText}>{`${item.daysLeft || 0}d left to apply`}</Text>
+              <Text style={styles.daysLeftText}>{`${
+                getDaysLeft(item?.deadline)
+              } days left to apply`}</Text>
             </View>
             <View style={styles.direction}>
               <ShieldIcon />
@@ -291,6 +302,7 @@ const JobCard = ({
           </TouchableOpacity>
         </View>
       </View>
+     </TouchableOpacity>
       {/* </TouchableOpacity> */}
     </AnimatedWrapper>
   );
@@ -311,16 +323,16 @@ const styles = StyleSheet.create({
   },
   jobImageContainer: {
     flex: 1,
-    position:"relative",
+    position: 'relative',
   },
-    overlay: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'rgba(0,0,0,0.4)',
-      width: '100%',
-      height: '100%',
-      borderTopLeftRadius: 26,
-      borderTopRightRadius: 26,
-    },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    width: '100%',
+    height: '100%',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+  },
   content: {
     flex: 1,
     padding: correctSize(12),
@@ -329,7 +341,7 @@ const styles = StyleSheet.create({
   },
   tagsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   jobContentContainer: {
     padding: correctSize(16),
@@ -341,7 +353,7 @@ const styles = StyleSheet.create({
     // ...StyleSheet.absoluteFill,
     height: 160,
     borderTopRightRadius: 26,
-    borderTopLeftRadius: 26
+    borderTopLeftRadius: 26,
     // borderWidth: 2,
     // borderColor: colors.primary, // Or a light ring color
   },
@@ -374,7 +386,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   jobTitle: {
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 16,
     color: colors.white,
   },
@@ -451,13 +463,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     fontSize: 12,
     color: colors.darkgray,
-    marginStart: correctSize(6)
+    marginStart: correctSize(6),
   },
   priceText: {
     fontFamily: Fonts.Inter_Bold,
     fontSize: 16,
     color: colors.black,
-    marginStart: correctSize(6)
+    marginStart: correctSize(6),
   },
   priceUnitText: {
     fontFamily: Fonts.Inter_Regular,
@@ -498,7 +510,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   fee: {
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 22,
     color: colors.darkgray_1,
   },
@@ -509,7 +521,7 @@ const styles = StyleSheet.create({
   },
   feeAndTimeLeft: {
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   daysLeftText: {
     fontFamily: Fonts.Inter_Bold,
@@ -521,18 +533,18 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Medium,
     fontSize: 10,
     color: colors.green_5,
-    marginLeft: correctSize(4)
+    marginLeft: correctSize(4),
   },
   direction: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   listContainer: {
     backgroundColor: colors.green_1,
     paddingHorizontal: correctSize(8),
     paddingVertical: correctSize(2),
-    marginRight: correctSize(6)
+    marginRight: correctSize(6),
   },
   itemText: {
     fontFamily: Fonts.Inter_Medium,
@@ -540,8 +552,8 @@ const styles = StyleSheet.create({
     color: colors.green_5,
   },
   jobFacilities: {
-    marginVertical: correctSize(12)
-  }
+    marginVertical: correctSize(12),
+  },
 });
 
 export default JobCard;

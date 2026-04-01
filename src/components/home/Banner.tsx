@@ -8,7 +8,10 @@ import HelpDotted from '../vectorIcons/HelpDotted';
 import { correctSize } from '../../utils';
 import JobMatchIcon from '../../assets/svg/Home/JobMatchIcon';
 
-const Banner = () => {
+interface BannerProps{
+  totalMatchingJobs?:number | string
+}
+const Banner = ({totalMatchingJobs}:BannerProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
@@ -16,7 +19,7 @@ const Banner = () => {
       </View>
 
       <View style={styles.badge}>
-        <Text style={styles.title}>5 jobs match your profile</Text>
+        <Text style={styles.title}>{totalMatchingJobs || 0} jobs match your profile</Text>
         <Text style={styles.descripton}>
           Based on your skills, experience & past bookings
         </Text>
@@ -44,7 +47,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 14,
     color: colors.white,
     marginBottom: correctSize(2),

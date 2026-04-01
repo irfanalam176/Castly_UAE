@@ -40,6 +40,7 @@ import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 import HorizontalJobCardSkeleton from '../../components/home/HorizontalJobCardSkeleton';
+import { useGetTalentStatesQuery } from '../../services/profileAPI';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
@@ -57,6 +58,7 @@ const Home = () => {
   );
 
   const { isLoading, data: jobResponse, refetch } = useGetAllJobsQuery(params);
+  const{data:states} = useGetTalentStatesQuery()
 
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
@@ -168,6 +170,7 @@ const Home = () => {
         item={item}
         // index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
+        onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
       />
@@ -182,7 +185,8 @@ const Home = () => {
         item={item}
         // index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
-        onPress={() => handleApplyJob(item)}
+        onApply={()=>handleApplyJob(item)}
+        onPress={()=>handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
       />
     ),
@@ -226,7 +230,7 @@ const Home = () => {
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
     >
-      <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} />
+      {/* <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} /> */}
       <ScrollView
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}
@@ -246,6 +250,7 @@ const Home = () => {
             userImage={userImage}
             notificationCount={1}
             location={profile?.location}
+            states={states}
             onSearch={handleSearch}
             onFilterPress={handleFilterPress}
             onNotificationPress={handleNotificationPress}
@@ -256,7 +261,7 @@ const Home = () => {
           </View> */}
 
           <AnimatedWrapper style={styles.matchingCard}>
-            <Banner />
+            <Banner totalMatchingJobs={states?.totalMatchingJobs}/>
           </AnimatedWrapper>
 
           <View style={styles.hotPickJobs}>
@@ -354,8 +359,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   listHeaderText: {
-    ...font(15, 700, 'Inter'), //InriaSerif
+    fontFamily:Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
+    fontSize:15
   },
   listHeaderSubText: {
     ...font(12, 500, 'Inter'),

@@ -8,12 +8,15 @@ import ChevronRight from '../../../assets/svg/common/ChevronRight';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import BadgeIcon from '../../../assets/svg/Profile/BadgeIcon';
 
-const AccountCard = () => {
+interface AccountCardProp{
+  onEdit?:()=>void
+}
+const AccountCard = ({onEdit}:AccountCardProp) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Account</Text>
 
-      <TouchableOpacity activeOpacity={0.7} style={styles.action}>
+      <TouchableOpacity activeOpacity={0.7} style={styles.action} onPress={onEdit}>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
             <EditIcon color={colors.darkgray_1} width={15} height={15} />

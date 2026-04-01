@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { colors } from '../../../utils/colors';
 import ApplicationHeaderCard from '../../../components/applications/ApplicationHeaderCard';
@@ -31,6 +31,8 @@ import FlashIconFill from '../../../assets/svg/Profile/FlashIconFill';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
 import { SlideLeftFade } from '../../../components/Animation';
+import { useDispatch } from 'react-redux';
+import { setJobData } from '../../../redux/reducers/JobDataSlice';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -40,14 +42,22 @@ export default function ApplicationsDetail({
   route,
   navigation,
 }: ApplicationsDetailScreenProps) {
+  const dispatch = useDispatch()
   const { id } = route.params || {};
   const { data } = useGetSpecificJobsQuery({ id });
   const { id: jobId } = route.params || {};
 
+  console.log("dataaa",data);
+  
   function handleNavigation() {
-    navigation.navigate(stackRoutes.ApplyJobScreen, { id: jobId });
+    navigation.navigate(stackRoutes.ApplyJobScreen, { id: jobId,matchPercent:data?.matchPct });
   }
 
+    useEffect(() => {
+    if (data) {
+      dispatch(setJobData(data)); 
+    }
+  }, [data, dispatch]);
   const STAGGER = 150;
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
@@ -72,18 +82,18 @@ export default function ApplicationsDetail({
           <ApplicationInfoCard heading="Location">
             <LocationCard
               location={data?.location}
-              locationDetail={'static'}
-              country={'static'}
+              locationDetail={'...'}
+              country={'...'}
               parking={data?.additionalNotes}
             />
           </ApplicationInfoCard>
         </SlideLeftFade>
 
-        <SlideLeftFade delay={STAGGER * 5}>
+        {/* <SlideLeftFade delay={STAGGER * 5}>
           <ApplicationInfoCard heading="Shoot Schedule">
             <ShootScheduleCard item={data} />
           </ApplicationInfoCard>
-        </SlideLeftFade>
+        </SlideLeftFade> */}
 
         <SlideLeftFade delay={STAGGER * 6}>
           <ApplicationInfoCard heading="Compensation">
@@ -101,13 +111,13 @@ export default function ApplicationsDetail({
           </ApplicationInfoCard>
         </SlideLeftFade>
 
-        <SlideLeftFade delay={STAGGER * 8}>
+        {/* <SlideLeftFade delay={STAGGER * 8}>
           <ApplicationInfoCard heading="Requirements">
             <RequirementsCard item={data} />
           </ApplicationInfoCard>
-        </SlideLeftFade>
+        </SlideLeftFade> */}
 
-        <SlideLeftFade delay={STAGGER * 9}>
+        {/* <SlideLeftFade delay={STAGGER * 9}>
           <ApplicationInfoCard heading={`What's Provided`}>
             <View style={styles.providedGrid}>
               <ProvidedCard
@@ -140,9 +150,9 @@ export default function ApplicationsDetail({
               />
             </View>
           </ApplicationInfoCard>
-        </SlideLeftFade>
+        </SlideLeftFade> */}
 
-        <SlideLeftFade delay={STAGGER * 10}>
+        {/* <SlideLeftFade delay={STAGGER * 10}>
           <ApplicationInfoCard heading={`Perks & Benefits`}>
             <View style={styles.benifits}>
               <HeartIcon />
@@ -157,9 +167,9 @@ export default function ApplicationsDetail({
               </Text>
             </View>
           </ApplicationInfoCard>
-        </SlideLeftFade>
+        </SlideLeftFade> */}
 
-        <SlideLeftFade delay={STAGGER * 11}>
+        {/* <SlideLeftFade delay={STAGGER * 11}>
           <ApplicationInfoCard heading={`FAQs from Brand`}>
             <FAQ
               question="Can I bring a manager or agent?"
@@ -171,7 +181,7 @@ export default function ApplicationsDetail({
             />
           </ApplicationInfoCard>
           <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
-        </SlideLeftFade>
+        </SlideLeftFade> */}
       </ScrollView>
 
       <View style={styles.footer}>

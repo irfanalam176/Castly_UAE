@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
 import { colors } from '../../../../utils/colors';
@@ -26,8 +26,11 @@ import {
   useSaveApplicationMessageMutation,
   useSubmitApplicationMutation,
   useLazyGetApplyProgressQuery,
+  useGetSpecificJobsQuery,
 } from '../../../../services/applicationApi';
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
+import { Fonts } from '../../../../assets/fonts';
+import { steps } from 'react-native-reanimated';
 
 const STEPS = [
   { title: 'Profile' },
@@ -45,7 +48,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id } = route.params || {};
+  const { id,matchPercent } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -71,11 +74,11 @@ const ApplyJobScreen = () => {
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
 
   const refreshProgress = async () => {
-  const response = await getApplyProgress(id).unwrap();
-  if (response) {
-    dispatch(setApplyJobProgress(response));
-  }
-};
+    const response = await getApplyProgress(id).unwrap();
+    if (response) {
+      dispatch(setApplyJobProgress(response));
+    }
+  };
 
   useEffect(() => {
     async function getDraft() {
@@ -83,6 +86,13 @@ const ApplyJobScreen = () => {
         const response = await getApplyProgress(id).unwrap();
         if (response) {
           dispatch(setApplyJobProgress(response));
+          if (response?.data?.profileSnapshot?.avatarUrl) {
+            dispatch(
+              setConfirmProfileField({
+                avatarUrl: response?.data?.profileSnapshot.avatarUrl,
+              }),
+            );
+          }
         }
       }
     }
@@ -129,11 +139,12 @@ const ApplyJobScreen = () => {
   const handleNext = async () => {
     try {
       if (currentStep === 0) {
+        
         const res = await saveApplicationProfile({
           jobId: id,
           payload: confirmProfile,
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Profile saved successfully.');
       }
 
@@ -146,7 +157,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { days: payload },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Availability saved successfully.');
       }
 
@@ -155,7 +166,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { selections },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Portfolio saved successfully.');
       }
 
@@ -164,7 +175,7 @@ const ApplyJobScreen = () => {
           jobId: id,
           payload: { message },
         }).unwrap();
-         await refreshProgress();
+        await refreshProgress();
         showSuccess('Message saved successfully.');
       }
 
@@ -176,12 +187,9 @@ const ApplyJobScreen = () => {
         navigation.navigate(stackRoutes.ApplicationSubmit);
       }
     } catch (error: any) {
-
-
-
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
-        showError(errMsg);
+      showError(errMsg);
     }
   };
 
@@ -193,46 +201,50 @@ const ApplyJobScreen = () => {
   };
 
   const isStepValid = (): boolean => {
-  switch (currentStep) {
-    case 0:
-  return !!(
-    confirmProfile.fullName?.trim() &&
-    confirmProfile.handle?.trim() &&
-    confirmProfile.location?.trim() &&
-    confirmProfile.experience?.trim() &&
-    confirmProfile.bio?.trim() &&
-    confirmProfile.phoneNumber?.trim() &&
-    confirmProfile.email?.trim() &&
-    confirmProfile.clothingSize?.trim() &&
-    confirmProfile.avatarUrl?.trim() &&
-    Number(confirmProfile.height) > 0 &&
-    Number(confirmProfile.weight) > 0 &&
-    Number(confirmProfile.bust) > 0 &&
-    Number(confirmProfile.waist) > 0 &&
-    Number(confirmProfile.hips) > 0 &&
-    Number(confirmProfile.shoeSize) > 0
-  );
+    switch (currentStep) {
+      case 0:
+        return !!(
+          confirmProfile.fullName?.trim() &&
+          confirmProfile.handle?.trim() &&
+          confirmProfile.location?.trim() &&
+          confirmProfile.experience?.trim() &&
+          confirmProfile.bio?.trim() &&
+          confirmProfile.phoneNumber?.trim() &&
+          confirmProfile.email?.trim() &&
+          confirmProfile.clothingSize?.trim() &&
+          confirmProfile.avatarUrl?.trim() &&
+          Number(confirmProfile.height) > 0 &&
+          Number(confirmProfile.weight) > 0 &&
+          Number(confirmProfile.bust) > 0 &&
+          Number(confirmProfile.waist) > 0 &&
+          Number(confirmProfile.hips) > 0 &&
+          Number(confirmProfile.shoeSize) > 0
+        );
 
-    case 1:
-      return days.length > 0 && days.every(d => d.confirmed);
+      case 1:
+        return days.length > 0 && days.every(d => d.confirmed);
 
-    case 2:
-      return selections.length > 0;
+      case 2:
+        return selections.length > 0;
 
-    case 3:
-      return message.trim().length > 0;
+      case 3:
+        return message.trim().length > 0;
 
-    default:
-      return true;
-  }
-};
+      default:
+        return true;
+    }
+  };
 
+  console.log("lll", matchPercent);
+  
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ApplyJobHeader
         title={STEPS[currentStep]?.title}
         step={currentStep + 1}
         onBack={handleBack}
+        jobId={id}
+        matchPercent={matchPercent}
       />
 
       <KeyboardAwareScrollView contentContainerStyle={styles.body}>
@@ -246,6 +258,9 @@ const ApplyJobScreen = () => {
         loading={isLoading}
         disabled={isLoading || !isStepValid()}
       />
+      {(currentStep==1&&!days.every(d => d.confirmed))&&<Text style={styles.requiredDays}>
+        ⚠ All {days.length} days are required for this job
+      </Text>}
     </ScreenWrapper>
   );
 };
@@ -257,5 +272,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: correctSize(16),
     paddingBottom: correctSize(50),
+  },
+  requiredDays: {
+    textAlign: 'center',
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.red,
   },
 });

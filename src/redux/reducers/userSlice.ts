@@ -3,11 +3,13 @@ import { authApi } from '../../services/authApi';
 import { signupApi } from '../../services/signupApi';
 
 interface UserState {
+  isLogin:boolean;
   accessToken: string | null;
   refreshToken: string | null;
 }
 
 const initialState: UserState = {
+  isLogin:false,
   accessToken: null,
   refreshToken: null,
 };
@@ -25,7 +27,8 @@ const userSlice = createSlice({
     },
     logout: (state) => {
       state.accessToken = null;
-      state.refreshToken = null;
+      state.refreshToken = null; 
+      state.isLogin=false
     },
   },
   extraReducers: builder => {
@@ -33,6 +36,7 @@ const userSlice = createSlice({
       .addMatcher(authApi.endpoints.loginUser.matchFulfilled, (state, { payload }) => {
         state.accessToken = payload.tokens.accessToken;
         state.refreshToken = payload.tokens.refreshToken;
+        state.isLogin=true
       })
       // ✅ tokens only come back on step 1
       .addMatcher(signupApi.endpoints.signUpStep1.matchFulfilled, (state, { payload }) => {

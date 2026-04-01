@@ -27,6 +27,7 @@ export const ROUTES = {
 
   // ─── Talent ──────────────────────────────────────────────────────────────────
   portfolio: 'talent/me',
+  talent_states: 'talent/me/stats',
   talent_availability: 'talent/me/availability',
   talent_portfolio_add: 'talent/me/portfolio',
   talent_verify_id: 'talent/me/verify-id',

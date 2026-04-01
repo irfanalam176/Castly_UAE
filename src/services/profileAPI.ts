@@ -66,6 +66,9 @@ export const profileApi = createApi({
     getProfile: builder.mutation<any, void>({
       query: () => ROUTES.portfolio,
     }),
+    getTalentStates: builder.query<any, void>({
+      query: () => ROUTES.talent_states,
+    }),
 
     updateProfile: builder.mutation<any, any>({
       query: (payload) => ({
@@ -145,5 +148,6 @@ export const {
   useCreateMediaMutation,
   useUpdateProfileMutation,
   useAddPortfolioMutation,
-  useAddAvailabilityMutation
+  useAddAvailabilityMutation,
+  useGetTalentStatesQuery
 } = profileApi;

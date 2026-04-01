@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     color: colors.gray_4,
   },
   companyName: {
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 15,
     color: colors.darkgray_1,
     marginEnd: 10,

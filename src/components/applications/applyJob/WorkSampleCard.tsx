@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
         marginBottom:correctSize(14)
     },
     title:{
-        fontSize:14,
-        fontFamily:Fonts.Inter_SemiBold,
+        fontSize:16,
+        fontFamily:Fonts.InriaSerif_Bold,
         color:colors.darkgray_1
     },
     limit:{

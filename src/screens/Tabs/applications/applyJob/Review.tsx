@@ -13,6 +13,7 @@ import { formatDate } from '../../../../utils/formatDate';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/stores/store';
 import { SlideLeftFade } from '../../../../components/Animation';
+import UserIcon from '../../../../assets/svg/common/UserIcon';
 
 const Review = ({ id }: { id: string }) => {
   const { data: progress } = useSelector(
@@ -32,7 +33,17 @@ const Review = ({ id }: { id: string }) => {
   const portfolioList = selections.map((s: any, i: any) => `Sample ${i + 1}`);
   const messageList = [message.trim() ? message : 'No message written yet'];
   const confirmedDays = days.filter((d: any) => d.confirmed).length;
+  const confirmProfile = useSelector(
+    (state: RootState) => state.confirmProfile,
+  );
 
+  const profileList = [
+    confirmProfile?.fullName,
+    `${confirmProfile?.phoneNumberPrefix} ${confirmProfile?.phoneNumber}`,
+    confirmProfile.email,
+    `Height: ${confirmProfile?.height}cm · Size: ${confirmProfile?.clothingSize}`,
+    `Shoe: EU ${confirmProfile?.shoeSize}`,
+  ].filter(Boolean);
   const STAGGER = 150;
   return (
     <View>
@@ -67,13 +78,21 @@ const Review = ({ id }: { id: string }) => {
       </SlideLeftFade>
       <SlideLeftFade delay={STAGGER * 4}>
         <CheckListCard
+          bgColor={colors.lightBlue_2}
+          icon={<UserIcon />}
+          list={profileList}
+          title="Profile"
+        />
+      </SlideLeftFade>
+      <SlideLeftFade delay={STAGGER * 5}> 
+        <CheckListCard
           bgColor={colors.green_1}
           icon={<CalendarIcon />}
           list={availabilityList}
           title="Availability"
         />
       </SlideLeftFade>
-      <SlideLeftFade delay={STAGGER * 5}>
+      <SlideLeftFade delay={STAGGER * 6}>
         <CheckListCard
           bgColor={colors.purple_7}
           icon={<CameraIcon width={14} height={14} color={colors.purple_8} />}
@@ -81,7 +100,7 @@ const Review = ({ id }: { id: string }) => {
           title="Portfolio"
         />
       </SlideLeftFade>
-      <SlideLeftFade delay={STAGGER * 6}>
+      <SlideLeftFade delay={STAGGER * 7}>
         <CheckListCard
           bgColor={colors.light_red2}
           icon={<MessageSquareIcon />}
@@ -89,13 +108,13 @@ const Review = ({ id }: { id: string }) => {
           title="Message"
         />
       </SlideLeftFade>
-      <SlideLeftFade delay={STAGGER * 7}>
+      <SlideLeftFade delay={STAGGER * 8}>
         <View style={styles.termsContainer}>
           <Text style={styles.terms}>
-            By submitting, you agree to Castly's
+            By submitting, you agree to Castly's{" "}
             <Text style={styles.termsLink} onPress={() => {}}>
               Terms of Service
-            </Text>
+            </Text>{" "}
             and confirm your application information is accurate.
           </Text>
         </View>

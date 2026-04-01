@@ -17,9 +17,9 @@ import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 
 const COUNTRY_CODES = [
+  { code: '+971', flag: '🇦🇪', country: 'UAE' },
   { code: '+1', flag: '🇺🇸', country: 'US' },
   { code: '+44', flag: '🇬🇧', country: 'UK' },
-  { code: '+971', flag: '🇦🇪', country: 'UAE' },
   { code: '+966', flag: '🇸🇦', country: 'SA' },
   { code: '+91', flag: '🇮🇳', country: 'IN' },
   { code: '+92', flag: '🇵🇰', country: 'PK' },

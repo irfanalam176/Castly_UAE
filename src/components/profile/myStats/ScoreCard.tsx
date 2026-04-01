@@ -15,12 +15,12 @@ const ScoreCard = () => {
       </View>
 
       <View style={styles.scoreRow}>
-        <Text style={styles.score}>94</Text>
+        <Text style={styles.score}>0</Text>
         <View>
           <Text style={styles.muteText}>out of 100</Text>
           <View style={styles.row}>
             <HikeArrowIcon />
-            <Text style={styles.hikeText}>Top 5% of models</Text>
+            <Text style={styles.hikeText}>Top 0% of models</Text>
           </View>
         </View>
       </View>
@@ -28,10 +28,10 @@ const ScoreCard = () => {
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
           <Text style={styles.indicatorTitle}>Response Rate</Text>
-          <Text style={styles.indicatorResult}>97%</Text>
+          <Text style={styles.indicatorResult}>0%</Text>
         </View>
         <View style={styles.indicator}>
-          <View style={[styles.progress, { width: '97%' }]} />
+          <View style={[styles.progress, { width: '0%' }]} />
         </View>
       </View>
 
@@ -39,14 +39,14 @@ const ScoreCard = () => {
         <View style={styles.indicatorRow}>
           <Text style={styles.indicatorTitle}>Completion Rate</Text>
           <Text style={[styles.indicatorResult, { color: colors.darkGreen_6 }]}>
-            100%
+            0%
           </Text>
         </View>
         <View style={styles.indicator}>
           <View
             style={[
               styles.progress,
-              { width: '100%', backgroundColor: colors.darkGreen_6 },
+              { width: '0%', backgroundColor: colors.darkGreen_6 },
             ]}
           />
         </View>
@@ -55,20 +55,20 @@ const ScoreCard = () => {
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
           <Text style={styles.indicatorTitle}>Profile Quality</Text>
-          <Text style={[styles.indicatorResult,{color:colors.blue_9}]}>88%</Text>
+          <Text style={[styles.indicatorResult,{color:colors.blue_9}]}>0%</Text>
         </View>
         <View style={styles.indicator}>
-          <View style={[styles.progress, { width: '88%',backgroundColor:colors.blue_9 }]} />
+          <View style={[styles.progress, { width: '0%',backgroundColor:colors.blue_9 }]} />
         </View>
       </View>
 
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
           <Text style={styles.indicatorTitle}>Brand Ratings</Text>
-          <Text style={[styles.indicatorResult,{color:colors.purple_6}]}>98%</Text>
+          <Text style={[styles.indicatorResult,{color:colors.purple_6}]}>0%</Text>
         </View>
         <View style={styles.indicator}>
-          <View style={[styles.progress, { width: '98%',backgroundColor:colors.purple_6 }]} />
+          <View style={[styles.progress, { width: '0%',backgroundColor:colors.purple_6 }]} />
         </View>
       </View>
     </View>

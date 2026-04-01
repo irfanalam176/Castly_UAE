@@ -37,7 +37,7 @@ const PaymentDurationCard = ({ item }: PaymentDurationCardProps) => {
             <View style={styles.applicantAndDeadline}>
                 <View style={styles.applicantAndDeadlineSub}>
                     <UserIcon />
-                    <Text style={styles.applicationText}>{item?.applicants} applicants</Text>
+                    <Text style={styles.applicationText}>{item?._count?.applications} applicants</Text>
                 </View>
                 <View style={styles.applicantAndDeadlineSub}>
                     <View style={styles.line} />

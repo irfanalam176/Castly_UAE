@@ -11,29 +11,32 @@ interface HeaderProps {
   step?: number;
   title?: string;
   onBack?: () => void;
+  jobId?:string;
+  matchPercent?:string | number
 }
 
-const ApplyJobHeader = ({ step = 1, title, onBack }: HeaderProps) => {
+const ApplyJobHeader = ({ step = 1, title, onBack,jobId,matchPercent }: HeaderProps) => {
   const indicators = [1, 2, 3, 4, 5];
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
-             <TouchableOpacity style={styles.backBtn} onPress={onBack}>
-          <BackIcon />
-        </TouchableOpacity>
-        <View>
-          <Text style={styles.title}>Apply for Job</Text>
-          <Text style={styles.jobId}>Job ID: JP-2024-1182</Text>
-        </View>
-        </View>
+     <View style={styles.headerLeft}>
+  <TouchableOpacity style={styles.backBtn} onPress={onBack}>
+    <BackIcon />
+  </TouchableOpacity>
+
+  <View style={styles.textContainer}>
+    <Text style={styles.title}>Apply for Job</Text>
+    <Text style={styles.jobId} numberOfLines={1} ellipsizeMode='tail'>Job ID: {jobId}</Text>
+  </View>
+</View>
 
         <Badge
           leftIcon={
             <FlashIconFill color={colors.darkgray_1} width={11} height={11} />
           }
-          title="98% Match"
+          title={`${matchPercent || 0}% Match`}
           containerStyle={styles.badge}
           textStyle={styles.badgeText}
         />
@@ -80,7 +83,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
   },
   backBtn: {
     width: correctSize(36),
@@ -124,6 +127,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
+    
   },
   badge:{
     backgroundColor:colors.primary
@@ -136,6 +140,10 @@ const styles = StyleSheet.create({
   headerLeft:{
     flexDirection:"row",
     alignItems:"center",
-    gap:correctSize(16)
-  }
+    gap:correctSize(16),
+    flex:1
+  },
+  textContainer: {
+  flexShrink: 1,
+}
 });

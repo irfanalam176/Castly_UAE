@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
     lineHeight: correctSize(24),
   },
