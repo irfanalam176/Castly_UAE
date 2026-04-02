@@ -112,6 +112,11 @@ export interface TalentProfile {
   myStats?:MyStates;
   totalJobsDone?:number;
   phoneNumberPrefix:string | undefined;
+   phoneNumber?: string | null;
+
+     pinterestHandle: string | null;
+  twitterHandle: string | null;
+  redditHandle: string | null;
 }
 
 interface ProfileState {

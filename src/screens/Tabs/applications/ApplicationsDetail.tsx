@@ -1,11 +1,13 @@
 import {
+  RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { colors } from '../../../utils/colors';
 import ApplicationHeaderCard from '../../../components/applications/ApplicationHeaderCard';
@@ -33,6 +35,8 @@ import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
 import { SlideLeftFade } from '../../../components/Animation';
 import { useDispatch } from 'react-redux';
 import { setJobData } from '../../../redux/reducers/JobDataSlice';
+import ApplicationsDetailSkeleton from '../../../components/applications/ApplicationsDetailSkeleton';
+import { shareJobLink } from '../../../utils/shareJobLink';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -42,22 +46,37 @@ export default function ApplicationsDetail({
   route,
   navigation,
 }: ApplicationsDetailScreenProps) {
-  const dispatch = useDispatch()
-  const { id } = route.params || {};
-  const { data } = useGetSpecificJobsQuery({ id });
+  const dispatch = useDispatch();
   const { id: jobId } = route.params || {};
+  const { data, refetch } = useGetSpecificJobsQuery({ id: jobId });
+  const [refreshing, setRefreshing] = useState(false);
 
-  
-  function handleNavigation() {
-    navigation.navigate(stackRoutes.ApplyJobScreen, { id: jobId,matchPercent:data?.matchPct });
+  async function handleRefresh() {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
-    useEffect(() => {
+  function handleNavigation() {
+    navigation.navigate(stackRoutes.ApplyJobScreen, {
+      id: jobId,
+      matchPercent: data?.matchPct,
+    });
+  }
+
+  useEffect(() => {
     if (data) {
-      dispatch(setJobData(data)); 
+      dispatch(setJobData(data));
     }
   }, [data, dispatch]);
   const STAGGER = 150;
+
+  if (!data ) {
+    return <ApplicationsDetailSkeleton />;
+  }
   return (
     <ScreenWrapper
       backgroundColor={colors.lightBlue_5}
@@ -69,10 +88,25 @@ export default function ApplicationsDetail({
         item={data}
         onBookmark={() => console.log('Bookmark', jobId)}
         navigation={navigation}
+        onShare={() =>
+          Share.share({
+            message: `Check out this job: ${shareJobLink}/${jobId}`,
+            url: `${shareJobLink}/${jobId}`,
+          })
+        }
       />
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            progressBackgroundColor={colors.darkgray_1}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
       >
         <SlideLeftFade delay={STAGGER * 2}>
           <ApplicationDetailCard item={data} />

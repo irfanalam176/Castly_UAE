@@ -28,7 +28,7 @@ import { getDaysLeft } from '../../utils/getDaysLeft';
 
 interface JobCardProps {
   item: any;
-  index: number;
+  index?: number;
   onPress: () => void;
   onApply: () => void;
   onShare: () => void;

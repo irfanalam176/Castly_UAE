@@ -35,6 +35,19 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+
+          <!-- Deep Link Intent Filter -->
+  <intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    
+    <!-- Custom scheme: castly://app/application/123 -->
+    <data android:scheme="castly" android:host="app" />
+    
+    <!-- Universal link: https://castly.com/application/123 -->
+    <data android:scheme="https" android:host="castly.com" />
+  </intent-filter>
       </activity>
     </application>
 </manifest>

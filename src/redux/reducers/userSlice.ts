@@ -40,7 +40,6 @@ const userSlice = createSlice({
       })
       // ✅ tokens only come back on step 1
       .addMatcher(signupApi.endpoints.signUpStep1.matchFulfilled, (state, { payload }) => {
-        console.log(payload);
         
         state.accessToken = payload.tokens.accessToken;
         state.refreshToken = payload.tokens?.refreshToken ?? state.refreshToken;

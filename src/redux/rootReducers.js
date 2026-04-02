@@ -16,6 +16,7 @@ import portfolioSlice from './reducers/portfolioSlice';
 import messageSlice from './reducers/messageSlice';
 import applyJobProgressSlice from './reducers/applyJobProgressSlice';
 import JobDataSlice from './reducers/JobDataSlice';
+import profileRefreshSlice from './reducers/profileRefreshSlice';
 import { signupApi } from '../services/signupApi';
 const persistConfig = {
   key: 'root',
@@ -30,7 +31,8 @@ const persistConfig = {
     'portfolio',
     'message',
     'applyJobProgress',
-    'JobDataSlice',
+    'JobData',
+    'profileRefresh',
   ],
 };
 
@@ -46,6 +48,7 @@ const rootReducer = combineReducers({
   message: messageSlice,
   applyJobProgress:applyJobProgressSlice,
   JobData:JobDataSlice,
+  profileRefresh:profileRefreshSlice,
   [signupApi.reducerPath]: signupApi.reducer,
   [authApi.reducerPath]: authApi.reducer,
   [profileApi.reducerPath]: profileApi.reducer,

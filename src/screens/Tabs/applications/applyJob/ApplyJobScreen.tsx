@@ -26,11 +26,9 @@ import {
   useSaveApplicationMessageMutation,
   useSubmitApplicationMutation,
   useLazyGetApplyProgressQuery,
-  useGetSpecificJobsQuery,
 } from '../../../../services/applicationApi';
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
 import { Fonts } from '../../../../assets/fonts';
-import { steps } from 'react-native-reanimated';
 
 const STEPS = [
   { title: 'Profile' },
@@ -48,7 +46,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id,matchPercent } = route.params || {};
+  const { id, matchPercent } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -74,15 +72,24 @@ const ApplyJobScreen = () => {
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
 
   const refreshProgress = async () => {
-    const response = await getApplyProgress(id).unwrap();
-    if (response) {
-      dispatch(setApplyJobProgress(response));
+    try {
+      const response = await getApplyProgress(id).unwrap();
+      if (response) {
+        dispatch(setApplyJobProgress(response));
+      }
+    } catch (error: any) {
+      const statusCode = error?.data?.statusCode ?? error?.status;
+      if (statusCode !== 404) {
+        showError('Failed to refresh progress.');
+      }
     }
   };
 
   useEffect(() => {
     async function getDraft() {
-      if (id) {
+      if (!id) return; // guard against missing id
+
+      try {
         const response = await getApplyProgress(id).unwrap();
         if (response) {
           dispatch(setApplyJobProgress(response));
@@ -94,8 +101,15 @@ const ApplyJobScreen = () => {
             );
           }
         }
+      } catch (error: any) {
+        const statusCode = error?.data?.statusCode ?? error?.status;
+        // 404 just means no draft yet — silent fail, that's fine
+        if (statusCode !== 404) {
+          showError('Failed to load application progress. Please try again.');
+        }
       }
     }
+
     getDraft();
   }, [id]);
   const isLoading =
@@ -139,7 +153,6 @@ const ApplyJobScreen = () => {
   const handleNext = async () => {
     try {
       if (currentStep === 0) {
-        
         const res = await saveApplicationProfile({
           jobId: id,
           payload: confirmProfile,
@@ -200,6 +213,8 @@ const ApplyJobScreen = () => {
     }
   };
 
+  console.log("confirm profile", confirmProfile);
+  
   const isStepValid = (): boolean => {
     switch (currentStep) {
       case 0:
@@ -207,7 +222,7 @@ const ApplyJobScreen = () => {
           confirmProfile.fullName?.trim() &&
           confirmProfile.handle?.trim() &&
           confirmProfile.location?.trim() &&
-          confirmProfile.experience?.trim() &&
+          // confirmProfile.experience?.trim() &&
           confirmProfile.bio?.trim() &&
           confirmProfile.phoneNumber?.trim() &&
           confirmProfile.email?.trim() &&
@@ -235,8 +250,8 @@ const ApplyJobScreen = () => {
     }
   };
 
-  console.log("lll", matchPercent);
-  
+  console.log('lll', matchPercent);
+
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ApplyJobHeader
@@ -258,9 +273,11 @@ const ApplyJobScreen = () => {
         loading={isLoading}
         disabled={isLoading || !isStepValid()}
       />
-      {(currentStep==1&&!days.every(d => d.confirmed))&&<Text style={styles.requiredDays}>
-        ⚠ All {days.length} days are required for this job
-      </Text>}
+      {currentStep == 1 && !days.every(d => d.confirmed) && (
+        <Text style={styles.requiredDays}>
+          ⚠ All {days.length} days are required for this job
+        </Text>
+      )}
     </ScreenWrapper>
   );
 };

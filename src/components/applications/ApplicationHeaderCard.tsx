@@ -12,12 +12,14 @@ interface ApplicationHeaderCardProps {
   item: any;
   onBookmark: () => void;
   navigation: any;
+  onShare?:()=>void
 }
 
 const ApplicationHeaderCard = ({
   item,
   onBookmark,
   navigation,
+  onShare
 }: ApplicationHeaderCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(false);
   const insets = useSafeAreaInsets();
@@ -54,7 +56,7 @@ const ApplicationHeaderCard = ({
             </View>
             <View style={styles.rightBtn}>
               <TouchableOpacity
-                onPress={() => {}}
+                onPress={onShare}
                 style={[
                   styles.bookmarkButton,
                   {

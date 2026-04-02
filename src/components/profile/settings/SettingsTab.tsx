@@ -63,7 +63,7 @@ const SettingsTab = () => {
         />
 
         <Text style={styles.footerText}>
-          Castly Talent v2.4.1 · @{profile?.name}
+          Castly Talent v2.4.1
         </Text>
       </SlideLeftFade>
     </View>

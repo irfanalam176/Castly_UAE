@@ -13,14 +13,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
 import { completeOnboarding, resetOnboarding } from '../../redux/reducers/onboardingSlice';
 import { useProfile } from '../../hooks/useProfile';
+import Profile from '../Portfolio/Profile';
 const STAGGER = 150;
 
 const StartBrowsing = () => {
   const navigation = useNavigation<NavProp>();
-  const fullName = useSelector((state: RootState) => state.onboarding.fullName);
   const dispatch = useDispatch();
   // Fetch profile on mount to populate Redux store before navigating to tabs
-  useProfile();
+  
+  const{profile} = useProfile();
 
   function handleAction() {
     dispatch(resetOnboarding());
@@ -44,7 +45,7 @@ const StartBrowsing = () => {
       <SlideLeftFade delay={STAGGER * 2}>
         <Text style={styles.mainText}>
           Welcome to Castly,{' '}
-          <Text style={styles.bold}>{fullName.split(' ')[0]}</Text>. Your
+          <Text style={styles.bold}>{profile?.name.split(' ')[0]}</Text>. Your
           profile is live and you're already being matched to campaigns.
         </Text>
       </SlideLeftFade>

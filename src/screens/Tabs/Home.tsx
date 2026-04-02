@@ -14,6 +14,7 @@ import {
   ActivityIndicator,
   Dimensions,
   RefreshControl,
+  Share,
 } from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
@@ -41,29 +42,32 @@ import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 import HorizontalJobCardSkeleton from '../../components/home/HorizontalJobCardSkeleton';
 import { useGetTalentStatesQuery } from '../../services/profileAPI';
+import { shareJobLink } from '../../utils/shareJobLink';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
-  const actionSheetRef = useRef<ActionSheetRef>(null);
+  // const actionSheetRef = useRef<ActionSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
+  const [search, setSearch] = useState<string>();
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const [selectedJob, setSelectedJob] = useState(null);
   const params = useMemo(
-    () => ({ page, pageSize: 20 }), //status: 'ACTIVE', isPublished: true
-    [page],
+    () => ({ page, pageSize: 20, query: search }), //status: 'ACTIVE', isPublished: true
+    [page, search],
   );
 
   const { isLoading, data: jobResponse, refetch } = useGetAllJobsQuery(params);
-  const{data:states} = useGetTalentStatesQuery()
+  const { data: states } = useGetTalentStatesQuery();
 
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
-
+  console.log("profile d",profile);
+  
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
     const profileMedia = (
@@ -81,7 +85,7 @@ const Home = () => {
   // ─── Handlers (useCallback prevents recreation on every render) ────────────
 
   const handleSearch = useCallback((text: string) => {
-    console.log('Search:', text);
+    setSearch(text);
   }, []);
 
   const handleNotificationPress = useCallback(() => {
@@ -149,7 +153,7 @@ const Home = () => {
         setIsFetchingMore(false);
       }
     }
-  }, [jobResponse]); 
+  }, [jobResponse]);
 
   const verticalSkeleton = useMemo(
     () => Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />),
@@ -172,7 +176,12 @@ const Home = () => {
         onBookmark={() => console.log('Bookmark', item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
-        onShare={() => console.log('Share', item.id)}
+        onShare={() =>
+          Share.share({
+            message: `Check out this job: ${shareJobLink}/${item.id}`,
+            url: `${shareJobLink}/${item.id}`,
+          })
+        }
       />
     ),
     [handleApplyJob],
@@ -185,8 +194,8 @@ const Home = () => {
         item={item}
         // index={index}
         onBookmark={() => console.log('Bookmark', item.id)}
-        onApply={()=>handleApplyJob(item)}
-        onPress={()=>handleApplyJob(item)}
+        onApply={() => handleApplyJob(item)}
+        onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
       />
     ),
@@ -261,7 +270,7 @@ const Home = () => {
           </View> */}
 
           <AnimatedWrapper style={styles.matchingCard}>
-            <Banner totalMatchingJobs={states?.totalMatchingJobs}/>
+            <Banner totalMatchingJobs={states?.totalMatchingJobs} />
           </AnimatedWrapper>
 
           <View style={styles.hotPickJobs}>
@@ -359,9 +368,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   listHeaderText: {
-    fontFamily:Fonts.InriaSerif_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
-    fontSize:15
+    fontSize: 15,
   },
   listHeaderSubText: {
     ...font(12, 500, 'Inter'),
@@ -379,7 +388,7 @@ const styles = StyleSheet.create({
     paddingVertical: correctSize(12),
     marginHorizontal: correctSize(16),
     borderBottomWidth: 1,
-    borderColor: colors.black,
+    borderColor: colors.white_1,
   },
   button: {
     backgroundColor: colors.white,

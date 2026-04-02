@@ -1,5 +1,11 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import React, { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+} from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import { correctSize } from '../../utils';
 import Banner from '../../components/profile/Banner';
@@ -13,13 +19,16 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
+import { useDispatch } from 'react-redux';
+import { setRefresh } from '../../redux/reducers/profileRefreshSlice';
 
 const STAGGER = 150;
 
 const UserProfile = () => {
   const [activeTab, setActiveTab] = useState<Tab>('Portfolio');
-  const { profile } = useProfile();
-
+  const [refreshing, setRefreshing] = useState(false);
+  const { profile, fetchProfile } = useProfile();
+  const dispatch = useDispatch();
   const renderTab = () => {
     switch (activeTab) {
       case 'Portfolio':
@@ -31,25 +40,45 @@ const UserProfile = () => {
     }
   };
 
-   const sheetRef = useRef<ActionSheetRef>(null);
-  
-    function handleEdit() { 
-      sheetRef.current?.show();
+  const sheetRef = useRef<ActionSheetRef>(null);
+
+  function handleEdit() {
+    sheetRef.current?.show();
+  }
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+       fetchProfile();
+    } finally {
+      setRefreshing(false);
     }
+  }, []);
   return (
     <ScreenWrapper>
-       <EditActionSheet actionSheetRef={sheetRef} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Banner onEdit={handleEdit} image={profile?.coverUrl}/>
+      <EditActionSheet actionSheetRef={sheetRef} />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            progressBackgroundColor={colors.darkgray_1}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
+      >
+        <Banner onEdit={handleEdit} image={profile?.coverUrl} />
 
         <View style={styles.body}>
           {/* 2 — User Info */}
           <SlideLeftFade delay={STAGGER * 2}>
             <UserInfo
-               onProfilePress={handleEdit}
+              onProfilePress={handleEdit}
               profileImage={profile?.avatarUrl}
               name={profile?.name}
-              username={`@${profile?.instagramHandle || ""}`}
+              username={`@${profile?.instagramHandle || ''}`}
               role={profile?.category}
               rating={profile?.rating}
               reviews={profile?.reviewCount}

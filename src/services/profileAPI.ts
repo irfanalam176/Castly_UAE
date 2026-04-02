@@ -6,11 +6,10 @@ export const profileApi = createApi({
   reducerPath: 'profileApi',
   tagTypes: ['Profile'],
   baseQuery: baseQueryWithReauth,
-  endpoints: (builder) => ({
-
+  endpoints: builder => ({
     // POST
     addUserData: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.add_user_data,
         method: 'POST',
         body: payload,
@@ -19,7 +18,7 @@ export const profileApi = createApi({
     }),
 
     createBundleSkills: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.create_skills_bundle,
         method: 'POST',
         body: payload,
@@ -28,7 +27,7 @@ export const profileApi = createApi({
     }),
 
     addUserBankDetails: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.portfolio_bank_accounts,
         method: 'POST',
         body: payload,
@@ -37,7 +36,7 @@ export const profileApi = createApi({
     }),
 
     filesPresign: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.files_presign,
         method: 'POST',
         body: payload,
@@ -45,7 +44,7 @@ export const profileApi = createApi({
     }),
 
     uploadBulkMedia: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.portfolio_create_bulk_media,
         method: 'POST',
         body: payload,
@@ -55,7 +54,7 @@ export const profileApi = createApi({
 
     // PATCH / PUT
     updateMeasurements: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.portfolio_create_or_update_measurement,
         method: 'PUT',
         body: payload,
@@ -71,42 +70,42 @@ export const profileApi = createApi({
     }),
 
     updateProfile: builder.mutation<any, any>({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.portfolio,
-        method: "PATCH",
-        body: payload
+        method: 'PATCH',
+        body: payload,
       }),
-      invalidatesTags: ['Profile']
+      invalidatesTags: ['Profile'],
     }),
 
     deleteMedia: builder.mutation({
-      query: (params) => ({
+      query: params => ({
         url: `${ROUTES.delete_portfolio_media}/${params.id}`,
-        method: "DELETE"
+        method: 'DELETE',
       }),
       invalidatesTags: ['Profile'],
     }),
 
     updateDescription: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.update_description,
-        method: "PUT",
-        body: payload
+        method: 'PUT',
+        body: payload,
       }),
-      invalidatesTags: ['Profile']
+      invalidatesTags: ['Profile'],
     }),
 
     updateBankAccount: builder.mutation({
       query: ({ id, payload }) => ({
         url: `${ROUTES.portfolio_bank_accounts}/${id}`,
-        method: "PUT",
-        body: payload
+        method: 'PUT',
+        body: payload,
       }),
-      invalidatesTags: ['Profile']
+      invalidatesTags: ['Profile'],
     }),
 
     createMedia: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.create_media,
         method: 'POST',
         body: payload,
@@ -115,7 +114,7 @@ export const profileApi = createApi({
     }),
 
     addPortfolio: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.talent_portfolio_add,
         method: 'POST',
         body: payload,
@@ -123,15 +122,23 @@ export const profileApi = createApi({
       invalidatesTags: ['Profile'],
     }),
     addAvailability: builder.mutation({
-      query: (payload) => ({
+      query: payload => ({
         url: ROUTES.talent_availability,
         method: 'PATCH',
         body: payload,
       }),
       invalidatesTags: ['Profile'],
     }),
-  }),
 
+    addSocialMedia: builder.mutation({
+      query: payload => ({
+        url: ROUTES.add_social_media,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Profile'],
+    }),
+  }),
 });
 
 export const {
@@ -149,5 +156,6 @@ export const {
   useUpdateProfileMutation,
   useAddPortfolioMutation,
   useAddAvailabilityMutation,
-  useGetTalentStatesQuery
+  useGetTalentStatesQuery,
+  useAddSocialMediaMutation
 } = profileApi;

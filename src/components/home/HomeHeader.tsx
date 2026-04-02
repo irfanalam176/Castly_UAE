@@ -58,7 +58,7 @@ const HomeHeader = ({
         <View style={styles.greetingContainer}>
           <Text style={styles.locationText}>{location ?? ''}</Text>
           <Text style={styles.greetingText}>Discover Jobs</Text>
-          <Text style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</Text>
+          {/* <Text style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</Text> */}
         </View>
         {/* <FastImage source={images.logo} style={styles.logo} resizeMode={FastImage.resizeMode.contain} /> */}
 

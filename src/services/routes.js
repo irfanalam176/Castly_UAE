@@ -34,6 +34,7 @@ export const ROUTES = {
   talent_search: 'talent/search',
   talent_public_profile: 'talent/', // + {id}/public
   talent_push_tokens: 'talent/push-tokens',
+  add_social_media:'talent/me/social-media',
 
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',

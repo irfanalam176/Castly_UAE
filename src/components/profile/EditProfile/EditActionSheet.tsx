@@ -59,7 +59,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
     profile?.instagramHandle ?? '',
   );
   const [tiktokHandle, setTiktokHandle] = useState(profile?.tiktokHandle ?? '');
-
+  const [pinterestHandle, setPinterestHandle] = useState(
+    profile?.pinterestHandle ?? '',
+  );
+  const [twitterHandle, setTwitterHandle] = useState(
+    profile?.twitterHandle ?? '',
+  );
+  const [redditHandle, setRedditHandle] = useState(profile?.redditHandle ?? '');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
 
@@ -85,6 +91,9 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       languages,
       instagramHandle,
       tiktokHandle,
+      pinterestHandle,
+      twitterHandle,
+      redditHandle,
       ...(avatarUrl !== null && { avatarUrl }),
       ...(coverUrl !== null && { coverUrl }),
     };
@@ -98,12 +107,12 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       });
     } catch (err) {
       console.log('error', err);
-      
+
       Toast.show({
         type: 'error',
         text1: 'Failed to update profile',
       });
-    }finally{
+    } finally {
       actionSheetRef.current?.hide();
     }
   };
@@ -195,7 +204,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
               setInstagramHandle={setInstagramHandle}
               tiktokHandle={tiktokHandle}
               setTiktokHandle={setTiktokHandle}
-            />
+              pinterestHandle={pinterestHandle}
+              setPinterestHandle={setPinterestHandle}
+              twitterHandle={twitterHandle}
+              setTwitterHandle={setTwitterHandle}
+              redditHandle={redditHandle}
+              setRedditHandle={setRedditHandle}
+            /> 
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 5}>
             <CustomButton

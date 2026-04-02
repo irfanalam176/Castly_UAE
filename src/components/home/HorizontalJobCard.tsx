@@ -122,9 +122,7 @@ const HorizontalJobCard = ({
                 </TouchableOpacity>
               </View>
             </View>
-          </View>
-        </View>
-        {item.urgent && (
+                  {item.urgent && (
           <View
             style={[
               styles.tag,
@@ -148,6 +146,9 @@ const HorizontalJobCard = ({
             <Text style={styles.urgentTagText}> Urgent</Text>
           </View>
         )}
+          </View>
+        </View>
+
         <View style={styles.jobContentContainer}>
           <View style={styles.header}>
             <View
@@ -226,6 +227,9 @@ const styles = StyleSheet.create({
   jobImageContainer: {
     // flex: 1,
     height: correctSize(109),
+    backgroundColor:colors.gray,
+     borderTopRightRadius: 26,
+    borderTopLeftRadius: 26,
   },
   content: {
     flex: 1,
