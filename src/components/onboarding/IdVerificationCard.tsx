@@ -40,7 +40,7 @@ const IdVerificationCard = ({ onUpload, uploading, imageUri }: IdVerificationCar
           </View>
         ) : (
           <Text style={styles.uploadId} onPress={onUpload}>
-            {imageUri ? '✓ ID Uploaded — tap to change' : 'Upload ID (optional now)'}
+            {imageUri ? '✓ ID Uploaded — tap to change' : 'Upload ID'}
           </Text>
         )}
       </View>

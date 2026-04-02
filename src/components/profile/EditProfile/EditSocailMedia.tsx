@@ -8,40 +8,48 @@ import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon';
 
 type Props = {
   instagramHandle: string; setInstagramHandle: (v: string) => void;
-  tiktokHandle: string; setTiktokHandle: (v: string) => void;
+  tiktokHandle: string;    setTiktokHandle: (v: string) => void;
+  pinterestHandle: string; setPinterestHandle: (v: string) => void;
+  twitterHandle: string;   setTwitterHandle: (v: string) => void;
+  redditHandle: string;    setRedditHandle: (v: string) => void;
 };
 
-const EditSocailMedia = ({ instagramHandle, setInstagramHandle, tiktokHandle, setTiktokHandle }: Props) => {
+const PLATFORMS = [
+  { label: 'Instagram', valueKey: 'instagramHandle' as const, setter: 'setInstagramHandle' as const },
+  { label: 'TikTok',    valueKey: 'tiktokHandle'    as const, setter: 'setTiktokHandle'    as const },
+  { label: 'Pinterest', valueKey: 'pinterestHandle' as const, setter: 'setPinterestHandle' as const },
+  { label: 'X (Twitter)', valueKey: 'twitterHandle' as const, setter: 'setTwitterHandle'   as const },
+  { label: 'Reddit',    valueKey: 'redditHandle'    as const, setter: 'setRedditHandle'    as const },
+];
+
+const EditSocialMedia = (props: Props) => {
+  // Only show platforms that have a non-empty value
+  const visiblePlatforms = PLATFORMS.filter(p => props[p.valueKey]?.trim().length > 0);
+
+  if (visiblePlatforms.length === 0) return null;
+
   return (
     <View>
       <Text style={styles.title}>Social Media</Text>
-      <CustomInput
-        label="Instagram"
-        value={instagramHandle}
-        onChangeText={setInstagramHandle}
-        inputContainerStyle={styles.input}
-        inputStyle={styles.inputText}
-        labelStyle={styles.inputLabel}
-        leftSvgIcon={<AtTheRateIcon />}
-        placeholder="@handle"
-        placeholderTextColor={colors.gray_7}
-      />
-      <CustomInput
-        label="TikTok"
-        value={tiktokHandle}
-        onChangeText={setTiktokHandle}
-        inputContainerStyle={styles.input}
-        inputStyle={styles.inputText}
-        labelStyle={styles.inputLabel}
-        leftSvgIcon={<AtTheRateIcon />}
-        placeholder="@handle"
-        placeholderTextColor={colors.gray_7}
-      />
+      {visiblePlatforms.map(({ label, valueKey, setter }) => (
+        <CustomInput
+          key={valueKey}
+          label={label}
+          value={props[valueKey]}
+          onChangeText={props[setter]}
+          inputContainerStyle={styles.input}
+          inputStyle={styles.inputText}
+          labelStyle={styles.inputLabel}
+          leftSvgIcon={<AtTheRateIcon />}
+          placeholder="@handle"
+          placeholderTextColor={colors.gray_7}
+        />
+      ))}
     </View>
   );
 };
 
-export default EditSocailMedia;
+export default EditSocialMedia;
 
 const styles = StyleSheet.create({
   title: {

@@ -11,27 +11,27 @@ const BookingStatCard = () => {
 
       <View style={styles.row}>
             <Text style={styles.label}>Total Jobs Applied</Text>
-            <Text style={styles.value}>34</Text>
+            <Text style={styles.value}>0</Text>
       </View>
       <View style={styles.row}>
             <Text style={styles.label}>Jobs Completed</Text>
-            <Text style={styles.value}>23</Text>
+            <Text style={styles.value}>0</Text>
       </View>
       <View style={styles.row}>
             <Text style={styles.label}>Application Rate</Text>
-            <Text style={styles.value}>68%</Text>
+            <Text style={styles.value}>0%</Text>
       </View>
       <View style={styles.row}>
             <Text style={styles.label}>Avg Match Score</Text>
-            <Text style={styles.value}>93%</Text>
+            <Text style={styles.value}>0%</Text>
       </View>
       <View style={styles.row}>
             <Text style={styles.label}>Rehire Rate</Text>
-            <Text style={styles.value}>76%</Text>
+            <Text style={styles.value}>0%</Text>
       </View>
       <View style={styles.row}>
             <Text style={styles.label}>Avg Day Rate</Text>
-            <Text style={styles.value}>AED 34</Text>
+            <Text style={styles.value}>AED 0</Text>
       </View>
     </View>
   )

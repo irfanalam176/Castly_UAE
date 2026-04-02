@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   jobTitle: {
     color: colors.white,
-    fontFamily: Fonts.Inter_SemiBold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 13,
     lineHeight: correctSize(19.5),
     width: '90%',

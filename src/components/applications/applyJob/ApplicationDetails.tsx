@@ -27,23 +27,27 @@ interface FieldConfig {
 const ApplicationDetails = () => {
   const dispatch = useDispatch();
   const confirmProfile = useSelector((state: RootState) => state.confirmProfile);
-  const { data } = useSelector((state: RootState) => state.applyJobProgress);
+const { data } = useSelector((state: RootState) => state.applyJobProgress);
+const profileData = useSelector((state: RootState) => state.profile.data); // add this
 
-  useEffect(() => {
-    if (!data?.profileSnapshot) return;
-    const s = data.profileSnapshot;
-    dispatch(setConfirmProfileField({
-      phoneNumber:      s.phoneNumber      ?? '',
-      email:            s.email            ?? '',
-      height:           s.height           ?? 0,
-      weight:           s.weight           ?? 0,
-      bust:             s.bust             ?? 0,
-      waist:            s.waist            ?? 0,
-      hips:             s.hips             ?? 0,
-      shoeSize:         s.shoeSize         ?? 0,
-      clothingSize:     s.clothingSize     ?? '',
-    }));
-  }, [data?.profileSnapshot]);
+useEffect(() => {
+  const s = data?.profileSnapshot;
+  const p = profileData;
+  const m = profileData?.measurements; // measurements sub-object
+
+  dispatch(setConfirmProfileField({
+    avatarUrl: s?.avatarUrl ?? p?.avatarUrl ?? '',
+    phoneNumber:  s?.phoneNumber  ?? p?.phoneNumber  ?? '',
+    email:        s?.email        ?? p?.email        ?? '',
+    height:       s?.height       ?? p?.height       ?? m?.height       ?? 0,
+    weight:       s?.weight       ?? p?.weight       ?? m?.weight       ?? 0,
+    bust:         s?.bust         ?? p?.bust         ?? 0,
+    waist:        s?.waist        ?? p?.waist        ?? 0,
+    hips:         s?.hips         ?? p?.hips         ?? 0,
+    shoeSize:     s?.shoeSize     ?? p?.shoeSize     ?? m?.shoeSize     ?? 0,
+    clothingSize: s?.clothingSize ?? p?.clothingSize ?? '',
+  }));
+}, [data?.profileSnapshot, profileData]);
 
   const fields: FieldConfig[] = [
     { key: 'phoneNumber',  label: 'Phone Number',   placeholder: '+971 50 123 4567', icon: <PhoneIcon />, numeric: true },

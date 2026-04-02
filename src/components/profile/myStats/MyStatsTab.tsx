@@ -16,9 +16,9 @@ const MyStatsTab = () => {
       <SlideLeftFade delay={STAGGER * 2}>
         <BookingStatCard />
       </SlideLeftFade>
-      <SlideLeftFade delay={STAGGER * 3}>
+      {/* <SlideLeftFade delay={STAGGER * 3}>
         <TrustAndVerification />
-      </SlideLeftFade>
+      </SlideLeftFade> */}
     </View>
   );
 };

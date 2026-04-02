@@ -12,9 +12,10 @@ interface Props {
   day: string;
   time: string;
   badge: string;
+  duration?:string|number
 }
 
-const AvailabilityCard = ({ checked, onPress, day, time, badge }: Props) => {
+const AvailabilityCard = ({ checked, onPress, day, time, badge,duration }: Props) => {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -27,7 +28,7 @@ const AvailabilityCard = ({ checked, onPress, day, time, badge }: Props) => {
       <View>
         <Text style={styles.day}>{day}</Text>
 
-        <Text style={styles.time}>🕐 {time}</Text>
+        <Text style={styles.time}>🕐 {time} {duration}</Text>
 
         <Badge
           title={badge}

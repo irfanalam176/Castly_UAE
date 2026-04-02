@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     marginRight: correctSize(5),
   },
   eyeIcon: {
-    padding: correctSize(5),
+    // padding: correctSize(5),
   },
   leftIconImage: {
     height: 20,

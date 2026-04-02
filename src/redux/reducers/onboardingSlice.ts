@@ -51,7 +51,7 @@ const initialState: OnboardingState = {
   fullName: '',
   email: '',
   phoneNumber: '',
-  phoneNumberPrefix: '+1',
+  phoneNumberPrefix: '+971',
   password: '',
   talent: null,
   location: '',

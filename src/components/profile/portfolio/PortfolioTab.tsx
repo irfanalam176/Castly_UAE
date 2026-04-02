@@ -10,10 +10,13 @@ import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
 import { useProfile } from '../../../hooks/useProfile';
 import AddAccountActionSheet from './AddAccountActionSheet';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/stores/store';
 
 const STAGGER = 150;
 
-const PortfolioTab = () => {
+const PortfolioTab = () => { 
+  
   const { profile } = useProfile();
   const sheetRef = useRef<ActionSheetRef>(null);
   const addSheetRef = useRef<ActionSheetRef>(null);

@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     marginRight: correctSize(8),
   },
   title: {
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: 13,
     color: colors.darkgray_1,
     lineHeight: correctSize(20),

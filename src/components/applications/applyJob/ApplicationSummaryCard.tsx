@@ -64,13 +64,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.primary,
-    fontFamily: Fonts.Inter_SemiBold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: correctSize(12),
-    lineHeight: correctSize(18),
   },
   jobTitle: {
     color: colors.white,
-    fontFamily: Fonts.Inter_Bold,
+    fontFamily: Fonts.InriaSerif_Bold,
     fontSize: correctSize(15),
     lineHeight: correctSize(21),
   },

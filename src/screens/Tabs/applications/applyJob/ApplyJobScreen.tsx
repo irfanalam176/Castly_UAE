@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
 import { colors } from '../../../../utils/colors';
@@ -28,6 +28,7 @@ import {
   useLazyGetApplyProgressQuery,
 } from '../../../../services/applicationApi';
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
+import { Fonts } from '../../../../assets/fonts';
 
 const STEPS = [
   { title: 'Profile' },
@@ -45,7 +46,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id } = route.params || {};
+  const { id, matchPercent } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -71,21 +72,44 @@ const ApplyJobScreen = () => {
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
 
   const refreshProgress = async () => {
-    const response = await getApplyProgress(id).unwrap();
-    if (response) {
-      dispatch(setApplyJobProgress(response));
+    try {
+      const response = await getApplyProgress(id).unwrap();
+      if (response) {
+        dispatch(setApplyJobProgress(response));
+      }
+    } catch (error: any) {
+      const statusCode = error?.data?.statusCode ?? error?.status;
+      if (statusCode !== 404) {
+        showError('Failed to refresh progress.');
+      }
     }
   };
 
   useEffect(() => {
     async function getDraft() {
-      if (id) {
+      if (!id) return; // guard against missing id
+
+      try {
         const response = await getApplyProgress(id).unwrap();
         if (response) {
           dispatch(setApplyJobProgress(response));
+          if (response?.data?.profileSnapshot?.avatarUrl) {
+            dispatch(
+              setConfirmProfileField({
+                avatarUrl: response?.data?.profileSnapshot.avatarUrl,
+              }),
+            );
+          }
+        }
+      } catch (error: any) {
+        const statusCode = error?.data?.statusCode ?? error?.status;
+        // 404 just means no draft yet — silent fail, that's fine
+        if (statusCode !== 404) {
+          showError('Failed to load application progress. Please try again.');
         }
       }
     }
+
     getDraft();
   }, [id]);
   const isLoading =
@@ -176,9 +200,6 @@ const ApplyJobScreen = () => {
         navigation.navigate(stackRoutes.ApplicationSubmit);
       }
     } catch (error: any) {
-
-
-
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
       showError(errMsg);
@@ -192,6 +213,8 @@ const ApplyJobScreen = () => {
     }
   };
 
+  console.log("confirm profile", confirmProfile);
+  
   const isStepValid = (): boolean => {
     switch (currentStep) {
       case 0:
@@ -227,12 +250,16 @@ const ApplyJobScreen = () => {
     }
   };
 
+  console.log('lll', matchPercent);
+
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ApplyJobHeader
         title={STEPS[currentStep]?.title}
         step={currentStep + 1}
         onBack={handleBack}
+        jobId={id}
+        matchPercent={matchPercent}
       />
 
       <KeyboardAwareScrollView contentContainerStyle={styles.body}>
@@ -246,6 +273,11 @@ const ApplyJobScreen = () => {
         loading={isLoading}
         disabled={isLoading || !isStepValid()}
       />
+      {currentStep == 1 && !days.every(d => d.confirmed) && (
+        <Text style={styles.requiredDays}>
+          ⚠ All {days.length} days are required for this job
+        </Text>
+      )}
     </ScreenWrapper>
   );
 };
@@ -257,5 +289,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: correctSize(16),
     paddingBottom: correctSize(50),
+  },
+  requiredDays: {
+    textAlign: 'center',
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.red,
   },
 });

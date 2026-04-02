@@ -27,12 +27,14 @@ export const ROUTES = {
 
   // ─── Talent ──────────────────────────────────────────────────────────────────
   portfolio: 'talent/me',
+  talent_states: 'talent/me/stats',
   talent_availability: 'talent/me/availability',
   talent_portfolio_add: 'talent/me/portfolio',
   talent_verify_id: 'talent/me/verify-id',
   talent_search: 'talent/search',
   talent_public_profile: 'talent/', // + {id}/public
   talent_push_tokens: 'talent/push-tokens',
+  add_social_media:'talent/me/social-media',
 
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',

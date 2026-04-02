@@ -4,8 +4,8 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/stores/store';
 import { selectProfile } from '../../redux/reducers/profileSlice';
+
 
 const TalentInfoTable = () => {
   const profile = useSelector(selectProfile);
@@ -13,8 +13,8 @@ const TalentInfoTable = () => {
     <View style={styles.container}>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Talent ID</Text>
-        <Text style={styles.value}>TL-4418</Text>
+        <Text style={styles.label}>Talent Name</Text>
+        <Text style={styles.value}>{profile?.name}</Text>
       </View>
 
       <View style={styles.row}>

@@ -17,6 +17,7 @@ import {
 } from '../../../../redux/reducers/availabilitySlice';
 import { formatTime } from '../../../../utils/formatTime';
 import { SlideLeftFade } from '../../../../components/Animation';
+import { formatDate } from '../../../../utils/formatDate';
 
 const Availability = () => {
   const dispatch = useDispatch();
@@ -48,23 +49,24 @@ const Availability = () => {
           Confirm you are available for all shoot days.
         </Text>
       </SlideLeftFade>
+      
       <SlideLeftFade delay={STAGGER * 2}>
         <View style={styles.infoCard}>
           <InfoIcon />
           <Text style={styles.infoText}>
-            This job requires availability for{' '}
-            <Text style={styles.boldText}>{days.length}</Text> days. Please
+            This job requires availability for
+            <Text style={styles.boldText}> {days.length}</Text> days. Please
             confirm you are free for each day below.
           </Text>
         </View>
       </SlideLeftFade>
       <View style={{ marginTop: correctSize(16) }}>
-        {days.map((item, index) => (
-          <SlideLeftFade key={item.dayNumber} delay={STAGGER * (3 + index)}>
+        {days.map((item:any, index:any) => (
+          <SlideLeftFade key={item?.dayNumber} delay={STAGGER * (3 + index)}>
             <AvailabilityCard
-              checked={item.confirmed}
+              checked={item?.confirmed}
               onPress={() => toggleDay(item.dayNumber)}
-              day={item.label || `Day ${item.dayNumber}`}
+              day={`Day ${item?.dayNumber} - ${formatDate(item?.date)}`}
               time={
                 item.startTimeLabel && item.endTimeLabel
                   ? `${formatTime(item.startTimeLabel)} – ${formatTime(
@@ -72,6 +74,7 @@ const Availability = () => {
                     )}`
                   : '..:.. – ..:..'
               }
+              duration={item?.durationHours}
               badge={item?.label || '...'}
             />
           </SlideLeftFade>

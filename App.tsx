@@ -28,6 +28,7 @@ const AppContent = () => {
   const dispatch = useDispatch();
   const [refreshTokenMutation] = useRefreshTokenMutation();
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
+  const isLogin = useSelector((state: RootState) => state.user.isLogin);
   const storedRefreshToken = useSelector((state: RootState) => state.user.refreshToken);
   const onboarding = useSelector((state: RootState) => state.onboarding);
 
@@ -48,6 +49,9 @@ const AppContent = () => {
   }, []);
 
 const initialRouteName = React.useMemo(() => {
+
+  
+  if (accessToken && isLogin) return stackRoutes.TabNavigator;
   // Has token AND completed onboarding — go to app
   if (accessToken && onboarding.isComplete) return stackRoutes.TabNavigator;
 

@@ -2,7 +2,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
 } from 'react-native';
 import React from 'react';
@@ -18,25 +17,61 @@ import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../../navigation/screenIds';
 import { SlideLeftFade } from '../../../../components/Animation';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../../redux/stores/store';
+
+type StatusStep = {
+  label: string;
+  time?: string;
+  completed: boolean;
+};
+
+const getStatusSteps = (status: string): StatusStep[] => {
+  const isAtLeast = (levels: string[]) => levels.includes(status);
+
+  return [
+    {
+      label: 'Submitted',
+      time: 'Just now',
+      completed: true,
+    },
+    {
+      label: 'Under Review by Brand',
+      time: 'Within 24–48h',
+      completed: isAtLeast(['REVIEW', 'SHORTLISTED', 'REJECTED', 'CONFIRMED']),
+    },
+    {
+      label: 'Shortlisted / Rejected',
+      time: 'By Dec 15',
+      completed: isAtLeast(['SHORTLISTED', 'REJECTED', 'CONFIRMED']),
+    },
+    {
+      label: 'Booking Confirmed',
+      time: 'By Dec 16',
+      completed: isAtLeast(['CONFIRMED']),
+    },
+  ];
+};
 
 const ApplicationSubmit = () => {
   const navigation = useNavigation<NavProp>();
+  const { data: jobData }: any = useSelector((state: RootState) => state.JobData);
+
+  const steps = getStatusSteps('ACTIVE');
 
   const handleBackToJobs = () => {
     navigation.navigate(stackRoutes.TabNavigator, { screen: stackRoutes.Home });
   };
+
   const STAGGER = 150;
+
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.container}>
           <SlideLeftFade delay={STAGGER * 1}>
             <View style={styles.chkIconContainer}>
-              <CheckCircleIcon
-                width={37}
-                height={37}
-                color={colors.darkgray_1}
-              />
+              <CheckCircleIcon width={37} height={37} color={colors.darkgray_1} />
               <View style={styles.smIconContainer}>
                 <ShineIcon width={14} height={14} color={colors.primary} />
               </View>
@@ -46,13 +81,13 @@ const ApplicationSubmit = () => {
             <Text style={styles.title}>Application Submitted!</Text>
             <Text style={styles.description}>
               Your application to{' '}
-              <Text style={styles.companyName}>Nike Middle East</Text> has been
+              <Text style={styles.companyName}>{jobData?.brand?.brandName}</Text> has been
               sent to the casting team.
             </Text>
           </SlideLeftFade>
         </View>
         <SlideLeftFade delay={STAGGER * 3}>
-          <ApplicationStatusCard />
+          <ApplicationStatusCard steps={steps} />
         </SlideLeftFade>
         <SlideLeftFade delay={STAGGER * 4}>
           <CustomButton
@@ -61,19 +96,13 @@ const ApplicationSubmit = () => {
             onPress={handleBackToJobs}
           />
         </SlideLeftFade>
-        <SlideLeftFade delay={STAGGER * 5}>
-          <TouchableOpacity>
-            <Text style={styles.viewApplicationsText}>
-              View My Applications
-            </Text>
-          </TouchableOpacity>
-        </SlideLeftFade>
       </ScrollView>
     </ScreenWrapper>
   );
 };
 
 export default ApplicationSubmit;
+
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: correctSize(24),
@@ -122,13 +151,6 @@ const styles = StyleSheet.create({
   },
   companyName: {
     fontFamily: Fonts.Inter_Bold,
-  },
-  viewApplicationsText: {
-    color: colors.gray_4,
-    textAlign: 'center',
-    fontFamily: Fonts.Inter_Medium,
-    fontSize: correctSize(13),
-    lineHeight: correctSize(20),
   },
   backButton: {
     backgroundColor: colors.primary,

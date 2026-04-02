@@ -12,12 +12,14 @@ interface ApplicationHeaderCardProps {
   item: any;
   onBookmark: () => void;
   navigation: any;
+  onShare?:()=>void
 }
 
 const ApplicationHeaderCard = ({
   item,
   onBookmark,
   navigation,
+  onShare
 }: ApplicationHeaderCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(false);
   const insets = useSafeAreaInsets();
@@ -54,7 +56,7 @@ const ApplicationHeaderCard = ({
             </View>
             <View style={styles.rightBtn}>
               <TouchableOpacity
-                onPress={() => {}}
+                onPress={onShare}
                 style={[
                   styles.bookmarkButton,
                   {
@@ -97,7 +99,7 @@ const ApplicationHeaderCard = ({
               {/* {item.matchScore && ( */}
               <View style={[styles.tag, { backgroundColor: colors.primary }]}>
                 <Text style={styles.matchScoreText}>
-                  {item?.matchScore || '100'}% Match
+                  {item?.matchPct || '0'}% Match
                 </Text>
               </View>
               {/* )} */}
@@ -106,7 +108,8 @@ const ApplicationHeaderCard = ({
                 <Text style={styles.tagText}>{item?.status}</Text>
               </View>
               {/* )} */}
-              <View
+              
+              {/* <View
                 style={[
                   styles.tag,
                   {
@@ -117,7 +120,7 @@ const ApplicationHeaderCard = ({
                 ]}
               >
                 <Text style={styles.tagText}>Photo Shoot</Text>
-              </View>
+              </View> */}
               {item?.tag && (
                 <View
                   style={[

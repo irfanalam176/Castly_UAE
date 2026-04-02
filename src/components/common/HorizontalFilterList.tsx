@@ -35,7 +35,7 @@ export const HorizontalFilterList: React.FC<HorizontalFilterListProps> = ({
           key={item.id}
           item={item}
           labelStyle={{ color: selectedId === item.id ? colors.primary : colors.darkgray, fontSize: 14, fontFamily: Fonts.Inter_SemiBold }}
-          style={{ backgroundColor: selectedId === item.id ? colors.darkgray_1 : colors.white_1, marginRight: correctSize(10) }}
+          style={{ backgroundColor: selectedId === item.id ? colors.darkgray_1 : colors.white_1, marginRight: correctSize(10),borderWidth:0 }}
           onPress={() => onSelectItem(item.id)}
         />
       ))}

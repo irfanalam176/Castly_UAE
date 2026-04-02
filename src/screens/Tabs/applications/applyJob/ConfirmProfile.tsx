@@ -26,7 +26,7 @@ const ConfirmProfile = () => {
         <ApplicationsDetail />
       </SlideLeftFade>
 
-      <SlideLeftFade delay={STAGGER * 4}>
+      {/* <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.infoCard}>
           <ShineIcon color={colors.orange_4} />
           <Text style={styles.infoText}>
@@ -34,7 +34,7 @@ const ConfirmProfile = () => {
             Size: S/M). You're a great physical fit for this role.
           </Text>
         </View>
-      </SlideLeftFade>
+      </SlideLeftFade> */}
     </View>
   );
 };

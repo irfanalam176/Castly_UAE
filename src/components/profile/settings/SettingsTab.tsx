@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React from 'react';
+import React, { useRef } from 'react';
 import NotificationsCard from './NotificationsCard';
 import JobPrefrences from './JobPrefrences';
 import AccountCard from './AccountCard';
@@ -15,24 +15,33 @@ import { completeOnboarding, resetOnboarding } from '../../../redux/reducers/onb
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import EditActionSheet from '../EditProfile/EditActionSheet';
+import { useProfile } from '../../../hooks/useProfile';
 
 const STAGGER = 150;
 const SettingsTab = () => {
+  const sheetRef = useRef<ActionSheetRef>(null);
+  const {profile} = useProfile()
   const navigation = useNavigation<NavProp>()
   const dispatch = useDispatch()
   function signOut() {
     dispatch(logout());
     dispatch(resetOnboarding());
     dispatch(completeOnboarding(false))
-    navigation.dispatch(
+    navigation.dispatch( 
       CommonActions.reset({
         index: 0,
         routes: [{ name: stackRoutes.WelcomeScreen }],
       }),
     );
   }
+    function handleEdit() {
+    sheetRef.current?.show();
+  }
   return (
     <View>
+      <EditActionSheet actionSheetRef={sheetRef} />
       <SlideLeftFade delay={STAGGER * 1}>
         <NotificationsCard />
       </SlideLeftFade>
@@ -41,7 +50,7 @@ const SettingsTab = () => {
         <JobPrefrences />
       </SlideLeftFade>
       <SlideLeftFade delay={STAGGER * 3}>
-        <AccountCard />
+        <AccountCard onEdit={handleEdit}/>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
@@ -54,7 +63,7 @@ const SettingsTab = () => {
         />
 
         <Text style={styles.footerText}>
-          Castly Talent v2.4.1 · @sarah.model
+          Castly Talent v2.4.1
         </Text>
       </SlideLeftFade>
     </View>

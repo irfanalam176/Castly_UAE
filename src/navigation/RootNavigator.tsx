@@ -3,6 +3,7 @@ import { BackHandler, Platform } from 'react-native';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import MainNavigator from './MainNavigator';
 import Toast from 'react-native-toast-message';
+import { linkingConfig } from './linkingConfig';
 
 const RootNavigator = ({ onReady, initialRouteName }: { onReady?: () => void; initialRouteName?: string }) => {
   const navigationRef = useNavigationContainerRef();
@@ -39,7 +40,7 @@ const RootNavigator = ({ onReady, initialRouteName }: { onReady?: () => void; in
   }, [lastBackPress, navigationRef]);
 
   return (
-    <NavigationContainer ref={navigationRef} onReady={onReady}>
+    <NavigationContainer ref={navigationRef} onReady={onReady} linking={linkingConfig}>
       <MainNavigator initialRouteName={initialRouteName} />
     </NavigationContainer>
   );

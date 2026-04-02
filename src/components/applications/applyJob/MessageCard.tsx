@@ -11,6 +11,8 @@ const MAX = 400;
 
 const MessageCard = () => {
   const dispatch = useDispatch();
+  const {data:jobData}:any = useSelector((state:RootState)=>state.JobData)
+  
   const message = useSelector((state: RootState) => state.message.message);
   const progress = Math.min(message.length / MAX, 1);
   const { data } = useSelector((state: RootState) => state.applyJobProgress);
@@ -23,7 +25,7 @@ const MessageCard = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Message to Nike Middle East</Text>
+        <Text style={styles.title}>Message to {jobData?.brand.brandName}</Text>
         <Text style={styles.description}>
           This message goes directly to the brand's casting team.
         </Text>
@@ -65,8 +67,8 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(12),
   },
   title: {
-    fontSize: 14,
-    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 16,
+    fontFamily: Fonts.InriaSerif_Bold,
     color: colors.darkgray_1,
   },
   description: {

@@ -9,6 +9,7 @@ type StatusStep = {
   label: string;
   time?: string;
   completed: boolean;
+  status?:string
 };
 
 interface ApplicationStatusCardProps {
@@ -19,7 +20,7 @@ const DEFAULT_STEPS: StatusStep[] = [
   { label: 'Submitted', time: 'Just now', completed: true },
   { label: 'Under Review by Brand', time: 'Within 24–48h', completed: false },
   { label: 'Shortlisted / Rejectedd', time: 'By Dec 15', completed: false },
-  { label: 'By Dec 15', time: 'By Dec 16', completed: false },
+  { label: 'Booking Confirmed', time: 'By Dec 16', completed: false },
 ];
 
 const ApplicationStatusCard = ({
@@ -58,9 +59,9 @@ const ApplicationStatusCard = ({
                 ]}>
                 {step.label}
               </Text>
-              {step.time ? (
+              {/* {step.time ? (
                 <Text style={styles.statusTime}>{step.time}</Text>
-              ) : null}
+              ) : null} */}
             </View>
           </View>
         );

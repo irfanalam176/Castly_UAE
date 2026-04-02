@@ -33,12 +33,14 @@ const PLATFORM_GRADIENTS: Record<string, { icon: string[]; card: string[] }> = {
 };
 
 interface AddSocialMediaCardProps {
-  icon?: React.ReactNode;
-  handle?: string;
+  platform: string;
+  icon: React.ReactNode;
+  handle: string;
   connected?: boolean;
-  followers?: number | string;
+  followers?: number;
   verified?: boolean;
-  platform: 'instagram' | 'tiktok' | 'pinterest' | 'twitter' | 'reddit';
+  value?: string;                          // add
+  onChangeText?: (v: string) => void;      // add
 }
 
 const AddSocialMediaCard = ({
@@ -48,6 +50,8 @@ const AddSocialMediaCard = ({
   handle,
   verified,
   platform,
+  onChangeText,
+  value
 }: AddSocialMediaCardProps) => {
   const gradient = PLATFORM_GRADIENTS[platform] ?? {
     icon: ['#888', '#555'],
@@ -106,6 +110,8 @@ const AddSocialMediaCard = ({
         inputStyle={styles.input}
         placeholder="yourusername"
         placeholderTextColor={colors.gray_3}
+        onChangeText={onChangeText}
+        value={value}
       />
     </View>
   );
