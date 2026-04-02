@@ -36,6 +36,7 @@ useEffect(() => {
   const m = profileData?.measurements; // measurements sub-object
 
   dispatch(setConfirmProfileField({
+    avatarUrl: s?.avatarUrl ?? p?.avatarUrl ?? '',
     phoneNumber:  s?.phoneNumber  ?? p?.phoneNumber  ?? '',
     email:        s?.email        ?? p?.email        ?? '',
     height:       s?.height       ?? p?.height       ?? m?.height       ?? 0,

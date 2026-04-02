@@ -66,7 +66,6 @@ const Home = () => {
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
-  console.log("profile d",profile);
   
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
