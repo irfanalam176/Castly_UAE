@@ -30,6 +30,10 @@ import Login from '../screens/Login';
 import SignUp from '../screens/SignUp';
 import StartBrowsing from '../screens/onboarding/StartBrowsing';
 import ApplicationSubmit from '../screens/Tabs/applications/applyJob/ApplicationSubmit';
+import EmailVerification from '../screens/EmailVerification';
+import Otp from '../screens/Otp';
+import NewPassword from '../screens/NewPassword';
+import PasswordReset from '../screens/PasswordReset';
 
 const Stack = createNativeStackNavigator();
 
@@ -90,10 +94,29 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
         name={stackRoutes.ReviewApplication}
         component={ReviewApplication}
       />
+      <Stack.Screen
+        name={stackRoutes.ChatScreen}
+        component={ChatScreen}
+      />
 
-      {/* Chat */}
-      {/* <Stack.Screen name={stackRoutes.ChatScreen} component={ChatScreen} /> */}
+      <Stack.Screen
+        name={stackRoutes.EmailVerification}
+        component={EmailVerification}
+      />
+      <Stack.Screen
+        name={stackRoutes.Otp}
+        component={Otp}
+      />
+      <Stack.Screen
+        name={stackRoutes.NewPassword}
+        component={NewPassword}
+      />
+      <Stack.Screen
+        name={stackRoutes.PasswordReset}
+        component={PasswordReset}
+      />
 
+    
       {/* Wallet / Payments */}
       {/* <Stack.Screen name={stackRoutes.WithDrawMoney} component={WithDrawMoney} />
       <Stack.Screen name={stackRoutes.TransactionHistory} component={TransactionHistory} />

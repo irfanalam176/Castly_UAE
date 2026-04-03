@@ -9,10 +9,10 @@ import { Fonts } from '../assets/fonts'
 import CustomButton from '../components/common/CustomButton'
 import { useNavigation } from '@react-navigation/native'
 import { stackRoutes } from '../navigation/screenIds'
-import { AuthProps } from '../navigation/navigationTypes'
+import { NavProp } from '../navigation/navigationTypes'
 
 const PasswordReset = () => {
-    const navigation = useNavigation<AuthProps>()
+    const navigation = useNavigation<NavProp>()
     function navigateTo(){
         navigation.replace(stackRoutes.Login)
     }

@@ -63,6 +63,8 @@ const Home = () => {
   const { isLoading, data: jobResponse, refetch } = useGetAllJobsQuery(params);
   const { data: states } = useGetTalentStatesQuery();
 
+  console.log("response", jobResponse);
+  
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();

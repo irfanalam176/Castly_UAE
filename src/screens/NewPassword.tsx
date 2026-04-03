@@ -15,23 +15,24 @@ import NoticeCard from '../components/auth/NoticeCard';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
-import { useResetPasswordMutation } from '../services/authApi';
 import Toast from 'react-native-toast-message';
-import { AuthProps } from '../navigation/navigationTypes';
 import { RootState } from '../redux/stores/store';
+import { NavProp } from '../navigation/navigationTypes';
+import { useResetPasswordMutation } from '../services/authApi';
 
 const NewPassword = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
   const [passwordError, setPasswordError] = useState('');
   const [confirmPasswordError, setConfirmPasswordError] = useState('');
-  const navigation = useNavigation<AuthProps>();
-  const { email, otp } = useSelector((state: RootState) => state.forgotPassword);
 
-  const [resetPassword, { isLoading, isSuccess, isError }] =
-    useResetPasswordMutation();
+  const navigation = useNavigation<NavProp>();
 
+  const { email,resetToken } = useSelector((state: RootState) => state.forgotPassword);
+  console.log("reset token", resetToken);
+  
+  const [resetPassword, { isLoading }] = useResetPasswordMutation();
+ 
   const passwordChecks = {
     length: newPassword.length >= 8,
     uppercase: /[A-Z]/.test(newPassword),
@@ -39,7 +40,7 @@ const NewPassword = () => {
     special: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword),
   };
 
-  const validataionChecks = [
+  const validationChecks = [
     { id: 1, label: 'At least 8 characters', valid: passwordChecks.length },
     { id: 2, label: 'One uppercase letter', valid: passwordChecks.uppercase },
     { id: 3, label: 'One number', valid: passwordChecks.number },
@@ -48,11 +49,9 @@ const NewPassword = () => {
 
   const validatePassword = () => {
     let valid = true;
-
     setPasswordError('');
     setConfirmPasswordError('');
 
-    // PASSWORD VALIDATION
     if (!newPassword) {
       setPasswordError('Password is required');
       valid = false;
@@ -70,9 +69,8 @@ const NewPassword = () => {
       valid = false;
     }
 
-    // CONFIRM PASSWORD VALIDATION
     if (!confirmPassword) {
-      setConfirmPasswordError('Please confirm password');
+      setConfirmPasswordError('Please confirm your password');
       valid = false;
     } else if (newPassword !== confirmPassword) {
       setConfirmPasswordError('Passwords do not match');
@@ -82,31 +80,24 @@ const NewPassword = () => {
     return valid;
   };
 
-  async function updatePassword() {
+  const updatePassword = async () => {
     if (!validatePassword()) return;
+
     try {
-      const response = await resetPassword({
+      await resetPassword({
         email,
-        otp,
+        resetToken,      
         newPassword,
       }).unwrap();
-
-      if(isError){
-        Toast.show({
-          type:"error",
-          text1:"Cannot reset, something went wrong"
-        })
-        return
-      }
 
       navigation.navigate(stackRoutes.PasswordReset);
     } catch (e: any) {
       Toast.show({
         type: 'error',
-        text1: e?.data?.message || 'Something went wrong',
+        text1: e?.data?.message ?? 'Something went wrong. Please try again.',
       });
     }
-  }
+  };
 
   return (
     <ScreenWrapper>
@@ -123,23 +114,25 @@ const NewPassword = () => {
           <LogoHeader />
 
           <View style={styles.iconContainer}>
-            <LockIcon width={17.5} height={20} color={colors.black} />
+            <LockIcon width={17.5} height={20} color={colors.purple} />
           </View>
 
           <Text style={styles.title}>{'Create New\nPassword'}</Text>
           <Text style={styles.subtitle}>
-            Enter a new password for your account. Make sure it's strong and
-            secure.
+            Enter a new password for your account. Make sure it's strong and secure.
           </Text>
 
-          {/* Password */}
+          {/* New Password */}
           <CustomInput
             label="Password"
             leftSvgIcon={
               <LockIcon width={12.25} height={14} color={colors.gray_3} />
             }
             labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
+            inputContainerStyle={[
+              styles.inputFieldContainer,
+              !!passwordError && styles.inputError,
+            ]}
             inputStyle={styles.inputField}
             value={newPassword}
             onChangeText={val => {
@@ -150,10 +143,10 @@ const NewPassword = () => {
             placeholder="Enter new password"
             placeholderTextColor={colors.gray_2}
           />
-
-          <Text style={styles.errorText}>
-            {!!passwordError && passwordError}
-          </Text>
+          {/* fixed: conditionally render instead of always reserving space */}
+          {!!passwordError && (
+            <Text style={styles.errorText}>{passwordError}</Text>
+          )}
 
           {/* Confirm Password */}
           <CustomInput
@@ -162,7 +155,10 @@ const NewPassword = () => {
               <LockIcon width={12.25} height={14} color={colors.gray_3} />
             }
             labelStyle={styles.inputLabel}
-            inputContainerStyle={styles.inputFieldContainer}
+            inputContainerStyle={[
+              styles.inputFieldContainer,
+              !!confirmPasswordError && styles.inputError,
+            ]}
             inputStyle={styles.inputField}
             value={confirmPassword}
             onChangeText={val => {
@@ -173,22 +169,16 @@ const NewPassword = () => {
             placeholder="Confirm new password"
             placeholderTextColor={colors.gray_2}
           />
-
-          <Text style={styles.errorText}>
-            {!!confirmPasswordError && confirmPasswordError}
-          </Text>
+          {!!confirmPasswordError && (
+            <Text style={styles.errorText}>{confirmPasswordError}</Text>
+          )}
 
           <View style={styles.requirementsContainer}>
             <Text style={styles.requirementText}>Password Requirements:</Text>
-
-            {validataionChecks.map(item => (
+            {validationChecks.map(item => (
               <View key={item.id} style={styles.row}>
                 {item.valid ? (
-                  <CheckIcon
-                    color={colors.darkGreen3}
-                    width={10.5}
-                    height={12}
-                  />
+                  <CheckIcon color={colors.darkGreen3} width={10.5} height={12} />
                 ) : (
                   <CrossIcon width={9} height={12} fillColor={colors.gray_5} />
                 )}
@@ -200,8 +190,8 @@ const NewPassword = () => {
           <CustomButton
             title="Update Password"
             onPress={updatePassword}
+            loading={isLoading}  
             disabled={isLoading}
-            loading={isLoading}
           />
 
           <NoticeCard />
@@ -224,7 +214,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.lightBlue_2, // fixed: was colors.primary, clashed with white lock icon
     marginTop: correctSize(30),
     marginBottom: correctSize(12),
   },
@@ -253,17 +243,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderWidth: 2,
     paddingHorizontal: correctSize(16),
+    marginBottom: correctSize(4),
+  },
+  inputError: {
+    borderColor: colors.red,
   },
   inputField: {
     fontSize: 16,
     color: colors.black,
   },
-
   errorText: {
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.red,
-    marginBottom: correctSize(16),
+    marginBottom: correctSize(12),
+    marginTop: correctSize(2),
   },
   requirementsContainer: {
     backgroundColor: colors.lightBlue_5,
@@ -272,6 +266,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray,
     marginBottom: correctSize(23),
+    marginTop: correctSize(8),
   },
   requirementText: {
     fontSize: 14,

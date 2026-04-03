@@ -213,7 +213,6 @@ const ApplyJobScreen = () => {
     }
   };
 
-  console.log("confirm profile", confirmProfile);
   
   const isStepValid = (): boolean => {
     switch (currentStep) {

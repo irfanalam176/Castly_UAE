@@ -32,20 +32,20 @@ const LocationCard = ({
 
           <View style={{ flex: 1 }}>
             <Text style={styles.location}>{location}</Text>
-            {/* <Text style={styles.locationDetail}>{locationDetail}</Text>
-            <Text style={styles.locationDetail}>{country}</Text> */}
-            <View style={styles.parkingTextContainer}>
+            {/* <Text style={styles.locationDetail}>{locationDetail}</Text> */}
+            <Text style={styles.locationDetail}>{country}</Text> 
+           {parking&&<View style={styles.parkingTextContainer}>
               <Text style={styles.parkingText}>{parking}</Text>
-            </View>
+            </View>}
           </View>
-          <View>
+          {/* <View>
             <CustomButton
               title="Map"
               onPress={onPress}
               style={styles.brandBtnContainer}
               textStyle={styles.brandText}
             />
-          </View>
+          </View> */}
         </View>
       </View>
     </View>

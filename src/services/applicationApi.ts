@@ -15,6 +15,13 @@ export const applicationApi = createApi({
       }),
     }),
 
+    getMyJobs: builder.query({
+      query: params => ({
+        url: ROUTES.my_jobs,
+        params,
+      }),
+    }),
+
     getSpecificJobs: builder.query({
       query: params => {
         return {
@@ -125,5 +132,6 @@ export const {
   useGetApplicationReviewQuery,
   useSubmitApplicationMutation,
   useSaveApplicationMessageMutation,
-  useLazyGetApplyProgressQuery
+  useLazyGetApplyProgressQuery,
+  useGetMyJobsQuery
 } = applicationApi;
