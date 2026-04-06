@@ -25,6 +25,7 @@ interface CustomButtonProps {
   textStyle?: StyleProp<TextStyle>;
   loading?: boolean;
   disabled?: boolean;
+  disabledTextColor?:string;
   debounceDelay?: number; // optional override
   arrow?:boolean
 }
@@ -38,6 +39,7 @@ const CustomButton = ({
   loading,
   disabled,
   arrow,
+  disabledTextColor,
   debounceDelay = DEBOUNCE_DELAY,
 }: CustomButtonProps) => {
   const lastPressTime = useRef<number>(0);
@@ -82,6 +84,7 @@ const CustomButton = ({
               !textStyle && styles.primaryText,
               textStyle,
               disabled && styles.disabledText,
+              disabledTextColor&&{color:disabledTextColor}
             ]}
           >
             {title}

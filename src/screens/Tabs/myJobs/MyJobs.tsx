@@ -16,6 +16,9 @@ import MyJobCard, {
 } from '../../../components/myJobs/MyJobCard';
 import { useGetMyJobsQuery } from '../../../services/applicationApi';
 import { MyJobsSkeletonList } from '../../../components/myJobs/MyJobCardSkeleton';
+import { useNavigation } from '@react-navigation/native';
+import { NavProp } from '../../../navigation/navigationTypes';
+import { stackRoutes } from '../../../navigation/screenIds';
 
 type ApiStatus =
   | 'ALL'
@@ -40,6 +43,7 @@ const filters: FilterOption[] = [
 ];
 
 const MyJobs = () => {
+  const navigation = useNavigation<NavProp>()
   const [selectedFilter, setSelectedFilter] = useState<FilterOption>(
     filters[0],
   );
@@ -68,6 +72,9 @@ const MyJobs = () => {
       setSelectedFilter(filters[0])
     }
   };
+  function handleJobPress(id:string){
+    navigation.navigate(stackRoutes.BookingDetails,{id})
+  }
   return (
     <ScreenWrapper>
       <View style={styles.header}>
@@ -117,7 +124,7 @@ const MyJobs = () => {
         ) : (
           items.map(item => (
             <View key={item.applicationId} style={styles.cardWrapper}>
-              <MyJobCard item={item} />
+              <MyJobCard item={item} onPress={()=>handleJobPress(item?.applicationId)}/>
             </View>
           ))
         )}

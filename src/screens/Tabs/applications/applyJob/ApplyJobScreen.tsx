@@ -29,6 +29,7 @@ import {
 } from '../../../../services/applicationApi';
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
 import { Fonts } from '../../../../assets/fonts';
+import { jobIdCreator } from '../../../../utils/jobIdCreator';
 
 const STEPS = [
   { title: 'Profile' },
@@ -46,7 +47,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id, matchPercent } = route.params || {};
+  const { id, matchPercent,createdAt } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -249,7 +250,6 @@ const ApplyJobScreen = () => {
     }
   };
 
-  console.log('lll', matchPercent);
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
@@ -257,7 +257,7 @@ const ApplyJobScreen = () => {
         title={STEPS[currentStep]?.title}
         step={currentStep + 1}
         onBack={handleBack}
-        jobId={id}
+        jobId={jobIdCreator(id,createdAt)}
         matchPercent={matchPercent}
       />
 

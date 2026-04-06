@@ -34,6 +34,7 @@ import EmailVerification from '../screens/EmailVerification';
 import Otp from '../screens/Otp';
 import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
+import BookingDetails from '../screens/Tabs/myJobs/BookingDetails';
 
 const Stack = createNativeStackNavigator();
 
@@ -114,6 +115,10 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       <Stack.Screen
         name={stackRoutes.PasswordReset}
         component={PasswordReset}
+      />
+      <Stack.Screen
+        name={stackRoutes.BookingDetails}
+        component={BookingDetails}
       />
 
     

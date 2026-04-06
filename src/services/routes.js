@@ -27,7 +27,7 @@ export const ROUTES = {
   send_otp: 'auth/forgot-password/send-otp',
   verify_otp: 'auth/forgot-password/verify-otp',
   reset_password: 'auth/forgot-password/reset', 
-
+  report_issue:"support/report-issue",
 
   // ─── Talent ──────────────────────────────────────────────────────────────────
   portfolio: 'talent/me',

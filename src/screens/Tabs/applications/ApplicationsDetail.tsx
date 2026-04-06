@@ -50,7 +50,7 @@ export default function ApplicationsDetail({
   const { id: jobId } = route.params || {};
   const { data, refetch } = useGetSpecificJobsQuery({ id: jobId });
   const [refreshing, setRefreshing] = useState(false);
-
+  
   async function handleRefresh() {
     setRefreshing(true);
     try {
@@ -64,6 +64,7 @@ export default function ApplicationsDetail({
     navigation.navigate(stackRoutes.ApplyJobScreen, {
       id: jobId,
       matchPercent: data?.matchPct,
+      createdAt:data?.createdAt
     });
   }
 

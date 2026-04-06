@@ -157,7 +157,6 @@ const SignUp = () => {
             password: o.password,
           }).unwrap();
 
-          console.log('Step 1 tokens:', JSON.stringify(step1Res.tokens));
           break;
 
         case 2:

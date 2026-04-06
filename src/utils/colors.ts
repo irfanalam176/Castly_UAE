@@ -103,6 +103,7 @@ export const colors = {
   yellow_2: '#FEF3C7',
   yellow_3: '#FFF8DB',
   yellow_4: '#FEFCE8',
+  yellow_5: '#FEF08A',
   lightYellow: '#FFFBEB',
   orange: '#F59E0B',
   orange_1: '#D97706',

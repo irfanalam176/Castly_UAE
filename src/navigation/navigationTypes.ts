@@ -15,6 +15,7 @@ export type AppStackParamList = {
   Otp:undefined;
   NewPassword:undefined;
   PasswordReset:undefined;
+  BookingDetails: {id:string} | undefined;
   // Onboarding / Edit
   Profile: { status?: string } | undefined;
   UploadPhoto: { status?: string } | undefined;
