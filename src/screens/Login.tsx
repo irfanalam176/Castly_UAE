@@ -121,7 +121,9 @@ export default function Login() {
               keyboardType="default"
             />
 
-            <Text style={styles.forgotPassword}>Forgot Password?</Text>
+            <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate(stackRoutes.EmailVerification)}>
+              <Text style={styles.forgotPassword}>Forgot Password?</Text>
+            </TouchableOpacity>
 
             <CustomButton
               title="Login to Castly"

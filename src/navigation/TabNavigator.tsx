@@ -11,7 +11,6 @@ import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { stackRoutes } from './screenIds';
 import Home from '../screens/Tabs/Home';
 import Applications from '../screens/Tabs/applications/Applications';
-import Messages from '../screens/Tabs/Messages';
 import UserProfile from '../screens/Tabs/UserProfile';
 import { colors } from '../utils/colors';
 import { correctSize, isIOS } from '../utils';
@@ -23,6 +22,7 @@ import WalletIcon from '../assets/svg/tabs/WalletIcon';
 import ChatIcon from '../assets/svg/tabs/ChatIcon';
 import ProfileIcon from '../assets/svg/tabs/ProfileIcon';
 import MyJobs from '../screens/Tabs/myJobs/MyJobs';
+import Messages from '../screens/Tabs/chat/Messages';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 

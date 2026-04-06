@@ -74,7 +74,7 @@ export default function ApplicationsDetail({
   }, [data, dispatch]);
   const STAGGER = 150;
 
-  if (!data ) {
+  if (!data) {
     return <ApplicationsDetailSkeleton />;
   }
   return (
@@ -119,9 +119,9 @@ export default function ApplicationsDetail({
         <SlideLeftFade delay={STAGGER * 4}>
           <ApplicationInfoCard heading="Location">
             <LocationCard
-              location={data?.location}
+              location={data?.brand?.brandLocation}
               locationDetail={'...'}
-              country={'...'}
+              country={data?.brand?.brandCountry}
               parking={data?.additionalNotes}
             />
           </ApplicationInfoCard>
@@ -228,7 +228,9 @@ export default function ApplicationsDetail({
         </TouchableOpacity>
         <CustomButton
           icon={<FlashIconFill width={16} height={16} color={colors.black} />}
-          title={`Apply Now — ${data?.currency} ${data?.dailyRate}/day`}
+          title={`Apply Now — ${data?.currency} ${
+            data?.rateType == 'HOURLY' ? data?.hourlyRate : data?.dailyRate
+          }/${data?.rateType == 'HOURLY' ? 'hour' : 'day'}`}
           style={styles.applyBtn}
           onPress={handleNavigation}
         />

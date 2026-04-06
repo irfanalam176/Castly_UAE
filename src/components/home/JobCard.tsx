@@ -25,6 +25,7 @@ import ClockFill from '../../assets/svg/applications/ClockFill';
 import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
+import { ROUTES } from '../../services/routes';
 
 interface JobCardProps {
   item: any;
@@ -84,7 +85,7 @@ const JobCard = ({
         style={styles.jobImageContainer}
       >
         <FastImage
-          source={{ uri: item.coverImageUrl }}
+          source={{uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
           style={styles.jobImage}
         />
         <View style={styles.overlay} />
@@ -255,14 +256,27 @@ const JobCard = ({
             <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
             <Text
               style={styles.perDayText}
-            >{`AED ${item.dailyRate}/day ${item.shootDays} days`}</Text>
+            >
+                 {item?.rateType == 'HOURLY'
+                  ? item?.hourlyRate
+                  : item?.dailyRate}{' '}
+                / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}{' . '}
+                {item?.shootDays}d
+            </Text>
           </View>
           <View>
             <View style={styles.direction}>
               <ClockIcon />
-              <Text style={styles.daysLeftText}>{`${
+              <Text style={styles.daysLeftText}>
+                {
+                 getDaysLeft(item?.deadline)>0? 
+                `${
                 getDaysLeft(item?.deadline)
-              } days left to apply`}</Text>
+                } days left to apply`
+                :
+                "Job Expired"
+              }
+              </Text>
             </View>
             <View style={styles.direction}>
               <ShieldIcon />

@@ -11,7 +11,10 @@ export type AppStackParamList = {
 
   Login: undefined;
   SignUp: undefined;
-
+  EmailVerification:undefined;
+  Otp:undefined;
+  NewPassword:undefined;
+  PasswordReset:undefined;
   // Onboarding / Edit
   Profile: { status?: string } | undefined;
   UploadPhoto: { status?: string } | undefined;

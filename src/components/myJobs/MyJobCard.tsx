@@ -10,52 +10,86 @@ import { colors } from '../../utils/colors';
 import FlashIconFill from '../../assets/svg/Profile/FlashIconFill';
 import ShieldIcon from '../../assets/svg/common/ShieldIcon';
 
-type JobStatus = 'Applied' | 'Shortlisted' | 'Booked' | 'Done' | 'Passed' | 'All';
+// ─── Types ────────────────────────────────────────────────────────────────────
 
-interface MyJobCardProps {
-  status?: JobStatus;
+type ApiStatus = 'APPLIED' | 'SHORTLISTED' | 'BOOKED' | 'DONE' | 'PASSED' | 'ALL';
+
+interface Job {
+  id: string;
+  title: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  shootDays: number;
 }
 
-const statusConfig: Record<
-  string,
-  {
-    dotColor: string;
-    textColor: string;
-    badgeBg: string;
-    label: string;
-  }
-> = {
-  Shortlisted: {
+interface Brand {
+  id: string;
+  brandName: string;
+  brandLogoUrl: string | null;
+}
+
+interface Escrow {
+  status: string;
+  amount: number;
+  expectedReleaseAt: string | null;
+}
+
+export interface ApplicationItem {
+  applicationId: string;
+  boardStatus: ApiStatus;
+  status: ApiStatus;
+  matchScore: number;
+  totalPay: number;
+  netPay: number;
+  appliedAt: string;
+  updatedAt: string;
+  statusLabel: string;
+  statusMessage: string;
+  job: Job;
+  brand: Brand;
+  escrow: Escrow | null;
+}
+
+interface MyJobCardProps {
+  item: ApplicationItem;
+  onPress?: () => void;
+}
+
+// ─── Status Config ─────────────────────────────────────────────────────────────
+
+const statusConfig: Record<ApiStatus, { dotColor: string; textColor: string; badgeBg: string; label: string }> = {
+  SHORTLISTED: {
     dotColor: colors.orange_3,
     textColor: colors.orange_4,
     badgeBg: colors.yellow_4,
     label: 'Shortlisted ⭐',
   },
-  Booked: {
+  BOOKED: {
     dotColor: colors.darkGreen3,
     textColor: colors.green_5,
     badgeBg: colors.green_1,
     label: 'Booked ✓',
   },
-  Applied: {
+  APPLIED: {
     dotColor: colors.blue_1,
     textColor: colors.blue_7,
     badgeBg: colors.lightBlue_7,
     label: 'Applied',
   },
-  Done: {
+  DONE: {
     dotColor: colors.blue_1,
     textColor: colors.blue_7,
     badgeBg: colors.lightBlue_7,
     label: 'Completed',
   },
-  Passed: {
+  PASSED: {
     dotColor: colors.gray_3,
     textColor: colors.gray_3,
     badgeBg: colors.gray,
     label: 'Not Selected',
   },
-  All: {
+  ALL: {
     dotColor: colors.blue_1,
     textColor: colors.blue_7,
     badgeBg: colors.lightBlue_7,
@@ -63,12 +97,53 @@ const statusConfig: Record<
   },
 };
 
-const MyJobCard = ({ status = 'Applied' }: MyJobCardProps) => {
-  const config = statusConfig[status] ?? statusConfig.Applied;
+// ─── Helpers ───────────────────────────────────────────────────────────────────
 
-  const isShortlisted = status === 'Shortlisted';
-  const isBooked = status === 'Booked';
+const formatDateRange = (start: string, end: string) => {
+  const s = new Date(start);
+  const e = new Date(end);
+  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+  return `${s.toLocaleDateString('en-US', opts)} – ${e.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
+};
+
+const formatAppliedAt = (appliedAt: string, updatedAt: string) => {
+  const applied = new Date(appliedAt).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  const diffMs = Date.now() - new Date(updatedAt).getTime();
+  const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+
+  const updated =
+    diffHrs >= 24
+      ? `${Math.floor(diffHrs / 24)}d ago`
+      : diffHrs >= 1
+      ? `${diffHrs}h ago`
+      : `${diffMins}m ago`;
+
+  return `Applied ${applied} · Updated ${updated}`;
+};
+
+const getBrandInitial = (brandName: string) =>
+  brandName?.trim()?.[0]?.toUpperCase() ?? '?';
+
+const formatCurrency = (amount: number) =>
+  `AED ${amount.toLocaleString()}`;
+
+// ─── Component ─────────────────────────────────────────────────────────────────
+
+const MyJobCard = ({ item, onPress }: MyJobCardProps) => {
+  const { status, matchScore, netPay, appliedAt, updatedAt, job, brand, escrow } = item;
+
+  const config = statusConfig[status] ?? statusConfig.APPLIED;
+
+  const isShortlisted = status === 'SHORTLISTED';
+  const isBooked = status === 'BOOKED';
   const showBanner = isShortlisted || isBooked;
+  const fundsLocked = isBooked && escrow?.status === 'PENDING_DEPOSIT';
 
   const bannerBg = isBooked ? colors.green_1 : colors.yellow_4;
   const bannerTextColor = isBooked ? colors.green_5 : colors.darkBrown_2;
@@ -83,35 +158,35 @@ const MyJobCard = ({ status = 'Applied' }: MyJobCardProps) => {
     : colors.gray_3;
 
   return (
-    <TouchableOpacity activeOpacity={0.7} style={[styles.card, { borderTopColor: borderColor }]}>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      style={[styles.card, { borderTopColor: borderColor }]}
+      onPress={onPress}
+    >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.initial}>N</Text>
+        <Text style={styles.initial}>{getBrandInitial(brand.brandName)}</Text>
         <View style={styles.jobInfo}>
-          <Text style={styles.title}>Fashion Model — Winter Collection '25</Text>
-          <Text style={styles.brand}>Nike Middle East</Text>
+          <Text style={styles.title} numberOfLines={2}>{job.title}</Text>
+          <Text style={styles.brand}>{brand.brandName}</Text>
         </View>
-        <View>
-          <Badge
-            leftIcon={
-              <DotIcon width={6} height={6} color={config.dotColor} />
-            }
-            title={config.label}
-            containerStyle={[styles.badge, { backgroundColor: config.badgeBg }]}
-            textStyle={[styles.badgeText, { color: config.textColor }]}
-          />
-        </View>
+        <Badge
+          leftIcon={<DotIcon width={6} height={6} color={config.dotColor} />}
+          title={config.label}
+          containerStyle={[styles.badge, { backgroundColor: config.badgeBg }]}
+          textStyle={[styles.badgeText, { color: config.textColor }]}
+        />
       </View>
 
       {/* Date & Location */}
       <View style={styles.jobTime}>
         <View style={styles.row}>
           <CalendarIcon />
-          <Text style={styles.infoText}>Dec 18–20, 2024</Text>
+          <Text style={styles.infoText}>{formatDateRange(job.startDate, job.endDate)}</Text>
         </View>
         <View style={styles.row}>
           <MapPin />
-          <Text style={styles.infoText}>Dubai Mall Fashion Studio</Text>
+          <Text style={styles.infoText}>{job.location}</Text>
         </View>
       </View>
 
@@ -119,24 +194,22 @@ const MyJobCard = ({ status = 'Applied' }: MyJobCardProps) => {
       <View style={styles.middleRow}>
         <View style={styles.badgeRow}>
           <Badge
-            title="⚡ 98%"
+            title={`⚡ ${matchScore}%`}
             containerStyle={styles.matchBadge}
             textStyle={styles.matchBadgeText}
           />
-          {isBooked && (
+          {fundsLocked && (
             <Badge
               title="Funds Locked 🔒"
               containerStyle={[styles.matchBadge, styles.bookedBadge]}
               textStyle={[styles.matchBadgeText, styles.bookedBadgeText]}
-              leftIcon={
-                <ShieldIcon width={8} height={8} color={colors.green_5} />
-              }
+              leftIcon={<ShieldIcon width={8} height={8} color={colors.green_5} />}
             />
           )}
         </View>
 
         <View>
-          <Text style={styles.amount}>AED 6,750</Text>
+          <Text style={styles.amount}>{formatCurrency(netPay)}</Text>
           <Text style={styles.smText}>net pay</Text>
         </View>
       </View>
@@ -151,7 +224,7 @@ const MyJobCard = ({ status = 'Applied' }: MyJobCardProps) => {
         </View>
       )}
 
-      <Text style={styles.smText}>Applied Dec 11, 2024 · Updated 2 hours ago</Text>
+      <Text style={styles.smText}>{formatAppliedAt(appliedAt, updatedAt)}</Text>
     </TouchableOpacity>
   );
 };
@@ -169,7 +242,6 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     padding: correctSize(16),
     borderTopWidth: correctSize(4),
-    borderTopColor: colors.primary,
   },
   header: {
     flexDirection: 'row',

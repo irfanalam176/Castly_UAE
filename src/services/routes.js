@@ -24,6 +24,10 @@ export const ROUTES = {
   reset_password: 'auth/reset-password',
   verify_otp: 'auth/verify-otp',
   resend_verification: 'auth/resend-verification',
+  send_otp: 'auth/forgot-password/send-otp',
+  verify_otp: 'auth/forgot-password/verify-otp',
+  reset_password: 'auth/forgot-password/reset', 
+
 
   // ─── Talent ──────────────────────────────────────────────────────────────────
   portfolio: 'talent/me',
@@ -40,7 +44,7 @@ export const ROUTES = {
   jobs: 'jobs',
   job_Apply: 'talent/applications/job/',
   jobs_publish: 'jobs/publish',
-
+  my_jobs:'talent/my-jobs',
   // ─── Applications ────────────────────────────────────────────────────────────
   talent_applications: 'talent/applications',
   get_apply_progress:"applications",

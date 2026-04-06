@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet,ScrollView, Platform } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Platform } from 'react-native';
+import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import LogoHeader from '../components/common/LogoHeader';
 import { correctSize } from '../utils';
@@ -8,59 +8,56 @@ import { colors } from '../utils/colors';
 import CustomInput from '../components/common/CustomInput';
 import EmailOutlineIcon from '../assets/svg/Profile/EmailOutlineIcon';
 import CustomButton from '../components/common/CustomButton';
-import { useVerifyEmailMutation } from '../services/authApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
 import { useDispatch } from 'react-redux';
 import { setEmailReducer } from '../redux/reducers/forgotPasswordSlice';
-import { AuthProps } from '../navigation/navigationTypes';
+import { NavProp } from '../navigation/navigationTypes';
+import { useSendOtpMutation } from '../services/authApi';
+
 const EmailVerification = () => {
-   const navigation = useNavigation<AuthProps>() 
+  const navigation = useNavigation<NavProp>();
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [isEmailTouched, setIsEmailTouched] = useState(false);
 
-  const dispatch = useDispatch<any>()
-  const[verifyEmail,{isSuccess,isLoading,isError}] = useVerifyEmailMutation()
+  const dispatch = useDispatch<any>();
+  const [sendOtp, { isLoading }] = useSendOtpMutation();
 
-  useEffect(() => {
-  if (isSuccess) {
-    navigation.navigate(stackRoutes.Otp);
-  }
-}, [isSuccess]);
-  // Email validation regex
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const validateEmail = (value: string) => {
-    if (!value.trim()) {
-      return 'Email address is required';
-    }
-    if (!emailRegex.test(value)) {
-      return 'Please enter a valid email address';
-    }
+    if (!value.trim()) return 'Email address is required';
+    if (!emailRegex.test(value)) return 'Please enter a valid email address';
     return '';
   };
 
   const handleEmailChange = (text: string) => {
     setEmail(text);
-    
-    // Validate in real-time if the field has been touched
     if (isEmailTouched) {
-      const error = validateEmail(text);
-      setEmailError(error);
+      setEmailError(validateEmail(text));
     }
   };
 
-
-  const handleSendVerificationCode = async() => {
-    // Validate email before sending
+  const handleSendVerificationCode = async () => {
+    setIsEmailTouched(true);
     const error = validateEmail(email);
     setEmailError(error);
-    setIsEmailTouched(true);
 
-    if (!error) {
-      const res = await verifyEmail({email}).unwrap()
-      dispatch(setEmailReducer(email))
+    // Block API call if validation fails
+    if (error) return;
+
+    try {
+     const res =  await sendOtp({ email }).unwrap();
+     console.log("send otp res", res);
+      
+      dispatch(setEmailReducer(email)); 
+      navigation.navigate(stackRoutes.Otp);
+    } catch (e: any) {
+      console.log('Send verification error:', e);
+      setEmailError(
+        e?.data?.message ?? 'Something went wrong. Please try again.'
+      );
     }
   };
 
@@ -70,10 +67,9 @@ const EmailVerification = () => {
         <View style={styles.content}>
           <LogoHeader />
 
-          {/* Content */}
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.subtitle}>
-            No worries! Enter your email address and we'll send you 6 digit
+            No worries! Enter your email address and we'll send you 4 digit
             verification code.
           </Text>
 
@@ -91,7 +87,7 @@ const EmailVerification = () => {
             keyboardType="email-address"
             autoCapitalize="none"
           />
-          
+
           {emailError && isEmailTouched ? (
             <Text style={styles.errorText}>{emailError}</Text>
           ) : null}
@@ -100,14 +96,16 @@ const EmailVerification = () => {
             title="Send Verification Code"
             style={styles.button}
             onPress={handleSendVerificationCode}
-            disabled={!!emailError || !email || isLoading}
-            loading={isLoading}
+            loading={isLoading} 
+            disabled={isLoading}
           />
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Remember your password?</Text>
-          <Text style={styles.backBtn}>Back to Login</Text>
+          <Text style={styles.backBtn} onPress={() => navigation.goBack()}>
+            Back to Login
+          </Text>
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -153,7 +151,7 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: colors.primary,
     height: correctSize(56),
-        ...Platform.select({
+    ...Platform.select({
       ios: {
         shadowColor: colors.lightBlue_10,
         shadowOffset: { width: 0, height: 4 },
@@ -162,7 +160,7 @@ const styles = StyleSheet.create({
       },
       android: {
         elevation: 6,
-        shadowColor: colors.black // black for Android
+        shadowColor: colors.black,
       },
     }),
   },

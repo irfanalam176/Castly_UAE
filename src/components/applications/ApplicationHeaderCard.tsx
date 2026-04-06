@@ -7,6 +7,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { SlideLeftFade } from '../Animation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ROUTES } from '../../services/routes';
 
 interface ApplicationHeaderCardProps {
   item: any;
@@ -27,7 +28,7 @@ const ApplicationHeaderCard = ({
     <View>
       <View style={styles.coverContainer}>
         <FastImage
-          source={{ uri: item?.coverImageUrl }}
+          source={{uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
           style={styles.jobImage}
         />
         <View style={styles.overlay} />

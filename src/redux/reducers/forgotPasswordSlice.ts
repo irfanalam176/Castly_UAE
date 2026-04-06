@@ -4,7 +4,8 @@ const forgotPasswordSlice = createSlice({
     name:"forgotPassword",
     initialState:{
         email:"",
-        otp:""
+        otp:"",
+        resetToken:""
     },
     reducers :{
         setEmailReducer:(state,action)=>{
@@ -13,9 +14,13 @@ const forgotPasswordSlice = createSlice({
         setOtopReducer:(state,action)=>{
             
             state.otp = action.payload
+        },
+        setResetTokenReducer:(state,action)=>{
+            
+            state.resetToken = action.payload
         }
     },
 })
 
-export const {setEmailReducer,setOtopReducer} = forgotPasswordSlice.actions
+export const {setEmailReducer,setOtopReducer,setResetTokenReducer} = forgotPasswordSlice.actions
 export default forgotPasswordSlice.reducer

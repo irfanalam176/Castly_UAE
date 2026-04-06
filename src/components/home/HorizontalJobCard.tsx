@@ -24,6 +24,8 @@ import UserIcon from '../../assets/svg/Home/UserIcon';
 import ClockFill from '../../assets/svg/applications/ClockFill';
 import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
+import { getDaysLeft } from '../../utils/getDaysLeft';
+import { ROUTES } from '../../services/routes';
 
 interface JobCardProps {
   item: any;
@@ -71,9 +73,6 @@ const HorizontalJobCard = ({
     ),
     [],
   );
-
-  console.log('fhbdjd', item);
-
   return (
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
@@ -81,7 +80,7 @@ const HorizontalJobCard = ({
       <TouchableOpacity activeOpacity={0.5} onPress={onApply}>
         <View style={styles.jobImageContainer}>
           <FastImage
-            source={{ uri: item.coverImageUrl }}
+            source={ {uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
             style={styles.jobImage}
           />
           <View style={StyleSheet.absoluteFill}>
@@ -122,30 +121,30 @@ const HorizontalJobCard = ({
                 </TouchableOpacity>
               </View>
             </View>
-                  {item.urgent && (
-          <View
-            style={[
-              styles.tag,
-              {
-                alignSelf: 'flex-start',
-                marginBottom: correctSize(10),
-                marginLeft: correctSize(10),
-                backgroundColor:
-                  item.tag === 'Premium'
-                    ? colors.lightBlue_9
-                    : colors.light_orange,
-              },
-            ]}
-          >
-            <Icons
-              family={'FontAwesome6'}
-              name={'fire'}
-              size={14}
-              color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
-            />
-            <Text style={styles.urgentTagText}> Urgent</Text>
-          </View>
-        )}
+            {item.urgent && (
+              <View
+                style={[
+                  styles.tag,
+                  {
+                    alignSelf: 'flex-start',
+                    marginBottom: correctSize(10),
+                    marginLeft: correctSize(10),
+                    backgroundColor:
+                      item.tag === 'Premium'
+                        ? colors.lightBlue_9
+                        : colors.light_orange,
+                  },
+                ]}
+              >
+                <Icons
+                  family={'FontAwesome6'}
+                  name={'fire'}
+                  size={14}
+                  color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
+                />
+                <Text style={styles.urgentTagText}> Urgent</Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -190,9 +189,17 @@ const HorizontalJobCard = ({
           <View style={styles.feeAndTimeLeft}>
             <View>
               <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-              <Text
-                style={styles.perDayText}
-              >{`${item.dailyRate} /day ${item.shootDays}`}</Text>
+              <Text style={styles.perDayText}>
+                {item?.rateType == 'HOURLY'
+                  ? item?.hourlyRate
+                  : item?.dailyRate}{' '}
+                / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
+              </Text>
+              <Text style={styles.perDayText}>
+                {getDaysLeft(item?.deadline) > 0
+                  ? `${getDaysLeft(item?.deadline)} days left to apply`
+                  : 'Job Expired'}
+              </Text>
               {/* //AED ${perDay} */}
             </View>
             <View>
@@ -227,8 +234,8 @@ const styles = StyleSheet.create({
   jobImageContainer: {
     // flex: 1,
     height: correctSize(109),
-    backgroundColor:colors.gray,
-     borderTopRightRadius: 26,
+    backgroundColor: colors.gray,
+    borderTopRightRadius: 26,
     borderTopLeftRadius: 26,
   },
   content: {

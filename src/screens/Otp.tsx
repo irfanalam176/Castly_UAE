@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  StatusBar,
   ScrollView,
 } from 'react-native';
 import LogoHeader from '../components/common/LogoHeader';
@@ -18,36 +17,35 @@ import LockIcon from '../assets/svg/applications/LockIcon';
 import CustomButton from '../components/common/CustomButton';
 import LinearGradient from 'react-native-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
-import { setOtopReducer } from '../redux/reducers/forgotPasswordSlice';
+import {
+  setOtopReducer,
+  setResetTokenReducer,
+} from '../redux/reducers/forgotPasswordSlice';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
-import {
-  useVerifyEmailMutation,
-  useVerifyOtpMutation,
-} from '../services/authApi';
 import Toast from 'react-native-toast-message';
-import { AuthProps } from '../navigation/navigationTypes';
 import { RootState } from '../redux/stores/store';
+import { NavProp } from '../navigation/navigationTypes';
+import { useSendOtpMutation, useVerifyOtpMutation } from '../services/authApi';
 
 const Otp = () => {
-  const navigation = useNavigation<AuthProps>();
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [timer, setTimer] = useState(60);
+  const navigation = useNavigation<NavProp>();
+  const [otp, setOtp] = useState(['', '', '', '']);
+  const [timer, setTimer] = useState(90);
   const inputRefs = useRef<Array<TextInput | null>>([]);
+  const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
+  const [sendOtp, { isLoading: isResending }] = useSendOtpMutation();
+
   const email = useSelector((state: RootState) => state?.forgotPassword?.email);
 
   const isOtpComplete = otp.every(digit => digit.trim() !== '');
-  const [
-    verifyEmail,
-    { isSuccess: isSendOtpSuccess, isLoading: isSendOtopLoading, isError },
-  ] = useVerifyEmailMutation();
+  const isResendDisabled = timer > 0; // disabled while countdown is running
   const dispatch = useDispatch();
-  const [verifyOtp, { isLoading, isSuccess }] = useVerifyOtpMutation();
+
   useEffect(() => {
     const interval = setInterval(() => {
       setTimer(prev => (prev > 0 ? prev - 1 : 0));
     }, 1000);
-
     return () => clearInterval(interval);
   }, []);
 
@@ -63,12 +61,10 @@ const Otp = () => {
     if (text.length > 1) {
       text = text.charAt(text.length - 1);
     }
-
     const newOtp = [...otp];
     newOtp[index] = text;
     setOtp(newOtp);
 
-    // Move to next input
     if (text && index < otp.length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -80,44 +76,49 @@ const Otp = () => {
     }
   };
 
- const handleVerifyCode = async () => {
-  const code = otp.join('');
-  const payload = {
-    email: email,
-    otp: code,
+  const handleVerifyCode = async () => {
+    if (!isOtpComplete) return;
+
+    const code = otp.join('');
+    try {
+      const resp = await verifyOtp({ email, otpCode: code }).unwrap();
+      dispatch(setOtopReducer(code));
+      dispatch(setResetTokenReducer(resp.resetToken));
+      navigation.navigate(stackRoutes.NewPassword);
+    } catch (e: any) {
+      Toast.show({
+        type: 'error',
+        text1: e?.data?.message ?? 'Invalid OTP. Please try again.',
+      });
+    }
   };
 
-  try {
-    const res: any = await verifyOtp(payload).unwrap();
-    dispatch(setOtopReducer(code));
-    navigation.navigate(stackRoutes.NewPassword);
-  } catch (e: any) {
-    Toast.show({
-      type: 'error',
-      text1: 'Invalid OTP',
-    });
-  }
-};
+  const resendEmail = async () => {
+    if (isResendDisabled || isResending) return;
 
-  async function resendEmail() {
-    setTimer(60);
-    setOtp(['', '', '', '', '', '']);
+    setOtp(['', '', '', '']); 
+    inputRefs.current[0]?.focus();
+
     try {
-      const res = await verifyEmail({ email }).unwrap();
-    } catch (e) {
-      console.log(e);
+      await sendOtp({ email }).unwrap();
+      setTimer(90);
+      Toast.show({ type: 'success', text1: 'Code resent successfully!' });
+    } catch (e: any) {
+      Toast.show({
+        type: 'error',
+        text1: e?.data?.message ?? 'Failed to resend code. Please try again.',
+      });
     }
-  }
+  };
 
   return (
     <ScreenWrapper>
       <ScrollView contentContainerStyle={styles.content}>
         <LogoHeader />
 
-        {/* Content */}
         <Text style={styles.title}>Verify Your Email</Text>
         <Text style={styles.subtitle}>
-          We've sent a 6-digit code to{'\n'}
+          We've sent a 4-digit code to{'\n'} {/* fixed: was "6-digit" */}
           <Text style={styles.phoneNumber}>{email}</Text>
         </Text>
 
@@ -159,20 +160,15 @@ const Otp = () => {
           <Text style={styles.resendLabel}>Didn't receive the code?</Text>
           <TouchableOpacity
             onPress={resendEmail}
-            disabled={isSendOtopLoading || timer > 0}
+            disabled={isResendDisabled || isResending}
           >
             <Text
               style={[
                 styles.resendButton,
-                {
-                  color:
-                    isSendOtopLoading || timer > 0
-                      ? colors.gray_1
-                      : colors.purple,
-                },
+                isResendDisabled && styles.resendButtonDisabled, // gray when timer running
               ]}
             >
-              Resend Code
+              {isResending ? 'Resending...' : 'Resend Code'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -197,7 +193,6 @@ const Otp = () => {
           </View>
         </LinearGradient>
 
-        {/* Verify Button */}
         <CustomButton
           title="Reset Password"
           onPress={handleVerifyCode}
@@ -210,11 +205,6 @@ const Otp = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
-
   content: {
     flexGrow: 1,
     paddingHorizontal: correctSize(24),
@@ -280,14 +270,6 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     marginRight: 8,
-    position: 'relative',
-  },
-  clock: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.purple,
   },
   timerText: {
     fontSize: 14,
@@ -309,6 +291,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.purple,
   },
+  resendButtonDisabled: {
+    color: colors.gray, // grayed out while timer is running
+  },
   securityContainer: {
     flexDirection: 'row',
     padding: correctSize(21),
@@ -326,7 +311,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
-
   securityTextContainer: {
     flex: 1,
   },
@@ -342,14 +326,6 @@ const styles = StyleSheet.create({
     color: colors.gray_1,
     lineHeight: 20,
     flexShrink: 1,
-  },
-  changePhoneButton: {
-    backgroundColor: colors.white,
-
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.gray,
-    marginTop: correctSize(12),
   },
 });
 

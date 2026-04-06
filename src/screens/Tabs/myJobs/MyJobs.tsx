@@ -1,80 +1,123 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  RefreshControl,
+} from 'react-native';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import MyJobFilters from '../../../components/myJobs/MyJobFilters';
-import MyJobCard from '../../../components/myJobs/MyJobCard';
+import MyJobCard, {
+  ApplicationItem,
+} from '../../../components/myJobs/MyJobCard';
+import { useGetMyJobsQuery } from '../../../services/applicationApi';
+import { MyJobsSkeletonList } from '../../../components/myJobs/MyJobCardSkeleton';
 
-type FilterLabel = 'All' | 'Applied' | '★ Shortlisted' | 'Booked' | 'Done' | 'Passed';
+type ApiStatus =
+  | 'ALL'
+  | 'APPLIED'
+  | 'SHORTLISTED'
+  | 'BOOKED'
+  | 'DONE'
+  | 'PASSED';
 
-// Map filter label → card status prop
-const filterToStatus: Record<FilterLabel, string> = {
-  All: 'Applied',
-  Applied: 'Applied',
-  '★ Shortlisted': 'Shortlisted',
-  Booked: 'Booked',
-  Done: 'Done',
-  Passed: 'Passed',
-};
+interface FilterOption {
+  label: string;
+  apiStatus: ApiStatus;
+}
 
-// Demo data — each card has its own status
-const jobCards = [
-  { id: '1', status: 'Shortlisted' },
-  { id: '2', status: 'Booked' },
-  { id: '3', status: 'Applied' },
-  { id: '4', status: 'Done' },
-  { id: '5', status: 'Passed' },
-  { id: '6', status: 'Applied' },
+const filters: FilterOption[] = [
+  { label: 'All', apiStatus: 'ALL' },
+  { label: 'Applied', apiStatus: 'APPLIED' },
+  { label: '★ Shortlisted', apiStatus: 'SHORTLISTED' },
+  { label: 'Booked', apiStatus: 'BOOKED' },
+  { label: 'Done', apiStatus: 'DONE' },
+  { label: 'Passed', apiStatus: 'PASSED' },
 ];
 
-const filters: FilterLabel[] = ['All', 'Applied', '★ Shortlisted', 'Booked', 'Done', 'Passed'];
-
 const MyJobs = () => {
-  const [selectedFilter, setSelectedFilter] = useState<FilterLabel>('All');
+  const [selectedFilter, setSelectedFilter] = useState<FilterOption>(
+    filters[0],
+  );
 
-  const filteredCards =
-    selectedFilter === 'All'
-      ? jobCards
-      : jobCards.filter((c) => c.status === filterToStatus[selectedFilter]);
+  const { data, isLoading, isError, refetch } = useGetMyJobsQuery({
+    status: selectedFilter.apiStatus,
+  });
 
+  const items: ApplicationItem[] = data?.items ?? [];
+  const totalApplications = data?.totalApplications ?? 0;
+  const counts: { status: string; count: number }[] = data?.counts ?? [];
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const getCount = (apiStatus: ApiStatus) =>
+    counts.find(c => c.status === apiStatus)?.count ?? 0;
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+     await refetch().unwrap(); 
+    } catch (e) {
+      console.log('Refresh error:', e);
+    } finally {
+      setRefreshing(false);
+      setSelectedFilter(filters[0])
+    }
+  };
   return (
     <ScreenWrapper>
       <View style={styles.header}>
         <Text style={styles.title}>My Jobs</Text>
-        <Text style={styles.totalApplications}>6 applications total</Text>
+        <Text style={styles.totalApplications}>
+          {totalApplications} application{totalApplications !== 1 ? 's' : ''}{' '}
+          total
+        </Text>
 
         <ScrollView
           contentContainerStyle={styles.filters}
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          {filters.map((label) => (
+          {filters.map(filter => (
             <MyJobFilters
-              key={label}
-              label={label}
-              count={
-                label === 'All'
-                  ? String(jobCards.length)
-                  : String(
-                      jobCards.filter((c) => c.status === filterToStatus[label]).length,
-                    )
-              }
-              selected={selectedFilter === label}
-              onPress={() => setSelectedFilter(label)}
+              key={filter.apiStatus}
+              label={filter.label}
+              count={String(getCount(filter.apiStatus))}
+              selected={selectedFilter.apiStatus === filter.apiStatus}
+              onPress={() => setSelectedFilter(filter)}
             />
           ))}
         </ScrollView>
       </View>
 
-      <ScrollView contentContainerStyle={styles.container}>
-        {filteredCards.length === 0 ? (
+      <ScrollView
+        contentContainerStyle={styles.container}
+        refreshControl={
+          <RefreshControl
+            progressBackgroundColor={colors.darkgray_1}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
+      >
+        {isLoading || refreshing? (
+          <MyJobsSkeletonList count={3} />
+        ) : isError ? (
+          <Text style={styles.emptyText}>
+            Something went wrong. Please try again.
+          </Text>
+        ) : items.length === 0 ? (
           <Text style={styles.emptyText}>No jobs found for this filter.</Text>
         ) : (
-          filteredCards.map((card) => (
-            <View key={card.id} style={styles.cardWrapper}>
-              <MyJobCard status={card.status as any} />
+          items.map(item => (
+            <View key={item.applicationId} style={styles.cardWrapper}>
+              <MyJobCard item={item} />
             </View>
           ))
         )}
@@ -120,5 +163,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
+  },
+  loader: {
+    marginTop: correctSize(40),
   },
 });
