@@ -50,7 +50,7 @@ export default function ApplicationsDetail({
   const { id: jobId } = route.params || {};
   const { data, refetch } = useGetSpecificJobsQuery({ id: jobId });
   const [refreshing, setRefreshing] = useState(false);
-  
+
   async function handleRefresh() {
     setRefreshing(true);
     try {
@@ -144,7 +144,7 @@ export default function ApplicationsDetail({
           <ApplicationInfoCard heading="About This Job">
             <View>
               <Text style={styles.jobDescription}>
-                {data?.description || 'STATIC'}
+                {data?.description || ''}
               </Text>
             </View>
           </ApplicationInfoCard>

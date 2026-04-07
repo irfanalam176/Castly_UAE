@@ -276,12 +276,13 @@ const styles = StyleSheet.create({
   },
   jobInfo: {
     flexDirection: 'row',
+    justifyContent:"space-between",
     borderTopWidth: 1,
     borderTopColor: colors.white_rgb,
     paddingVertical: correctSize(10)
   },
   appliedContainer: {
-    flex: 1,
+    // flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },

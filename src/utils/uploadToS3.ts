@@ -97,10 +97,44 @@
 //   }
 // };
 
-
 import RNFS from 'react-native-fs';
 import { Buffer } from 'buffer';
 import { ROUTES } from '../services/routes';
+import { store } from '../redux/stores/store';
+import { setTokens, logout } from '../redux/reducers/userSlice';
+
+const refreshAccessToken = async (): Promise<string | null> => {
+  const refreshToken = store.getState().user.refreshToken;
+  if (!refreshToken) {
+    store.dispatch(logout());
+    return null;
+  }
+
+  try {
+    const res = await fetch(`${ROUTES.BASE_URL}/${ROUTES.refresh_token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (!res.ok) {
+      store.dispatch(logout());
+      return null;
+    }
+
+    const data = await res.json();
+    store.dispatch(
+      setTokens({
+        accessToken: data.tokens.accessToken,
+        refreshToken: data.tokens.refreshToken,
+      }),
+    );
+    return data.tokens.accessToken;
+  } catch (err) {
+    store.dispatch(logout());
+    return null;
+  }
+};
 
 type MediaType = {
   uri: string;
@@ -109,7 +143,7 @@ type MediaType = {
   fileSize?: number;
 };
 
-type PresignResponse = {
+export type PresignResponse = {
   key: string;
   publicUrl: string;
   fileUrl: string;
@@ -119,29 +153,67 @@ type PresignResponse = {
   expiresIn: number;
 };
 
+// export const getPresignedUrl = async (
+//   filename: string,
+//   accessToken: string,
+// ): Promise<PresignResponse> => {
+//   const response = await fetch(
+//     `${ROUTES.BASE_URL}/${ROUTES.storage_presigned_url}`,
+//     {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         Authorization: `Bearer ${accessToken}`,
+//       },
+//       body: JSON.stringify({ filename }),
+//     },
+//   );
+
+//   if (!response.ok) {
+//     const errorBody = await response.text(); // 👈 add this
+//     console.log('Presign failed — status:', response.status, 'body:', errorBody);
+//     throw new Error(`Failed to get presigned URL (${response.status})`);
+//   }
+
+//   return response.json();
+// };
+
 export const getPresignedUrl = async (
   filename: string,
   accessToken: string,
 ): Promise<PresignResponse> => {
-  const response = await fetch(
-    `${ROUTES.BASE_URL}/${ROUTES.storage_presigned_url}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`,
+  
+  const fetchPresign = async (token: string) => {
+    const response = await fetch(
+      `${ROUTES.BASE_URL}/${ROUTES.storage_presigned_url}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ filename }),
       },
-      body: JSON.stringify({ filename }),
-    },
-  );
+    );
 
-  if (!response.ok) {
-    const errorBody = await response.text(); // 👈 add this
-    console.log('Presign failed — status:', response.status, 'body:', errorBody);
-    throw new Error(`Failed to get presigned URL (${response.status})`);
+    if (!response.ok) {
+      if (response.status === 401) throw new Error('Unauthorized');
+      const errorBody = await response.text();
+      throw new Error(`Presign failed (${response.status}): ${errorBody}`);
+    }
+    return response.json();
+  };
+
+  try {
+    return await fetchPresign(accessToken);
+  } catch (err: any) {
+    if (err.message === 'Unauthorized') {
+      const newToken = await refreshAccessToken();
+      if (!newToken) throw new Error('Token refresh failed');
+      return fetchPresign(newToken); // retry with new token
+    }
+    throw err;
   }
-
-  return response.json();
 };
 
 export const uploadToS3 = async (
@@ -176,17 +248,37 @@ export const uploadToS3 = async (
   }
 };
 
+// export const presignAndUpload = async (
+//   uri: string,
+//   fileName: string,
+//   type: string,
+//   accessToken: string,
+// ): Promise<{ fileUrl: string; key: string }> => {  // ✅ return both
+//   const presign = await getPresignedUrl(fileName, accessToken);
+//   console.log('Presign response:', presign);
+//   await uploadToS3(presign.uploadUrl, { uri, fileName, type }, presign.contentType);
+//   return {
+//     fileUrl: presign.fileUrl,
+//     key: presign.key, // ✅
+//   };
+
 export const presignAndUpload = async (
   uri: string,
   fileName: string,
   type: string,
   accessToken: string,
-): Promise<{ fileUrl: string; key: string }> => {  // ✅ return both
+): Promise<{ fileUrl: string; key: string }> => {
+  // ✅ automatically refreshes token if expired
   const presign = await getPresignedUrl(fileName, accessToken);
-  console.log('Presign response:', presign);
-  await uploadToS3(presign.uploadUrl, { uri, fileName, type }, presign.contentType);
+
+  await uploadToS3(
+    presign.uploadUrl,
+    { uri, fileName, type },
+    presign.contentType,
+  );
+
   return {
     fileUrl: presign.fileUrl,
-    key: presign.key, // ✅
+    key: presign.key,
   };
 };

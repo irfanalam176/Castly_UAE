@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(16),
     paddingTop: correctSize(20),
     paddingBottom: correctSize(32),
-    maxHeight: '75%',
+    height: '75%',
   },
   modalTitle: {
     fontSize: 16,

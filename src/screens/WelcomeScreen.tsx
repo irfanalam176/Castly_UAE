@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
   const navigation = useNavigation<any>();
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.mainContainer}>
       <ImageBackground
         source={images.welcomeBg}
         style={styles.bg}
@@ -107,6 +107,10 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  mainContainer:{
+    flex:1,
+    backgroundColor:colors.darkgray_1
+  },
   bg: {
     flex: 1,
     padding: correctSize(24),

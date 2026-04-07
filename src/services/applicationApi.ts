@@ -124,10 +124,10 @@ export const applicationApi = createApi({
     }),
 
     reportIssue: builder.mutation({
-      query: params => ({
+      query: payload => ({
         url: ROUTES.report_issue,
-        params,
         method: 'POST',
+        body: payload,
       }),
       invalidatesTags: ['Applications'],
     }),

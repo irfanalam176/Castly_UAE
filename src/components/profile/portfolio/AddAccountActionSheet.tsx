@@ -18,12 +18,18 @@ import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import { useAddSocialMediaMutation } from '../../../services/profileAPI';
 import Toast from 'react-native-toast-message';
 import { useProfile } from '../../../hooks/useProfile';
+import { validateSocialHandles } from '../../../utils/validateSocialHandles';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
 }
 
-type SocialPlatform = 'instagram' | 'tiktok' | 'pinterest' | 'twitter' | 'reddit';
+type SocialPlatform =
+  | 'instagram'
+  | 'tiktok'
+  | 'pinterest'
+  | 'twitter'
+  | 'reddit';
 
 type SocialHandles = Partial<Record<SocialPlatform, string>>;
 
@@ -35,17 +41,37 @@ const PLATFORMS: {
   label: string;
   icon: (color: string) => React.ReactNode;
 }[] = [
-  { key: 'instagram', label: 'instagram',  icon: c => <InstagramIcon {...ICON_SIZE} color={c} /> },
-  { key: 'tiktok',    label: 'tiktok',     icon: c => <TikTokIcon    {...ICON_SIZE} color={c} /> },
-  { key: 'pinterest', label: 'pinterest',  icon: c => <PinterestIcon {...ICON_SIZE} color={c} /> },
-  { key: 'twitter',   label: 'X (Twitter)',icon: c => <TwitterIcon   {...ICON_SIZE} color={c} /> },
-  { key: 'reddit',    label: 'reddit',     icon: c => <RedditIcon    {...ICON_SIZE} color={c} /> },
+  {
+    key: 'instagram',
+    label: 'instagram',
+    icon: c => <InstagramIcon {...ICON_SIZE} color={c} />,
+  },
+  {
+    key: 'tiktok',
+    label: 'tiktok',
+    icon: c => <TikTokIcon {...ICON_SIZE} color={c} />,
+  },
+  {
+    key: 'pinterest',
+    label: 'pinterest',
+    icon: c => <PinterestIcon {...ICON_SIZE} color={c} />,
+  },
+  {
+    key: 'twitter',
+    label: 'X (Twitter)',
+    icon: c => <TwitterIcon {...ICON_SIZE} color={c} />,
+  },
+  {
+    key: 'reddit',
+    label: 'reddit',
+    icon: c => <RedditIcon {...ICON_SIZE} color={c} />,
+  },
 ];
 
 const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
   const [handles, setHandles] = useState<SocialHandles>({});
   const [addSocialMedia, { isLoading }] = useAddSocialMediaMutation();
-      const {fetchProfile} = useProfile()
+  const { fetchProfile } = useProfile();
   const handleChange = (platform: SocialPlatform, value: string) => {
     setHandles(prev => ({
       ...prev,
@@ -54,9 +80,12 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
   };
 
   // Only include platforms that have a non-empty value
-  const hasAnyFilled = Object.values(handles).some(v => v && v.trim().length > 0);
+  const hasAnyFilled = Object.values(handles).some(
+    v => v && v.trim().length > 0,
+  );
 
   const handleSave = async () => {
+    if (!validateSocialHandles(handles)) return;
     // Build payload with only filled fields
     const payload: SocialHandles = Object.fromEntries(
       Object.entries(handles).filter(([, v]) => v && v.trim().length > 0),
@@ -64,16 +93,26 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
 
     try {
       await addSocialMedia(payload).unwrap();
-      Toast.show({ type: 'success', text1: 'Success', text2: 'Social media updated successfully.' });
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Social media updated successfully.',
+      });
       setHandles({});
-      fetchProfile() 
+      fetchProfile();
     } catch (error: any) {
-      const errMsg = error?.data?.message ?? 'Something went wrong. Please try again.';
+      const errMsg =
+        error?.data?.message ?? 'Something went wrong. Please try again.';
       Toast.show({ type: 'error', text1: 'Error', text2: errMsg });
-    }finally{
+    } finally {
       actionSheetRef.current?.hide();
     }
   };
+
+  function handleClose(){
+    actionSheetRef.current?.hide()
+    setHandles({})
+  }
 
   return (
     <ActionSheet
@@ -82,14 +121,19 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
       keyboardHandlerEnabled={false}
       gestureEnabled={false}
     >
+      <View style={styles.toastWrapper}>
+        <Toast />
+      </View>
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Social Media</Text>
-          <Text style={styles.smText}>Connect your accounts to boost visibility</Text>
+          <Text style={styles.smText}>
+            Connect your accounts to boost visibility
+          </Text>
         </View>
         <TouchableOpacity
           style={styles.iconContainer}
-          onPress={() => actionSheetRef.current?.hide()}
+          onPress={handleClose}
         >
           <CrossIcon fillColor={colors.gray_4} />
         </TouchableOpacity>
@@ -119,9 +163,15 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
                 <ShieldIcon width={14} height={14} />
                 <Text style={styles.infoTitle}>Why connect social media?</Text>
               </View>
-              <Text style={styles.points}>· Brands can verify your reach and audience</Text>
-              <Text style={styles.points}>· Get matched to influencer-based campaigns</Text>
-              <Text style={styles.points}>· Higher profile visibility in search</Text>
+              <Text style={styles.points}>
+                · Brands can verify your reach and audience
+              </Text>
+              <Text style={styles.points}>
+                · Get matched to influencer-based campaigns
+              </Text>
+              <Text style={styles.points}>
+                · Higher profile visibility in search
+              </Text>
             </View>
           </SlideLeftFade>
         </View>
@@ -240,5 +290,13 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.darkgray,
     lineHeight: correctSize(18),
+  },
+  toastWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 9999,
+    elevation: 9999,
   },
 });

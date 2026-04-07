@@ -30,6 +30,7 @@ import {
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
 import { Fonts } from '../../../../assets/fonts';
 import { jobIdCreator } from '../../../../utils/jobIdCreator';
+import { validateConfirmProfile } from './applyJobStepsValidation';
 
 const STEPS = [
   { title: 'Profile' },
@@ -71,7 +72,7 @@ const ApplyJobScreen = () => {
   const [submitApplication, { isLoading: submitLoading }] =
     useSubmitApplicationMutation();
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
-
+  
   const refreshProgress = async () => {
     try {
       const response = await getApplyProgress(id).unwrap();
@@ -151,9 +152,13 @@ const ApplyJobScreen = () => {
     }
   };
 
+
+
+  
   const handleNext = async () => {
     try {
       if (currentStep === 0) {
+        if (!validateConfirmProfile(confirmProfile)) return;
         const res = await saveApplicationProfile({
           jobId: id,
           payload: confirmProfile,
