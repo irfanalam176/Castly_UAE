@@ -9,7 +9,7 @@ import { colors } from '../../../utils/colors';
 import { AnimatedWrapper } from '../../../components/Animation';
 import { useDispatch } from 'react-redux';
 import { setPendingCount } from '../../../redux/reducers/applicationSlice';
-import JobCardSkeleton from '../../../components/home/JobCardSkeleton';
+import JobCardSkeleton from '../../../components/shimmers/JobCardSkeleton';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import { NavProp } from '../../../navigation/navigationTypes';

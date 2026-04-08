@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   removeBtnText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 9,
     fontWeight: '600',
     lineHeight: 13,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: colors.black,
   },
   fullVideo: {
     width: '100%',
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   closeBtnText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 15,

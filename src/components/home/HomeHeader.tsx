@@ -19,6 +19,7 @@ import BriefCaseIcon from '../../assets/svg/Home/BriefCaseIcon';
 import StarIcon from '../../assets/svg/Home/StarIcon';
 import CheckIcon from '../../assets/svg/Home/CheckIcon';
 import TrendingIcon from '../../assets/svg/Home/TrendingIcon';
+import CrossIcon from '../vectorIcons/CrossIcon';
 
 interface HomeHeaderProps {
   userName: string;
@@ -29,13 +30,14 @@ interface HomeHeaderProps {
   onProfilePress?: () => void;
   onNotificationPress?: () => void;
   location?: string | null;
-  states?:{
-     totalApplied: number | string,
-  totalShortlisted: number | string,
-  totalBooked: number | string,
-  totalLiveJobs: number | string,
-  totalMatchingJobs: number | string
-  }
+  states?: {
+    totalApplied: number | string;
+    totalShortlisted: number | string;
+    totalBooked: number | string;
+    totalLiveJobs: number | string;
+    totalMatchingJobs: number | string;
+  };
+  children:React.ReactNode
 }
 
 const HomeHeader = ({
@@ -47,9 +49,9 @@ const HomeHeader = ({
   onFilterPress,
   onProfilePress,
   onNotificationPress,
-  states
+  children,
+  states,
 }: HomeHeaderProps) => {
-
   return (
     <View style={styles.container}>
       {/* Top Bar: Logo & Actions */}
@@ -87,7 +89,10 @@ const HomeHeader = ({
             style={styles.profileButton}
           >
             {userImage ? (
-              <FastImage source={{ uri: userImage }} style={styles.profileImage} />
+              <FastImage
+                source={{ uri: userImage }}
+                style={styles.profileImage}
+              />
             ) : (
               <View
                 style={[
@@ -112,52 +117,33 @@ const HomeHeader = ({
       </View>
 
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Icons
-          family="Ionicons"
-          name="search"
-          size={20}
-          color={colors.gray_3}
-          style={styles.searchIcon}
-        />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search jobs, brands, categories..."
-          placeholderTextColor={colors.gray_3}
-          onChangeText={onSearch}
-        />
-        <TouchableOpacity
-          style={styles.filterButton}
-          onPress={onFilterPress}
-          activeOpacity={0.8}
-        >
-          <SliderHorizontalIcon />
-          {/* <Icons
-            family="Ionicons"
-            name="options-outline"
-            size={20}
-            color={colors.black}
-          /> */}
-        </TouchableOpacity>
-      </View>
+     {children}
 
       {/* Job Related Info */}
       <View style={styles.jobInfo}>
         <View style={styles.appliedContainer}>
           <BriefCaseIcon />
-          <Text style={styles.jobInfoText}>{states?.totalApplied || 0} Applied</Text>
+          <Text style={styles.jobInfoText}>
+            {states?.totalApplied || 0} Applied
+          </Text>
         </View>
         <View style={styles.appliedContainer}>
           <StarIcon />
-          <Text style={styles.jobInfoText}>{states?.totalShortlisted || 0} Shortlisted</Text>
+          <Text style={styles.jobInfoText}>
+            {states?.totalShortlisted || 0} Shortlisted
+          </Text>
         </View>
         <View style={styles.appliedContainer}>
           <CheckIcon />
-          <Text style={styles.jobInfoText}>{states?.totalBooked || 0} Booked</Text>
+          <Text style={styles.jobInfoText}>
+            {states?.totalBooked || 0} Booked
+          </Text>
         </View>
         <View style={styles.appliedContainer}>
           <TrendingIcon />
-          <Text style={styles.jobInfoText}>{states?.totalLiveJobs || 0} Live Jobs</Text>
+          <Text style={styles.jobInfoText}>
+            {states?.totalLiveJobs || 0} Live Jobs
+          </Text>
         </View>
       </View>
     </View>
@@ -231,7 +217,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.gray_4,
     marginBottom: correctSize(2),
-    textTransform: 'uppercase'
+    textTransform: 'uppercase',
   },
   greetingText: {
     fontFamily: Fonts.InriaSerif_Bold,
@@ -276,10 +262,10 @@ const styles = StyleSheet.create({
   },
   jobInfo: {
     flexDirection: 'row',
-    justifyContent:"space-between",
+    justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: colors.white_rgb,
-    paddingVertical: correctSize(10)
+    paddingVertical: correctSize(10),
   },
   appliedContainer: {
     // flex: 1,
@@ -290,8 +276,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     fontSize: 11,
     color: colors.gray_3,
-    marginLeft: correctSize(6)
-  }
+    marginLeft: correctSize(6),
+  },
 });
 
 export default HomeHeader;

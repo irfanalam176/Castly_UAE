@@ -20,7 +20,7 @@ import ChatIcon from '../../../assets/svg/tabs/ChatIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import WarningIcons from '../../../assets/svg/common/WarningIcons';
 import BookingStatusCard from '../../../components/myJobs/BookingStatusCard';
-import BookingDetailSkeleton from '../../../components/myJobs/BookingDetailSkeleton';
+import BookingDetailSkeleton from '../../../components/shimmers/BookingDetailSkeleton';
 import ReportIssueSheet from './ReportIssueSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 

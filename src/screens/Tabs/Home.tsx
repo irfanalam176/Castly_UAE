@@ -12,14 +12,14 @@ import {
   Text,
   ScrollView,
   ActivityIndicator,
-  Dimensions,
   RefreshControl,
   Share,
+  TextInput,
+  TouchableOpacity,
 } from 'react-native';
 import { colors } from '../../utils/colors';
 import ScreenWrapper from '../../components/layout/ScreenWrapper';
 import HomeHeader from '../../components/home/HomeHeader';
-import QuickActions from '../../components/home/QuickActions';
 import JobCard from '../../components/home/JobCard';
 import { ROUTES } from '../../services/routes';
 import CustomButton from '../../components/common/CustomButton';
@@ -28,21 +28,22 @@ import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
 import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
-import { applicationsList, recomendedJobs } from '../../utils/array';
+import { recomendedJobs } from '../../utils/array';
 import { HorizontalFilterList } from '../../components/common/HorizontalFilterList';
-import { ActionSheetRef } from 'react-native-actions-sheet';
-import ApplyJobActionSheet from '../../components/applyJob/ApplyJobActionSheet';
 import { useGetAllJobsQuery } from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
-import JobCardSkeleton from '../../components/home/JobCardSkeleton';
+import JobCardSkeleton from '../../components/shimmers/JobCardSkeleton';
 import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
-import HorizontalJobCardSkeleton from '../../components/home/HorizontalJobCardSkeleton';
+import HorizontalJobCardSkeleton from '../../components/shimmers/HorizontalJobCardSkeleton';
 import { useGetTalentStatesQuery } from '../../services/profileAPI';
 import { shareJobLink } from '../../utils/shareJobLink';
+import Icons from '../../components/vectorIcons/Icons';
+import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
+import CrossIcon from '../../components/vectorIcons/CrossIcon';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
@@ -51,23 +52,26 @@ const Home = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
-  const [search, setSearch] = useState<string>();
+  const [search, setSearch] = useState<string>('');
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
-  const [selectedJob, setSelectedJob] = useState(null);
-  const params = useMemo(
+  const params = useMemo( 
     () => ({ page, pageSize: 20, query: search }), //status: 'ACTIVE', isPublished: true
     [page, search],
   );
 
-  const { isLoading, data: jobResponse, refetch } = useGetAllJobsQuery(params);
-  const { data: states } = useGetTalentStatesQuery();
+  const {
+    isLoading,
+    data: jobResponse,
+    refetch,
+    isError,
+  } = useGetAllJobsQuery(params);
+  const { data: states, isError: talentError } = useGetTalentStatesQuery();
 
-  
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
-  
+
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
     const profileMedia = (
@@ -82,11 +86,6 @@ const Home = () => {
     return profile?.name?.split(' ')[0] || '';
   }, [profile]);
 
-  // ─── Handlers (useCallback prevents recreation on every render) ────────────
-
-  const handleSearch = useCallback((text: string) => {
-    setSearch(text);
-  }, []);
 
   const handleNotificationPress = useCallback(() => {
     navigation.navigate(stackRoutes.Notifications);
@@ -109,7 +108,6 @@ const Home = () => {
 
   const handleApplyJob = useCallback(
     (item: any) => {
-      setSelectedJob(item);
       navigation.navigate(stackRoutes.ApplicationsDetail as any, {
         id: item.id,
       });
@@ -154,6 +152,25 @@ const Home = () => {
       }
     }
   }, [jobResponse]);
+
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load jobs',
+        text2: 'Please check your connection and try again.',
+      });
+    }
+  }, [isError]);
+
+  useEffect(() => {
+    if (talentError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load profile stats',
+      });
+    }
+  }, [talentError]);
 
   const verticalSkeleton = useMemo(
     () => Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />),
@@ -232,14 +249,12 @@ const Home = () => {
     ),
     [isFetchingMore, handleLoadMore],
   );
-
   return (
     <ScreenWrapper
       statusBarColor={colors.darkgray_1}
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
     >
-      {/* <ApplyJobActionSheet ref={actionSheetRef} selectedJob={selectedJob} /> */}
       <ScrollView
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}
@@ -260,11 +275,45 @@ const Home = () => {
             notificationCount={1}
             location={profile?.location}
             states={states}
-            onSearch={handleSearch}
             onFilterPress={handleFilterPress}
             onNotificationPress={handleNotificationPress}
             onProfilePress={handleProfilePress}
-          />
+          >
+            <View style={styles.searchContainer}>
+              <Icons
+                family="Ionicons"
+                name="search"
+                size={20}
+                color={colors.gray_3}
+                style={styles.searchIcon}
+              />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search jobs, brands, categories..."
+                placeholderTextColor={colors.gray_3}
+                onChangeText={e => setSearch(e)}
+                value={search}
+              />
+
+              {search?.length!=0? (
+                <TouchableOpacity
+                  style={styles.filterButton}
+                  onPress={() => {setSearch('')}}
+                  activeOpacity={0.8}
+                >
+                  <CrossIcon fillColor={colors.darkgray_1} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.filterButton}
+                  onPress={() => {}}
+                  activeOpacity={0.8}
+                >
+                  <SliderHorizontalIcon />
+                </TouchableOpacity>
+              )}
+            </View>
+          </HomeHeader>
           {/* <View style={styles.quickActions}>
             <QuickActions onQuickActionPress={handleQuickActions} />
           </View> */}
@@ -406,6 +455,37 @@ const styles = StyleSheet.create({
     textTransform: 'none',
     color: colors.black,
     textAlign: 'center',
+  },
+
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white_rgb,
+    borderWidth: 1,
+    borderColor: colors.white_rgb1,
+    borderRadius: 12,
+    paddingHorizontal: correctSize(16),
+    height: 56,
+    marginVertical: correctSize(16),
+  },
+  searchIcon: {
+    marginRight: correctSize(12),
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 14,
+    color: colors.gray_4,
+    height: '100%',
+  },
+  filterButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: correctSize(8),
   },
 });
 

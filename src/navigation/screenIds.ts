@@ -3,6 +3,7 @@ const screenIds = {
 
     WelcomeScreen:"WelcomeScreen",
     StartBrowsing:"StartBrowsing",
+    VerificationOTP:"VerificationOTP",
     ApplicationSubmit:"ApplicationSubmit",
     BookingDetails:"BookingDetails",
 

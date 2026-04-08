@@ -24,14 +24,19 @@ const StartBrowsing = () => {
   const{profile} = useProfile();
 
   function handleAction() {
-    dispatch(resetOnboarding());
-    dispatch(completeOnboarding(true));
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: stackRoutes.TabNavigator }],
-      }),
-    );
+    // dispatch(resetOnboarding());
+    // dispatch(completeOnboarding(true));
+    // navigation.dispatch(
+    //   CommonActions.reset({
+    //     index: 0,
+    //     routes: [{ name: stackRoutes.TabNavigator }],
+    //   }),
+    // );
+
+
+    // send otp here than navigate
+
+    navigation.navigate(stackRoutes.VerificationOTP,{email:profile?.email})
   }
 
   return (

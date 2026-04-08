@@ -15,7 +15,7 @@ import MyJobCard, {
   ApplicationItem,
 } from '../../../components/myJobs/MyJobCard';
 import { useGetMyJobsQuery } from '../../../services/applicationApi';
-import { MyJobsSkeletonList } from '../../../components/myJobs/MyJobCardSkeleton';
+import { MyJobsSkeletonList } from '../../../components/shimmers/MyJobCardSkeleton';
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';

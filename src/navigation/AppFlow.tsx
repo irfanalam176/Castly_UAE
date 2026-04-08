@@ -16,7 +16,6 @@ import ApplicationsDetail from '../screens/Tabs/applications/ApplicationsDetail'
 import ApplicationStatus from '../screens/Tabs/applications/ApplicationStatus';
 import JobStart from '../screens/Tabs/applications/JobStart';
 import BookingRequest from '../screens/Tabs/applications/BookingRequest';
-import ApplyForJob from '../screens/Tabs/applications/ApplyForJob';
 import ReviewApplication from '../screens/Tabs/applications/ReviewApplication';
 import ChatScreen from '../screens/Tabs/chat/ChatScreen';
 import WithDrawMoney from '../screens/Tabs/kyc/WithDrawMoney';
@@ -35,6 +34,7 @@ import Otp from '../screens/Otp';
 import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
 import BookingDetails from '../screens/Tabs/myJobs/BookingDetails';
+import VerificationOTP from '../screens/VerificationOTP';
 
 const Stack = createNativeStackNavigator();
 
@@ -55,7 +55,12 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
         name={stackRoutes.StartBrowsing}
         component={StartBrowsing}
       />
+      <Stack.Screen
+        name={stackRoutes.VerificationOTP}
+        component={VerificationOTP}
+      />
       <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
+    
       {/* Onboarding / Edit */}
       {/* <Stack.Screen name={stackRoutes.Profile} component={Profile} />
       <Stack.Screen name={stackRoutes.UploadPhoto} component={UploadPhoto} />
@@ -89,7 +94,6 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
         name={stackRoutes.BookingRequest}
         component={BookingRequest}
       />
-      <Stack.Screen name={stackRoutes.ApplyForJob} component={ApplyForJob} />
       <Stack.Screen name={stackRoutes.ApplicationSubmit} component={ApplicationSubmit} />
       <Stack.Screen
         name={stackRoutes.ReviewApplication}

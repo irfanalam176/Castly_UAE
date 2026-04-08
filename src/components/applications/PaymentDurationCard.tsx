@@ -14,7 +14,6 @@ interface PaymentDurationCardProps {
 }
 
 const PaymentDurationCard = ({ item }: PaymentDurationCardProps) => {
-  const spotsLeft = Number(item?.spotsAvailable) - Number(item?.spotsAvailable);
   return (
     <View style={styles.mainContainer}>
       <View style={styles.container}>
@@ -40,7 +39,7 @@ const PaymentDurationCard = ({ item }: PaymentDurationCardProps) => {
             {item?.shootDays} Days
           </Text>
           <Text style={styles.bottomText} numberOfLines={1}>
-            PaymentDurationCard
+            {formatDate(item?.endDate)}
           </Text>
         </View>
         <View
@@ -48,9 +47,9 @@ const PaymentDurationCard = ({ item }: PaymentDurationCardProps) => {
         >
           <Text style={styles.title}>Spots Left</Text>
           <Text style={[styles.detailText, { color: colors.green_5 }]}>
-            {item?.spotsAvailable} of {item?.spotsAvailable}
+            {item?.availableSpots} of {item?.totalSpots}
           </Text>
-          <Text style={styles.bottomText}>{item?.taken} taken</Text>
+          <Text style={styles.bottomText}>{item?.bookedSpots} taken</Text>
         </View>
       </View>
       <View style={styles.applicantAndDeadline}>

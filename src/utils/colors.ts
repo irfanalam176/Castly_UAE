@@ -7,6 +7,7 @@ export const colors = {
   white_rgb4: '#ffffff33',
   white_rgb5: '#ffffffb3',
   white_rgb6: 'rgba(255, 255, 255, 0.10);',
+  white_rgb7: 'rgba(255, 255, 255, 0.60)',
   white_1: '#F3F4F6',
   white_3: '#ffffff56',
   white_4: '#FFFFFF99',

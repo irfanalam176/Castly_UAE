@@ -102,7 +102,7 @@ import { Buffer } from 'buffer';
 import { ROUTES } from '../services/routes';
 import { store } from '../redux/stores/store';
 import { setTokens, logout } from '../redux/reducers/userSlice';
-
+import ReactNativeBlobUtil from 'react-native-blob-util';
 const refreshAccessToken = async (): Promise<string | null> => {
   const refreshToken = store.getState().user.refreshToken;
   if (!refreshToken) {
@@ -216,38 +216,68 @@ export const getPresignedUrl = async (
   }
 };
 
+// export const uploadToS3 = async (
+//   uploadUrl: string,
+//   file: MediaType,
+//   contentType: string, // ✅ use contentType from presign response
+// ): Promise<boolean> => {
+//   try {
+//     const filePath = file.uri.replace('file://', '');
+//     const base64Data = await RNFS.readFile(filePath, 'base64');
+//     const buffer = Buffer.from(base64Data, 'base64');
+
+//     console.log('Uploading to S3 with contentType:', contentType);
+
+//     const response = await fetch(uploadUrl, {
+//       method: 'PUT',
+//       headers: {
+//         'Content-Type': contentType, // ✅ must match what presign was generated with
+//       },
+//       body: buffer,
+//     });
+
+//     if (!response.ok) {
+//       const errorText = await response.text();
+//       console.log('S3 error response:', errorText);
+//       throw new Error(`S3 upload failed: ${response.status}`);
+//     }
+//     return true;
+//   } catch (error) {
+//     console.log('S3 upload error:', error);
+//     throw error;
+//   }
+// };
+
 export const uploadToS3 = async (
   uploadUrl: string,
   file: MediaType,
-  contentType: string, // ✅ use contentType from presign response
+  contentType: string,
 ): Promise<boolean> => {
   try {
     const filePath = file.uri.replace('file://', '');
-    const base64Data = await RNFS.readFile(filePath, 'base64');
-    const buffer = Buffer.from(base64Data, 'base64');
 
-    console.log('Uploading to S3 with contentType:', contentType);
-
-    const response = await fetch(uploadUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': contentType, // ✅ must match what presign was generated with
+    const response = await ReactNativeBlobUtil.fetch(
+      'PUT',
+      uploadUrl,
+      {
+        'Content-Type': contentType,
       },
-      body: buffer,
-    });
+      ReactNativeBlobUtil.wrap(filePath), // streams file directly from disk
+    );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.log('S3 error response:', errorText);
-      throw new Error(`S3 upload failed: ${response.status}`);
+    const status = response.respInfo.status;
+
+    if (status >= 200 && status < 300) {
+      return true;
     }
-    return true;
+
+    console.log('S3 upload failed:', status, response.text());
+    throw new Error(`S3 upload failed: ${status}`);
   } catch (error) {
     console.log('S3 upload error:', error);
     throw error;
   }
 };
-
 // export const presignAndUpload = async (
 //   uri: string,
 //   fileName: string,

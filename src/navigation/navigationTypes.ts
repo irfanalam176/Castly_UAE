@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 export type AppStackParamList = {
   WelcomeScreen: undefined;
   StartBrowsing: undefined;
+  VerificationOTP: {email?:string} | undefined;
 
   Login: undefined;
   SignUp: undefined;

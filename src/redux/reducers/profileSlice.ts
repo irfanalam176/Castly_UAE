@@ -56,11 +56,11 @@ export interface ProfileWallet {
   thisMonthEarned: number;
 }
 
-export interface MyStates{
-  totalJobsDone: number,
-    rating: number,
-    reviewCount: number,
-    totalEarned: number
+export interface MyStates {
+  totalJobsDone: number;
+  rating: number;
+  reviewCount: number;
+  totalEarned: number;
 }
 
 export interface TalentProfile {
@@ -108,13 +108,13 @@ export interface TalentProfile {
   skills?: ProfileSkill[];
   measurements?: ProfileMeasurements;
   userBankAccounts?: ProfileBankAccount[];
-  experience?:string | null;
-  myStats?:MyStates;
-  totalJobsDone?:number;
-  phoneNumberPrefix:string | undefined;
-   phoneNumber?: string | null;
+  experience?: string | null;
+  myStats?: MyStates;
+  totalJobsDone?: number;
+  phoneNumberPrefix: string | undefined;
+  phoneNumber?: string | null;
 
-     pinterestHandle: string | null;
+  pinterestHandle: string | null;
   twitterHandle: string | null;
   redditHandle: string | null;
 }
@@ -139,16 +139,19 @@ const profileSlice = createSlice({
     // addCase must come before addMatcher
     builder.addCase(logout, () => initialState);
 
-    builder.addMatcher(profileApi.endpoints.getProfile.matchFulfilled, (state, { payload }) => {
-      state.data = payload.data ?? payload;
-    });
+    builder.addMatcher(
+      profileApi.endpoints.getProfile.matchFulfilled,
+      (state, { payload }) => {
+        state.data = payload.data ?? payload;
+      },
+    );
 
     builder.addMatcher(
-    profileApi.endpoints.updateProfile.matchFulfilled,
-    (state, { payload }) => {
-      state.data = payload.data ?? payload;
-    }
-  );
+      profileApi.endpoints.updateProfile.matchFulfilled,
+      (state, { payload }) => {
+        state.data = payload.data ?? payload;
+      },
+    );
   },
 });
 
@@ -157,7 +160,8 @@ export default profileSlice.reducer;
 
 // ─── Selectors ───────────────────────────────────────────────────────────────
 
-export const selectProfile = (state: { profile: ProfileState }) => state.profile.data;
+export const selectProfile = (state: { profile: ProfileState }) =>
+  state.profile.data;
 
 /** Derives profile-completion flags from the persisted profile data. */
 export const selectProfileCompletion = (state: { profile: ProfileState }) => {
@@ -179,7 +183,14 @@ export const selectProfileCompletion = (state: { profile: ProfileState }) => {
   const mediaTypes = (p.media ?? p.portfolioImages ?? []).map(m => m.type);
 
   return {
-    profile: !!(p.name && p.email && p.gender && p.dob && p.nationality && (p.description || p.bio)),
+    profile: !!(
+      p.name &&
+      p.email &&
+      p.gender &&
+      p.dob &&
+      p.nationality &&
+      (p.description || p.bio)
+    ),
     headShot: mediaTypes.includes('HEADSHOT'),
     fullBody: mediaTypes.includes('FULL_BODY'),
     casual: mediaTypes.includes('CASUAL'),
@@ -187,6 +198,7 @@ export const selectProfileCompletion = (state: { profile: ProfileState }) => {
     skills: (p.skills?.length ?? p.specialties?.length ?? 0) > 0,
     measurements: !!p.measurements,
     portfolio: mediaTypes.includes('PORTFOLIO'),
-    bankDetails: (p.userBankAccounts?.length ?? p.bankAccounts?.length ?? 0) > 0,
+    bankDetails:
+      (p.userBankAccounts?.length ?? p.bankAccounts?.length ?? 0) > 0,
   };
 };

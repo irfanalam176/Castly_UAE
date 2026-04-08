@@ -522,7 +522,7 @@ const pickSingleVideo = async (): Promise<MediaItem | null> => {
     mediaType: 'video',
     selectionLimit: 1,
   });
-  
+
   if (response.didCancel || response.errorCode) return null;
   const asset = response.assets?.[0];
   if (!asset?.uri) return null;
@@ -567,7 +567,7 @@ const Portfolio = () => {
 
   const [profileUri, setProfileUri] = useState<string | null>(imageUrl);
   const [mediaItems, setMediaItems] = useState<DisplayItem[]>(
-    portfolioImages?.map(img => ({
+    portfolioImages?.map((img: any) => ({
       uri: `${ROUTES.MEDIA_URL}${img}`,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(img),
     })) || [],
@@ -655,7 +655,7 @@ const Portfolio = () => {
     const insertIndex = mediaItems.length;
     setMediaItems(prev => [...prev, { uri: file.uri, isVideo: true }]);
     setUploadingIndex(insertIndex);
-    
+
     try {
       const { url, key } = await uploadOrFallback(
         file.uri,
@@ -665,7 +665,6 @@ const Portfolio = () => {
       );
       const finalKey = key ?? url;
 
-      
       setMediaItems(prev => {
         const copy = [...prev];
         copy[insertIndex] = {
@@ -689,7 +688,9 @@ const Portfolio = () => {
     setMediaItems(prev => prev.filter((_, i) => i !== index));
     dispatch(
       setField({
-        portfolioImages: portfolioImages.filter((_, i) => i !== index),
+        portfolioImages: portfolioImages.filter(
+          (_: any, i: any) => i !== index,
+        ),
       }),
     );
   };
@@ -752,7 +753,7 @@ const Portfolio = () => {
         <View style={styles.grid}>
           {mediaItems.map((item, index) => (
             <View key={index}>
-              <AddButton 
+              <AddButton
                 uri={item.uri}
                 isVideo={item.isVideo}
                 onRemove={() => handleRemoveMedia(index)}
@@ -760,7 +761,7 @@ const Portfolio = () => {
               {uploadingIndex === index && (
                 <ActivityIndicator
                   style={styles.gridLoader}
-                  size={"small"}
+                  size={'small'}
                   color={colors.primary}
                 />
               )}
@@ -780,7 +781,11 @@ const Portfolio = () => {
         </Text>
       </SlideLeftFade>
 
-      <ActionSheet ref={actionSheetRef} gestureEnabled containerStyle={{height:"70%"}}>
+      <ActionSheet
+        ref={actionSheetRef}
+        gestureEnabled
+        containerStyle={{ height: '70%' }}
+      >
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
 
@@ -863,9 +868,9 @@ const styles = StyleSheet.create({
   gridLoader: {
     position: 'absolute',
     top: correctSize(3),
-    left:correctSize(3),
+    left: correctSize(3),
     alignSelf: 'center',
-    zIndex:999
+    zIndex: 999,
   },
   photoText: {
     fontFamily: Fonts.Inter_Medium,
@@ -915,8 +920,8 @@ const pickerStyles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'flex-end',
   },
-  sheetStyle:{
-    height:"60%"
+  sheetStyle: {
+    height: '60%',
   },
   sheet: {
     backgroundColor: colors.white,

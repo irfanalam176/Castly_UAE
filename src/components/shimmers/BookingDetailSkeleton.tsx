@@ -2,7 +2,7 @@ import { View, StyleSheet } from 'react-native'
 import React from 'react'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
-import ScreenWrapper from '../../components/layout/ScreenWrapper'
+import ScreenWrapper from '../layout/ScreenWrapper'
 
 const SkeletonBox = ({ width, height, borderRadius = 8, style }: {
   width?: number | string

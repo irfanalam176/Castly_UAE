@@ -28,6 +28,7 @@ export const ROUTES = {
   verify_otp: 'auth/forgot-password/verify-otp',
   reset_password: 'auth/forgot-password/reset', 
   report_issue:"support/report-issue",
+  delete_media:"talent/me/portfolio",
 
   // ─── Talent ──────────────────────────────────────────────────────────────────
   portfolio: 'talent/me',

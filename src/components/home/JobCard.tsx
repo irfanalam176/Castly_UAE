@@ -26,6 +26,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
 interface JobCardProps {
   item: any;
@@ -87,7 +88,7 @@ const JobCard = ({
       >
         <View style={styles.jobImageContainer}>
           <FastImage
-            source={{ uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}` }}
+            source={{ uri: imageUrlFormate(item?.coverImageUrl) }}
             style={styles.jobImage}
           />
           <View style={styles.overlay} />

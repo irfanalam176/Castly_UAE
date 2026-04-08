@@ -26,6 +26,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
 interface JobCardProps {
   item: any;
@@ -80,7 +81,7 @@ const HorizontalJobCard = ({
       <TouchableOpacity activeOpacity={0.5} onPress={onApply} disabled={item?.applicationId ? true : false}>
         <View style={styles.jobImageContainer}>
           <FastImage
-            source={ {uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
+            source={ {uri: imageUrlFormate(item?.coverImageUrl)}}
             style={styles.jobImage}
           />
           <View style={StyleSheet.absoluteFill}>
