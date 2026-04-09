@@ -3,14 +3,15 @@ import Svg, { SvgProps, G, Path, Defs, ClipPath } from "react-native-svg"
 
 const ClockIcon = (props: SvgProps) => (
   <Svg
-    width={11}
-    height={11}
+    width={ props.width || 11}
+    height={ props.height || 11}
+    viewBox="0 0 11 11"
     fill="none"
     {...props}
   >
     <G
       clipPath="url(#a)"
-      stroke="#EF4444"
+      stroke={props.color || "#EF4444"}
       strokeWidth={0.916}
       strokeLinecap="round"
       strokeLinejoin="round"

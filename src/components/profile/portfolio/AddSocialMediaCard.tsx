@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(20),
     borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.06)',
+    overflow:"hidden"
   },
   iconContainer: {
     width: correctSize(36),

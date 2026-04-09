@@ -35,8 +35,9 @@ import { useGetSpecificJobsQuery } from '../../../services/applicationApi';
 import { SlideLeftFade } from '../../../components/Animation';
 import { useDispatch } from 'react-redux';
 import { setJobData } from '../../../redux/reducers/JobDataSlice';
-import ApplicationsDetailSkeleton from '../../../components/applications/ApplicationsDetailSkeleton';
+import ApplicationsDetailSkeleton from '../../../components/shimmers/ApplicationsDetailSkeleton';
 import { shareJobLink } from '../../../utils/shareJobLink';
+import Toast from 'react-native-toast-message';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -48,7 +49,7 @@ export default function ApplicationsDetail({
 }: ApplicationsDetailScreenProps) {
   const dispatch = useDispatch();
   const { id: jobId } = route.params || {};
-  const { data, refetch } = useGetSpecificJobsQuery({ id: jobId });
+  const { data, refetch, isError } = useGetSpecificJobsQuery({ id: jobId });
   const [refreshing, setRefreshing] = useState(false);
 
   async function handleRefresh() {
@@ -64,8 +65,19 @@ export default function ApplicationsDetail({
     navigation.navigate(stackRoutes.ApplyJobScreen, {
       id: jobId,
       matchPercent: data?.matchPct,
+      createdAt: data?.createdAt,
     });
   }
+
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load jobs Details',
+        text2: 'Please check your connection and try again.',
+      });
+    }
+  }, [isError]);
 
   useEffect(() => {
     if (data) {
@@ -143,7 +155,7 @@ export default function ApplicationsDetail({
           <ApplicationInfoCard heading="About This Job">
             <View>
               <Text style={styles.jobDescription}>
-                {data?.description || 'STATIC'}
+                {data?.description || ''}
               </Text>
             </View>
           </ApplicationInfoCard>

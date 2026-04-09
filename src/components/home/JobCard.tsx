@@ -26,6 +26,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
 interface JobCardProps {
   item: any;
@@ -80,115 +81,118 @@ const JobCard = ({
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
-     <TouchableOpacity onPress={onApply} activeOpacity={0.5}>
-       <View
-        style={styles.jobImageContainer}
+      <TouchableOpacity
+        onPress={onApply}
+        activeOpacity={0.5}
+        disabled={item?.applicationId ? true : false}
       >
-        <FastImage
-          source={{uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
-          style={styles.jobImage}
-        />
-        <View style={styles.overlay} />
-        <View style={StyleSheet.absoluteFill}>
-          <View style={styles.content}>
-            <View style={styles.tagsContainer}>
-              {/* Tags Row */}
-              <View style={styles.tagsRow}>
-                {/* {item.matchScore && ( */}
-                <View
-                  style={[styles.tag, { backgroundColor: colors.black_rgb }]}
-                >
-                  <Text style={styles.matchScoreText}>
-                    {item.matchPct || '0'}% Match
-                  </Text>
-                </View>
-                {/* )} */}
-                {item.status=="ACTIVE" && (
-                <View
-                  style={[styles.tag, { backgroundColor: colors.green_5_rgb }]}
-                >
-                  <Icons
-                    family="MaterialIcons"
-                    name="verified"
-                    size={14}
-                    color={colors.green}
-                  />
-                  <Text style={styles.verifiedText}> Verified</Text>
-                </View>
-                )}
-                {item.urgent && (
+        <View style={styles.jobImageContainer}>
+          <FastImage
+            source={{ uri: imageUrlFormate(item?.coverImageUrl) }}
+            style={styles.jobImage}
+          />
+          <View style={styles.overlay} />
+          <View style={StyleSheet.absoluteFill}>
+            <View style={styles.content}>
+              <View style={styles.tagsContainer}>
+                {/* Tags Row */}
+                <View style={styles.tagsRow}>
+                  {/* {item.matchScore && ( */}
                   <View
-                    style={[
-                      styles.tag,
-                      {
-                        backgroundColor:
-                          item.tag === 'Premium'
-                            ? colors.lightBlue_9
-                            : colors.light_orange,
-                      },
-                    ]}
+                    style={[styles.tag, { backgroundColor: colors.black_rgb }]}
                   >
-                    <Icons
-                      family={
-                        
-                          'FontAwesome6'
-                      }
-                      name={"fire"}
-                      size={14}
-                      color={
-                        item.tag === 'Premium' ? colors.blue_6 : colors.red_2
-                      }
-                    />
-                    <Text style={styles.urgentTagText}>
-                    {" "}Urgent
+                    <Text style={styles.matchScoreText}>
+                      {item.matchPct || '0'}% Match
                     </Text>
                   </View>
-                )}
+                  {/* )} */}
+                  {item.status == 'ACTIVE' && (
+                    <View
+                      style={[
+                        styles.tag,
+                        { backgroundColor: colors.green_5_rgb },
+                      ]}
+                    >
+                      <Icons
+                        family="MaterialIcons"
+                        name="verified"
+                        size={14}
+                        color={colors.green}
+                      />
+                      <Text style={styles.verifiedText}> Verified</Text>
+                    </View>
+                  )}
+                  {item.urgent && (
+                    <View
+                      style={[
+                        styles.tag,
+                        {
+                          backgroundColor:
+                            item.tag === 'Premium'
+                              ? colors.lightBlue_9
+                              : colors.light_orange,
+                        },
+                      ]}
+                    >
+                      <Icons
+                        family={'FontAwesome6'}
+                        name={'fire'}
+                        size={14}
+                        color={
+                          item.tag === 'Premium' ? colors.blue_6 : colors.red_2
+                        }
+                      />
+                      <Text style={styles.urgentTagText}> Urgent</Text>
+                    </View>
+                  )}
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    onBookmark && onBookmark();
+                    setIsBookmarked(!isBookmarked);
+                  }}
+                  style={[
+                    styles.bookmarkButton,
+                    {
+                      backgroundColor: isBookmarked
+                        ? colors.lightBlue_2
+                        : colors.black_rgb1,
+                    },
+                  ]}
+                >
+                  <Icons
+                    family="Ionicons"
+                    name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
+                    size={14}
+                    color={isBookmarked ? colors.gray_1 : colors.white}
+                  />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity
-                onPress={() => {
-                  onBookmark && onBookmark();
-                  setIsBookmarked(!isBookmarked);
-                }}
-                style={[
-                  styles.bookmarkButton,
-                  {
-                    backgroundColor: isBookmarked
-                      ? colors.lightBlue_2
-                      : colors.black_rgb1,
-                  },
-                ]}
-              >
-                <Icons
-                  family="Ionicons"
-                  name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
-                  size={14}
-                  color={isBookmarked ? colors.gray_1 : colors.white}
-                />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.header}>
-              <View
-                style={[
-                  styles.logoContainer,
-                  { backgroundColor: item.logoColor || colors.white_rgb2 },
-                ]}
-              >
-                {item.logo ? (
-                  <FastImage source={{ uri: item.logo }} style={styles.logo} />
-                ) : (
-                  <Text style={styles.logoInitial}>
-                    {item?.brand?.brandName[0] || '...'}
-                  </Text>
-                )}
-              </View>
+              <View style={styles.header}>
+                <View
+                  style={[
+                    styles.logoContainer,
+                    { backgroundColor: item.logoColor || colors.white_rgb2 },
+                  ]}
+                >
+                  {item.logo ? (
+                    <FastImage
+                      source={{ uri: item.logo }}
+                      style={styles.logo}
+                    />
+                  ) : (
+                    <Text style={styles.logoInitial}>
+                      {item?.brand?.brandName[0] || '...'}
+                    </Text>
+                  )}
+                </View>
 
-              <View style={styles.titleContainer}>
-                <Text style={styles.companyName}>
-                  {item?.brand?.brandName || '...'}
-                </Text>
-                <Text style={styles.jobTitle}>{item.title}</Text>
-                {/* <View style={styles.ratingRow}>
+                <View style={styles.titleContainer}>
+                  <Text style={styles.companyName}>
+                    {item?.brand?.brandName || '...'}
+                  </Text>
+                  <Text style={styles.jobTitle}>{item.title}</Text>
+                  {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
                     name="star"
@@ -201,122 +205,117 @@ const JobCard = ({
                     ({item.reviews || 0} reviews)
                   </Text>
                 </View> */}
+                </View>
               </View>
             </View>
           </View>
         </View>
-      </View>
-      <View style={styles.jobContentContainer}>
-        {/* Info Rows */}
-        <View style={styles.infoContainer}>
-          <View style={styles.locationRow}>
-            <View style={styles.infoRow}>
-              <LocationPin />
-              {/* <Icons
+        <View style={styles.jobContentContainer}>
+          {/* Info Rows */}
+          <View style={styles.infoContainer}>
+            <View style={styles.locationRow}>
+              <View style={styles.infoRow}>
+                <LocationPin />
+                {/* <Icons
                 family="Ionicons"
                 name="location-sharp"
                 size={16}
                 color={colors.gray_1}
               /> */}
-              <Text style={styles.infoText}>{item.location || 'N/A'}</Text>
-            </View>
-            <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
-              {/* <Icons
+                <Text style={styles.infoText}>{item.location || 'N/A'}</Text>
+              </View>
+              <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
+                {/* <Icons
                 family="MaterialCommunityIcons"
                 name="calendar-month"
                 size={16}
                 color={colors.gray_1}
               /> */}
-              <CalendarIcon />
-              <Text style={styles.infoText}>
-                {formatDateRange(item.startDate, item.endDate)}
-              </Text>
+                <CalendarIcon />
+                <Text style={styles.infoText}>
+                  {formatDateRange(item.startDate, item.endDate)}
+                </Text>
+              </View>
             </View>
-          </View>
-          <View style={styles.infoRow}>
-            {/* <Icons
+            <View style={styles.infoRow}>
+              {/* <Icons
               family="FontAwesome6"
               name="coins"
               size={14}
               color={colors.gray_1}
             /> */}
-            <UserIcon />
-            <Text style={styles.infoText}>
-              {`${item.spotsAvailable} spots left`}
-            </Text>
-          </View>
-        </View>
-
-        {/* Job Type */}
-        <View></View>
-
-        {/* Fee's and Time left to apply */}
-        <View style={styles.feeAndTimeLeft}>
-          <View>
-            <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-            <Text
-              style={styles.perDayText}
-            >
-                 {item?.rateType == 'HOURLY'
-                  ? item?.hourlyRate
-                  : item?.dailyRate}{' '}
-                / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}{' . '}
-                {item?.shootDays}d
-            </Text>
-          </View>
-          <View>
-            <View style={styles.direction}>
-              <ClockIcon />
-              <Text style={styles.daysLeftText}>
-                {
-                 getDaysLeft(item?.deadline)>0? 
-                `${
-                getDaysLeft(item?.deadline)
-                } days left to apply`
-                :
-                "Job Expired"
-              }
+              <UserIcon />
+              <Text style={styles.infoText}>
+                {`${item.spotsAvailable} spots left`}
               </Text>
             </View>
-            <View style={styles.direction}>
-              <ShieldIcon />
-              <Text style={styles.escrowText}>Escrow Protected</Text>
+          </View>
+
+          {/* Job Type */}
+          <View></View>
+
+          {/* Fee's and Time left to apply */}
+          <View style={styles.feeAndTimeLeft}>
+            <View>
+              <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
+              <Text style={styles.perDayText}>
+                {item?.rateType == 'HOURLY'
+                  ? item?.hourlyRate
+                  : item?.dailyRate}{' '}
+                / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
+                {' . '}
+                {item?.shootDays}d
+              </Text>
+            </View>
+            <View>
+              <View style={styles.direction}>
+                <ClockIcon />
+                <Text style={styles.daysLeftText}>
+                  {getDaysLeft(item?.deadline) > 0
+                    ? `${getDaysLeft(item?.deadline)} days left to apply`
+                    : 'Job Expired'}
+                </Text>
+              </View>
+              <View style={styles.direction}>
+                <ShieldIcon />
+                <Text style={styles.escrowText}>Escrow Protected</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* Facilities provided to user */}
-        <View style={styles.jobFacilities}>
-          <FlatList
-            data={item.facilities}
-            // keyExtractor={item.facilities.index}
-            renderItem={renderItem}
-            horizontal
-          />
-        </View>
-
-        {/* Footer Buttons */}
-        <View style={styles.footer}>
-          <View style={styles.applyButton}>
-            <CustomButton
-              title="Apply Now"
-              onPress={onPress}
-              style={styles.button}
-              textStyle={styles.buttonText}
+          {/* Facilities provided to user */}
+          <View style={styles.jobFacilities}>
+            <FlatList
+              data={item.facilities}
+              // keyExtractor={item.facilities.index}
+              renderItem={renderItem}
+              horizontal
             />
           </View>
 
-          <TouchableOpacity style={styles.shareButton} onPress={onShare}>
-            <Icons
-              family="Ionicons"
-              name="share-social"
-              size={20}
-              color={colors.black}
-            />
-          </TouchableOpacity>
+          {/* Footer Buttons */}
+          <View style={styles.footer}>
+            <View style={styles.applyButton}>
+              <CustomButton
+                title={item?.applicationId ? 'Applied' : 'Apply Now'}
+                onPress={onPress}
+                style={styles.button}
+                textStyle={styles.buttonText}
+                disabled={item?.applicationId ? true : false}
+              />
+            </View>
+
+            <TouchableOpacity style={styles.shareButton} onPress={onShare}>
+              <Icons
+                family="Ionicons"
+                name="share-social"
+                size={20}
+                color={colors.black}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-     </TouchableOpacity>
+      </TouchableOpacity>
       {/* </TouchableOpacity> */}
     </AnimatedWrapper>
   );

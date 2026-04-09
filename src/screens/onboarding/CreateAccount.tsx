@@ -83,6 +83,7 @@ const CreateAccount = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
+        <Text style={[styles.inputLabel,{marginBottom:correctSize(5)}]}>Phone Number *</Text>
         <View style={styles.phoneWrapper}>
           <TouchableOpacity
             style={styles.countrySelector}

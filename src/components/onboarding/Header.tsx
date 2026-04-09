@@ -1,53 +1,58 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import React from 'react'
-import BackIcon from '../../assets/svg/Home/BackIcon'
-import FastImage from 'react-native-fast-image'
-import { images } from '../../assets/images'
-import { correctSize } from '../../utils'
-import { Fonts } from '../../assets/fonts'
-import { colors } from '../../utils/colors'
-import { useNavigation } from '@react-navigation/native'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React from 'react';
+import BackIcon from '../../assets/svg/Home/BackIcon';
+import FastImage from 'react-native-fast-image';
+import { images } from '../../assets/images';
+import { correctSize } from '../../utils';
+import { Fonts } from '../../assets/fonts';
+import { colors } from '../../utils/colors';
+import { useNavigation } from '@react-navigation/native';
 
 interface HeaderProps {
-  step?: number,
-  title?:string,
-  onBack?:()=>void
+  step?: number;
+  title?: string;
+  onBack?: () => void;
 }
 
-const Header = ({ step = 1,title,onBack }: HeaderProps) => {
-  const indicators = [1, 2, 3, 4, 5, 6, 7]
+const Header = ({ step = 1, title, onBack }: HeaderProps) => {
+  const indicators = [1, 2, 3, 4, 5, 6, 7];
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={onBack}>
-          <BackIcon />
-        </TouchableOpacity>
-        <FastImage source={images.logo} resizeMode={FastImage.resizeMode.contain} style={styles.logo} />
+        {step != 2 && (
+          <TouchableOpacity style={styles.backBtn} onPress={onBack}>
+            <BackIcon />
+          </TouchableOpacity>
+        )}
+        <FastImage
+          source={images.logo}
+          resizeMode={FastImage.resizeMode.contain}
+          style={styles.logo}
+        />
         <Text style={styles.title}>Create Account</Text>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.stepCount}>Step {step} of {indicators.length}</Text>
+        <Text style={styles.stepCount}>
+          Step {step} of {indicators.length}
+        </Text>
         <Text style={styles.nextStep}>{title}</Text>
       </View>
 
       <View style={styles.indicatorsRow}>
-        {indicators.map((item) => (
+        {indicators.map(item => (
           <View
             key={item}
-            style={[
-              styles.indicator,
-              item <= step && styles.indicatorActive,
-            ]}
+            style={[styles.indicator, item <= step && styles.indicatorActive]}
           />
         ))}
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default Header
+export default Header;
 
 const styles = StyleSheet.create({
   container: {
@@ -108,4 +113,4 @@ const styles = StyleSheet.create({
     gap: correctSize(5),
     marginTop: correctSize(10),
   },
-})
+});

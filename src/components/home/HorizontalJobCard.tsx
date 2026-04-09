@@ -26,6 +26,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
 interface JobCardProps {
   item: any;
@@ -77,10 +78,10 @@ const HorizontalJobCard = ({
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
-      <TouchableOpacity activeOpacity={0.5} onPress={onApply}>
+      <TouchableOpacity activeOpacity={0.5} onPress={onApply} disabled={item?.applicationId ? true : false}>
         <View style={styles.jobImageContainer}>
           <FastImage
-            source={ {uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
+            source={ {uri: imageUrlFormate(item?.coverImageUrl)}}
             style={styles.jobImage}
           />
           <View style={StyleSheet.absoluteFill}>
@@ -204,10 +205,11 @@ const HorizontalJobCard = ({
             </View>
             <View>
               <CustomButton
-                title="Apply"
+                title={item?.applicationId?"Applied":"Apply"}
                 onPress={onPress}
                 style={styles.button}
                 textStyle={styles.buttonText}
+                disabled={item?.applicationId ? true : false}
               />
             </View>
           </View>

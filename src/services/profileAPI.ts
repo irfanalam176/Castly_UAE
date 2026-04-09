@@ -79,9 +79,10 @@ export const profileApi = createApi({
     }),
 
     deleteMedia: builder.mutation({
-      query: params => ({
-        url: `${ROUTES.delete_portfolio_media}/${params.id}`,
+      query: payload => ({
+        url: ROUTES.delete_media,
         method: 'DELETE',
+        body: payload,
       }),
       invalidatesTags: ['Profile'],
     }),
@@ -138,6 +139,7 @@ export const profileApi = createApi({
       }),
       invalidatesTags: ['Profile'],
     }),
+    
   }),
 });
 

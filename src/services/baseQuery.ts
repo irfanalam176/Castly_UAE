@@ -16,6 +16,9 @@ const rawBaseQuery = fetchBaseQuery({
 let refreshPromise: Promise<void> | null = null;
 
 export const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
+   if (extraOptions?.skipReauth) {
+    return await rawBaseQuery(args, api, extraOptions);
+  }
   let result = await rawBaseQuery(args, api, extraOptions);
 
   if (result.error?.status === 401) {

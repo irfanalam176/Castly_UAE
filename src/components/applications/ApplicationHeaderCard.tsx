@@ -8,33 +8,38 @@ import { Fonts } from '../../assets/fonts';
 import { SlideLeftFade } from '../Animation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROUTES } from '../../services/routes';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
 interface ApplicationHeaderCardProps {
   item: any;
   onBookmark: () => void;
   navigation: any;
-  onShare?:()=>void
+  onShare?: () => void;
 }
 
 const ApplicationHeaderCard = ({
   item,
   onBookmark,
   navigation,
-  onShare
+  onShare,
 }: ApplicationHeaderCardProps) => {
+  
   const [isBookmarked, setIsBookmarked] = React.useState(false);
   const insets = useSafeAreaInsets();
   return (
     <View>
       <View style={styles.coverContainer}>
         <FastImage
-          source={{uri: `${ROUTES.MEDIA_URL}${item.coverImageUrl}`}}
+          source={{ uri: imageUrlFormate(item?.coverImageUrl)}}
           style={styles.jobImage}
         />
         <View style={styles.overlay} />
       </View>
       <View style={StyleSheet.absoluteFill}>
-        <SlideLeftFade delay={150} style={[styles.content, { paddingTop: insets.top + correctSize(8) }]}>
+        <SlideLeftFade
+          delay={150}
+          style={[styles.content, { paddingTop: insets.top + correctSize(8) }]}
+        >
           <View style={styles.tagsContainer}>
             {/* Tags Row */}
             <View style={styles.rightBtn}>
@@ -105,11 +110,22 @@ const ApplicationHeaderCard = ({
               </View>
               {/* )} */}
               {/* {item.isVerified && ( */}
-              <View style={[styles.tag, { backgroundColor: colors.green_rgb }]}>
-                <Text style={styles.tagText}>{item?.status}</Text>
-              </View>
+              {item?.status == 'ACTIVE'?(
+                <View
+                  style={[styles.tag, { backgroundColor: colors.green_rgb }]}
+                >
+                  <Text style={styles.tagText}>Open</Text>
+                </View>
+              ):(
+                <View
+                  style={[styles.tag, { backgroundColor: colors.red }]}
+                >
+                  <Text style={styles.tagText}>Closed</Text>
+                </View>
+              )
+            }
               {/* )} */}
-              
+
               {/* <View
                 style={[
                   styles.tag,

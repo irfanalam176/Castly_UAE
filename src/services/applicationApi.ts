@@ -21,6 +21,11 @@ export const applicationApi = createApi({
         params,
       }),
     }),
+    getMySpecificJob: builder.query({
+      query: params => ({
+        url: `${ROUTES.my_jobs}/${params}`,
+      }),
+    }),
 
     getSpecificJobs: builder.query({
       query: params => {
@@ -117,6 +122,15 @@ export const applicationApi = createApi({
       }),
       providesTags: ['Applications'],
     }),
+
+    reportIssue: builder.mutation({
+      query: payload => ({
+        url: ROUTES.report_issue,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Applications'],
+    }),
   }),
 });
 
@@ -133,5 +147,7 @@ export const {
   useSubmitApplicationMutation,
   useSaveApplicationMessageMutation,
   useLazyGetApplyProgressQuery,
-  useGetMyJobsQuery
+  useGetMyJobsQuery,
+  useGetMySpecificJobQuery,
+  useReportIssueMutation,
 } = applicationApi;

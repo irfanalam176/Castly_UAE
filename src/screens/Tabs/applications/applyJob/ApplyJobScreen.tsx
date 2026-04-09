@@ -29,6 +29,8 @@ import {
 } from '../../../../services/applicationApi';
 import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgressSlice';
 import { Fonts } from '../../../../assets/fonts';
+import { jobIdCreator } from '../../../../utils/jobIdCreator';
+import { validateConfirmProfile } from './applyJobStepsValidation';
 
 const STEPS = [
   { title: 'Profile' },
@@ -46,7 +48,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id, matchPercent } = route.params || {};
+  const { id, matchPercent,createdAt } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -70,7 +72,7 @@ const ApplyJobScreen = () => {
   const [submitApplication, { isLoading: submitLoading }] =
     useSubmitApplicationMutation();
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
-
+  
   const refreshProgress = async () => {
     try {
       const response = await getApplyProgress(id).unwrap();
@@ -150,9 +152,13 @@ const ApplyJobScreen = () => {
     }
   };
 
+
+
+  
   const handleNext = async () => {
     try {
       if (currentStep === 0) {
+        if (!validateConfirmProfile(confirmProfile)) return;
         const res = await saveApplicationProfile({
           jobId: id,
           payload: confirmProfile,
@@ -249,7 +255,6 @@ const ApplyJobScreen = () => {
     }
   };
 
-  console.log('lll', matchPercent);
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
@@ -257,7 +262,7 @@ const ApplyJobScreen = () => {
         title={STEPS[currentStep]?.title}
         step={currentStep + 1}
         onBack={handleBack}
-        jobId={id}
+        jobId={jobIdCreator(id,createdAt)}
         matchPercent={matchPercent}
       />
 
