@@ -1,21 +1,38 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image, Modal } from 'react-native'
-import React, { useState } from 'react'
-import Video from 'react-native-video'
-import { Fonts } from '../../assets/fonts'
-import { colors } from '../../utils/colors'
-import { correctSize } from '../../utils'
-import PlusIcon from '../../assets/svg/common/PlusIcon'
-import PlayIcon from '../../assets/svg/common/PlayIcon'
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  Modal,
+} from 'react-native';
+import React, { useState } from 'react';
+import Video from 'react-native-video';
+import { Fonts } from '../../assets/fonts';
+import { colors } from '../../utils/colors';
+import { correctSize } from '../../utils';
+import PlusIcon from '../../assets/svg/common/PlusIcon';
+import PlayIcon from '../../assets/svg/common/PlayIcon';
+import VideoPlayerModal from '../players/VideoPlayerModal';
 
 interface AddButtonProps {
-  uri?: string | null
-  onPress?: () => void
-  onRemove?: () => void
-  isVideo?: boolean
+  uri?: string | null;
+  onPress?: () => void;
+  onRemove?: () => void;
+  isVideo?: boolean;
+  isAudio?: boolean;
+  onAudioPress?: () => void;
 }
 
-const AddButton = ({ uri, onPress, onRemove, isVideo }: AddButtonProps) => {
-  const [modalVisible, setModalVisible] = useState(false)
+const AddButton = ({
+  uri,
+  onPress,
+  onRemove,
+  isVideo,
+  onAudioPress,
+  isAudio,
+}: AddButtonProps) => {
+  const [modalVisible, setModalVisible] = useState(false);
 
   if (uri) {
     return (
@@ -42,6 +59,15 @@ const AddButton = ({ uri, onPress, onRemove, isVideo }: AddButtonProps) => {
               <PlayIcon width={20} height={20} />
             </TouchableOpacity>
           )}
+          {isAudio && (
+            <TouchableOpacity
+              style={styles.videoBadge}
+              onPress={onAudioPress}
+              activeOpacity={0.8}
+            >
+              <Text style={{ fontSize: 20 }}>🎵</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.removeBtn}
@@ -53,46 +79,31 @@ const AddButton = ({ uri, onPress, onRemove, isVideo }: AddButtonProps) => {
         </View>
 
         {/* ── Video Player Modal ── */}
-        <Modal
+
+        <VideoPlayerModal
           visible={modalVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setModalVisible(false)}
-        >
-          <View style={styles.modalBackdrop}>
-            <View style={styles.modalContent}>
-              <Video
-                source={{ uri }}
-                style={styles.fullVideo}
-                resizeMode="contain"
-                controls
-                paused={false}
-              />
-              <TouchableOpacity
-                style={styles.closeBtn}
-                onPress={() => setModalVisible(false)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Text style={styles.closeBtnText}>✕</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
+          videoUri={uri}
+          onClose={() => setModalVisible(false)}
+        />
       </>
-    )
+    );
   }
 
   return (
-    <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={onPress}>
+    <TouchableOpacity
+      style={styles.button}
+      activeOpacity={0.8}
+      onPress={onPress}
+    >
       <PlusIcon width={12} height={12} color={colors.gray_3} />
       <Text style={styles.text}>Add</Text>
     </TouchableOpacity>
-  )
-}
+  );
+};
 
-export default AddButton
+export default AddButton;
 
-const THUMB = correctSize(112.5)
+const THUMB = correctSize(112.5);
 
 const styles = StyleSheet.create({
   button: {
@@ -187,4 +198,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 15,
   },
-})
+});

@@ -49,7 +49,6 @@ const EmailVerification = () => {
 
     try {
      const res =  await sendOtp({ email }).unwrap();
-     console.log("send otp res", res);
       
       dispatch(setEmailReducer(email)); 
       navigation.navigate(stackRoutes.Otp);

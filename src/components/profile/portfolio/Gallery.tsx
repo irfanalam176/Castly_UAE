@@ -109,7 +109,7 @@
 
 //   async function handleDelete(img:any){
 //     console.log("imagess", img);
-    
+
 //   }
 
 //   return (
@@ -245,7 +245,10 @@ import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../../utils/permissions';
 import { ROUTES } from '../../../services/routes';
-import { useAddPortfolioMutation, useDeleteMediaMutation } from '../../../services/profileAPI';
+import {
+  useAddPortfolioMutation,
+  useDeleteMediaMutation,
+} from '../../../services/profileAPI';
 import { presignAndUpload } from '../../../utils/uploadToS3';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
@@ -255,7 +258,12 @@ import { useProfile } from '../../../hooks/useProfile';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import Video from 'react-native-video';
 import PlayIcon from '../../../assets/svg/common/PlayIcon';
-
+import Sound from 'react-native-sound';
+import { pick, types } from '@react-native-documents/picker';
+import { Platform } from 'react-native';
+import RNFS from 'react-native-fs';
+import AudioPlayerModal from '../../players/AudioPlayerModal';
+import VideoPlayerModal from '../../players/VideoPlayerModal';
 const MAX_MEDIA = 6;
 
 type GalleryMedia = {
@@ -265,14 +273,20 @@ type GalleryMedia = {
   isLocal?: boolean;
   isUploading?: boolean;
   isVideo?: boolean;
+  isAudio?: boolean;
 };
 
-const pickImage = async (): Promise<{ uri: string; fileName: string; type: string; isVideo: boolean } | null> => {
+const pickImage = async (): Promise<{
+  uri: string;
+  fileName: string;
+  type: string;
+  isVideo: boolean;
+} | null> => {
   const granted = await requestPhotoLibraryPermission();
   if (!granted) return null;
-  const response = await launchImageLibrary({ 
-    mediaType: 'photo', 
-    selectionLimit: 1 
+  const response = await launchImageLibrary({
+    mediaType: 'photo',
+    selectionLimit: 1,
   });
   if (response.didCancel || response.errorCode) return null;
   const asset = response.assets?.[0];
@@ -285,12 +299,17 @@ const pickImage = async (): Promise<{ uri: string; fileName: string; type: strin
   };
 };
 
-const pickVideo = async (): Promise<{ uri: string; fileName: string; type: string; isVideo: boolean } | null> => {
+const pickVideo = async (): Promise<{
+  uri: string;
+  fileName: string;
+  type: string;
+  isVideo: boolean;
+} | null> => {
   const granted = await requestPhotoLibraryPermission();
   if (!granted) return null;
-  const response = await launchImageLibrary({ 
-    mediaType: 'video', 
-    selectionLimit: 1 
+  const response = await launchImageLibrary({
+    mediaType: 'video',
+    selectionLimit: 1,
   });
   if (response.didCancel || response.errorCode) return null;
   const asset = response.assets?.[0];
@@ -317,14 +336,19 @@ interface GalleryProps {
 const Gallery = ({ portfolioImages }: GalleryProps) => {
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const [addPortfolio] = useAddPortfolioMutation();
-  const [deletePortfolioImage] = useDeleteMediaMutation();
+  const [deletePortfolioImage, { isLoading: isDeleting }] =
+    useDeleteMediaMutation();
   const [mediaItems, setMediaItems] = useState<GalleryMedia[]>([]);
   const { fetchProfile } = useProfile();
   const actionSheetRef = useRef<ActionSheetRef>(null);
-  
+
   const [modalVisible, setModalVisible] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<GalleryMedia | null>(null);
   const [activeVideoUri, setActiveVideoUri] = useState<string | null>(null);
 
+  const [audioModalVisible, setAudioModalVisible] = useState(false);
+  const [activeAudioUri, setActiveAudioUri] = useState<string | null>(null);
   // Initialize media items from props
   useEffect(() => {
     const apiMedia = portfolioImages.map((key, index) => ({
@@ -334,14 +358,15 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
       isLocal: false,
       isUploading: false,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(key),
+      isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(key),
     }));
-    
+
     // Keep only non-uploading local items that are not already in API
     setMediaItems(prev => {
       const localItems = prev.filter(img => img.isLocal && !img.isUploading);
       // Filter out local items that might already exist in API
       const uniqueLocalItems = localItems.filter(
-        local => !apiMedia.some(api => api.key === local.key)
+        local => !apiMedia.some(api => api.key === local.key),
       );
       return [...apiMedia, ...uniqueLocalItems].slice(0, MAX_MEDIA);
     });
@@ -357,7 +382,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
 
     const tempId = `local-${Date.now()}`;
     const tempKey = `temp-${tempId}`;
-    
+
     setMediaItems(prev => [
       ...prev,
       {
@@ -377,7 +402,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
         file.uri,
         file.fileName,
         file.type,
-        accessToken
+        accessToken,
       );
 
       // Add to backend
@@ -394,45 +419,137 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
                 uri: resolveDisplayUri(key),
                 isUploading: false,
               }
-            : item
-        )
+            : item,
+        ),
       );
 
-      Toast.show({ type: 'success', text1: `${type === 'photo' ? 'Photo' : 'Video'} added to portfolio` });
+      Toast.show({
+        type: 'success',
+        text1: `${type === 'photo' ? 'Photo' : 'Video'} added to portfolio`,
+      });
       fetchProfile();
     } catch (err) {
       console.log(`${type} upload error:`, err);
       setMediaItems(prev => prev.filter(item => item.id !== tempId));
-      Toast.show({ 
-        type: 'error', 
-        text1: 'Upload failed', 
-        text2: `Could not upload ${type}. Please try again.` 
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: `Could not upload ${type}. Please try again.`,
       });
     }
   };
 
-  const handleDelete = async (item: GalleryMedia) => {
+  const pickSingleAudio = async (): Promise<{
+    uri: string;
+    fileName: string;
+    type: string;
+  } | null> => {
+    try {
+      const [result] = await pick({
+        mode: 'open',
+        type: [types.audio],
+        allowMultiSelection: false,
+      });
+      if (!result?.uri) return null;
+      return {
+        uri: result.uri,
+        fileName: result.name ?? `audio_${Date.now()}.mp3`,
+        type: result.type ?? 'audio/mpeg',
+      };
+    } catch (err: any) {
+      if (err?.code === 'CANCELED') return null;
+      Toast.show({ type: 'error', text1: 'Could not select audio file.' });
+      return null;
+    }
+  };
+
+  const handleUploadAudio = async () => {
+    if (!canAddMore) return;
+    const file = await pickSingleAudio();
+    if (!file || !accessToken) return;
+
+    let uploadUri = file.uri;
+    if (Platform.OS === 'android' && file.uri.startsWith('content://')) {
+      const localCopyPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}_${
+        file.fileName
+      }`;
+      await RNFS.copyFile(file.uri, localCopyPath);
+      uploadUri = localCopyPath;
+    }
+
+    const tempId = `local-audio-${Date.now()}`;
+    setMediaItems(prev => [
+      ...prev,
+      {
+        id: tempId,
+        key: tempId,
+        uri: uploadUri,
+        isLocal: true,
+        isUploading: true,
+        isAudio: true,
+      },
+    ]);
+
+    try {
+      const { key } = await presignAndUpload(
+        uploadUri,
+        file.fileName,
+        file.type,
+        accessToken,
+      );
+      await addPortfolio({ key }).unwrap();
+      setMediaItems(prev =>
+        prev.map(item =>
+          item.id === tempId
+            ? {
+                ...item,
+                id: key,
+                key,
+                uri: resolveDisplayUri(key),
+                isUploading: false,
+                isAudio: true,
+              }
+            : item,
+        ),
+      );
+      if (uploadUri !== file.uri) await RNFS.unlink(uploadUri).catch(() => {});
+      Toast.show({ type: 'success', text1: 'Audio added to portfolio' });
+      fetchProfile();
+    } catch (err) {
+      setMediaItems(prev => prev.filter(i => i.id !== tempId));
+      Toast.show({ type: 'error', text1: 'Could not upload audio.' });
+    }
+  };
+
+  const handleDeletePress = (item: GalleryMedia) => {
+    setItemToDelete(item);
+    setDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
     // If still uploading, just remove from UI
-    
-    if (item.isUploading) {
-      setMediaItems(prev => prev.filter(i => i.id !== item.id));
+
+    if (itemToDelete?.isUploading) {
+      setMediaItems(prev => prev.filter(i => i.id !== itemToDelete?.id));
       return;
     }
 
     try {
       // For local items that haven't been uploaded yet
-      if (item.isLocal) {
-        setMediaItems(prev => prev.filter(i => i.id !== item.id));
+      if (itemToDelete?.isLocal) {
+        setMediaItems(prev => prev.filter(i => i.id !== itemToDelete?.id));
         return;
       }
 
       // For API items, delete from backend
-      await deletePortfolioImage({ key: item.key }).unwrap();
+      await deletePortfolioImage({ key: itemToDelete?.key }).unwrap();
       Toast.show({ type: 'success', text1: 'Removed from portfolio' });
       fetchProfile();
     } catch (err) {
       console.log('Delete error:', err);
       Toast.show({ type: 'error', text1: 'Failed to remove' });
+    } finally {
+      setDeleteModal(false);
     }
   };
 
@@ -443,8 +560,8 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
           Portfolio ({mediaItems.length}/{MAX_MEDIA})
         </Text>
         {canAddMore && (
-          <TouchableOpacity 
-            style={styles.addBtn} 
+          <TouchableOpacity
+            style={styles.addBtn}
             onPress={() => actionSheetRef.current?.show()}
           >
             <PlusIcon width={12} height={12} color={colors.blue_5} />
@@ -461,7 +578,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
               style={styles.image}
               resizeMode={FastImage.resizeMode.cover}
             />
-            
+
             {/* Video overlay and play button */}
             {item.isVideo && !item.isUploading && (
               <>
@@ -478,18 +595,34 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
                 </TouchableOpacity>
               </>
             )}
-            
+
+            {item.isAudio && !item.isUploading && (
+              <>
+                <View style={styles.videoOverlay} pointerEvents="none" />
+                <TouchableOpacity
+                  style={styles.playButton}
+                  activeOpacity={0.9}
+                  onPress={() => {
+                    setActiveAudioUri(item.uri);
+                    setAudioModalVisible(true);
+                  }}
+                >
+                  <Text style={{ fontSize: 14 }}>🎵</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
             {/* Uploading overlay */}
             {item.isUploading && (
               <View style={styles.uploadingOverlay}>
                 <ActivityIndicator color={colors.white_1} size="small" />
               </View>
             )}
-            
+
             {/* Delete button */}
-            <TouchableOpacity 
-              style={styles.iconContainer} 
-              onPress={() => handleDelete(item)} 
+            <TouchableOpacity
+              style={styles.iconContainer}
+              onPress={() => handleDeletePress(item)}
               activeOpacity={0.5}
             >
               <CrossIcon width={8} height={8} fillColor={colors.primary} />
@@ -499,8 +632,8 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
 
         {canAddMore && (
           <View style={styles.addSlotWrapper}>
-            <TouchableOpacity 
-              style={styles.addSlot} 
+            <TouchableOpacity
+              style={styles.addSlot}
               onPress={() => actionSheetRef.current?.show()}
             >
               <PlusIcon width={20} height={20} color={colors.gray_3} />
@@ -510,7 +643,11 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
       </View>
 
       {/* Action Sheet for media type selection */}
-      <ActionSheet ref={actionSheetRef} gestureEnabled containerStyle={{ height: '70%' }}>
+      <ActionSheet
+        ref={actionSheetRef}
+        gestureEnabled
+        containerStyle={{ height: '70%' }}
+      >
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
           <Text style={pickerStyles.title}>Add to Portfolio</Text>
@@ -527,7 +664,9 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
             </View>
             <View>
               <Text style={pickerStyles.optionLabel}>Photo</Text>
-              <Text style={pickerStyles.optionSub}>Select from your gallery</Text>
+              <Text style={pickerStyles.optionSub}>
+                Select from your gallery
+              </Text>
             </View>
           </TouchableOpacity>
 
@@ -543,34 +682,78 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
             </View>
             <View>
               <Text style={pickerStyles.optionLabel}>Video</Text>
-              <Text style={pickerStyles.optionSub}>Show your work in motion</Text>
+              <Text style={pickerStyles.optionSub}>
+                Show your work in motion
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={pickerStyles.option}
+            onPress={() => {
+              actionSheetRef.current?.hide();
+              handleUploadAudio();
+            }}
+          >
+            <View style={pickerStyles.optionIcon}>
+              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+            </View>
+            <View>
+              <Text style={pickerStyles.optionLabel}>Audio</Text>
+              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
             </View>
           </TouchableOpacity>
         </View>
       </ActionSheet>
 
-      {/* Video Player Modal */}
-      <Modal
+      <VideoPlayerModal
         visible={modalVisible}
+        videoUri={activeVideoUri}
+        onClose={() => setModalVisible(false)}
+      />
+
+      <AudioPlayerModal
+        visible={audioModalVisible}
+        audioUri={activeAudioUri}
+        onClose={() => {
+          setAudioModalVisible(false);
+          setActiveAudioUri(null);
+        }}
+      />
+
+      <Modal
+        visible={deleteModal}
         transparent
         animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
+        onRequestClose={() => setDeleteModal(false)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalContent}>
-            <Video
-              source={{ uri: activeVideoUri ?? '' }}
-              style={styles.fullVideo}
-              resizeMode="contain"
-              controls
-              paused={false}
-            />
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.closeBtnText}>✕</Text>
-            </TouchableOpacity>
+          <View style={styles.deleteModalContent}>
+            <Text style={styles.deleteModalTitle}>Remove Media</Text>
+            <Text style={styles.deleteModalMessage}>
+              Are you sure you want to remove this{' '}
+              {itemToDelete?.isVideo ? 'video' : 'photo'} from your portfolio?
+            </Text>
+
+            <View style={styles.deleteModalButtons}>
+              <TouchableOpacity
+                style={[styles.deleteModalButton, styles.cancelButton]}
+                onPress={() => setDeleteModal(false)}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.deleteModalButton, styles.deleteButton]}
+                onPress={handleDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting && (
+                  <ActivityIndicator color={colors.white} size={'small'} />
+                )}
+                <Text style={styles.deleteButtonText}>Remove</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -613,7 +796,7 @@ const styles = StyleSheet.create({
     width: '31%',
     aspectRatio: 1,
     borderRadius: 10,
-    position: "relative",
+    position: 'relative',
     overflow: 'hidden',
   },
   uploadingOverlay: {
@@ -663,11 +846,11 @@ const styles = StyleSheet.create({
     height: correctSize(20),
     borderRadius: 100,
     backgroundColor: colors.darkgray_1,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "absolute",
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
     top: 2,
-    right:2,
+    right: 2,
     zIndex: 15,
   },
   modalBackdrop: {
@@ -704,6 +887,59 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 15,
+  },
+
+  deleteModalContent: {
+    width: '80%',
+    backgroundColor: colors.white_1,
+    borderRadius: 16,
+    padding: correctSize(20),
+    alignItems: 'center',
+  },
+  deleteModalTitle: {
+    fontSize: 18,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+    marginBottom: correctSize(12),
+  },
+  deleteModalMessage: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+    textAlign: 'center',
+    marginBottom: correctSize(24),
+    lineHeight: 20,
+  },
+  deleteModalButtons: {
+    flexDirection: 'row',
+    gap: correctSize(12),
+    width: '100%',
+  },
+  deleteModalButton: {
+    flex: 1,
+    paddingVertical: correctSize(12),
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButton: {
+    backgroundColor: colors.gray_5,
+  },
+  deleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(10),
+    backgroundColor: colors.red,
+  },
+  cancelButtonText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray_1,
+  },
+  deleteButtonText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.white_1,
   },
 });
 

@@ -11,19 +11,23 @@ import { NavProp } from '../../navigation/navigationTypes';
 import { stackRoutes } from '../../navigation/screenIds';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
-import { completeOnboarding, resetOnboarding } from '../../redux/reducers/onboardingSlice';
+import {
+  completeOnboarding,
+  resetOnboarding,
+} from '../../redux/reducers/onboardingSlice';
 import { useProfile } from '../../hooks/useProfile';
 import Profile from '../Portfolio/Profile';
+import Toast from 'react-native-toast-message';
+import { useVerifyEmailMutation } from '../../services/authApi';
 const STAGGER = 150;
 
 const StartBrowsing = () => {
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
-  // Fetch profile on mount to populate Redux store before navigating to tabs
-  
-  const{profile} = useProfile();
+  const [VerifyEmail, { isLoading }] = useVerifyEmailMutation();
+  const { profile } = useProfile();
 
-  function handleAction() {
+  async function handleAction() {
     // dispatch(resetOnboarding());
     // dispatch(completeOnboarding(true));
     // navigation.dispatch(
@@ -33,10 +37,25 @@ const StartBrowsing = () => {
     //   }),
     // );
 
-
     // send otp here than navigate
 
-    navigation.navigate(stackRoutes.VerificationOTP,{email:profile?.email})
+    try {
+      await VerifyEmail(undefined).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: 'OTP Sent',
+        text2: 'OTP has been sent to your mailbox.',
+      });
+      navigation.navigate(stackRoutes.VerificationOTP,{email:profile?.email});
+    } catch (e) {
+      Toast.show({
+        type: 'error',
+        text1: 'Email Verification Failed',
+        text2: 'Something went wrong. Please try again.',
+      });
+    }
+
+    // navigation.navigate(stackRoutes.VerificationOTP,{email:profile?.email})
   }
 
   return (
@@ -62,7 +81,12 @@ const StartBrowsing = () => {
 
       {/* 4 — CTA Button */}
       <SlideLeftFade delay={STAGGER * 4} style={styles.widthWrapper}>
-        <CustomButton title="Start Browsing Jobs →" onPress={handleAction} />
+        <CustomButton
+          title="Verify Your Email →"
+          onPress={handleAction}
+          loading={isLoading}
+          disabled={isLoading}
+        />
       </SlideLeftFade>
 
       {/* 5 — Footer */}

@@ -463,6 +463,10 @@ import { presignAndUpload } from '../../utils/uploadToS3';
 import { ROUTES } from '../../services/routes';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { useRef } from 'react';
+import { pick, types } from '@react-native-documents/picker';
+import { Platform } from 'react-native';
+import RNFS from 'react-native-fs';
+import AudioPlayerModal from '../../components/players/AudioPlayerModal';
 const MAX_MEDIA = 6;
 const STAGGER = 150;
 
@@ -475,7 +479,7 @@ type MediaItem = {
   isVideo: boolean;
 };
 
-type DisplayItem = { uri: string; isVideo: boolean };
+type DisplayItem = { uri: string; isVideo: boolean; isAudio?: boolean };
 
 // ─── Pickers ─────────────────────────────────────────────────────────────────
 
@@ -565,17 +569,20 @@ const Portfolio = () => {
   );
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
 
-  const [profileUri, setProfileUri] = useState<string | null>(imageUrl);
+  // const [profileUri, setProfileUri] = useState<string | null>(imageUrl);
   const [mediaItems, setMediaItems] = useState<DisplayItem[]>(
     portfolioImages?.map((img: any) => ({
       uri: `${ROUTES.MEDIA_URL}${img}`,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(img),
+      isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(img), 
     })) || [],
   );
   const [uploadingProfile, setUploadingProfile] = useState(false);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
 
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const [audioModalVisible, setAudioModalVisible] = useState(false);
+  const [activeAudioUri, setActiveAudioUri] = useState<string | null>(null);
   const canAddMore = mediaItems.length < MAX_MEDIA;
 
   // ── Profile photo ─────────────────────────────────────────────────────────
@@ -583,7 +590,7 @@ const Portfolio = () => {
   const handleProfilePress = async () => {
     const file = await pickSingleImage();
     if (!file) return;
-    setProfileUri(file.uri);
+    // setProfileUri(file.uri);
     setUploadingProfile(true);
     try {
       const { url, key } = await uploadOrFallback(
@@ -592,6 +599,7 @@ const Portfolio = () => {
         file.type,
         accessToken,
       );
+
       dispatch(setField({ imageUrl: key ?? url }));
     } finally {
       setUploadingProfile(false);
@@ -682,6 +690,81 @@ const Portfolio = () => {
     }
   };
 
+  const pickSingleAudio = async (): Promise<{
+    uri: string;
+    fileName: string;
+    type: string;
+  } | null> => {
+    try {
+      const [result] = await pick({
+        mode: 'open',
+        type: [types.audio],
+        allowMultiSelection: false,
+      });
+      if (!result?.uri) return null;
+      return {
+        uri: result.uri,
+        fileName: result.name ?? `audio_${Date.now()}.mp3`,
+        type: result.type ?? 'audio/mpeg',
+      };
+    } catch (err: any) {
+      if (err?.code === 'CANCELED') return null;
+      return null;
+    }
+  };
+
+  const handleAddAudio = async () => {
+    const remaining = MAX_MEDIA - mediaItems.length;
+    if (remaining <= 0) return;
+
+    const file = await pickSingleAudio();
+    if (!file) return;
+
+    let uploadUri = file.uri;
+    if (Platform.OS === 'android' && file.uri.startsWith('content://')) {
+      const localCopyPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}_${
+        file.fileName
+      }`;
+      await RNFS.copyFile(file.uri, localCopyPath);
+      uploadUri = localCopyPath;
+    }
+
+    const insertIndex = mediaItems.length;
+    setMediaItems(prev => [
+      ...prev,
+      { uri: uploadUri, isVideo: false, isAudio: true },
+    ]);
+    setUploadingIndex(insertIndex);
+
+    try {
+      const { url, key } = await uploadOrFallback(
+        uploadUri,
+        file.fileName,
+        file.type,
+        accessToken,
+      );
+      const finalKey = key ?? url;
+
+      setMediaItems(prev => {
+        const copy = [...prev];
+        copy[insertIndex] = {
+          uri: finalKey.startsWith('http')
+            ? finalKey
+            : `${ROUTES.MEDIA_URL}${finalKey}`,
+          isVideo: false,
+          isAudio: true,
+        };
+        return copy;
+      });
+
+      dispatch(setField({ portfolioImages: [...portfolioImages, finalKey] }));
+
+      // Clean up temp file if created
+      if (uploadUri !== file.uri) await RNFS.unlink(uploadUri).catch(() => {});
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
   // ── Remove ────────────────────────────────────────────────────────────────
 
   const handleRemoveMedia = (index: number) => {
@@ -711,7 +794,7 @@ const Portfolio = () => {
         <View style={styles.mainPhotoRow}>
           <View>
             <CameraButton
-              uri={`${ROUTES.MEDIA_URL}${profileUri}`}
+              uri={`${ROUTES.MEDIA_URL}${imageUrl}`}
               onPress={handleProfilePress}
             />
             {uploadingProfile && (
@@ -751,11 +834,19 @@ const Portfolio = () => {
 
       <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.grid}>
-          {mediaItems.map((item, index) => (
+          {mediaItems?.map((item, index) => {
+            console.log(item);
+            
+            return (
             <View key={index}>
               <AddButton
                 uri={item.uri}
                 isVideo={item.isVideo}
+                isAudio={item.isAudio}
+                onAudioPress={() => {
+                  setActiveAudioUri(item.uri);
+                  setAudioModalVisible(true);
+                }}
                 onRemove={() => handleRemoveMedia(index)}
               />
               {uploadingIndex === index && (
@@ -766,7 +857,8 @@ const Portfolio = () => {
                 />
               )}
             </View>
-          ))}
+          )
+          })}
           {canAddMore && uploadingIndex === null && (
             <AddButton onPress={() => actionSheetRef.current?.show()} />
           )}
@@ -828,8 +920,33 @@ const Portfolio = () => {
               </Text>
             </View>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={pickerStyles.option}
+            onPress={() => {
+              actionSheetRef.current?.hide();
+              handleAddAudio();
+            }}
+          >
+            <View style={pickerStyles.optionIcon}>
+              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+            </View>
+            <View>
+              <Text style={pickerStyles.optionLabel}>Audio</Text>
+              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
+            </View>
+          </TouchableOpacity>
         </View>
       </ActionSheet>
+
+      <AudioPlayerModal
+        visible={audioModalVisible}
+        audioUri={activeAudioUri}
+        onClose={() => {
+          setAudioModalVisible(false);
+          setActiveAudioUri(null);
+        }}
+      />
     </View>
   );
 };

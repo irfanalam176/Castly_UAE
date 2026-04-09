@@ -24,7 +24,7 @@
 
 // const MAX_SELECTED = 4;
 
-// type GridImage = { 
+// type GridImage = {
 //   id: string;
 //   uri: string;
 //   isLocal?: boolean;
@@ -47,7 +47,7 @@
 //   if (localImages.length > 0 && uploadingId === null) {
 //     return;
 //   }
-  
+
 //   if (!data?.portfolioSelections?.length) return;
 //   dispatch(resetPortfolio());
 //   data.portfolioSelections.forEach(s => {
@@ -144,7 +144,7 @@
 //       );
 
 //       console.log("key = ", key);
-      
+
 //       setLocalImages(prev =>
 //         prev.map(img => (img.id === tempId ? { ...img, id: key } : img)),
 //       );
@@ -159,7 +159,7 @@
 //             isUploaded: true,
 //           }),
 //         );
-        
+
 //       }
 //     } catch (err) {
 //       console.log('Portfolio upload error:', err);
@@ -296,12 +296,14 @@
 //   },
 // });
 
-
-
-
-
-
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  ActivityIndicator,
+} from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Fonts } from '../../../../assets/fonts';
 import { colors } from '../../../../utils/colors';
@@ -327,7 +329,15 @@ import { SlideLeftFade } from '../../../../components/Animation';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import Video from 'react-native-video';
 import PlayIcon from '../../../../assets/svg/common/PlayIcon';
-
+import Sound from 'react-native-sound';
+import { pick, types } from '@react-native-documents/picker';
+import { Platform } from 'react-native';
+import RNFS from 'react-native-fs';
+import PauseIcon from '../../../../assets/svg/common/PauseIcon';
+import ForwardIcon from '../../../../assets/svg/common/ForwardIcon';
+import BackwardIcon from '../../../../assets/svg/common/BackwardIcon';
+import VideoPlayerModal from '../../../../components/players/VideoPlayerModal';
+import AudioPlayerModal from '../../../../components/players/AudioPlayerModal';
 const MAX_SELECTED = 4;
 const STAGGER = 150;
 
@@ -338,6 +348,7 @@ type GridImage = {
   uri: string;
   isLocal?: boolean;
   isVideo?: boolean;
+  isAudio?: boolean; // Add this line
 };
 
 // ─── Pickers ──────────────────────────────────────────────────────────────────
@@ -380,6 +391,12 @@ const Portfolio = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [activeVideoUri, setActiveVideoUri] = useState<string | null>(null);
 
+  const [audioModalVisible, setAudioModalVisible] = useState(false);
+  const [activeAudioUri, setActiveAudioUri] = useState<string | null>(null);
+  const [sound, setSound] = useState<Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const actionSheetRef = useRef<ActionSheetRef>(null);
 
   // ── Pre-seed from in-progress data ────────────────────────────────────────
@@ -389,7 +406,7 @@ const Portfolio = () => {
     if (localImages.length > 0 && uploadingId === null) {
       return;
     }
-    
+
     if (!data?.portfolioSelections?.length) return;
     dispatch(resetPortfolio());
     data.portfolioSelections.forEach(s => {
@@ -412,6 +429,7 @@ const Portfolio = () => {
     uri: `${ROUTES.MEDIA_URL}${item.url}`,
     isLocal: false,
     isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(item.url ?? ''),
+    isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(item.url ?? ''),
   }));
 
   const progressImages: GridImage[] = (data?.portfolioSelections ?? [])
@@ -421,6 +439,7 @@ const Portfolio = () => {
       uri: `${ROUTES.MEDIA_URL}${s.assetUrl}`,
       isLocal: false,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(s.assetUrl ?? ''),
+      isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(s.assetUrl ?? ''),
     }));
 
   const allImages = [...apiImages, ...progressImages, ...localImages];
@@ -430,7 +449,7 @@ const Portfolio = () => {
 
   const toggleSelect = (image: GridImage) => {
     const isSelected = selectedIds.includes(image.id);
-    
+
     if (!isSelected && selectedIds.length >= MAX_SELECTED) return;
 
     if (isSelected) {
@@ -498,15 +517,18 @@ const Portfolio = () => {
         accessToken,
       );
 
-      console.log("photo key = ", key);
-      
+      console.log('photo key = ', key);
+
       // Update the local image with the actual key from S3
       setLocalImages(prev =>
-        prev.map(img => (img.id === tempId ? { ...img, id: key, uri: `${ROUTES.MEDIA_URL}${key}` } : img)),
+        prev.map(img =>
+          img.id === tempId
+            ? { ...img, id: key, uri: `${ROUTES.MEDIA_URL}${key}` }
+            : img,
+        ),
       );
 
       // Don't auto-select - let user manually select after upload
-      
     } catch (err) {
       console.log('Portfolio photo upload error:', err);
       setLocalImages(prev => prev.filter(img => img.id !== tempId));
@@ -520,6 +542,252 @@ const Portfolio = () => {
     }
   };
 
+  const getLocalCopyForPlayback = async (
+    uri: string,
+    fileName: string,
+  ): Promise<string> => {
+    if (Platform.OS === 'ios') {
+      // iOS URIs from the picker are already file:// URLs that work directly
+      return uri;
+    }
+
+    // For Android, content:// URIs need to be copied to a local file[citation:2]
+    const localPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+
+    // Check if file already exists
+    if (await RNFS.exists(localPath)) {
+      return localPath;
+    }
+
+    // Copy the content URI to local file
+    await RNFS.copyFile(uri, localPath);
+    return localPath;
+  };
+
+  const pickSingleAudio = async (): Promise<{
+    uri: string;
+    fileName: string;
+    type: string;
+  } | null> => {
+    try {
+      // Using @react-native-documents/picker with open mode for direct access[citation:5]
+      const [result] = await pick({
+        mode: 'open', // Gives us a URI we can use directly
+        type: [types.audio], // Filter for audio files only[citation:1]
+        allowMultiSelection: false,
+      });
+
+      if (!result || !result.uri) return null;
+
+      // The URI from this picker is ready to use[citation:1]
+      // For Android, we may need to keep a local copy as content:// URIs might be temporary[citation:2]
+      return {
+        uri: result.uri,
+        fileName: result.name ?? `audio_${Date.now()}.mp3`,
+        type: result.type ?? 'audio/mpeg',
+      };
+    } catch (err) {
+      if (
+        err &&
+        typeof err === 'object' &&
+        'code' in err &&
+        err.code === 'CANCELED'
+      ) {
+        // User cancelled - do nothing
+        return null;
+      }
+      console.log('Audio picker error:', err);
+      Toast.show({
+        type: 'error',
+        text1: 'Selection failed',
+        text2: 'Could not select audio file. Please try again.',
+      });
+      return null;
+    }
+  };
+
+  // Add this function near your other upload handlers (around line 150-180)
+
+  const handleUploadAudio = async () => {
+    const file = await pickSingleAudio();
+    if (!file || !accessToken) return;
+
+    // For upload, we need the actual file path, not content URI
+    let uploadUri = file.uri;
+
+    // On Android, we need a file:// URI for upload, not content://[citation:1]
+    if (Platform.OS === 'android' && file.uri.startsWith('content://')) {
+      // Create a local copy for upload
+      const localCopyPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}_${
+        file.fileName
+      }`;
+      await RNFS.copyFile(file.uri, localCopyPath);
+      uploadUri = localCopyPath;
+    }
+
+    const tempId = `local-audio-${Date.now()}`;
+    const newAudio: GridImage = {
+      id: tempId,
+      uri: uploadUri,
+      isLocal: true,
+      isAudio: true,
+    };
+
+    setLocalImages(prev => [...prev, newAudio]);
+    setUploadingId(tempId);
+
+    try {
+      const { key } = await presignAndUpload(
+        uploadUri,
+        file.fileName,
+        file.type,
+        accessToken,
+      );
+      // Update the local audio with the actual key from S3
+      setLocalImages(prev =>
+        prev.map(img =>
+          img.id === tempId
+            ? {
+                ...img,
+                id: key,
+                uri: `${ROUTES.MEDIA_URL}${key}`,
+                isAudio: true, // Keep this
+              }
+            : img,
+        ),
+      );
+
+      // Clean up temporary file if we created one
+      if (
+        uploadUri !== file.uri &&
+        uploadUri.startsWith(RNFS.CachesDirectoryPath)
+      ) {
+        await RNFS.unlink(uploadUri).catch(() => {});
+      }
+    } catch (err) {
+      console.log('Portfolio audio upload error:', err);
+      setLocalImages(prev => prev.filter(img => img.id !== tempId));
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: 'Could not upload audio. Please try again.',
+      });
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
+  // Add these audio control functions
+  const playAudio = async (uri: string) => {
+    // Stop any currently playing audio
+    if (sound) {
+      sound.stop();
+      sound.release();
+      setSound(null);
+    }
+
+    // Get a playable URI (copy content:// if needed)
+    let playableUri = uri;
+    if (Platform.OS === 'android' && uri.startsWith('content://')) {
+      // Extract filename from URI or generate one
+      const fileName = `playback_${Date.now()}.mp3`;
+      playableUri = await getLocalCopyForPlayback(uri, fileName);
+    }
+
+    // Create new sound instance
+    const audioSound = new Sound(playableUri, '', error => {
+      if (error) {
+        console.log('Failed to load audio', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Playback failed',
+          text2: 'Could not load audio file',
+        });
+        return;
+      }
+
+      setAudioDuration(audioSound.getDuration());
+
+      audioSound.play(success => {
+        if (success) {
+          console.log('Audio finished playing');
+          setIsPlaying(false);
+          setAudioCurrentTime(0);
+        } else {
+          console.log('Playback failed');
+        }
+        audioSound.release();
+        setSound(null);
+      });
+
+      const interval = setInterval(() => {
+        if (audioSound && audioSound.isPlaying()) {
+          audioSound.getCurrentTime(seconds => {
+            setAudioCurrentTime(seconds);
+          });
+        } else {
+          clearInterval(interval);
+        }
+      }, 1000);
+
+      setSound(audioSound);
+      setIsPlaying(true);
+    });
+  };
+
+  const pauseAudio = () => {
+    if (sound) {
+      sound.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const resumeAudio = () => {
+    if (sound) {
+      sound.play(success => {
+        if (success) {
+          setIsPlaying(false);
+          setAudioCurrentTime(0);
+        }
+        sound.release();
+        setSound(null);
+      });
+      setIsPlaying(true);
+
+      // Restart the progress interval
+      const interval = setInterval(() => {
+        if (sound && sound.isPlaying()) {
+          sound.getCurrentTime(seconds => {
+            setAudioCurrentTime(seconds);
+          });
+        } else {
+          clearInterval(interval);
+        }
+      }, 1000);
+    }
+  };
+  const stopAudio = () => {
+    if (sound) {
+      sound.stop();
+      sound.release();
+      setSound(null);
+    }
+    setIsPlaying(false);
+    setAudioCurrentTime(0);
+    setAudioDuration(0);
+  };
+
+  const closeAudioModal = () => {
+    stopAudio();
+    setAudioModalVisible(false);
+    setActiveAudioUri(null);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
   // ── Upload video (with activity indicator) ─────────────────────────────
 
   const handleUploadVideo = async () => {
@@ -544,9 +812,6 @@ const Portfolio = () => {
         file.type,
         accessToken,
       );
-
-      console.log("video key = ", key);
-      
       // Update the local video with the actual key from S3
       setLocalImages(prev =>
         prev.map(img =>
@@ -561,7 +826,6 @@ const Portfolio = () => {
       );
 
       // Don't auto-select - let user manually select after upload
-      
     } catch (err) {
       console.log('Portfolio video upload error:', err);
       setLocalImages(prev => prev.filter(img => img.id !== tempId));
@@ -574,11 +838,17 @@ const Portfolio = () => {
       setUploadingId(null);
     }
   };
-
+  // Cleanup sound when component unmounts
+  useEffect(() => {
+    return () => {
+      if (sound) {
+        sound.stop();
+        sound.release();
+      }
+    };
+  }, [sound]);
   const isMaxReached = selectedIds.length >= MAX_SELECTED;
-
   // ─────────────────────────────────────────────────────────────────────────
-
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
@@ -593,6 +863,7 @@ const Portfolio = () => {
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.grid}>
           {allImages.map(item => {
+            console.log('item = ', item);
             const isSelected = selectedIds.includes(item.id);
             const isUploading = uploadingId === item.id;
             const isDisabled = (isMaxReached && !isSelected) || isUploading;
@@ -615,10 +886,10 @@ const Portfolio = () => {
                 {isUploading && (
                   <>
                     <View style={styles.uploadingOverlay} />
-                    <ActivityIndicator 
-                      style={styles.uploadingIndicator} 
-                      size="large" 
-                      color={colors.primary} 
+                    <ActivityIndicator
+                      style={styles.uploadingIndicator}
+                      size="large"
+                      color={colors.primary}
                     />
                   </>
                 )}
@@ -641,6 +912,23 @@ const Portfolio = () => {
                       }}
                     >
                       <PlayIcon width={26} height={26} />
+                    </TouchableOpacity>
+                  </>
+                )}
+
+                {item.isAudio && !isUploading && (
+                  <>
+                    <View style={styles.videoOverlay} pointerEvents="none" />
+                    <TouchableOpacity
+                      style={styles.playButton}
+                      activeOpacity={0.9}
+                      onPress={e => {
+                        e.stopPropagation();
+                        setActiveAudioUri(item.uri);
+                        setAudioModalVisible(true);
+                      }}
+                    >
+                      <Text style={styles.audioIcon}>🎵</Text>
                     </TouchableOpacity>
                   </>
                 )}
@@ -709,35 +997,39 @@ const Portfolio = () => {
               </Text>
             </View>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={pickerStyles.option}
+            onPress={() => {
+              actionSheetRef.current?.hide();
+              handleUploadAudio();
+            }}
+          >
+            <View style={pickerStyles.optionIcon}>
+              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+            </View>
+            <View>
+              <Text style={pickerStyles.optionLabel}>Audio</Text>
+              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
+            </View>
+          </TouchableOpacity>
         </View>
       </ActionSheet>
 
-      {/* ── Video Player Modal ── */}
-      <Modal
+      <VideoPlayerModal
         visible={modalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalContent}>
-            <Video
-              source={{ uri: activeVideoUri ?? '' }}
-              style={styles.fullVideo}
-              resizeMode="contain"
-              controls
-              paused={false}
-            />
-            <TouchableOpacity
-              style={styles.closeBtn}
-              onPress={() => setModalVisible(false)}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Text style={styles.closeBtnText}>✕</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        videoUri={activeVideoUri}
+        onClose={() => setModalVisible(false)}
+      />
+
+      <AudioPlayerModal
+        visible={audioModalVisible}
+        audioUri={activeAudioUri}
+        onClose={() => {
+          setAudioModalVisible(false);
+          setActiveAudioUri(null);
+        }}
+      />
     </View>
   );
 };
@@ -841,40 +1133,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.darkgray_1,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalContent: {
-    width: '90%',
-    aspectRatio: 16 / 9,
-    borderRadius: 14,
-    overflow: 'hidden',
-    backgroundColor: colors.black,
-  },
-  fullVideo: {
-    width: '100%',
-    height: '100%',
-  },
-  closeBtn: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 20,
-  },
-  closeBtnText: {
+
+  audioIcon: {
+    fontSize: 16,
     color: colors.white,
-    fontSize: 11,
-    fontWeight: '700',
-    lineHeight: 15,
   },
 });
 

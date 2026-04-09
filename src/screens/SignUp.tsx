@@ -40,6 +40,7 @@ import {
   useSignUpStep6Mutation,
   useSignUpStep7Mutation,
 } from '../services/signupApi';
+import { measurementValidation } from '../validations/measurementValidation';
 
 const STEPS = [
   { title: 'Your Info' },
@@ -214,8 +215,6 @@ const SignUp = () => {
       }
       return true;
     } catch (error: any) {
-      console.log(error);
-      
       Toast.show({
         type: 'error',
         text1: 'Something went wrong',
@@ -226,6 +225,19 @@ const SignUp = () => {
   };
 
   const handleContinue = async () => {
+    if (currentStep === 4) {
+      const isValid = measurementValidation({
+        height: o.height,
+        weight: o.weight,
+        bust: o.bust,
+        waist: o.waist,
+        hips: o.hips,
+        shoeSize: o.shoeSize,
+        clothingSize: o.clothingSize,
+      });
+
+      if (!isValid) return;
+    }
     const success = await submitCurrentStep();
     if (!success) return;
 
@@ -288,11 +300,11 @@ const SignUp = () => {
               disabled={!isStepValid() || isLoading}
               loading={isLoading}
             />
-            {currentStep !== totalSteps && currentStep !== 1 && (
+            {/* {currentStep !== totalSteps && currentStep !== 1 && (
               <TouchableOpacity onPress={handleContinue}>
                 <Text style={styles.skipText}>Skip for now →</Text>
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

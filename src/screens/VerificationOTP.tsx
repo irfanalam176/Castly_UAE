@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Keyboard,
 } from 'react-native';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import { Fonts } from '../assets/fonts';
@@ -14,28 +15,37 @@ import { colors } from '../utils/colors';
 import { correctSize } from '../utils';
 import { useDispatch } from 'react-redux';
 import {
-  setOtopReducer,
-  setResetTokenReducer,
-} from '../redux/reducers/forgotPasswordSlice';
-import { useNavigation } from '@react-navigation/native';
+  CommonActions,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
 import Toast from 'react-native-toast-message';
 import { NavProp } from '../navigation/navigationTypes';
-import { useSendOtpMutation, useVerifyOtpMutation } from '../services/authApi';
+import {
+  useVerifyEmailMutation,
+  useVerifyEmailOtpMutation,
+} from '../services/authApi';
 import RecycleIcon from '../assets/svg/common/RecycleIcon';
 import ShieldIcon from '../assets/svg/common/ShieldIcon';
 import BackIcon from '../assets/svg/Home/BackIcon';
+import {
+  completeOnboarding,
+  resetOnboarding,
+} from '../redux/reducers/onboardingSlice';
+import { setLogin } from '../redux/reducers/userSlice';
 
 const VerificationOTP = () => {
   const navigation = useNavigation<NavProp>();
-  const [email] = useState('irfancs176@gmail.com');
+  const Route = useRoute();
+  const { email } = Route.params as { email: string };
   const [otp, setOtp] = useState(['', '', '', '']);
   const [isInvalid, setIsInvalid] = useState(false);
   const inputRefs = useRef<Array<TextInput | null>>([]);
-  const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
-  const [sendOtp, { isLoading: isResending }] = useSendOtpMutation();
   const dispatch = useDispatch();
-
+  const [VerifyEmail, { isLoading: resendOtpLoading }] =
+    useVerifyEmailMutation();
+  const [verifyEmailOtp, { isLoading }] = useVerifyEmailOtpMutation();
   const isOtpComplete = otp.every(digit => digit.trim() !== '');
 
   const resetOtp = () => {
@@ -63,12 +73,20 @@ const VerificationOTP = () => {
   }, [otp]);
 
   const handleVerifyCode = async () => {
-    console.log('verify');
-
     if (!isOtpComplete) return;
     const code = otp.join('');
     try {
-      const resp = await verifyOtp({ email, otpCode: code }).unwrap();
+      Keyboard.dismiss()
+      const resp = await verifyEmailOtp({ otpCode: code }).unwrap();
+      dispatch(resetOnboarding());
+      dispatch(completeOnboarding(true));
+      dispatch(setLogin(true));
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: stackRoutes.TabNavigator }],
+        }),
+      );
     } catch (e: any) {
       setIsInvalid(true);
       resetOtp();
@@ -80,15 +98,13 @@ const VerificationOTP = () => {
   };
 
   const resendEmail = async () => {
-    if (isResending) return;
-    resetOtp();
     try {
-      await sendOtp({ email }).unwrap();
-      Toast.show({ type: 'success', text1: 'Code resent successfully!' });
-    } catch (e: any) {
+      await VerifyEmail(undefined).unwrap();
+    } catch (e) {
       Toast.show({
         type: 'error',
-        text1: e?.data?.message ?? 'Failed to resend code.',
+        text1: 'Email Verification Failed',
+        text2: 'Something went wrong. Please try again.',
       });
     }
   };
@@ -144,17 +160,17 @@ const VerificationOTP = () => {
             <Text style={styles.resendLabel}>Didn't receive the code?</Text>
             <TouchableOpacity
               onPress={resendEmail}
-              disabled={isResending}
+              disabled={resendOtpLoading}
               style={styles.resendBtn}
             >
               <RecycleIcon />
               <Text
                 style={[
                   styles.resendButton,
-                  isResending && styles.resendButtonDisabled,
+                  resendOtpLoading && styles.resendButtonDisabled,
                 ]}
               >
-                {isResending ? 'Resending...' : 'Resend Code'}
+                {resendOtpLoading ? 'Resending...' : 'Resend Code'}
               </Text>
             </TouchableOpacity>
           </View>

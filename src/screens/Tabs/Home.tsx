@@ -44,7 +44,6 @@ import { shareJobLink } from '../../utils/shareJobLink';
 import Icons from '../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
 import CrossIcon from '../../components/vectorIcons/CrossIcon';
-
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -56,7 +55,7 @@ const Home = () => {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
   const params = useMemo( 
-    () => ({ page, pageSize: 20, query: search }), //status: 'ACTIVE', isPublished: true
+    () => ({ page, pageSize: 20, query: search }),
     [page, search],
   );
 

@@ -30,6 +30,9 @@ const userSlice = createSlice({
       state.refreshToken = null; 
       state.isLogin=false
     },
+    setLogin:(state,action)=>{
+      state.isLogin=action.payload
+    }
   },
   extraReducers: builder => {
     builder
@@ -47,5 +50,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setTokens, setAccessToken, logout } = userSlice.actions;
+export const { setTokens, setAccessToken, logout,setLogin } = userSlice.actions;
 export default userSlice.reducer;
