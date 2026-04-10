@@ -255,10 +255,12 @@ const SignUp = () => {
     }
   };
 
+  console.log(currentStep);
+  
   const handleBack = () => {
-    if (currentStep > 1) {
+    if (currentStep > 1 && currentStep!=2) {
       dispatch(setSignupStep(currentStep - 1));
-    } else if (currentStep == 1) {
+    } else if (currentStep == 1 || currentStep == 2) {
       navigation.dispatch(
         CommonActions.reset({
           index: 0,

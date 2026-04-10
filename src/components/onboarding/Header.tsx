@@ -20,11 +20,9 @@ const Header = ({ step = 1, title, onBack }: HeaderProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        {step != 2 && (
           <TouchableOpacity style={styles.backBtn} onPress={onBack}>
             <BackIcon />
           </TouchableOpacity>
-        )}
         <FastImage
           source={images.logo}
           resizeMode={FastImage.resizeMode.contain}

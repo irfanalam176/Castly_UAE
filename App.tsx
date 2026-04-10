@@ -56,7 +56,7 @@ const initialRouteName = React.useMemo(() => {
   if (accessToken && onboarding.isComplete) return stackRoutes.TabNavigator;
 
   // Has token but onboarding incomplete — resume signup
-  if (accessToken && !onboarding.isComplete) return stackRoutes.SignUp;
+  if (accessToken && !onboarding.isComplete && hasDraft(onboarding)) return stackRoutes.SignUp;
 
   // No token but has a draft — resume signup
   if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
@@ -64,6 +64,8 @@ const initialRouteName = React.useMemo(() => {
   // Fresh start
   return stackRoutes.WelcomeScreen;
 }, [accessToken, isReady, onboarding]);
+
+
 
   return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>

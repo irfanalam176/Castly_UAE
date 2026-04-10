@@ -29,6 +29,8 @@ export const colors = {
   gray_6: "#9CA3AF38",
   gray_7: 'rgba(17, 24, 39, 0.50)',
   gray_8: 'rgba(255, 255, 255, 0.20)',
+  gray_9: 'rgba(255, 255, 255, 0.10)',
+  gray_10: 'rgba(255, 255, 255, 0.08)',
   darkgray: '#374151',
   darkgray_1: '#111827',
   darkgray_2: '#1F2937',
@@ -115,6 +117,8 @@ export const colors = {
   darkBrown: '#78350F',
   darkBrown_1: '#B45309',
   darkBrown_2: '#92400E',
+  darkBrown_3: 'rgba(247, 255, 54, 0.10);',
+  darkBrown_4: 'rgba(247, 255, 54, 0.20)',
   overlay: '#0000006f',
 
 };

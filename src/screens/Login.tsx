@@ -17,19 +17,20 @@ import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
 import Toast from 'react-native-toast-message';
 import { inputIcons } from '../utils/iconConfig';
-import { useLoginUserMutation } from '../services/authApi';
+import { useLoginUserMutation, useVerifyEmailMutation } from '../services/authApi';
 import { correctSize } from '../utils';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { NavProp } from '../navigation/navigationTypes';
+import { useDispatch } from 'react-redux';
+import { setLogin } from '../redux/reducers/userSlice';
 export default function Login() {
   const navigation = useNavigation<NavProp>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
-  const [loginUser, { isLoading: isLoginLoading }] =
-    useLoginUserMutation();
-
+  const dispatch = useDispatch()
+  const [loginUser, { isLoading: isLoginLoading }] = useLoginUserMutation();
+ const [VerifyEmail, { isLoading:verifyEmailLoading }] = useVerifyEmailMutation();
   const handleLogin = async () => {
     const trimmedEmail = email.trim();
     const payload = {
@@ -37,8 +38,19 @@ export default function Login() {
       password,
     };
     try {
-      await loginUser(payload).unwrap();
+      const resp = await loginUser(payload).unwrap();
+      if (!resp?.user?.emailVerified) {
 
+        await VerifyEmail(undefined).unwrap();
+
+        Toast.show({ 
+          type: 'success',
+          text1: 'Verify Your Email',
+          text2: 'OTP has been sent to your mailbox.',
+        });
+        navigation.navigate(stackRoutes.VerificationOTP, { email: email });
+        return
+      }
       Toast.show({
         type: 'success',
         text1: 'Welcome back! 👋',
@@ -47,7 +59,8 @@ export default function Login() {
 
       setEmail('');
       setPassword('');
-      navigation.dispatch(
+      dispatch(setLogin(true))
+      navigation.dispatch( 
         CommonActions.reset({
           index: 0,
           routes: [{ name: stackRoutes.TabNavigator }],
@@ -121,14 +134,17 @@ export default function Login() {
               keyboardType="default"
             />
 
-            <TouchableOpacity activeOpacity={0.5} onPress={()=>navigation.navigate(stackRoutes.EmailVerification)}>
+            <TouchableOpacity
+              activeOpacity={0.5}
+              onPress={() => navigation.navigate(stackRoutes.EmailVerification)}
+            >
               <Text style={styles.forgotPassword}>Forgot Password?</Text>
             </TouchableOpacity>
 
             <CustomButton
               title="Login to Castly"
               onPress={handleLogin}
-              loading={isLoginLoading}
+              loading={isLoginLoading || verifyEmailLoading}
               disabled={isLoginLoading}
               style={styles.primaryButton}
               textStyle={styles.primaryButtonText}
