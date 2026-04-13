@@ -12,7 +12,12 @@ const PAYMENT_STATS = [
   { amount: 'AED 95K', label: 'All Time', amountColor: '#60A5FA' },
 ]
 
-const PaymentsHero = () => {
+interface PaymentsHeroProps{
+  onSettingPress?:()=>void;
+  onWithdrawPress?:()=>void
+}
+
+const PaymentsHero = ({onSettingPress,onWithdrawPress}:PaymentsHeroProps) => {
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -21,7 +26,7 @@ const PaymentsHero = () => {
           <Text style={styles.label}>Your Castly Wallet</Text>
           <Text style={styles.title}>Payments & Escrow</Text>
         </View>
-        <TouchableOpacity style={styles.iconContainer}>
+        <TouchableOpacity style={styles.iconContainer} onPress={onSettingPress}>
           <GearIcon />
         </TouchableOpacity>
       </View>
@@ -49,7 +54,7 @@ const PaymentsHero = () => {
           <Text style={styles.withdrawSub}>Released from completed jobs</Text>
         </View>
 
-        <TouchableOpacity style={styles.withdrawBtn}>
+        <TouchableOpacity style={styles.withdrawBtn} onPress={onWithdrawPress}>
           <CrossArrowIcon width={16} height={16} color={colors.darkgray_1} />
           <Text style={styles.withdrawBtnText}>Withdraw</Text>
         </TouchableOpacity>

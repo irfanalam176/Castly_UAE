@@ -5,7 +5,11 @@ import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import CreditCardIcon from '../../assets/svg/payments/CreditCardIcon'
 
-const LinkedBankAccount = () => {
+interface LinkedBankAccountProps{
+  onChange?:()=>void;
+  onAddAccount?:()=>void
+}
+const LinkedBankAccount = ({onChange,onAddAccount}:LinkedBankAccountProps) => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Linked Bank Account</Text>
@@ -28,7 +32,7 @@ const LinkedBankAccount = () => {
           <Text style={styles.added}>Added Nov 3, 2023 · Verified ✓</Text>
         </View>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onChange}>
           <Text style={styles.changeText}>Change</Text>
         </TouchableOpacity>
       </View>
@@ -36,7 +40,7 @@ const LinkedBankAccount = () => {
       <View style={styles.divider} />
 
       {/* Add Another */}
-      <TouchableOpacity style={styles.addRow}>
+      <TouchableOpacity style={styles.addRow} onPress={onAddAccount}>
         <Text style={styles.addText}>+ Add Another Account</Text>
       </TouchableOpacity>
     </View>

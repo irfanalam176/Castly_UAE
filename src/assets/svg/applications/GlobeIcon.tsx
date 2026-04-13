@@ -3,14 +3,15 @@ import Svg, { SvgProps, G, Path, Defs, ClipPath } from "react-native-svg"
 
 const GlobeIcon = (props: SvgProps) => (
     <Svg
-        width={13}
-        height={13}
+        width={ props.width || 13}
+        height={ props.height || 13}
+        viewBox="0 0 13 13"
         fill="none"
         {...props}
     >
         <G
             clipPath="url(#a)"
-            stroke="#9CA3AF"
+            stroke={props.color || "#9CA3AF"}
             strokeWidth={1.082}
             strokeLinecap="round"
             strokeLinejoin="round"

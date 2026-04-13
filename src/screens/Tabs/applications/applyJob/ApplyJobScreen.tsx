@@ -122,6 +122,7 @@ const ApplyJobScreen = () => {
     submitLoading;
 
   useEffect(() => {
+    
     if (!profile) return;
     dispatch(
       setConfirmProfileField({
