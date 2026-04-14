@@ -36,15 +36,9 @@ const ACCOUNT_TYPE_OPTIONS = [
 
 type Props = {
   addsheetRef: React.RefObject<ActionSheetRef | null>;
-  onSave?: (data: {
-    bankName: string;
-    accountType: string;
-    accountHolderName: string;
-    iban: string;
-  }) => void;
 };
 
-const AddAnotherAccountSheet = ({ addsheetRef, onSave }: Props) => {
+const AddAnotherAccountSheet = ({ addsheetRef }: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -59,14 +53,6 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSave }: Props) => {
 
   const handleSave = () => {
     if (!isValid) return;
-    onSave?.({
-      bankName: BANK_OPTIONS.find(b => b.value === bankName)?.label ?? bankName,
-      accountType:
-        ACCOUNT_TYPE_OPTIONS.find(a => a.value === accountType)?.label ??
-        accountType,
-      accountHolderName: holderName,
-      iban,
-    });
     addsheetRef.current?.hide();
   };
 

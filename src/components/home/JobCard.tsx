@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -45,7 +45,7 @@ const JobCard = ({
   onShare,
   onBookmark,
 }: JobCardProps) => {
-  const [isBookmarked, setIsBookmarked] = React.useState(false);
+  const [isBookmarked, setIsBookmarked] = React.useState(item?.isBookmarked ?? false);
   // Calculate per day rate (handle string fees with commas)
   const calculatePerDay = () => {
     if (!item.fee || !item.days) return '0';
@@ -59,7 +59,9 @@ const JobCard = ({
     return (feeNum / daysNum).toFixed(0);
   };
 
-  const perDay = calculatePerDay();
+   useEffect(() => {
+    setIsBookmarked(item?.isBookmarked ?? false);
+  }, [item?.isBookmarked]); 
 
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (

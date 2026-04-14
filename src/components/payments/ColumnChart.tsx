@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
 import { colors } from "../../utils/colors";
@@ -8,13 +8,13 @@ import { Fonts } from "../../assets/fonts";
 
 const ColumnChart = () => {
 
-  const data = [
+  const data = useMemo(() => [
     { value: 50, label: 'Jan' },
     { value: 80, label: 'Feb' },
     { value: 40, label: 'Mar' },
     { value: 95, label: 'Apr' },
     { value: 60, label: 'May' },
-  ];
+  ], []);
 
   return (
     <View style={styles.container}>
@@ -43,8 +43,8 @@ const ColumnChart = () => {
         yAxisThickness={0}
         yAxisTextStyle={{ color: colors.gray_3 }}
         xAxisLabelTextStyle={{color: colors.gray_3 }}
-        noOfSections={5}
         frontColor={colors.primary}
+        isAnimated={true}
       />
     </View>
   );

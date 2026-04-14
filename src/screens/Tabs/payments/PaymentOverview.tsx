@@ -12,11 +12,11 @@ const PaymentOverview = ({ items }: PaymentOverviewProps) => {
   const STAGGER  = 150
   return (
     <View style={styles.body}>
-     <SlideLeftFade delay={STAGGER * 1}>
+  
        <ColumnChart />
-     </SlideLeftFade>
 
-      <SlideLeftFade delay={STAGGER * 2}>
+
+      <SlideLeftFade delay={STAGGER * 1}>
         <View style={styles.infoRow}>
         {items.map(item => (
           <PaymentInfoCard
@@ -30,7 +30,7 @@ const PaymentOverview = ({ items }: PaymentOverviewProps) => {
       </View>
       </SlideLeftFade>
 
-     <SlideLeftFade delay={STAGGER * 3}>
+     <SlideLeftFade delay={STAGGER * 2}>
        <LatestPayoutCard
         jobTitle="Luxury Fashion — Evening Wear"
         brandName="LVMH MENA"

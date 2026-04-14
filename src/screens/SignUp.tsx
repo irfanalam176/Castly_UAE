@@ -255,7 +255,6 @@ const SignUp = () => {
     }
   };
 
-  console.log(currentStep);
   
   const handleBack = () => {
     if (currentStep > 1 && currentStep!=2) {
