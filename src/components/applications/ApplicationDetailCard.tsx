@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
@@ -17,8 +17,6 @@ interface ApplicationDetailCardProps {
 }
 
 const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
-
-  
   const rating = item?.rating || 0;
   const renderStars = () => {
     const stars = [];
@@ -41,9 +39,7 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
               { backgroundColor: item?.logoColor || colors.darkgray_1 },
             ]}
           >
-            <Text style={styles.logoInitial}>
-              {item?.title[0] || '...'}
-            </Text>
+            <Text style={styles.logoInitial}>{item?.title[0] || '...'}</Text>
           </View>
 
           <View style={styles.titleContainer}>
@@ -58,7 +54,9 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
                 color={colors.blue_7}
               />
             </View>
-            <Text style={styles.jobTitle}>{item?.brand?.brandIndustry || '...'}</Text>
+            <Text style={styles.jobTitle}>
+              {item?.brand?.brandIndustry || '...'}
+            </Text>
             <View style={styles.starsContainer}>{renderStars()}</View>
             {/* <StarIcon />
                         <StarOutlineIcon /> */}
@@ -75,16 +73,25 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
       <View style={styles.socialDetailContainer}>
         <View style={styles.socialDetail}>
           <AwardIcon />
-          <Text style={styles.socialText}>{item?.brand?.totalJobsPosted} jobs posted</Text>
+          <Text style={styles.socialText}>
+            {item?.brand?.totalJobsPosted} jobs posted
+          </Text>
         </View>
         <View style={styles.socialDetail}>
           <GlobeIcon />
           <Text style={styles.socialText}>{item?.brand?.brandWebsite}</Text>
         </View>
-        <View style={styles.socialDetail}>
+        <Pressable
+          style={styles.socialDetail}
+          onPress={() =>
+            Linking.openURL(
+              `https://www.instagram.com/${item?.brand?.instagramHandle}`,
+            )
+          }
+        >
           <InstaIcon />
           <Text style={styles.socialText}>{item?.brand?.instagramHandle}</Text>
-        </View>
+        </Pressable>
       </View>
     </View>
   );
@@ -176,7 +183,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.darkgray,
     marginStart: correctSize(6),
-    flexShrink:1
+    flexShrink: 1,
   },
   starsContainer: {
     flexDirection: 'row',

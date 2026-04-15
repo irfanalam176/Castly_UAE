@@ -30,7 +30,11 @@ import { AnimatedWrapper } from '../../components/Animation';
 import Banner from '../../components/home/Banner';
 import { recomendedJobs } from '../../utils/array';
 import { HorizontalFilterList } from '../../components/common/HorizontalFilterList';
-import { useGetAllJobsQuery } from '../../services/applicationApi';
+import {
+  useBookMarkJobMutation,
+  useDeleteBookMarkJobMutation,
+  useGetAllJobsQuery,
+} from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
@@ -44,6 +48,7 @@ import { shareJobLink } from '../../utils/shareJobLink';
 import Icons from '../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
 import CrossIcon from '../../components/vectorIcons/CrossIcon';
+import { useDebounce } from 'use-debounce';
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -54,9 +59,11 @@ const Home = () => {
   const [search, setSearch] = useState<string>('');
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
-  const params = useMemo( 
-    () => ({ page, pageSize: 20, query: search }),
-    [page, search],
+
+  const [debouncedSearch] = useDebounce(search, 500);
+  const params = useMemo(
+    () => ({ page, pageSize: 10, query: search }),
+    [page, debouncedSearch] 
   );
 
   const {
@@ -66,7 +73,8 @@ const Home = () => {
     isError,
   } = useGetAllJobsQuery(params);
   const { data: states, isError: talentError } = useGetTalentStatesQuery();
-
+  const [bookMarkJob] = useBookMarkJobMutation();
+  const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
   const { profile } = useProfile();
@@ -85,7 +93,6 @@ const Home = () => {
     return profile?.name?.split(' ')[0] || '';
   }, [profile]);
 
-
   const handleNotificationPress = useCallback(() => {
     navigation.navigate(stackRoutes.Notifications);
   }, [navigation]);
@@ -97,6 +104,8 @@ const Home = () => {
   const handleFilterPress = useCallback(() => {
     navigation.navigate(stackRoutes.Filter);
   }, [navigation]);
+
+  const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
 
   const handleQuickActions = useCallback(
     (path: string) => {
@@ -117,17 +126,6 @@ const Home = () => {
     [navigation],
   );
 
-  const handleLoadMore = useCallback(() => {
-    if (!isFetchingMore) {
-      if (jobResponse?.data?.length === 0) {
-        Toast.show({ type: 'info', text1: 'No more jobs to load' });
-        return;
-      }
-      setIsFetchingMore(true);
-      setPage(prev => prev + 1);
-    }
-  }, [isFetchingMore, jobResponse]);
-
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     setPage(1);
@@ -139,6 +137,17 @@ const Home = () => {
     setRefreshing(false);
   }, [refetch]);
 
+  const hasMore = useMemo(
+    () => (jobResponse?.data?.length ?? 0) >= 10,
+    [jobResponse],
+  );
+
+  const handleLoadMore = useCallback(() => {
+    if (!isFetchingMore && hasMore) {
+      setIsFetchingMore(true);
+      setPage(prev => prev + 1);
+    }
+  }, [isFetchingMore, hasMore]);
   // ─── Effects ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
@@ -183,13 +192,43 @@ const Home = () => {
       )),
     [],
   );
+
+  const bookMark = useCallback(
+    async (id: string) => {
+      const job = jobs.find(j => j.id === id);
+      const isCurrentlyBookmarked = job?.isBookmarked ?? false;
+
+      try {
+        if (isCurrentlyBookmarked) {
+          await deleteBookMarkJob(id).unwrap();
+        } else {
+          await bookMarkJob(id).unwrap();
+        }
+
+        setJobs(prev =>
+          prev.map(j =>
+            j.id === id ? { ...j, isBookmarked: !isCurrentlyBookmarked } : j,
+          ),
+        );
+      } catch (err: any) {
+        Toast.show({
+          type: 'error',
+          text1: isCurrentlyBookmarked
+            ? 'Something went wrong while removing your bookmark.'
+            : 'Something went wrong while saving your bookmark.',
+        });
+      }
+    },
+    [jobs, bookMarkJob, deleteBookMarkJob],
+  );
+
   // useCallback so FlatList doesn't re-render rows unnecessarily
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
       <JobCard
         item={item}
         // index={index}
-        onBookmark={() => console.log('Bookmark', item.id)}
+        onBookmark={() => bookMark(item?.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
         onShare={() =>
@@ -200,7 +239,7 @@ const Home = () => {
         }
       />
     ),
-    [handleApplyJob],
+    [handleApplyJob, bookMark],
   );
 
   // useCallback so FlatList doesn't re-render rows unnecessarily
@@ -209,13 +248,13 @@ const Home = () => {
       <HorizontalJobCard
         item={item}
         // index={index}
-        onBookmark={() => console.log('Bookmark', item.id)}
+        onBookmark={() => bookMark(item?.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
       />
     ),
-    [handleApplyJob],
+    [handleApplyJob, bookMark],
   );
 
   const keyExtractor = useCallback((item: any) => item.id.toString(), []);
@@ -233,20 +272,27 @@ const Home = () => {
 
   const renderListFooter = useMemo(
     () => (
-      <View style={{ paddingHorizontal: correctSize(20) }}>
+      <View
+        style={{
+          paddingHorizontal: correctSize(20),
+          paddingTop: correctSize(8),
+        }}
+      >
         {isFetchingMore ? (
           <ActivityIndicator color={colors.primary} size={24} />
-        ) : (
+        ) : hasMore ? (
           <CustomButton
             title="Load More Jobs"
             onPress={handleLoadMore}
             style={styles.button}
             textStyle={styles.buttonText}
           />
+        ) : (
+          <Text style={styles.noMoreText}>No more jobs</Text>
         )}
       </View>
     ),
-    [isFetchingMore, handleLoadMore],
+    [isFetchingMore, handleLoadMore, hasMore], 
   );
   return (
     <ScreenWrapper
@@ -294,10 +340,12 @@ const Home = () => {
                 value={search}
               />
 
-              {search?.length!=0? (
+              {search?.length != 0 ? (
                 <TouchableOpacity
                   style={styles.filterButton}
-                  onPress={() => {setSearch('')}}
+                  onPress={() => {
+                    setSearch('');
+                  }}
                   activeOpacity={0.8}
                 >
                   <CrossIcon fillColor={colors.darkgray_1} />
@@ -335,7 +383,7 @@ const Home = () => {
               </ScrollView>
             ) : (
               <FlatList
-                data={jobs}
+                data={horizontalJobs}
                 keyExtractor={keyExtractor}
                 renderItem={renderHorizontalItem}
                 horizontal
@@ -364,6 +412,7 @@ const Home = () => {
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
                 ListHeaderComponent={() => renderListHeader}
+                ListFooterComponent={() => renderListFooter}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.listContent}
               />
@@ -377,6 +426,13 @@ const Home = () => {
 };
 
 const styles = StyleSheet.create({
+  noMoreText: {
+    textAlign: 'center',
+    color: colors.gray_3,
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 13,
+    paddingVertical: correctSize(12),
+  },
   listContent: {
     paddingBottom: correctSize(20),
     paddingHorizontal: correctSize(24),

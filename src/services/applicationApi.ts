@@ -131,6 +131,22 @@ export const applicationApi = createApi({
       }),
       invalidatesTags: ['Applications'],
     }),
+
+    bookMarkJob: builder.mutation({
+      query: (id:string) => ({
+        url: `${ROUTES.jobs}/${id}/bookmark`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Applications'],
+    }),
+
+    deleteBookMarkJob: builder.mutation({
+      query: (id:string) => ({
+        url: `${ROUTES.jobs}/${id}/bookmark`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Applications'],
+    }),
   }),
 });
 
@@ -150,4 +166,6 @@ export const {
   useGetMyJobsQuery,
   useGetMySpecificJobQuery,
   useReportIssueMutation,
+  useBookMarkJobMutation,
+  useDeleteBookMarkJobMutation
 } = applicationApi;

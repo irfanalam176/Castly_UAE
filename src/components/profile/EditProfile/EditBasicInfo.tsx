@@ -31,6 +31,7 @@ const EditBasicInfo = ({
   location,
   setLocation,
 }: Props) => {
+  const MAX_BIO=300
   return (
     <View>
       <Text style={styles.title}>Basic Info</Text>
@@ -65,7 +66,10 @@ const EditBasicInfo = ({
         multiline
         placeholder="Tell brands about yourself…"
         placeholderTextColor={colors.gray_7}
+        maxLength={MAX_BIO}
       />
+      <Text style={styles.countText}>{bio.length}/{MAX_BIO}</Text>
+
       <View style={styles.groupInputs}>
         <View style={styles.groupInput}>
           <CustomInput
@@ -99,6 +103,14 @@ const EditBasicInfo = ({
 export default EditBasicInfo;
 
 const styles = StyleSheet.create({
+  countText:{
+    color:colors.gray_3,
+    fontSize:11,
+    fontFamily:Fonts.Inter_Medium,
+    textAlign:"right",
+    marginBottom:correctSize(13),
+    marginTop:correctSize(5)
+  },
   title: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Bold,
@@ -125,6 +137,7 @@ const styles = StyleSheet.create({
   },
   textAreaContainer: {
     height: correctSize(80),
+    marginBottom:0
   },
   textArea: {
     paddingVertical: correctSize(10),

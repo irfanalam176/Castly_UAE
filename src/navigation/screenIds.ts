@@ -26,6 +26,8 @@ const screenIds = {
     PaymentStatus: 'PaymentStatus',
     VerificationKyc: 'VerificationKyc',
     VerificationKycUpload: 'VerificationKycUpload',
+    Payments: 'Payments',
+    
     StackApplications: 'ApplicationsStack',
     ApplyJobScreen: 'ApplyJobScreen',
     Applications: 'Applications',

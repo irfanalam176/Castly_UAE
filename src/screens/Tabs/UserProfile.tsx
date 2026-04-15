@@ -19,8 +19,6 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
-import { useDispatch } from 'react-redux';
-import { setRefresh } from '../../redux/reducers/profileRefreshSlice';
 
 const STAGGER = 150;
 
@@ -28,7 +26,6 @@ const UserProfile = () => {
   const [activeTab, setActiveTab] = useState<Tab>('Portfolio');
   const [refreshing, setRefreshing] = useState(false);
   const { profile, fetchProfile } = useProfile();
-  const dispatch = useDispatch();
   const renderTab = () => {
     switch (activeTab) {
       case 'Portfolio':

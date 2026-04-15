@@ -23,6 +23,7 @@ import ChatIcon from '../assets/svg/tabs/ChatIcon';
 import ProfileIcon from '../assets/svg/tabs/ProfileIcon';
 import MyJobs from '../screens/Tabs/myJobs/MyJobs';
 import Messages from '../screens/Tabs/chat/Messages';
+import Payments from '../screens/Tabs/payments/Payments';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -229,8 +230,8 @@ const TabNavigator: React.FC = () => {
                 }}
             />
             <Tab.Screen
-                name={stackRoutes.StackApplications}
-                component={Applications}
+                name={stackRoutes.Payments}
+                component={Payments}
                 options={{
                     tabBarLabel: 'Payments',
                     tabBarIcon: ({ color }: { color: string }) => (

@@ -8,7 +8,7 @@ const inRange = (value: any, min: number, max: number): boolean => {
   return !isNaN(num) && num >= min && num <= max;
 };
 
-const validClothingSizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL'];
+const validClothingSizes = ['XXS', 'XS', 'S', 'M', 'L', 'XL', `XXL`];
 
 export const validateConfirmProfile = (confirmProfile: any): boolean => {
   if (!confirmProfile.avatarUrl?.trim()) {
@@ -47,7 +47,7 @@ export const validateConfirmProfile = (confirmProfile: any): boolean => {
   }
 
   if (!validClothingSizes.includes(confirmProfile.clothingSize)) {
-    showError('Clothing size must be one of: XXS, XS, S, M, L, XL.');
+    showError('Clothing size must be one of: XXS, XS, S, M, L, XL, XXL.');
     return false;
   }
 

@@ -63,6 +63,7 @@ export type TabParamList = {
   ApplicationsStack: undefined;
   Messages: undefined;
   UserProfile: undefined;
+  Payments: undefined;
 };
 
 export type NavProp = NativeStackNavigationProp<AppStackParamList>;

@@ -51,6 +51,7 @@ interface CustomInputProps {
   placeholderTextColor?: string;
   editable?: boolean;
   leftText?: string;
+  maxLength?:number
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -79,6 +80,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   editable = true,
   placeholderTextColor = colors.black,
   leftText,
+  maxLength,
   ...props
 }) => {
   const [hidePass, setHidePass] = useState(secureTextEntry);
@@ -169,6 +171,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
           readOnly={readOnly}
           autoCapitalize={autoCapitalize}
           editable={editable}
+          maxLength={maxLength}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           {...props}

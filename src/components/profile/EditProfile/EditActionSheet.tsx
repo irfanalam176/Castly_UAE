@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
@@ -18,6 +18,7 @@ import { SlideLeftFade } from '../../Animation';
 import { useProfile } from '../../../hooks/useProfile';
 import { useUpdateProfileMutation } from '../../../services/profileAPI';
 import Toast from 'react-native-toast-message';
+import { measurementValidation } from '../../../validations/measurementValidation';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -73,6 +74,18 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
     useUpdateProfileMutation();
 
   const handleSave = async () => {
+    const isValid = measurementValidation({
+      height,
+      weight,
+      bust,
+      waist,
+      hips,
+      shoeSize,
+      clothingSize: clothingSize || null,
+    });
+
+    if (!isValid) return;
+
     const payload = {
       name,
       handle,
@@ -117,17 +130,56 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
     }
   };
 
+  const profileRef = useRef(profile);
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+
+  const resetFields = () => {
+    const p = profileRef.current;
+    setName(p?.name ?? ''); 
+    setHandle(p?.handle ?? '');
+    setBio(p?.bio ?? '');
+    setCategory(p?.category ?? '');
+    setLocation(p?.location ?? '');
+    setHeight(String(p?.height ?? ''));
+    setWeight(String(p?.weight ?? ''));
+    setBust(String(p?.bust ?? ''));
+    setWaist(String(p?.waist ?? ''));
+    setHips(String(p?.hips ?? ''));
+    setShoeSize(String(p?.shoeSize ?? ''));
+    setClothingSize(p?.clothingSize ?? '');
+    setExperience(String(p?.experience ?? '0 Years'));
+    setSpecialties(p?.specialties ?? []);
+    setLanguages(p?.languages ?? []);
+    setInstagramHandle(p?.instagramHandle ?? '');
+    setTiktokHandle(p?.tiktokHandle ?? '');
+    setPinterestHandle(p?.pinterestHandle ?? '');
+    setTwitterHandle(p?.twitterHandle ?? '');
+    setRedditHandle(p?.redditHandle ?? '');
+    setAvatarUrl(null);
+    setCoverUrl(null);
+  };
+
+  function closeSheet() {
+    actionSheetRef.current?.hide();
+  }
+
   return (
     <ActionSheet
       ref={actionSheetRef}
       gestureEnabled={false}
       containerStyle={styles.actionSheet}
       keyboardHandlerEnabled={false}
+      onClose={resetFields}
     >
+      <View style={{ zIndex: 99 }}>
+        <Toast />
+      </View>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconContainer}
-          onPress={() => actionSheetRef.current?.hide()}
+          onPress={() => closeSheet()}
           disabled={isLoading}
         >
           <BackIcon width={16} height={16} color={colors.darkgray_1} />
@@ -210,7 +262,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
               setTwitterHandle={setTwitterHandle}
               redditHandle={redditHandle}
               setRedditHandle={setRedditHandle}
-            /> 
+            />
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 5}>
             <CustomButton

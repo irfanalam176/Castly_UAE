@@ -23,10 +23,8 @@ const STAGGER = 150;
 
 const StartBrowsing = () => {
   const navigation = useNavigation<NavProp>();
-  const dispatch = useDispatch();
   const [VerifyEmail, { isLoading }] = useVerifyEmailMutation();
   const { profile } = useProfile();
-
   async function handleAction() {
     // dispatch(resetOnboarding());
     // dispatch(completeOnboarding(true));

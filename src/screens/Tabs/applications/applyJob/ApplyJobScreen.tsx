@@ -122,6 +122,7 @@ const ApplyJobScreen = () => {
     submitLoading;
 
   useEffect(() => {
+    
     if (!profile) return;
     dispatch(
       setConfirmProfileField({
@@ -206,6 +207,7 @@ const ApplyJobScreen = () => {
         navigation.navigate(stackRoutes.ApplicationSubmit);
       }
     } catch (error: any) {
+      
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
       showError(errMsg);
