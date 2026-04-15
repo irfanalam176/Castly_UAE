@@ -1,167 +1,220 @@
 import { View, Text, StyleSheet, Image } from 'react-native';
 import React from 'react';
-import { Fonts } from '../../assets/fonts';
-import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
-import ReadIcon from '../../assets/svg/chat/ReadIcon';
-import FileCard from '../common/FileCard';
-import PdfIcon from '../../assets/svg/applications/PdfIcon';
-import DownloadIcon from '../../assets/svg/chat/DownloadIcon';
-import Typing from './Typing';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import { formatTime } from '../../utils/formatTime';
 import FastImage from 'react-native-fast-image';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
-type MessageStatus = string;
+// ─── Types ───────────────────────────────────────────────────────────────────
 
-interface FileMessage {
-  name: string;
-  size: string;
-  icon: string;
-}
-interface ChatMessage {
+type Message = {
   id: string;
-  type: string;
-  message?: string;
-  timestamp?: string;
-  avatar?: string;
-  status?: MessageStatus;
-  file?: FileMessage;
-  isTyping?: boolean;
-}
+  text: string;
+  senderRole: 'brand' | 'talent';
+  read: boolean;
+  createdAt: string;
+};
 
-interface ChatProps {
-  item?: ChatMessage;
-}
+// All static info about the two participants — passed once from ChatScreen
+export type SenderInfo = {
+  myRole: 'brand' | 'talent';
+  brandName: string;
+  brandAvatarUrl: string | null;
+  brandInitials: string;
+  talentName: string;
+  talentAvatarUrl: string | null;
+  talentInitials: string;
+};
 
-const MessageBox = ({ item }: ChatProps) => {
+type Props = {
+  item: Message;
+  senderInfo: SenderInfo;
+};
+
+// ─── Avatar ───────────────────────────────────────────────────────────────────
+
+const Avatar = ({
+  avatarUrl,
+  initials,
+  isMine,
+}: {
+  avatarUrl: string | null;
+  initials: string;
+  isMine: boolean;
+}) => {
+  if (avatarUrl) {
+    return <FastImage source={{ uri: imageUrlFormate(avatarUrl) }} style={styles.avatarImage} />;
+  }
   return (
-    <View
-      style={[
-        styles.mainContainer,
-        {
-          //   justifyContent: item?.type == 'sent' ? 'flex-end' : 'flex-start',
-          flexDirection: item?.type === 'sent' ? 'row-reverse' : 'row',
-        },
-      ]}
-    >
-      <View style={styles.imageContainer}>
-        <FastImage source={{ uri: item?.avatar }} style={styles.image} />
-      </View>
-
-      {item?.isTyping ? (
-        <Typing />
-      ) : (
-        <View style={styles.container}>
-          <View
-            style={[
-              styles.messageContainer,
-              {
-                backgroundColor:
-                  item?.type == 'sent' ? colors.gray_1 : colors.white,
-              },
-              item?.type == 'sent'
-                ? {
-                    borderTopRightRadius: 6,
-                  }
-                : {
-                    borderTopLeftRadius: 6,
-                  },
-            ]}
-          >
-            {item?.file && (
-              <View style={styles.fileContainer}>
-                <FileCard
-                  icon={<PdfIcon color={colors.gray_1} />}
-                  padding={0}
-                  cardBg={colors.white}
-                  rightIcon={<DownloadIcon />}
-                  iconBg={colors.lightBlue_3}
-                  rightIconBg={colors.white_1}
-                  name={item.file.name}
-                  size={item.file.size}
-                />
-              </View>
-            )}
-            <Text
-              style={[
-                styles.messageText,
-                {
-                  color: item?.type == 'sent' ? colors.white : colors.black,
-                },
-              ]}
-            >
-              {item?.message}
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.footer,
-              {
-                justifyContent:
-                  item?.type == 'sent' ? 'flex-end' : 'flex-start',
-              },
-            ]}
-          >
-            <Text style={styles.time}>{item?.timestamp}</Text>
-            {item?.type == 'sent' && <ReadIcon />}
-          </View>
-        </View>
-      )}
+    <View style={[styles.avatar, isMine && styles.avatarMine]}>
+      <Text style={styles.avatarText}>{initials}</Text>
     </View>
   );
 };
 
-export default MessageBox;
-const styles = StyleSheet.create({
-  imageContainer: {
-    width: correctSize(32),
-    height: correctSize(32),
-    borderRadius: 100,
-  },
-  image: {
-    borderRadius: 100,
-    width: '100%',
-    height: '100%',
-  },
-  mainContainer: {
-    gap: correctSize(8),
-    marginTop: correctSize(16),
-    marginBottom: correctSize(6),
-  },
-  container: {
-    width: correctSize(260),
-  },
-  messageContainer: {
-    borderRadius: 16,
-    shadowColor: colors.black,
-    paddingVertical: correctSize(12),
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+// ─── MessageBox ───────────────────────────────────────────────────────────────
 
-    elevation: 1,
+const MessageBox = ({ item, senderInfo }: Props) => {
+  console.log("messages", item);
+  
+  const {
+    myRole,
+    brandAvatarUrl,
+    brandInitials,
+    talentAvatarUrl,
+    talentInitials,
+  } = senderInfo;
+
+  const isMine = item.senderRole === myRole;
+
+  const senderAvatarUrl =
+    item.senderRole === 'brand' ? brandAvatarUrl : talentAvatarUrl;
+  const senderInitials =
+    item.senderRole === 'brand' ? brandInitials : talentInitials;
+
+  return (
+    <View>
+      {/* Timestamp centered above each message */}
+      <Text style={styles.dateLabel}>{formatTime(item.createdAt)}</Text>
+
+      <View style={[styles.row, isMine && styles.rowMine]}>
+
+        {/* Avatar on the LEFT for the other person */}
+        {!isMine && (
+          <View style={styles.avatarContainer}>
+            <Avatar avatarUrl={senderAvatarUrl} initials={senderInitials} isMine={false} />
+          </View>
+        )}
+
+        {/* Bubble + read receipt */}
+        <View style={[styles.bubbleWrapper, isMine && styles.bubbleWrapperMine]}>
+          <View style={[styles.bubble, isMine ? styles.bubbleMine : styles.bubbleOther]}>
+            <Text style={[styles.messageText, isMine && styles.messageTextMine]}>
+              {item.text}
+            </Text>
+          </View>
+
+          <View style={[styles.timeRow, isMine && styles.timeRowMine]}>
+            {/* Double tick only shown on my own messages */}
+            {isMine && (
+              <Text style={[styles.readTick, item.read && styles.readTickSeen]}>
+                ✓✓
+              </Text>
+            )}
+            <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
+          </View>
+        </View>
+
+        {/* Avatar on the RIGHT for my messages */}
+        {isMine && (
+          <View style={styles.avatarContainer}>
+            <Avatar avatarUrl={senderAvatarUrl} initials={senderInitials} isMine={true} />
+          </View>
+        )}
+      </View>
+    </View>
+  );
+};
+
+// Wrap with React.memo so a message only re-renders if its own data changes
+export default React.memo(MessageBox);
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  dateLabel: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+    textAlign: 'center',
+    marginVertical: correctSize(10),
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginBottom: correctSize(6),
+    gap: correctSize(8),
+  },
+  rowMine: {
+    justifyContent: 'flex-end',
+  },
+  avatarContainer: {
+    width: correctSize(28),
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  avatar: {
+    width: correctSize(28),
+    height: correctSize(28),
+    borderRadius: 99,
+    backgroundColor: colors.darkgray_1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarMine: {
+    backgroundColor: colors.gray_3,
+  },
+  avatarImage: {
+    width: correctSize(28),
+    height: correctSize(28),
+    borderRadius: 99,
+  },
+  avatarText: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.white,
+  },
+  bubbleWrapper: {
+    maxWidth: '72%',
+    alignItems: 'flex-start',
+  },
+  bubbleWrapperMine: {
+    alignItems: 'flex-end',
+  },
+  bubble: {
+    borderRadius: correctSize(18),
+    paddingHorizontal: correctSize(14),
+    paddingVertical: correctSize(10),
+  },
+  bubbleOther: {
+    backgroundColor: colors.white,
+    borderBottomLeftRadius: correctSize(4),
+  },
+  bubbleMine: {
+    backgroundColor: colors.darkgray_1,
+    borderBottomRightRadius: correctSize(4),
   },
   messageText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_Regular,
-    lineHeight: 20,
-    paddingHorizontal: correctSize(16),
+    color: colors.darkgray_1,
+    lineHeight: correctSize(20),
   },
-  time: {
-    fontSize: 12,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_4,
+  messageTextMine: {
+    color: colors.white,
   },
-  footer: {
+  timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: correctSize(4),
+    gap: 4,
+    marginTop: correctSize(3),
+    paddingHorizontal: correctSize(4),
   },
-  fileContainer: {
-    paddingBottom: correctSize(13),
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray,
-    marginBottom: correctSize(13),
-    paddingHorizontal: correctSize(16),
+  timeRowMine: {
+    justifyContent: 'flex-end',
+  },
+  time: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+  },
+  readTick: {
+    fontSize: 10,
+    color: colors.gray_3,
+  },
+  readTickSeen: {
+    color: colors.darkgray_1,
   },
 });

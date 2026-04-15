@@ -9,6 +9,7 @@ import { authApi } from '../services/authApi';
 import { profileApi } from '../services/profileAPI';
 import { applicationApi } from '../services/applicationApi';
 import { notificationsApi } from '../services/notificationsApi';
+import { messageApi } from '../services/messageApi';
 import onboardingSlice from './reducers/onboardingSlice';
 import confirmProfileSlice from './reducers/confirmProfileSlice';
 import availabilitySlice from './reducers/availabilitySlice';
@@ -26,6 +27,7 @@ const persistConfig = {
     authApi.reducerPath,
     profileApi.reducerPath,
     applicationApi.reducerPath,
+    messageApi.reducerPath,
     'confirmProfile',
     'availability',
     'portfolio',
@@ -54,6 +56,7 @@ const rootReducer = combineReducers({
   [profileApi.reducerPath]: profileApi.reducer,
   [applicationApi.reducerPath]: applicationApi.reducer,
   [notificationsApi.reducerPath]: notificationsApi.reducer,
+  [messageApi.reducerPath]: messageApi.reducer,
 });
 
 export default persistReducer(persistConfig, rootReducer);

@@ -45,7 +45,7 @@ export type AppStackParamList = {
   ReviewApplication: { applicationId: string };
   ApplicationSubmit: undefined;
   // Chat
-  ChatScreen: undefined;
+  ChatScreen: undefined | {brand:any, conversationId:string};
 
   // Wallet
   WithDrawMoney: undefined;

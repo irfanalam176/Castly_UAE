@@ -23,6 +23,11 @@ import BookingStatusCard from '../../../components/myJobs/BookingStatusCard';
 import BookingDetailSkeleton from '../../../components/shimmers/BookingDetailSkeleton';
 import ReportIssueSheet from './ReportIssueSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useStartConversationMutation } from '../../../services/messageApi';
+import Toast from 'react-native-toast-message';
+import { useProfile } from '../../../hooks/useProfile';
+import { stackRoutes } from '../../../navigation/screenIds';
+import { NavProp } from '../../../navigation/navigationTypes';
 
 type RouteType = {
   BookingDetails: {
@@ -32,11 +37,36 @@ type RouteType = {
 
 const BookingDetails = () => {
   const route = useRoute<RouteProp<RouteType, 'BookingDetails'>>();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavProp>();
   const reportIssueRef = useRef<ActionSheetRef>(null);
   const { id } = route.params;
+  const { id: talentId }: any = useProfile().profile;
 
   const { data, isLoading } = useGetMySpecificJobQuery(id);
+  const [startConversation, { isLoading: conversationLoading }] =
+    useStartConversationMutation();
+
+  async function conversation() {
+    const payload = {
+      talentId: talentId,
+      brandId: data?.brand.id,
+      jobId: '',
+    };
+    try {
+      const resp = await startConversation(payload).unwrap();
+      navigation.navigate(stackRoutes.ChatScreen, {
+        brand: resp?.brand,
+        conversationId: resp?.id,
+      });
+    } catch (err: any) {
+      console.log(err);
+
+      Toast.show({
+        type: 'error',
+        text1: 'Faild to create conversation',
+      });
+    }
+  }
 
   if (isLoading) {
     return <BookingDetailSkeleton />;
@@ -51,7 +81,6 @@ const BookingDetails = () => {
       </ScreenWrapper>
     );
   }
-
   const status = data.status?.toUpperCase();
   const isApplied = status === 'APPLIED';
   const isShortlisted = status === 'SHORTLISTED';
@@ -114,6 +143,9 @@ const BookingDetails = () => {
             <CustomButton
               icon={<ChatIcon color={colors.darkgray_1} />}
               title="Message Brand"
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
           </>
         )}
@@ -127,6 +159,9 @@ const BookingDetails = () => {
               }
               style={[styles.footerBtn]}
               textStyle={styles.footerBtnText}
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
             <CustomButton
               title="Withdraw"
@@ -153,6 +188,9 @@ const BookingDetails = () => {
               }
               style={[styles.footerBtn]}
               textStyle={styles.footerBtnText}
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
           </View>
         )}

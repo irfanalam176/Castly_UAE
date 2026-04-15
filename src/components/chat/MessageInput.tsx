@@ -1,78 +1,105 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import React from 'react';
-import PlusIcon from '../../assets/svg/common/PlusIcon';
-import { TextInput } from 'react-native-gesture-handler';
-import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
-import SendIcon from '../../assets/svg/applications/SendIcon';
-import { colors } from '../../utils/colors';
+// MessageInput.tsx
+import { View, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
 import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import ShineIcon from '../../assets/svg/Profile/ShineIcon';
+import FilePinIcon from '../../assets/svg/chat/FilePinIcon';
+import SendArrowIcon from '../../assets/svg/chat/SendArrowIcon';
+import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
 
-interface MessageInputProps {
-  onChangeText?: () => void;
-  onSend?: () => void;
+type Props = {
+  onSend: (text: string) => void
 }
 
-const MessageInput = ({ onChangeText, onSend }: MessageInputProps) => {
+const MessageInput = ({ onSend }: Props) => {
+  const [text, setText] = useState('')
+
+  const handleSend = () => {
+    if (!text.trim()) return
+    onSend(text.trim())
+    setText('')
+  }
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.fileBtn}>
-        <PlusIcon />
+      <TouchableOpacity style={styles.iconBtn}>
+        <EmojiIcon/>
       </TouchableOpacity>
 
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Type a message..."
-          placeholderTextColor={colors.gray_2}
-          style={styles.input}
-          onChangeText={onChangeText}
-        />
-        <TouchableOpacity>
-          <EmojiIcon />
-        </TouchableOpacity>
-      </View>
+      <TextInput
+        style={styles.input}
+        placeholder="Type a message..."
+        placeholderTextColor={colors.gray_3}
+        value={text}
+        onChangeText={setText}
+        multiline
+        scrollEnabled={false}
+      />
 
-      <TouchableOpacity style={[styles.fileBtn, styles.sentBtn]} onPress={onSend}>
-        <SendIcon color={colors.black} width={16} height={16} />
+      <TouchableOpacity style={styles.iconBtn}>
+        <ShineIcon color={colors.gray_3}/>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.iconBtn}>
+        <FilePinIcon/>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.sendBtn, text.trim() && styles.sendBtnActive]}
+        onPress={handleSend}
+        disabled={!text.trim()}
+      >
+        <SendArrowIcon/>
       </TouchableOpacity>
     </View>
-  );
-};
+  )
+}
 
-export default MessageInput;
+export default MessageInput
+
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: correctSize(12),
+    paddingVertical: correctSize(10),
     backgroundColor: colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: correctSize(13),
-    paddingHorizontal: correctSize(16),
+    borderTopWidth: 1,
+    borderTopColor: colors.white_1,
+    gap: correctSize(4),
   },
-  inputContainer: {
-    flexDirection: 'row',
+  iconBtn: {
+    width: correctSize(32),
+    height: correctSize(32),
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.white_1,
-    paddingLeft: correctSize(16),
-    paddingRight: correctSize(23),
-    borderRadius: 24,
-    height: correctSize(52),
+    justifyContent: 'center',
+  },
+  iconText: {
+    fontSize: 20,
+  },
+  input: {
     flex: 1,
-    marginHorizontal: correctSize(8),
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray_1,
+    paddingHorizontal: correctSize(4),
+    maxHeight: correctSize(100),
   },
-  fileBtn: {
-    width: correctSize(40),
-    height: correctSize(40),
-    borderRadius: 100,
+  sendBtn: {
+    width: correctSize(32),
+    height: correctSize(32),
+    borderRadius: 99,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.white_1,
   },
-  sentBtn: {
-    backgroundColor: colors.primary,
+  sendBtnActive: {
+    backgroundColor: colors.darkgray_1,
   },
-  input: {
-    flex: 1,
-    color: colors.black_1
+  sendIcon: {
+    fontSize: 14,
+    color: colors.white,
   },
-});
+})

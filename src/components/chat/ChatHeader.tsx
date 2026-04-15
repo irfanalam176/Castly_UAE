@@ -1,93 +1,145 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native'
-import React from 'react'
-import BackIcon from '../../assets/svg/Home/BackIcon'
-import { images } from '../../assets/images'
-import VerticalDots from '../../assets/svg/applications/VerticalDots'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
-import { correctSize } from '../../utils'
-import { useNavigation } from '@react-navigation/native'
-import FastImage from 'react-native-fast-image'
+// ChatHeader.tsx
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import BackIcon from '../../assets/svg/Home/BackIcon';
+import { useNavigation } from '@react-navigation/native';
+import Badge from '../common/Badge';
+import DotIcon from '../../assets/svg/common/DotIcon';
+import FastImage from 'react-native-fast-image';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
 
-interface ChatHeaderProps {
-    name?: string;
-    status?: boolean;
-}
+type Props = {
+  name: string;
+  subtitle?: string;
+  status?: string;
+  brandLogo?: string;
+  onBack?: () => void;
+  onMore?: () => void;
+};
 
-const ChatHeader = ({ name, status = false }: ChatHeaderProps) => {
-    const navigation = useNavigation()
-    return (
-        <View style={styles.container}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-                <BackIcon />
-            </TouchableOpacity>
+const ChatHeader = ({ name, subtitle, status, onBack, onMore,brandLogo }: Props) => {
+  const navigation = useNavigation();
 
-            <View style={styles.row}>
-                <View style={styles.imageContainer}>
-                    <FastImage source={images.user} style={styles.image} />
-                    <View style={[styles.statusDot, { backgroundColor: status ? colors.green : colors.gray_2 }]} />
-                </View>
-                <View>
-                    <Text style={styles.name}>{name}</Text>
-                    <Text style={[styles.status, { color: status ? colors.green : colors.red_1 }]}>{status ? "Online" : "Offline"}</Text>
-                </View>
-            </View>
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity
+        style={styles.backBtn}
+        onPress={onBack ?? (() => navigation.goBack())}
+      >
+        <BackIcon />
+      </TouchableOpacity>
 
-            <TouchableOpacity>
-                <VerticalDots />
-            </TouchableOpacity>
-        </View>
-    )
-}
+    {brandLogo?  <View style={styles.avatar}>
+        <FastImage
+          source={{
+            uri: imageUrlFormate(brandLogo),
+          }}
+          resizeMode={FastImage.resizeMode.cover}
+          style={styles.brandLogo}
+        />
+      </View>:
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+      </View>}
 
-export default ChatHeader
+      <View style={styles.info}>
+        <Text style={styles.name}>{name}</Text>
+        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      </View>
+
+      {status && (
+        <Badge
+          title={status}
+          leftIcon={<DotIcon width={6} height={6} color={colors.green_5} />}
+          containerStyle={styles.badge}
+          textStyle={styles.badgeText}
+        />
+      )}
+
+      <TouchableOpacity style={styles.moreBtn} onPress={onMore}>
+        <Text style={styles.moreDots}>⋮</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default ChatHeader;
+
 const styles = StyleSheet.create({
-    row: {
-        flexDirection: "row",
-        alignItems: "center",
-        flex: 1
-    },
-    container: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        backgroundColor: colors.white,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.gray,
-        paddingHorizontal: correctSize(24),
-        paddingVertical: correctSize(12)
-
-    },
-    name: {
-        fontSize: 16,
-        fontFamily: Fonts.InriaSerif_Bold,
-        color: colors.darkgray_1
-    },
-    status: {
-        fontSize: 12,
-        fontFamily: Fonts.Inter_Medium
-    },
-    imageContainer: {
-        width: correctSize(44),
-        height: correctSize(44),
-        borderRadius: 100,
-        position: "relative",
-        marginHorizontal: correctSize(12)
-    },
-    image: {
-        borderRadius: 100,
-        resizeMode: "cover",
-        width: "100%",
-        height: "100%"
-    },
-    statusDot: {
-        width: correctSize(10),
-        height: correctSize(10),
-        borderRadius: 100,
-        borderWidth: 2,
-        borderColor: colors.white,
-        position: "absolute",
-        right: 0,
-        bottom: 0
-    }
-})
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: correctSize(16),
+    paddingVertical: correctSize(12),
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.white_1,
+    gap: correctSize(10),
+  },
+  backBtn: {
+    width: correctSize(36),
+    height: correctSize(36),
+    borderRadius: 99,
+    backgroundColor: colors.white_1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatar: {
+    width: correctSize(36),
+    height: correctSize(36),
+    borderRadius: 99,
+    backgroundColor: colors.darkgray_1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandLogo:{
+       width: correctSize(36),
+    height: correctSize(36),
+    borderRadius: 99,
+  },
+  avatarText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.white,
+  },
+  info: {
+    flex: 1,
+  },
+  name: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.darkgray_1,
+    lineHeight: correctSize(20),
+  },
+  subtitle: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_3,
+  },
+  badge: {
+    backgroundColor: colors.green_1,
+    borderRadius: 20,
+    paddingHorizontal: correctSize(10),
+    paddingVertical: correctSize(4),
+    borderWidth: 0.5,
+    borderColor: colors.green_5,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.green_5,
+  },
+  moreBtn: {
+    width: correctSize(32),
+    height: correctSize(32),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moreDots: {
+    fontSize: 20,
+    color: colors.darkgray_1,
+  },
+});

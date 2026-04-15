@@ -52,7 +52,6 @@ import { useDebounce } from 'use-debounce';
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
-  const scrollRef = useRef<ScrollView>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
