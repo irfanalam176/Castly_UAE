@@ -10,7 +10,10 @@ import PinnedMessageCard from '../../../components/chat/PinnedMessageCard';
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
-import { useMessagesInboxQuery } from '../../../services/messageApi';
+import {
+  useMarkReadMutation,
+  useMessagesInboxQuery,
+} from '../../../services/messageApi';
 import Toast from 'react-native-toast-message';
 import MessagesSkeleton from '../../../components/shimmers/MessagesSkeleton';
 
@@ -22,6 +25,8 @@ const Messages = () => {
     error: messagesError,
   } = useMessagesInboxQuery(undefined);
   
+  const [markRead] = useMarkReadMutation();
+
   if (messagesError) {
     Toast.show({
       type: 'error',
@@ -29,10 +34,19 @@ const Messages = () => {
     });
   }
 
+  function openChat(item: any) {
+    navigation.navigate(stackRoutes.ChatScreen, {
+      brand: item?.brand,
+      conversationId: item?.id,
+    });
 
-
-  function openChat(item:any) {
-    navigation.navigate(stackRoutes.ChatScreen,{brand:item?.brand,conversationId:item?.id});
+    if (item?.unreadCount > 0) {
+      markRead({ conversationId: item.id })
+        .unwrap()
+        .catch(error => {
+          console.log('Failed to mark as read:', error);
+        });
+    }
   }
 
   const ListHeader = () => (
@@ -53,7 +67,12 @@ const Messages = () => {
           index === data?.length - 1 && styles.lastItem,
         ]}
       >
-        <MessageListItem item={item} onPress={()=>{openChat(item)}} />
+        <MessageListItem
+          item={item}
+          onPress={() => {
+            openChat(item);
+          }}
+        />
       </View>
     );
   }

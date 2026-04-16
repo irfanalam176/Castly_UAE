@@ -43,7 +43,7 @@ const MessageListItem = ({ item, onPress }: MessageListItemProps) => {
         <Text style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
           {item?.messages.length == 0
             ? 'No Conversation Yet'
-            : item?.messages[0]}
+            : item?.messages[item?.messages.length-1].text}
         </Text>
       </View>
     </TouchableOpacity>
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: correctSize(-7),
     top: correctSize(-7),
+    zIndex:99
   },
   status: {
     width: correctSize(12),

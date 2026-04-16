@@ -11,7 +11,10 @@ import {
   KeyboardStickyView,
 } from 'react-native-keyboard-controller';
 import { useRoute } from '@react-navigation/native';
-import { useGetChatQuery } from '../../../services/messageApi';
+import {
+  useGetChatQuery,
+  useMessageSendMutation,
+} from '../../../services/messageApi';
 import Toast from 'react-native-toast-message';
 import ChatSkeleton from '../../../components/shimmers/ChatSkeleton';
 
@@ -33,6 +36,9 @@ const ChatScreen = () => {
     error: chatError,
   } = useGetChatQuery({ conversationId });
 
+  
+  const [messageSend, { isLoading: isSending }] = useMessageSendMutation();
+
   if (chatError) {
     Toast.show({
       type: 'error',
@@ -40,51 +46,70 @@ const ChatScreen = () => {
     });
   }
 
-
-  const brand  = chatData?.conversation?.brand;
+  const brand = chatData?.conversation?.brand;
   const talent = chatData?.conversation?.talent;
 
-  const brandName      = brand?.brandName    ?? '';
+  const brandName = brand?.brandName ?? '';
   const brandAvatarUrl = brand?.brandLogoUrl ?? null;
-  const brandInitials  = getInitials(brandName);
+  const brandInitials = getInitials(brandName);
 
-  const talentName      = talent?.fullName  ?? '';
+  const talentName = talent?.fullName ?? '';
   const talentAvatarUrl = talent?.avatarUrl ?? null;
-  const talentInitials  = getInitials(talentName);
+  const talentInitials = getInitials(talentName);
 
   // ── Built once, passed as a single prop to every MessageBox ──────────────
-  const senderInfo: SenderInfo = useMemo(() => ({
-    myRole: 'talent',   // swap with auth context when ready
-    brandName,
-    brandAvatarUrl,
-    brandInitials,
-    talentName,
-    talentAvatarUrl,
-    talentInitials,
-  }), [
-    brandName,
-    brandAvatarUrl,
-    brandInitials,
-    talentName,
-    talentAvatarUrl,
-    talentInitials,
-  ]);
+  const senderInfo: SenderInfo = useMemo(
+    () => ({
+      myRole: 'talent', // swap with auth context when ready
+      brandName,
+      brandAvatarUrl,
+      brandInitials,
+      talentName,
+      talentAvatarUrl,
+      talentInitials,
+    }),
+    [
+      brandName,
+      brandAvatarUrl,
+      brandInitials,
+      talentName,
+      talentAvatarUrl,
+      talentInitials,
+    ],
+  );
 
-  function handleSend(text: string) {
+  async function handleSend(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
     Keyboard.dismiss();
-    console.log('Send:', text);
+
+    try {
+      await messageSend({
+        conversationId,
+        text: trimmed,
+      }).unwrap();
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to send message. Please try again.',
+      });
+    }
   }
 
-  console.log('chatData:', JSON.stringify(chatData, null, 2));
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}>
       <ScreenWrapper>
-        <ChatHeader name={brandName} brandLogo={brandAvatarUrl} onMore={() => {}} />
+        <ChatHeader
+          name={brandName}
+          brandLogo={brandAvatarUrl}
+          onMore={() => {}}
+        />
 
-        {chatLoading ? (
-          <ChatSkeleton />
-        ) : (
-          <View style={styles.body}>
+        <View style={styles.body}>
+          {chatLoading ? (
+            <ChatSkeleton />
+          ) : (
             <FlatList
               data={chatData?.messages}
               keyExtractor={item => item.id}
@@ -94,11 +119,11 @@ const ChatScreen = () => {
               contentContainerStyle={styles.listContent}
               showsVerticalScrollIndicator={false}
             />
-          </View>
-        )}
+          )}
+        </View>
 
         <KeyboardStickyView>
-          <MessageInput onSend={handleSend} />
+          <MessageInput onSend={handleSend} disabled={isSending} />
         </KeyboardStickyView>
       </ScreenWrapper>
     </KeyboardAvoidingView>

@@ -11,9 +11,10 @@ import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
 
 type Props = {
   onSend: (text: string) => void
+  disabled?:boolean
 }
 
-const MessageInput = ({ onSend }: Props) => {
+const MessageInput = ({ onSend, disabled}: Props) => {
   const [text, setText] = useState('')
 
   const handleSend = () => {
@@ -49,7 +50,7 @@ const MessageInput = ({ onSend }: Props) => {
       <TouchableOpacity
         style={[styles.sendBtn, text.trim() && styles.sendBtnActive]}
         onPress={handleSend}
-        disabled={!text.trim()}
+        disabled={!text.trim() || disabled}
       >
         <SendArrowIcon/>
       </TouchableOpacity>

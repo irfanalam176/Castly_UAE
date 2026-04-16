@@ -6,6 +6,7 @@ import { Fonts } from '../../assets/fonts';
 import { formatTime } from '../../utils/formatTime';
 import FastImage from 'react-native-fast-image';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
+import CheckIcon from '../../assets/svg/applications/CheckIcon';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -45,7 +46,12 @@ const Avatar = ({
   isMine: boolean;
 }) => {
   if (avatarUrl) {
-    return <FastImage source={{ uri: imageUrlFormate(avatarUrl) }} style={styles.avatarImage} />;
+    return (
+      <FastImage
+        source={{ uri: imageUrlFormate(avatarUrl) }}
+        style={styles.avatarImage}
+      />
+    );
   }
   return (
     <View style={[styles.avatar, isMine && styles.avatarMine]}>
@@ -57,8 +63,6 @@ const Avatar = ({
 // ─── MessageBox ───────────────────────────────────────────────────────────────
 
 const MessageBox = ({ item, senderInfo }: Props) => {
-  console.log("messages", item);
-  
   const {
     myRole,
     brandAvatarUrl,
@@ -80,18 +84,30 @@ const MessageBox = ({ item, senderInfo }: Props) => {
       <Text style={styles.dateLabel}>{formatTime(item.createdAt)}</Text>
 
       <View style={[styles.row, isMine && styles.rowMine]}>
-
         {/* Avatar on the LEFT for the other person */}
         {!isMine && (
           <View style={styles.avatarContainer}>
-            <Avatar avatarUrl={senderAvatarUrl} initials={senderInitials} isMine={false} />
+            <Avatar
+              avatarUrl={senderAvatarUrl}
+              initials={senderInitials}
+              isMine={false}
+            />
           </View>
         )}
 
         {/* Bubble + read receipt */}
-        <View style={[styles.bubbleWrapper, isMine && styles.bubbleWrapperMine]}>
-          <View style={[styles.bubble, isMine ? styles.bubbleMine : styles.bubbleOther]}>
-            <Text style={[styles.messageText, isMine && styles.messageTextMine]}>
+        <View
+          style={[styles.bubbleWrapper, isMine && styles.bubbleWrapperMine]}
+        >
+          <View
+            style={[
+              styles.bubble,
+              isMine ? styles.bubbleMine : styles.bubbleOther,
+            ]}
+          >
+            <Text
+              style={[styles.messageText, isMine && styles.messageTextMine]}
+            >
               {item.text}
             </Text>
           </View>
@@ -99,9 +115,10 @@ const MessageBox = ({ item, senderInfo }: Props) => {
           <View style={[styles.timeRow, isMine && styles.timeRowMine]}>
             {/* Double tick only shown on my own messages */}
             {isMine && (
-              <Text style={[styles.readTick, item.read && styles.readTickSeen]}>
-                ✓✓
-              </Text>
+              <View style={styles.check}>
+                <CheckIcon color={item?.read ? colors.blue : colors.gray_3} />
+                {item?.read && <CheckIcon color={colors.blue} />}
+              </View>
             )}
             <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
           </View>
@@ -110,7 +127,11 @@ const MessageBox = ({ item, senderInfo }: Props) => {
         {/* Avatar on the RIGHT for my messages */}
         {isMine && (
           <View style={styles.avatarContainer}>
-            <Avatar avatarUrl={senderAvatarUrl} initials={senderInitials} isMine={true} />
+            <Avatar
+              avatarUrl={senderAvatarUrl}
+              initials={senderInitials}
+              isMine={true}
+            />
           </View>
         )}
       </View>
@@ -204,6 +225,9 @@ const styles = StyleSheet.create({
   },
   timeRowMine: {
     justifyContent: 'flex-end',
+  },
+  check: {
+    flexDirection: 'row',
   },
   time: {
     fontSize: 10,
