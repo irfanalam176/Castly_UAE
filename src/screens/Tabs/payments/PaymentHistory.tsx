@@ -1,54 +1,66 @@
-import { View, Text, StyleSheet } from 'react-native';
-import React from 'react';
-import { correctSize } from '../../../utils';
-import PaymentHistoryCard from '../../../components/payments/PaymentHistoryCard';
-import HistoryInfoCard from '../../../components/payments/HistoryInfoCard';
-import { SlideLeftFade } from '../../../components/Animation';
+import { View, StyleSheet, ActivityIndicator } from 'react-native'
+import React from 'react'
+import { correctSize } from '../../../utils'
+import PaymentHistoryCard from '../../../components/payments/PaymentHistoryCard'
+import HistoryInfoCard from '../../../components/payments/HistoryInfoCard'
+import { SlideLeftFade } from '../../../components/Animation'
+import { useGetPaymentHistoryQuery } from '../../../services/paymentApi'
+import { colors } from '../../../utils/colors'
 
 const PaymentHistory = () => {
-  const STAGGER = 150;
+  const { data: historyData, isLoading } = useGetPaymentHistoryQuery(undefined)
+  const STAGGER = 150
+
+  const payments = (historyData ?? []).map((tx) => {
+    const grossAmount = tx.metadata?.grossAmount ?? tx.amountAed
+    const netPay = tx.metadata?.netAmount ?? tx.metadata?.talentNetPay ?? tx.amountAed
+    const fee = grossAmount - netPay
+
+    return {
+      id: tx.id,
+      jobTitle: tx.metadata?.jobTitle ?? 'Job Payment',
+      paidDate: tx.createdAt,
+      netPay,
+      fee,
+      type: tx.type as 'ESCROW_RELEASE' | 'ESCROW_DEPOSIT',
+    }
+  })
+
+  const total = payments
+    .filter((p) => p.type === 'ESCROW_RELEASE')
+    .reduce((sum, p) => sum + p.netPay, 0)
+
+  if (isLoading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator color={colors.green_5} />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.body}>
       <SlideLeftFade delay={STAGGER * 1}>
-        <PaymentHistoryCard
-          total={22500}
-          payments={[
-            {
-              id: '1',
-              jobTitle: 'Luxury Fashion — Evening Wear',
-              brandName: 'LVMH MENA',
-              startDate: '2024-11-28T00:00:00.000Z',
-              endDate: '2024-11-29T00:00:00.000Z',
-              paidDate: '2024-12-03T00:00:00.000Z',
-              netPay: 5400,
-              fee: 600,
-              maskedAccount: '4821',
-            },
-            {
-              id: '2',
-              jobTitle: 'Activewear Campaign',
-              brandName: 'H&M ME',
-              startDate: '2024-11-08T00:00:00.000Z',
-              endDate: '2024-11-09T00:00:00.000Z',
-              paidDate: '2024-11-15T00:00:00.000Z',
-              netPay: 3600,
-              fee: 400,
-              maskedAccount: '4821',
-            },
-          ]}
-        />
+        <PaymentHistoryCard total={total} payments={payments} />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
         <HistoryInfoCard />
       </SlideLeftFade>
     </View>
-  );
-};
+  )
+}
 
-export default PaymentHistory;
+export default PaymentHistory
+
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: correctSize(16),
   },
-});
+  loader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: correctSize(40),
+  },
+})

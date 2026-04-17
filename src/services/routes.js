@@ -58,8 +58,8 @@ export const ROUTES = {
 
   // ─── Payments ────────────────────────────────────────────────────────────────
   talent_wallet: 'payments/talent/wallet',
-  talent_payment_history: 'payments/talent/history',
   talent_monthly_earnings: 'payments/talent/monthly-earnings',
+  talent_payment_history: 'payments/talent/history',
   talent_bank_accounts: 'payments/talent/bank-accounts',
   talent_withdraw: 'payments/talent/withdraw',
 

@@ -6,15 +6,26 @@ import { correctSize } from "../../utils";
 import StockArrow from "../../assets/svg/payments/StockArrow";
 import { Fonts } from "../../assets/fonts";
 
-const ColumnChart = () => {
+interface ColumnChartProps {
+  month?: string;
+  year?: number;       
+  totalAed?: number;   
+  bookingsCount?: number; 
+}
+interface Item{
+  item?:ColumnChartProps[]
+}
+const ColumnChart = ({item}:Item) => {
 
-  const data = useMemo(() => [
-    { value: 50, label: 'Jan' },
-    { value: 80, label: 'Feb' },
-    { value: 40, label: 'Mar' },
-    { value: 95, label: 'Apr' },
-    { value: 60, label: 'May' },
-  ], []);
+  
+  const data = useMemo(() => {
+    if (!item || item.length === 0) return [];
+
+    return item.map((entry) => ({
+      value: Number(entry.totalAed) || 0,
+      label: entry.month ?? "",
+    }));
+  }, [item]);
 
   return (
     <View style={styles.container}>
@@ -27,10 +38,10 @@ const ColumnChart = () => {
         Net payout after Castly fees
       </Text>
      </View>
-     <View style={styles.row}>
+     {/* <View style={styles.row}>
       <StockArrow/>
       <Text style={styles.calcuation}>+35% Dec</Text>
-     </View>
+     </View> */}
      </View>
       <BarChart
         data={data}

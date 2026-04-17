@@ -1,33 +1,23 @@
-import { View, Text, StyleSheet, FlatList } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import React from 'react'
 import { correctSize } from '../../utils'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
-import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
 import CrossDownArrowIcon from '../../assets/svg/payments/CrossDownArrowIcon'
+import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
 
 type PaymentItem = {
   id: string
   jobTitle: string
-  brandName: string
-  startDate: string
-  endDate: string
   paidDate: string
   netPay: number
   fee: number
-  maskedAccount: string
+  type: 'ESCROW_RELEASE' | 'ESCROW_DEPOSIT'
 }
 
 type Props = {
   payments: PaymentItem[]
   total: number
-}
-
-const formatDateRange = (start: string, end: string) => {
-  const s = new Date(start)
-  const e = new Date(end)
-  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
-  return `${s.toLocaleDateString('en-US', opts)}–${e.toLocaleDateString('en-US', { day: 'numeric' })}`
 }
 
 const formatPaidDate = (date: string) => {
@@ -41,22 +31,26 @@ const formatPaidDate = (date: string) => {
 const PaymentHistoryCard = ({ payments, total }: Props) => {
   return (
     <View>
-      {/* Section Header */}
-
       <View style={styles.card}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Payment History</Text>
-        <Text style={styles.totalText}>AED {total.toLocaleString()} total</Text>
-      </View>
-       
-         {payments.map((item, index) => {
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Payment History</Text>
+          <Text style={styles.totalText}>AED {total.toLocaleString()} total</Text>
+        </View>
+
+        {payments.map((item, index) => {
+          const isRelease = item.type === 'ESCROW_RELEASE'
           const isLast = index === payments.length - 1
+
           return (
-            <View key={item.id} style={[styles.track,isLast&&{borderBottomWidth:0}]}>
+            <View key={item.id} style={[styles.track, isLast && { borderBottomWidth: 0 }]}>
               <View style={styles.row}>
                 {/* Icon */}
-                <View style={styles.iconBox}>
-                  <CrossDownArrowIcon width={16} height={16} color={colors.green_5} />
+                <View style={[styles.iconBox, { backgroundColor: isRelease ? colors.green_1 : colors.light_red1 }]}>
+                  {isRelease ? (
+                    <CrossDownArrowIcon width={16} height={16} color={colors.green_5} />
+                  ) : (
+                    <CrossArrowIcon width={16} height={16} color={colors.red} />
+                  )}
                 </View>
 
                 {/* Info */}
@@ -64,29 +58,33 @@ const PaymentHistoryCard = ({ payments, total }: Props) => {
                   <Text style={styles.jobTitle} numberOfLines={1}>
                     {item.jobTitle}
                   </Text>
-                  <Text style={styles.meta}>
-                    {item.brandName} · {formatDateRange(item.startDate, item.endDate)}
-                  </Text>
                   <View style={styles.paidRow}>
-                    <Text style={styles.paidText}>
-                      ✓ Paid {formatPaidDate(item.paidDate)}
+                    <Text style={[
+                      styles.paidText,
+                      {
+                        color: isRelease ? colors.green_5 : colors.red,
+                        backgroundColor: isRelease ? colors.green_1 : colors.light_red1,
+                      }
+                    ]}>
+                      {isRelease ? '✓ Paid' : 'Deposit'} {formatPaidDate(item.paidDate)}
                     </Text>
-                    <Text style={styles.metaDot}>····</Text>
-                    <Text style={styles.meta}>{item.maskedAccount}</Text>
                   </View>
                 </View>
 
                 {/* Amount */}
                 <View style={styles.amountContainer}>
-                  <Text style={styles.amount}>+AED {item.netPay.toLocaleString()}</Text>
-                  <Text style={styles.feeText}>-AED {item.fee} fee</Text>
+                  <Text style={[styles.amount, { color: isRelease ? colors.green_5 : colors.red }]}>
+                    {isRelease ? '+' : '~'}AED {item.netPay.toLocaleString()}
+                  </Text>
+                  {item.fee > 0 && (
+                    <Text style={styles.feeText}>-AED {item.fee} fee</Text>
+                  )}
                 </View>
               </View>
-
             </View>
           )
         })}
-       </View>
+      </View>
     </View>
   )
 }
@@ -98,9 +96,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-   padding:correctSize(16),
-   borderBottomWidth:1,
-   borderBottomColor:colors.white_1
+    padding: correctSize(16),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.white_1,
   },
   sectionTitle: {
     fontSize: 16,
@@ -112,24 +110,22 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.green_5,
   },
-  track:{
-    paddingHorizontal:correctSize(16),
-    borderBottomWidth:1,
-    borderBottomColor:colors.white_1
+  track: {
+    paddingHorizontal: correctSize(16),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.white_1,
   },
   card: {
     backgroundColor: colors.white,
     borderRadius: correctSize(16),
-    borderWidth:1,
-    borderColor:colors.white_1
-    
+    borderWidth: 1,
+    borderColor: colors.white_1,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingVertical: correctSize(14),
     gap: correctSize(10),
-    
   },
   iconBox: {
     width: correctSize(36),
@@ -138,7 +134,6 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.green_1,
     marginTop: correctSize(2),
   },
   info: {
@@ -150,11 +145,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
   },
-  meta: {
-    fontSize: 11,
-    fontFamily: Fonts.Inter_Regular,
-    color: colors.gray_3,
-  },
   paidRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -163,15 +153,8 @@ const styles = StyleSheet.create({
   paidText: {
     fontSize: 11,
     fontFamily: Fonts.Inter_Regular,
-    color: colors.green_5,
-    backgroundColor:colors.green_1,
-    paddingHorizontal:correctSize(10),
-    borderRadius:100
-  },
-  metaDot: {
-    fontSize: 11,
-    color: colors.gray_3,
-    letterSpacing: -1,
+    paddingHorizontal: correctSize(10),
+    borderRadius: 100,
   },
   amountContainer: {
     alignItems: 'flex-end',
@@ -180,7 +163,6 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 13,
     fontFamily: Fonts.Inter_Bold,
-    color: colors.green_5,
   },
   feeText: {
     fontSize: 11,

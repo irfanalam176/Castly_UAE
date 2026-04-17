@@ -16,15 +16,23 @@ type Props = {
   experience: string; setExperience: (v: string) => void;
 };
 
-const fields: { label: string; key: keyof Props extends `set${infer _}` ? never : keyof Props; placeholder: string }[] = [
-  { label: 'Height', key: 'height', placeholder: 'e.g. 178 cm' },
-  { label: 'Weight', key: 'weight', placeholder: 'e.g. 60 kg' },
-  { label: 'Bust', key: 'bust', placeholder: 'e.g. 86 cm' },
-  { label: 'Waist', key: 'waist', placeholder: 'e.g. 62 cm' },
-  { label: 'Hips', key: 'hips', placeholder: 'e.g. 90 cm' },
-  { label: 'Shoe', key: 'shoeSize', placeholder: 'e.g. EU 39' },
-  { label: 'Clothing', key: 'clothingSize', placeholder: 'e.g. S / EU 36' },
-  { label: 'Experience', key: 'experience', placeholder: '4 years' },
+type FieldKey = 'height' | 'weight' | 'bust' | 'waist' | 'hips' | 'shoeSize' | 'clothingSize' | 'experience';
+
+type Field = {
+  label: string;
+  key: FieldKey;
+  placeholder: string;
+  keyboardType: 'numeric' | 'default';
+};
+const fields: Field[] = [
+  { label: 'Height',     key: 'height',       placeholder: 'e.g. 178 cm',    keyboardType: 'numeric' },
+  { label: 'Weight',     key: 'weight',       placeholder: 'e.g. 60 kg',     keyboardType: 'numeric' },
+  { label: 'Bust',       key: 'bust',         placeholder: 'e.g. 86 cm',     keyboardType: 'numeric' },
+  { label: 'Waist',      key: 'waist',        placeholder: 'e.g. 62 cm',     keyboardType: 'numeric' },
+  { label: 'Hips',       key: 'hips',         placeholder: 'e.g. 90 cm',     keyboardType: 'numeric' },
+  { label: 'Shoe',       key: 'shoeSize',     placeholder: 'e.g. EU 39',     keyboardType: 'numeric' },
+  { label: 'Clothing',   key: 'clothingSize', placeholder: 'e.g. S / EU 36', keyboardType: 'default' },
+  { label: 'Experience', key: 'experience',   placeholder: '4 years',         keyboardType: 'default' },
 ];
 
 const setterMap: Record<string, keyof Props> = {
@@ -63,7 +71,7 @@ const EditMeasurments = (props: Props) => {
                   placeholderTextColor={colors.gray_7}
                   value={props[field.key] as string}
                   onChangeText={v => (props[setterMap[field.key]] as (v: string) => void)(v)}
-                  keyboardType="default"
+                  keyboardType={field.keyboardType} 
                 />
               </View>
             </View>

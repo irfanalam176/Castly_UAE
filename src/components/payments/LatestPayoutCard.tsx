@@ -5,30 +5,54 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CrossDownArrowIcon from '../../assets/svg/payments/CrossDownArrowIcon';
 
-type Props = {
-  jobTitle: string;
-  brandName: string;
-  date: string;
-  amount: number;
-  fee: number;
-  maskedAccount: string;
+type RecentPayment = {
+  id: string;
+  talentId: string;
+  brandId: string | null;
+  type: string;
+  status: string;
+  amountAed: number;
+  description: string;
+  reference: string;
+  metadata: {
+    netAmount?: number;
+    grossAmount?: number;
+    applicationId?: string;
+    jobTitle?: string;
+    talentNetPay?: number;
+    jobId?: string;
+  };
+  createdAt: string;
+  updatedAt: string;
 };
 
-const LatestPayoutCard = ({
-  jobTitle,
-  brandName,
-  date,
-  amount,
-  fee,
-  maskedAccount,
-}: Props) => {
-  const feePercent = Math.round((fee / (amount + fee)) * 100);
+type Props = {
+  item?: RecentPayment[];
+};
 
-  const formattedDate = new Date(date).toLocaleDateString('en-US', {
+const LatestPayoutCard = ({ item }: Props) => {
+  const latestPayout = item?.find(p => p.type === 'ESCROW_RELEASE' && p.status === 'COMPLETED');
+
+  if (!latestPayout) return null;
+
+  const netAmount = latestPayout.metadata?.netAmount ?? latestPayout.amountAed;
+  const grossAmount = latestPayout.metadata?.grossAmount ?? latestPayout.amountAed;
+  const fee = grossAmount - netAmount;
+  const feePercent = grossAmount > 0 ? Math.round((fee / grossAmount) * 100) : 0;
+
+  const jobTitleMatch = latestPayout.description.match(/"([^"]+)"/);
+  const jobTitle = jobTitleMatch ? jobTitleMatch[1] : 'Job Payout';
+
+  const brandMatch = latestPayout.description.match(/booked by (.+?)\./);
+  const brandName = brandMatch ? brandMatch[1] : '';
+
+  const formattedDate = new Date(latestPayout.createdAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   });
+
+  const maskedAccount = latestPayout.reference.slice(-4);
 
   return (
     <View style={styles.container}>
@@ -51,7 +75,7 @@ const LatestPayoutCard = ({
 
         {/* Amount */}
         <View style={styles.amountContainer}>
-          <Text style={styles.amount}>+AED {amount.toLocaleString()}</Text>
+          <Text style={styles.amount}>+AED {netAmount.toLocaleString()}</Text>
           <Text style={styles.feeLabel}>after {feePercent}% fee</Text>
         </View>
       </View>
@@ -73,16 +97,16 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
     marginBottom: correctSize(16),
-    borderBottomWidth:1,
-    borderBottomColor:colors.lightBlue_5,
-    paddingBottom:correctSize(14),
-    paddingHorizontal:correctSize(16)
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightBlue_5,
+    paddingBottom: correctSize(14),
+    paddingHorizontal: correctSize(16),
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: correctSize(12),
-    paddingHorizontal:correctSize(16)
+    paddingHorizontal: correctSize(16),
   },
   iconBox: {
     width: correctSize(48),

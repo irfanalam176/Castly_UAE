@@ -31,6 +31,7 @@ import { setApplyJobProgress } from '../../../../redux/reducers/applyJobProgress
 import { Fonts } from '../../../../assets/fonts';
 import { jobIdCreator } from '../../../../utils/jobIdCreator';
 import { validateConfirmProfile } from './applyJobStepsValidation';
+import { measurementValidation } from '../../../../validations/measurementValidation';
 
 const STEPS = [
   { title: 'Profile' },
@@ -48,7 +49,7 @@ const showError = (message: string) =>
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
-  const { id, matchPercent,createdAt } = route.params || {};
+  const { id, matchPercent, createdAt } = route.params || {};
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const { profile } = useProfile();
@@ -72,7 +73,7 @@ const ApplyJobScreen = () => {
   const [submitApplication, { isLoading: submitLoading }] =
     useSubmitApplicationMutation();
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
-  
+
   const refreshProgress = async () => {
     try {
       const response = await getApplyProgress(id).unwrap();
@@ -122,7 +123,6 @@ const ApplyJobScreen = () => {
     submitLoading;
 
   useEffect(() => {
-    
     if (!profile) return;
     dispatch(
       setConfirmProfileField({
@@ -153,13 +153,21 @@ const ApplyJobScreen = () => {
     }
   };
 
-
-
-  
   const handleNext = async () => {
     try {
       if (currentStep === 0) {
         if (!validateConfirmProfile(confirmProfile)) return;
+
+        const isValid = measurementValidation({
+          height: String(confirmProfile.height ?? ''),
+          weight: String(confirmProfile.weight ?? ''),
+          bust: String(confirmProfile.bust ?? ''),
+          waist: String(confirmProfile.waist ?? ''),
+          hips: String(confirmProfile.hips ?? ''),
+          shoeSize: String(confirmProfile.shoeSize ?? ''),
+          clothingSize: confirmProfile.clothingSize ?? null,
+        });
+        if (!isValid) return;
         const res = await saveApplicationProfile({
           jobId: id,
           payload: confirmProfile,
@@ -207,7 +215,6 @@ const ApplyJobScreen = () => {
         navigation.navigate(stackRoutes.ApplicationSubmit);
       }
     } catch (error: any) {
-      
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
       showError(errMsg);
@@ -221,7 +228,6 @@ const ApplyJobScreen = () => {
     }
   };
 
-  
   const isStepValid = (): boolean => {
     switch (currentStep) {
       case 0:
@@ -257,14 +263,13 @@ const ApplyJobScreen = () => {
     }
   };
 
-
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <ApplyJobHeader
         title={STEPS[currentStep]?.title}
         step={currentStep + 1}
         onBack={handleBack}
-        jobId={jobIdCreator(id,createdAt)}
+        jobId={jobIdCreator(id, createdAt)}
         matchPercent={matchPercent}
       />
 

@@ -6,18 +6,19 @@ import GearIcon from '../../assets/svg/payments/GearIcon'
 import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
 import { Fonts } from '../../assets/fonts'
 
-const PAYMENT_STATS = [
-  { amount: 'AED 6,000', label: 'In Escrow 🔒', amountColor: colors.primary },
-  { amount: 'AED 7,500', label: 'This Month', amountColor: colors.darkGreen_6 },
-  { amount: 'AED 95K', label: 'All Time', amountColor: '#60A5FA' },
-]
 
 interface PaymentsHeroProps{
   onSettingPress?:()=>void;
-  onWithdrawPress?:()=>void
+  onWithdrawPress?:()=>void;
+  item?:any
 }
 
-const PaymentsHero = ({onSettingPress,onWithdrawPress}:PaymentsHeroProps) => {
+const PaymentsHero = ({onSettingPress,onWithdrawPress,item}:PaymentsHeroProps) => {
+  const PAYMENT_STATS = [
+    { amount: `AED ${item?.activeEscrow[0].amount}`, label: 'In Escrow 🔒', amountColor: colors.primary },
+    { amount: `AED ${item?.thisMonthEarned}`, label: 'This Month', amountColor: colors.darkGreen_6 },
+    { amount: `AED ${item?.totalEarned}`, label: 'All Time', amountColor: '#60A5FA' },
+  ]
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -50,7 +51,7 @@ const PaymentsHero = ({onSettingPress,onWithdrawPress}:PaymentsHeroProps) => {
       <View style={styles.withdrawCard}>
         <View>
           <Text style={styles.withdrawLabel}>Available to Withdraw</Text>
-          <Text style={styles.withdrawAmount}>AED 8,750</Text>
+          <Text style={styles.withdrawAmount}>AED {item?.availableBalance}</Text>
           <Text style={styles.withdrawSub}>Released from completed jobs</Text>
         </View>
 

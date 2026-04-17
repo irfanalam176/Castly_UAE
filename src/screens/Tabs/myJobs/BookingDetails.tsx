@@ -10,7 +10,7 @@ import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { colors } from '../../../utils/colors';
 import CommonBookingCard from '../../../components/myJobs/CommonBookingCard';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { useGetMySpecificJobQuery } from '../../../services/applicationApi';
+import { useCompleteJobMutation, useGetMySpecificJobQuery } from '../../../services/applicationApi';
 import { correctSize } from '../../../utils';
 import BookingScreenHeader from '../../../components/myJobs/BookingScreenHeader';
 import PerksCard from '../../../components/myJobs/PerksCard';
@@ -46,6 +46,8 @@ const BookingDetails = () => {
   const [startConversation, { isLoading: conversationLoading }] =
     useStartConversationMutation();
 
+  const [completeJob,{isLoading: completeJobLoading}] = useCompleteJobMutation();
+  
   async function conversation() {
     const payload = {
       talentId: talentId,
@@ -64,6 +66,22 @@ const BookingDetails = () => {
       Toast.show({
         type: 'error',
         text1: 'Faild to create conversation',
+      });
+    }
+  }
+
+  async function handleCompleteJob() {
+    try {
+      await completeJob({ applicationId: data?.applicationId }).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: 'Job marked as complete',
+      });
+    } catch (err: any) {
+      console.log(err);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to complete job',
       });
     }
   }
@@ -123,6 +141,17 @@ const BookingDetails = () => {
         />
 
         <PerksCard perks={data?.includedPerks?.label} />
+
+        {isBooked && (
+          <CustomButton
+            title="Complete"
+            style={styles.completeBtn}
+            textStyle={styles.completeBtnText}
+            onPress={handleCompleteJob}
+            loading={completeJobLoading}
+            disabled={completeJobLoading}
+          /> 
+        )}
 
         {isShortlisted && (
           <View style={styles.shortlistCard}>
@@ -271,5 +300,13 @@ const styles = StyleSheet.create({
   footerBtnText: {
     fontSize: 13,
     fontFamily: Fonts.Inter_SemiBold,
+  },
+  completeBtn: {
+    marginTop: correctSize(16),
+    backgroundColor: colors.primary,
+  },
+  completeBtnText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 13,
   },
 });

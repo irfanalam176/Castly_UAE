@@ -5,18 +5,20 @@ import PaymentInfoCard from '../../../components/payments/PaymentInfoCard';
 import ColumnChart from '../../../components/payments/ColumnChart';
 import LatestPayoutCard from '../../../components/payments/LatestPayoutCard';
 import { SlideLeftFade } from '../../../components/Animation';
-interface PaymentOverviewProps {
-  items: any[];
-}
-const PaymentOverview = ({ items }: PaymentOverviewProps) => {
+import { useGetMontlyEarningQuery, useGetWalletQuery } from '../../../services/paymentApi';
+
+const PaymentOverview = () => {
+
+  const {data:chartData} = useGetMontlyEarningQuery(undefined)
+  const { data: walletData, isLoading } = useGetWalletQuery(undefined);
   const STAGGER  = 150
   return (
     <View style={styles.body}>
   
-       <ColumnChart />
+       <ColumnChart item={chartData}/>
 
 
-      <SlideLeftFade delay={STAGGER * 1}>
+      {/* <SlideLeftFade delay={STAGGER * 1}>
         <View style={styles.infoRow}>
         {items.map(item => (
           <PaymentInfoCard
@@ -28,16 +30,11 @@ const PaymentOverview = ({ items }: PaymentOverviewProps) => {
           />
         ))}
       </View>
-      </SlideLeftFade>
+      </SlideLeftFade> */}
 
      <SlideLeftFade delay={STAGGER * 2}>
        <LatestPayoutCard
-        jobTitle="Luxury Fashion — Evening Wear"
-        brandName="LVMH MENA"
-        date="2024-12-03T00:00:00.000Z"
-        amount={5400}
-        fee={600}
-        maskedAccount="4821"
+        item={walletData?.recentPayments}
       />
      </SlideLeftFade>
     </View>

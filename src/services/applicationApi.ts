@@ -13,6 +13,7 @@ export const applicationApi = createApi({
         url: ROUTES.all_jobs,
         params,
       }),
+      providesTags: ['Applications'],
     }),
 
     getMyJobs: builder.query({
@@ -25,6 +26,7 @@ export const applicationApi = createApi({
       query: params => ({
         url: `${ROUTES.my_jobs}/${params}`,
       }),
+      providesTags: ['Applications'],
     }),
 
     getSpecificJobs: builder.query({
@@ -147,6 +149,14 @@ export const applicationApi = createApi({
       }),
       invalidatesTags: ['Applications'],
     }),
+
+      completeJob: builder.mutation({
+      query: ({ applicationId }) => ({
+        url: `${ROUTES.talent_applications}/${applicationId}/complete`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['Applications'],
+    }),
   }),
 });
 
@@ -167,5 +177,6 @@ export const {
   useGetMySpecificJobQuery,
   useReportIssueMutation,
   useBookMarkJobMutation,
-  useDeleteBookMarkJobMutation
+  useDeleteBookMarkJobMutation,
+  useCompleteJobMutation
 } = applicationApi;

@@ -7,6 +7,7 @@ import { applicationApi } from '../../services/applicationApi';
 import { notificationsApi } from '../../services/notificationsApi';
 import { signupApi } from '../../services/signupApi';
 import { messageApi } from '../../services/messageApi';
+import { paymentApi } from '../../services/paymentApi';
 
 const store = configureStore({
   reducer: rootReducer,
@@ -22,7 +23,8 @@ const store = configureStore({
       profileApi.middleware,
       applicationApi.middleware,
       notificationsApi.middleware,
-      messageApi.middleware
+      messageApi.middleware,
+      paymentApi.middleware
     )
 });
 
