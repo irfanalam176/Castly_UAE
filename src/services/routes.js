@@ -40,6 +40,7 @@ export const ROUTES = {
   talent_public_profile: 'talent/', // + {id}/public
   talent_push_tokens: 'talent/push-tokens',
   add_social_media:'talent/me/social-media',
+  get_categories:'categories',
 
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',
@@ -62,6 +63,8 @@ export const ROUTES = {
   talent_payment_history: 'payments/talent/history',
   talent_bank_accounts: 'payments/talent/bank-accounts',
   talent_withdraw: 'payments/talent/withdraw',
+  talent_escrow: 'payments/talent/escrow',
+  talent_payout: 'payments/talent/payout',
 
   // ─── Notifications ──────────────────────────────────────────────────────────
   talent_notifications: 'talent/notifications',

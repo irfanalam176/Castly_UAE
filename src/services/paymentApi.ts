@@ -25,8 +25,23 @@ export const paymentApi = createApi({
       }),
     }),
 
-
+    getPaymentEscrow: builder.query({
+      query: () => ({
+        url: ROUTES.talent_escrow,
+      }),
+    }),
+    getPaymentPayout: builder.query({
+      query: () => ({
+        url: ROUTES.talent_payout,
+      }),
+    }),
   }),
 });
 
-export const { useGetWalletQuery,useGetMontlyEarningQuery,useGetPaymentHistoryQuery } = paymentApi;
+export const {
+  useGetWalletQuery,
+  useGetMontlyEarningQuery,
+  useGetPaymentHistoryQuery,
+  useGetPaymentEscrowQuery,
+  useGetPaymentPayoutQuery,
+} = paymentApi;

@@ -38,7 +38,6 @@ const Payments = () => {
   const withdrawRef = useRef<ActionSheetRef>(null);
 
   const { data: walletData, isLoading } = useGetWalletQuery(undefined);
-console.log("wallet data", walletData); 
 
   function handleSettingPress() {
     settingModalRef.current?.show();

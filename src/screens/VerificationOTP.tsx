@@ -100,11 +100,12 @@ const VerificationOTP = () => {
   const resendEmail = async () => {
     try {
       await VerifyEmail(undefined).unwrap();
-    } catch (e) {
+    } catch (e:any) {
+      
       Toast.show({
         type: 'error',
         text1: 'Email Verification Failed',
-        text2: 'Something went wrong. Please try again.',
+        text2: e?.data?.message ?? 'Unable to resend OTP. Please try again later.',
       });
     }
   };

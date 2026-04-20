@@ -4,55 +4,40 @@ import { correctSize } from '../../utils'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import CalendarIcon from '../../assets/svg/common/CalendarIcon'
+import { formatDate } from '../../utils/formatDate'
 
 type Hold = {
-  jobTitle: string
-  brandName: string
-  startDate: string
-  endDate: string
-  grossEscrow: number
-  castlyFee: number
-  netPay: number
-  expectedDate: string
+       escrowId?: string,
+      applicationId?: string,
+      jobTitle?: string,
+      brandName?: string,
+      shootWindow?: string,
+      status?: string,
+      grossEscrow?: number | string,
+      castlyFee?: number,
+      youReceive?: number,
+      expectedReleaseAt?: string,
+      canOpenDispute?: boolean
 }
 
 type Props = {
-  holds: Hold[]
+  holds: Hold
 }
 
-const formatDateRange = (start: string, end: string) => {
-  const s = new Date(start)
-  const e = new Date(end)
-  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
-  return `${s.toLocaleDateString('en-US', opts)}–${e.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`
-}
-
-const formatExpected = (date: string) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
 
 const ActiveHolds = ({ holds }: Props) => {
   return (
     <View>
-      <Text style={styles.sectionTitle}>Active Holds ({holds.length})</Text>
+      <Text style={styles.sectionTitle}>Active Holds</Text>
 
-      {holds.map((hold, index) => {
-        const feePercent = hold.grossEscrow > 0
-          ? Math.round((hold.castlyFee / hold.grossEscrow) * 100)
-          : 10
 
-        return (
-          <View key={index} style={styles.card}>
+          <View  style={styles.card}>
             {/* Job Header */}
             <View style={styles.cardHeader}>
               <View style={styles.cardHeaderLeft}>
-                <Text style={styles.jobTitle}>{hold.jobTitle}</Text>
+                <Text style={styles.jobTitle}>{holds?.jobTitle}</Text>
                 <Text style={styles.jobMeta}>
-                  {hold.brandName} · {formatDateRange(hold.startDate, hold.endDate)}
+                  {holds?.brandName} · {holds?.shootWindow}
                 </Text>
               </View>
               <View style={styles.badge}>
@@ -65,20 +50,20 @@ const ActiveHolds = ({ holds }: Props) => {
               <View style={styles.breakdownRow}>
                 <Text style={styles.breakdownLabel}>Gross Escrow</Text>
                 <Text style={styles.breakdownValue}>
-                  AED {hold.grossEscrow.toLocaleString()}
+                  AED {holds?.grossEscrow}
                 </Text>
               </View>
               <View style={styles.breakdownRow}>
-                <Text style={styles.breakdownLabel}>Castly Fee ({feePercent}%)</Text>
+                <Text style={styles.breakdownLabel}>Castly Fee ({holds?.castlyFee}%)</Text>
                 <Text style={[styles.breakdownValue, styles.feeText]}>
-                  -AED {hold.castlyFee.toLocaleString()}
+                  -AED {holds?.castlyFee}
                 </Text>
               </View>
               <View style={styles.divider} />
               <View style={styles.breakdownRow}>
                 <Text style={styles.netLabel}>You'll Receive</Text>
                 <Text style={styles.netValue}>
-                  AED {hold.netPay.toLocaleString()}
+                  AED {holds?.youReceive}
                 </Text>
               </View>
             </View>
@@ -87,12 +72,10 @@ const ActiveHolds = ({ holds }: Props) => {
             <View style={styles.expectedRow}>
               <CalendarIcon width={13} height={13} color={colors.green_5} />
               <Text style={styles.expectedText}>
-                Expected: {formatExpected(hold.expectedDate)}
+                Expected: {formatDate(holds?.expectedReleaseAt)}
               </Text>
             </View>
           </View>
-        )
-      })}
     </View>
   )
 }

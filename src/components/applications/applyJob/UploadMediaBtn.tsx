@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import React from 'react';
 import UploadIcon from '../../../assets/svg/applications/UploadIcon';
 import { colors } from '../../../utils/colors';
@@ -7,16 +7,18 @@ import { Fonts } from '../../../assets/fonts';
 
 interface UploadMediaBtnProps {
   onPress?: () => void;
+  isLoading?:null | string
 }
-const UploadMediaBtn = ({ onPress }: UploadMediaBtnProps) => {
+const UploadMediaBtn = ({ onPress,isLoading }: UploadMediaBtnProps) => {
   return (
     <TouchableOpacity
       style={styles.container}
       activeOpacity={0.7}
       onPress={onPress}
+      disabled={isLoading?true:false}
     >
       <View style={styles.iconContainer}>
-        <UploadIcon />
+        {isLoading?<ActivityIndicator color={colors.primary} size={"small"}/>:<UploadIcon />}
       </View>
       <Text style={styles.title}>Upload New Work</Text>
       <Text style={styles.formate}>JPG, PNG or MP4 · Max 50MB</Text>

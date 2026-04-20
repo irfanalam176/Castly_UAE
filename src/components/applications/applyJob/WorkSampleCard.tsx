@@ -11,7 +11,6 @@ interface WorkSampleCardProps {
 const MAX = 4;
 
 const WorkSampleCard = ({ count = 0 }: WorkSampleCardProps) => {
-  console.log(count);
   
   const safeCount = Math.min(Math.max(count, 0), MAX);
 

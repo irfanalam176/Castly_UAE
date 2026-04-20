@@ -1,20 +1,21 @@
-import { View, StyleSheet, ActivityIndicator } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../../utils'
-import PaymentHistoryCard from '../../../components/payments/PaymentHistoryCard'
-import HistoryInfoCard from '../../../components/payments/HistoryInfoCard'
-import { SlideLeftFade } from '../../../components/Animation'
-import { useGetPaymentHistoryQuery } from '../../../services/paymentApi'
-import { colors } from '../../../utils/colors'
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../../utils';
+import PaymentHistoryCard from '../../../components/payments/PaymentHistoryCard';
+import HistoryInfoCard from '../../../components/payments/HistoryInfoCard';
+import { SlideLeftFade } from '../../../components/Animation';
+import { useGetPaymentHistoryQuery } from '../../../services/paymentApi';
+import { colors } from '../../../utils/colors';
 
 const PaymentHistory = () => {
-  const { data: historyData, isLoading } = useGetPaymentHistoryQuery(undefined)
-  const STAGGER = 150
+  const { data: historyData, isLoading } = useGetPaymentHistoryQuery(undefined);
+  const STAGGER = 150;
 
-  const payments = (historyData ?? []).map((tx) => {
-    const grossAmount = tx.metadata?.grossAmount ?? tx.amountAed
-    const netPay = tx.metadata?.netAmount ?? tx.metadata?.talentNetPay ?? tx.amountAed
-    const fee = grossAmount - netPay
+  const payments = (historyData ?? []).map((tx:any) => {
+    const grossAmount = tx.metadata?.grossAmount ?? tx.amountAed;
+    const netPay =
+      tx.metadata?.netAmount ?? tx.metadata?.talentNetPay ?? tx.amountAed;
+    const fee = grossAmount - netPay;
 
     return {
       id: tx.id,
@@ -23,19 +24,19 @@ const PaymentHistory = () => {
       netPay,
       fee,
       type: tx.type as 'ESCROW_RELEASE' | 'ESCROW_DEPOSIT',
-    }
-  })
+    };
+  });
 
   const total = payments
-    .filter((p) => p.type === 'ESCROW_RELEASE')
-    .reduce((sum, p) => sum + p.netPay, 0)
+    .filter((p:any) => p.type === 'ESCROW_RELEASE')
+    .reduce((sum:any, p:any) => sum + p.netPay, 0);
 
   if (isLoading) {
     return (
       <View style={styles.loader}>
         <ActivityIndicator color={colors.green_5} />
       </View>
-    )
+    );
   }
 
   return (
@@ -48,10 +49,10 @@ const PaymentHistory = () => {
         <HistoryInfoCard />
       </SlideLeftFade>
     </View>
-  )
-}
+  );
+};
 
-export default PaymentHistory
+export default PaymentHistory;
 
 const styles = StyleSheet.create({
   body: {
@@ -63,4 +64,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: correctSize(40),
   },
-})
+});

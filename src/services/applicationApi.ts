@@ -16,6 +16,11 @@ export const applicationApi = createApi({
       providesTags: ['Applications'],
     }),
 
+    getTalentStates: builder.query<any, void>({
+      query: () => ROUTES.talent_states,
+      providesTags: ['Applications'],
+    }),
+
     getMyJobs: builder.query({
       query: params => ({
         url: ROUTES.my_jobs,
@@ -178,5 +183,6 @@ export const {
   useReportIssueMutation,
   useBookMarkJobMutation,
   useDeleteBookMarkJobMutation,
-  useCompleteJobMutation
+  useCompleteJobMutation,
+   useGetTalentStatesQuery,
 } = applicationApi;

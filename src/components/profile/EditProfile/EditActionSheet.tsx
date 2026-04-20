@@ -123,13 +123,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
 
     try {
       const res = await updateProfile(payload).unwrap();
-
+      
       Toast.show({
         type: 'success',
         text1: 'Profile updated successfully',
       });
     } catch (err) {
-      console.log('error', err);
+           console.log('error', err);
 
       Toast.show({
         type: 'error',
@@ -183,9 +183,6 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       keyboardHandlerEnabled={false}
       onClose={resetFields}
     >
-      <View style={{ zIndex: 99 }}>
-        <Toast />
-      </View>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconContainer}

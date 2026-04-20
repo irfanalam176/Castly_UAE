@@ -6,16 +6,18 @@ import { Fonts } from '../../assets/fonts';
 import CustomButton from '../../components/common/CustomButton';
 
 type Props = {
+  title?: string;
+  description?: string;
   onDownload: () => void;
 };
 
-const TaxVat = ({ onDownload }: Props) => {
+const TaxVat = ({ title, description, onDownload }: Props) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Tax & VAT</Text>
+      <Text style={styles.heading}>{title ?? 'Tax & VAT'}</Text>
       <Text style={styles.description}>
-        Castly handles VAT compliance on your behalf for UAE shoots. Tax
-        invoices are auto-generated after each payment.
+        {description ??
+          'Castly handles VAT compliance on your behalf for UAE shoots.'}
       </Text>
       <CustomButton
         title="Download Tax Invoices"
