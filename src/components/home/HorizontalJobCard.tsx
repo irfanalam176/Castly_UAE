@@ -43,7 +43,9 @@ const HorizontalJobCard = ({
   onShare,
   onBookmark,
 }: JobCardProps) => {
-  const [isBookmarked, setIsBookmarked] = React.useState(item?.isBookmarked ?? false);
+  const [isBookmarked, setIsBookmarked] = React.useState(
+    item?.isBookmarked ?? false,
+  );
   // Calculate per day rate (handle string fees with commas)
   const calculatePerDay = () => {
     if (!item.fee || !item.days) return '0';
@@ -58,8 +60,8 @@ const HorizontalJobCard = ({
   };
 
   useEffect(() => {
-  setIsBookmarked(item?.isBookmarked ?? false);
-}, [item?.isBookmarked]);
+    setIsBookmarked(item?.isBookmarked ?? false);
+  }, [item?.isBookmarked]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
@@ -76,14 +78,21 @@ const HorizontalJobCard = ({
     ),
     [],
   );
+
   return (
     <AnimatedWrapper style={styles.container}>
       {/* <TouchableOpacity activeOpacity={0.9} onPress={onPress}> */}
       {/* Header: Logo, Title, Bookmark */}
-      <TouchableOpacity activeOpacity={0.5} onPress={onApply} disabled={item?.applicationId ? true : false}>
+      <TouchableOpacity
+        activeOpacity={0.5}
+        onPress={onApply}
+        disabled={
+          item?.applicationId || getDaysLeft(item?.deadline) <= 0 ? true : false
+        }
+      >
         <View style={styles.jobImageContainer}>
           <FastImage
-            source={ {uri: imageUrlFormate(item?.coverImageUrl)}}
+            source={{ uri: imageUrlFormate(item?.coverImageUrl) }}
             style={styles.jobImage}
           />
           <View style={StyleSheet.absoluteFill}>
@@ -207,11 +216,15 @@ const HorizontalJobCard = ({
             </View>
             <View>
               <CustomButton
-                title={item?.applicationId?"Applied":"Apply"}
+                title={item?.applicationId ? 'Applied' : 'Apply'}
                 onPress={onPress}
                 style={styles.button}
                 textStyle={styles.buttonText}
-                disabled={item?.applicationId ? true : false}
+                disabled={
+                  item?.applicationId || getDaysLeft(item?.deadline) <= 0
+                    ? true
+                    : false
+                }
               />
             </View>
           </View>

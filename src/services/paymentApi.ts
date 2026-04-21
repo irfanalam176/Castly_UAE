@@ -35,6 +35,27 @@ export const paymentApi = createApi({
         url: ROUTES.talent_payout,
       }),
     }),
+    withdrawAmmount: builder.mutation({
+      query: payload => ({
+        url: ROUTES.talent_withdraw,
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+    addBank: builder.mutation({
+      query: payload => ({
+        url: ROUTES.talent_bank_accounts,
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+    changeBank: builder.mutation({
+      query: ({ payload, id }) => ({
+        url: `${ROUTES.talent_bank_accounts}/${id}`,
+        method: 'PATCH',
+        body: payload,
+      }),
+    }),
   }),
 });
 
@@ -44,4 +65,7 @@ export const {
   useGetPaymentHistoryQuery,
   useGetPaymentEscrowQuery,
   useGetPaymentPayoutQuery,
+  useWithdrawAmmountMutation,
+  useAddBankMutation,
+  useChangeBankMutation
 } = paymentApi;

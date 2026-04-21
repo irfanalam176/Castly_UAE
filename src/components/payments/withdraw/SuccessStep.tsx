@@ -56,7 +56,7 @@ const SuccessStep = ({
     {
       icon: <BankIcon width={13} height={13} />,
       label: 'Destination bank',
-      value: `${account?.bankName} · ${account?.accountType}`,
+      value: `${account?.bankName} · ${account?.swiftCode}`,
     },
     {
       icon: <ShieldIcon width={13} height={13} color={colors.darkGreen_6} />,
@@ -77,7 +77,7 @@ const SuccessStep = ({
       <Text style={styles.title}>Withdrawal Submitted!</Text>
       <Text style={styles.amount}>AED {Number(amount).toLocaleString()}</Text>
       <Text style={styles.destination}>
-        → {account?.bankName} ···· {account?.maskedNumber}
+        → {account?.bankName} ···· {account?.iban.slice(-4)}
       </Text>
 
       <View style={styles.txRow}>

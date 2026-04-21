@@ -13,6 +13,7 @@ import { setTokens, logout } from './src/redux/reducers/userSlice';
 import { useRefreshTokenMutation } from './src/services/authApi';
 import { stackRoutes } from './src/navigation/screenIds';
 import { StatsCard } from './src/components/StatsCard';
+
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -31,7 +32,6 @@ const AppContent = () => {
   const isLogin = useSelector((state: RootState) => state.user.isLogin);
   const storedRefreshToken = useSelector((state: RootState) => state.user.refreshToken);
   const onboarding = useSelector((state: RootState) => state.onboarding);
-
 
   useEffect(() => {
     const bootstrap = async () => {

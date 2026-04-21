@@ -20,6 +20,8 @@ import BankIcon from '../../../assets/svg/common/BankIcon';
 import CreditCardIcon from '../../../assets/svg/payments/CreditCardIcon';
 import CustomInput from '../../common/CustomInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useAddBankMutation } from '../../../services/paymentApi';
+import Toast from 'react-native-toast-message';
 
 const BANK_OPTIONS = [
   { label: 'Emirates NBD', value: 'emirates_nbd' },
@@ -35,10 +37,11 @@ const ACCOUNT_TYPE_OPTIONS = [
 ];
 
 type Props = {
+  onSuccess?: () => void;
   addsheetRef: React.RefObject<ActionSheetRef | null>;
 };
 
-const AddAnotherAccountSheet = ({ addsheetRef }: Props) => {
+const AddAnotherAccountSheet = ({ addsheetRef,onSuccess }: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -47,12 +50,48 @@ const AddAnotherAccountSheet = ({ addsheetRef }: Props) => {
   const [accountType, setAccountType] = useState<string | null>(null);
   const [holderName, setHolderName] = useState('');
   const [iban, setIban] = useState('');
-
+  const [ibanError, setIbanError] = useState('');
+  const [addBank, { isLoading }] = useAddBankMutation();
   const isValid =
     bankName && accountType && holderName.trim() && iban.trim().length >= 23;
 
-  const handleSave = () => {
+  const validateIban = (text: string) => {
+    setIban(text);
+    const cleaned = text.replace(/\s/g, '');
+    if (!cleaned) {
+      setIbanError('');
+    } else if (!cleaned.startsWith('AE')) {
+      setIbanError('IBAN must start with AE');
+    } else if (cleaned.length < 23) {
+      setIbanError(`IBAN is too short (${cleaned.length}/23 characters)`);
+    } else if (!/^AE\d{21}$/.test(cleaned)) {
+      setIbanError('IBAN must contain only digits after AE');
+    } else {
+      setIbanError('');
+    }
+  };
+
+  const handleSave = async () => {
     if (!isValid) return;
+    const payload = {
+      iban: iban,
+      bankName: bankName,
+      accountHolderName: holderName,
+      accountType: accountType,
+    };
+    try {
+      await addBank(payload).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: 'Bank Account Added Successfully',
+      });
+      onSuccess?.();
+    } catch (e: any) {
+      Toast.show({
+        type: 'error',
+        text1: e?.data.message ?? 'Cannot add bank account',
+      });
+    }
     addsheetRef.current?.hide();
   };
 
@@ -152,17 +191,24 @@ const AddAnotherAccountSheet = ({ addsheetRef }: Props) => {
           leftSvgIcon={
             <CreditCardIcon width={16} height={16} color={colors.darkgray_1} />
           }
-          inputContainerStyle={styles.input}
+          inputContainerStyle={[
+            styles.input,
+            ibanError ? { borderColor: colors.red } : {},
+          ]}
           placeholder="AE  xx  xxxx  xxxx  xxxx  x821"
           placeholderTextColor={colors.gray_3}
           value={iban}
-          onChangeText={setIban}
+          onChangeText={validateIban}
           autoCapitalize="characters"
           maxLength={29}
         />
-        <Text style={styles.ibanHint}>
-          23-character UAE IBAN starting with AE
-        </Text>
+        {ibanError ? (
+          <Text style={styles.ibanError}>{ibanError}</Text>
+        ) : (
+          <Text style={styles.ibanHint}>
+            23-character UAE IBAN starting with AE
+          </Text>
+        )}
 
         {/* Security Note */}
         <View style={styles.securityNote}>
@@ -181,7 +227,8 @@ const AddAnotherAccountSheet = ({ addsheetRef }: Props) => {
             styles.saveBtnText,
             !isValid && styles.saveBtnTextDisabled,
           ]}
-          disabled={!isValid}
+          loading={isLoading}
+          disabled={!isValid || isLoading}
           onPress={handleSave}
         />
       </KeyboardAwareScrollView>
@@ -344,5 +391,11 @@ const styles = StyleSheet.create({
   },
   saveBtnTextDisabled: {
     color: colors.white,
+  },
+  ibanError: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.red,
+    marginTop: correctSize(4),
   },
 });

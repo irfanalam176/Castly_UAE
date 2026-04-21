@@ -41,6 +41,7 @@ import {
   useSignUpStep7Mutation,
 } from '../services/signupApi';
 import { measurementValidation } from '../validations/measurementValidation';
+import { useVerifyEmailMutation } from '../services/authApi';
 
 const STEPS = [
   { title: 'Your Info' },
@@ -76,6 +77,7 @@ const renderStep = (step: number) => {
 const SignUp = () => {
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
+  const [VerifyEmail, { isLoading: otpLoading }] = useVerifyEmailMutation();
   const o = useSelector((state: RootState) => state.onboarding);
   const currentStep = o.currentStep;
   const totalSteps = STEPS.length;
@@ -95,7 +97,8 @@ const SignUp = () => {
     loading4 ||
     loading5 ||
     loading6 ||
-    loading7;
+    loading7 ||
+    otpLoading;
 
   const isStepValid = (): boolean => {
     switch (currentStep) {
@@ -241,6 +244,26 @@ const SignUp = () => {
     const success = await submitCurrentStep();
     if (!success) return;
 
+    if (currentStep === 1) {
+      // After step 1 API succeeds, send OTP and go to verification
+      try {
+        await VerifyEmail(undefined).unwrap();
+        Toast.show({
+          type: 'success',
+          text1: 'OTP Sent',
+          text2: 'Check your email for the code.',
+        });
+        navigation.navigate(stackRoutes.VerificationOTP, { email: o.email });
+      } catch (e: any) {
+        Toast.show({
+          type: 'error',
+          text1: 'Email Verification Failed',
+          text2: e?.data?.message ?? 'Please try again.',
+        });
+      }
+      return; // don't proceed to step 2 yet
+    }
+
     if (currentStep < totalSteps) {
       dispatch(setSignupStep(currentStep + 1));
     } else {
@@ -255,9 +278,8 @@ const SignUp = () => {
     }
   };
 
-  
   const handleBack = () => {
-    if (currentStep > 1 && currentStep!=2) {
+    if (currentStep > 1 && currentStep != 2) {
       dispatch(setSignupStep(currentStep - 1));
     } else if (currentStep == 1 || currentStep == 2) {
       navigation.dispatch(

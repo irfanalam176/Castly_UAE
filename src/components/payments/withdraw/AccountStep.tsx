@@ -4,28 +4,23 @@ import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import CustomButton from '../../common/CustomButton';
-import { BankAccount } from './types';
 import BankIcon from '../../../assets/svg/common/BankIcon';
-import CheckCircleIcon from '../../../assets/svg/common/CheckCircleIcon';
 import ClockIcon from '../../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import MoneyIcon from '../../../assets/svg/common/MoneyIcon';
+import { useProfile } from '../../../hooks/useProfile';
 
 type Props = {
   amount: string;
-  accounts: BankAccount[];
   selectedId: string;
   setSelectedId: (id: string) => void;
   onContinue: () => void;
 };
 
-const AccountStep = ({
-  amount,
-  accounts,
-  selectedId,
-  setSelectedId,
-  onContinue,
-}: Props) => {
+const AccountStep = ({ amount, selectedId, setSelectedId, onContinue }: Props) => {
+  const { profile } = useProfile();
+  const bankAccounts = profile?.bankAccounts || [];
+
   const infoCardList = [
     {
       icon: <ClockIcon width={14} height={14} color={colors.blue_9} />,
@@ -54,7 +49,7 @@ const AccountStep = ({
         to:
       </Text>
 
-      {accounts.map(acc => {
+      {bankAccounts.map(acc => {
         const isSelected = selectedId === acc.id;
         return (
           <TouchableOpacity
@@ -72,21 +67,8 @@ const AccountStep = ({
               <BankIcon color={isSelected ? colors.primary : ''} />
             </View>
             <View style={styles.accountInfo}>
-              <View style={styles.nameRow}>
-                <Text style={styles.bankName}>{acc.bankName}</Text>
-                {acc.isDefault && (
-                  <View style={styles.defaultBadge}>
-                    <Text style={styles.defaultText}>Default</Text>
-                  </View>
-                )}
-                <CheckCircleIcon
-                  fill={colors.darkGreen3}
-                  color={colors.white}
-                />
-              </View>
-              <Text style={styles.accountSub}>
-                {acc.accountType} · ···· {acc.maskedNumber}
-              </Text>
+              <Text style={styles.bankName}>{acc.bankName}</Text>
+              <Text style={styles.accountSub}>{acc.accountHolderName}</Text>
               <Text style={styles.iban}>{acc.iban}</Text>
             </View>
             <View style={[styles.radio, isSelected && styles.radioActive]}>
@@ -107,13 +89,12 @@ const AccountStep = ({
       </TouchableOpacity>
 
       <View style={styles.infoCard}>
-        {infoCardList?.map(row => (
+        {infoCardList.map(row => (
           <View key={row.label} style={styles.infoRow}>
-            <Text style={styles.infoIcon}>{row.icon}</Text>
+            {/* FIX: use View not Text to wrap icon JSX */}
+            <View style={styles.infoIconWrapper}>{row.icon}</View>
             <Text style={styles.infoLabel}>{row.label}</Text>
-            <Text style={[styles.infoValue]}>
-              {row.value}
-            </Text>
+            <Text style={styles.infoValue}>{row.value}</Text>
           </View>
         ))}
       </View>
@@ -170,25 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   accountInfo: { flex: 1, gap: 3 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bankName: { fontSize: 13, fontFamily: Fonts.Inter_Bold, color: colors.white },
-  defaultBadge: {
-    backgroundColor: colors.primary,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  defaultText: {
-    fontSize: 9,
-    fontFamily: Fonts.Inter_Bold,
-    color: colors.darkgray_1,
-  },
-  verifiedDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.darkGreen_6,
-  },
   accountSub: {
     fontSize: 11,
     fontFamily: Fonts.Inter_Regular,
@@ -253,22 +216,27 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(16),
   },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  infoIcon: { fontSize: 14, width: 20 },
+  // FIX: renamed from infoIcon (was Text) to infoIconWrapper (View)
+  infoIconWrapper: {
+    width: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   infoLabel: {
     flex: 1,
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: 'rgba(255,255,255,0.5)',
   },
-  infoValue: { 
-    fontSize: 12, 
+  infoValue: {
+    fontSize: 12,
     fontFamily: Fonts.Inter_SemiBold,
-    color:colors.white
- },
-  btn: { 
-    backgroundColor: colors.primary, 
-    borderRadius: correctSize(14) 
-},
+    color: colors.white,
+  },
+  btn: {
+    backgroundColor: colors.primary,
+    borderRadius: correctSize(14),
+  },
   btnText: {
     color: colors.darkgray_1,
     fontSize: 15,

@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { correctSize } from '../../../utils';
 import LinkedBankAccount from '../../../components/payments/LinkedBankAccount';
 import PayoutPreferences from '../../../components/payments/PayoutPreferences';
@@ -13,18 +13,31 @@ import { useGetPaymentPayoutQuery } from '../../../services/paymentApi';
 const PaymentPayout = () => {
   const changeSheetRef = useRef<ActionSheetRef>(null);
   const addsheetRef = useRef<ActionSheetRef>(null);
+  const [selectedAccount, setSelectedAccount] = useState<any>(null);
   const STAGGER = 150;
-  const { data: payoutData, isLoading } = useGetPaymentPayoutQuery(undefined);
-  
+  const {
+    data: payoutData,
+    isLoading,
+    refetch,
+  } = useGetPaymentPayoutQuery(undefined);
+
   return (
     <View style={styles.body}>
-      <ChangeBankAccountSheet sheetRef={changeSheetRef} />
-      <AddAnotherAccountSheet addsheetRef={addsheetRef} />
+      <ChangeBankAccountSheet
+        sheetRef={changeSheetRef}
+        onSuccess={refetch}
+        id={selectedAccount?.id}
+      />
+      <AddAnotherAccountSheet addsheetRef={addsheetRef} onSuccess={refetch} />
 
       <SlideLeftFade delay={STAGGER * 1}>
         <LinkedBankAccount
+          isLoading={isLoading}
           accounts={payoutData?.linkedBankAccounts}
-          onChange={() => changeSheetRef.current?.show()}
+          onChange={(account: any) => {
+            setSelectedAccount(account);
+            changeSheetRef.current?.show();
+          }}
           onAddAccount={() => addsheetRef.current?.show()}
         />
       </SlideLeftFade>

@@ -38,7 +38,7 @@ const Payments = () => {
   const withdrawRef = useRef<ActionSheetRef>(null);
 
   const { data: walletData, isLoading } = useGetWalletQuery(undefined);
-
+  
   function handleSettingPress() {
     settingModalRef.current?.show();
   }
@@ -50,25 +50,6 @@ const Payments = () => {
       <PaymentSettings settingModalRef={settingModalRef} />
       <WithdrawSheet
         sheetRef={withdrawRef}
-        availableBalance={8750}
-        accounts={[
-          {
-            id: '1',
-            bankName: 'Emirates NBD',
-            accountType: 'Savings',
-            maskedNumber: '0821',
-            iban: 'AE07 0331 2345 6789 0123 821',
-            isDefault: true,
-          },
-          {
-            id: '2',
-            bankName: 'ADCB',
-            accountType: 'Current',
-            maskedNumber: '1456',
-            iban: 'AE56 0030 0109 9765 4321 456',
-            isDefault: false,
-          },
-        ]}
       />
       <ScrollView contentContainerStyle={styles.body}>
         <PaymentsHero

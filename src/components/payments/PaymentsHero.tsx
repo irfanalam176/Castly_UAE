@@ -15,9 +15,9 @@ interface PaymentsHeroProps{
 
 const PaymentsHero = ({onSettingPress,onWithdrawPress,item}:PaymentsHeroProps) => {
   const PAYMENT_STATS = [
-    { amount: `AED ${item?.activeEscrow[0].amount}`, label: 'In Escrow 🔒', amountColor: colors.primary },
-    { amount: `AED ${item?.thisMonthEarned}`, label: 'This Month', amountColor: colors.darkGreen_6 },
-    { amount: `AED ${item?.totalEarned}`, label: 'All Time', amountColor: '#60A5FA' },
+    { amount: `AED ${item?.activeEscrow[0]?.amount || 0}`, label: 'In Escrow 🔒', amountColor: colors.primary },
+    { amount: `AED ${item?.thisMonthEarned || 0}`, label: 'This Month', amountColor: colors.darkGreen_6 },
+    { amount: `AED ${item?.totalEarned || 0}`, label: 'All Time', amountColor: '#60A5FA' },
   ]
   return (
     <View style={styles.container}>

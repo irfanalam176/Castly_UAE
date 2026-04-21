@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
@@ -7,17 +7,20 @@ import CreditCardIcon from '../../assets/svg/payments/CreditCardIcon';
 
 interface LinkedBankAccountProps {
   accounts?: any[];
-  onChange?: () => void;
+   onChange?: (account: any) => void; 
   onAddAccount?: () => void;
+  isLoading?: boolean;
 }
 
 const LinkedBankAccount = ({
   accounts = [],
   onChange,
   onAddAccount,
+  isLoading
 }: LinkedBankAccountProps) => {
   return (
     <View style={styles.container}>
+      {isLoading && <ActivityIndicator color={colors.primary} size={"small"}/>}
       <Text style={styles.heading}>Linked Bank Account</Text>
       <View style={styles.divider} />
 
@@ -43,11 +46,10 @@ const LinkedBankAccount = ({
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',
-                })}{' '}
-                · Verified ✓
+                })}
               </Text>
             </View>
-            <TouchableOpacity onPress={onChange}>
+            <TouchableOpacity onPress={() => onChange?.(account)}>
               <Text style={styles.changeText}>Change</Text>
             </TouchableOpacity>
           </View>
