@@ -326,7 +326,7 @@ const ChatScreen = () => {
   return () => {
     setActiveChatId(null); // clear when leaving
   };
-}, [conversationId]);
+}, [conversationId]); 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}>
       <ScreenWrapper>

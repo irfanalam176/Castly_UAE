@@ -30,7 +30,7 @@ const PaymentHistory = () => {
   const total = payments
     .filter((p:any) => p.type === 'ESCROW_RELEASE')
     .reduce((sum:any, p:any) => sum + p.netPay, 0);
-
+ 
   if (isLoading) {
     return (
       <View style={styles.loader}>

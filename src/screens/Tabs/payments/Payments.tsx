@@ -31,7 +31,7 @@ const renderContent = (selectedFilter: string) => {
       return null;
   }
 };
-
+ 
 const Payments = () => {
   const [selectedFilter, setSelectedFilter] = useState('Overview');
   const settingModalRef = useRef<ActionSheetRef>(null);

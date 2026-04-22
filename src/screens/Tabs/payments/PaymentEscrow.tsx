@@ -26,7 +26,7 @@ const PaymentEscrow = () => {
   return (
     <View style={styles.body}>
       <SlideLeftFade delay={STAGGER * 1}>
-        <EscrowInfoCard />
+        <EscrowInfoCard /> 
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
