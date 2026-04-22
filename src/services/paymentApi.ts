@@ -5,12 +5,13 @@ import { baseQueryWithReauth } from './baseQuery';
 export const paymentApi = createApi({
   reducerPath: 'paymentApi',
   baseQuery: baseQueryWithReauth,
-
+  tagTypes: ['Wallet'],
   endpoints: builder => ({
     getWallet: builder.query({
       query: () => ({
         url: ROUTES.talent_wallet,
       }),
+      providesTags: ['Wallet']
     }),
 
     getMontlyEarning: builder.query({
@@ -41,6 +42,7 @@ export const paymentApi = createApi({
         method: 'POST',
         body: payload,
       }),
+      invalidatesTags: ['Wallet']
     }),
     addBank: builder.mutation({
       query: payload => ({

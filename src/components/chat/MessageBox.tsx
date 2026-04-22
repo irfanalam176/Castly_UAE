@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
@@ -7,9 +7,10 @@ import { formatTime } from '../../utils/formatTime';
 import FastImage from 'react-native-fast-image';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
+import { getChatDateLable } from '../../utils/getChatDateLable';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-
+ 
 type Message = {
   id: string;
   text: string;
@@ -18,7 +19,6 @@ type Message = {
   createdAt: string;
 };
 
-// All static info about the two participants — passed once from ChatScreen
 export type SenderInfo = {
   myRole: 'brand' | 'talent';
   brandName: string;
@@ -31,7 +31,21 @@ export type SenderInfo = {
 
 type Props = {
   item: Message;
+  prevItem?: Message; // ADD — previous message to compare time
   senderInfo: SenderInfo;
+};
+
+const shouldShowDateLabel = (current: Message, prev?: Message): boolean => {
+  if (!prev) return true; // always show above first message
+
+  const currentDate = new Date(current.createdAt);
+  const prevDate = new Date(prev.createdAt);
+
+  return (
+    currentDate.getDate() !== prevDate.getDate() ||
+    currentDate.getMonth() !== prevDate.getMonth() ||
+    currentDate.getFullYear() !== prevDate.getFullYear()
+  );
 };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
@@ -62,7 +76,7 @@ const Avatar = ({
 
 // ─── MessageBox ───────────────────────────────────────────────────────────────
 
-const MessageBox = ({ item, senderInfo }: Props) => {
+const MessageBox = ({ item, prevItem, senderInfo }: Props) => {
   const {
     myRole,
     brandAvatarUrl,
@@ -78,13 +92,16 @@ const MessageBox = ({ item, senderInfo }: Props) => {
   const senderInitials =
     item.senderRole === 'brand' ? brandInitials : talentInitials;
 
+  const showDateLabel = shouldShowDateLabel(item, prevItem);
+
   return (
     <View>
-      {/* Timestamp centered above each message */}
-      <Text style={styles.dateLabel}>{formatTime(item.createdAt)}</Text>
+      {/* Only show timestamp when time changes from previous message */}
+      {showDateLabel && (
+        <Text style={styles.dateLabel}>{getChatDateLable(item.createdAt)}</Text>
+      )}
 
       <View style={[styles.row, isMine && styles.rowMine]}>
-        {/* Avatar on the LEFT for the other person */}
         {!isMine && (
           <View style={styles.avatarContainer}>
             <Avatar
@@ -94,8 +111,7 @@ const MessageBox = ({ item, senderInfo }: Props) => {
             />
           </View>
         )}
-
-        {/* Bubble + read receipt */}
+ 
         <View
           style={[styles.bubbleWrapper, isMine && styles.bubbleWrapperMine]}
         >
@@ -113,7 +129,6 @@ const MessageBox = ({ item, senderInfo }: Props) => {
           </View>
 
           <View style={[styles.timeRow, isMine && styles.timeRowMine]}>
-            {/* Double tick only shown on my own messages */}
             {isMine && (
               <View style={styles.check}>
                 <CheckIcon color={item?.read ? colors.blue : colors.gray_3} />
@@ -124,7 +139,6 @@ const MessageBox = ({ item, senderInfo }: Props) => {
           </View>
         </View>
 
-        {/* Avatar on the RIGHT for my messages */}
         {isMine && (
           <View style={styles.avatarContainer}>
             <Avatar
@@ -139,7 +153,6 @@ const MessageBox = ({ item, senderInfo }: Props) => {
   );
 };
 
-// Wrap with React.memo so a message only re-renders if its own data changes
 export default React.memo(MessageBox);
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -233,12 +246,5 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
-  },
-  readTick: {
-    fontSize: 10,
-    color: colors.gray_3,
-  },
-  readTickSeen: {
-    color: colors.darkgray_1,
   },
 });

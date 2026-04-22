@@ -1,12 +1,13 @@
 
 const BASE_URL = 'https://uat-api.castly.co/v1';
+const SOCKET_URL = 'https://uat-api.castly.co';
 
 const MEDIA_URL = 'https://castly.s3.ap-south-1.amazonaws.com/'
 
 export const ROUTES = {
   BASE_URL,
   MEDIA_URL,
-
+  SOCKET_URL,
   // ─── Auth ────────────────────────────────────────────────────────────────────
   Sign_up_step_1: 'auth/signup/talent/step-1',
   Sign_up_step_2: 'auth/signup/talent/step-2',

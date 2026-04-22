@@ -15,7 +15,7 @@ type Props = {
   name: string;
   subtitle?: string;
   status?: string;
-  brandLogo?: string;
+  brandLogo?: string | null;
   onBack?: () => void;
   onMore?: () => void;
 };

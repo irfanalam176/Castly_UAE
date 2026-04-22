@@ -24,7 +24,7 @@ const Messages = () => {
     isLoading: messagesLoading,
     error: messagesError,
   } = useMessagesInboxQuery(undefined);
-  
+   
   const [markRead] = useMarkReadMutation();
 
   if (messagesError) {

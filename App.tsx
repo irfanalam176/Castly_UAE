@@ -13,7 +13,15 @@ import { setTokens, logout } from './src/redux/reducers/userSlice';
 import { useRefreshTokenMutation } from './src/services/authApi';
 import { stackRoutes } from './src/navigation/screenIds';
 import { StatsCard } from './src/components/StatsCard';
-
+import { disconnectSocket, initSocket } from './src/services/socket';
+import {
+  createNotificationChannel,
+  requestNotificationPermission,
+} from './src/services/notifications';
+import notifee, { EventType } from '@notifee/react-native';
+import { createNavigationContainerRef } from '@react-navigation/native';
+import { AppStackParamList } from './src/navigation/navigationTypes';
+import { useMessagesInboxQuery } from './src/services/messageApi';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -24,22 +32,67 @@ const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   );
 };
 
+export const navigationRef = createNavigationContainerRef<AppStackParamList>();
 const AppContent = () => {
   const [isReady, setIsReady] = React.useState(false);
   const dispatch = useDispatch();
   const [refreshTokenMutation] = useRefreshTokenMutation();
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const isLogin = useSelector((state: RootState) => state.user.isLogin);
-  const storedRefreshToken = useSelector((state: RootState) => state.user.refreshToken);
+  const storedRefreshToken = useSelector(
+    (state: RootState) => state.user.refreshToken,
+  );
   const onboarding = useSelector((state: RootState) => state.onboarding);
+
+  // it is used to just show notifications
+  useMessagesInboxQuery(undefined, {
+    skip: !accessToken,
+  });
+  useEffect(() => {
+    if (!accessToken) {
+      store.dispatch({ type: 'socket/destroy' });
+      disconnectSocket();
+      return;
+    }
+
+    const setup = async () => {
+      await createNotificationChannel();
+      await requestNotificationPermission();
+
+      const socket = initSocket(accessToken);
+
+      // Wait for connection before attaching middleware listeners
+      if (socket.connected) {
+        store.dispatch({ type: 'socket/init' });
+      } else {
+        socket.once('connect', () => {
+          store.dispatch({ type: 'socket/init' });
+        });
+      }
+    };
+
+    setup();
+
+    return () => {
+      store.dispatch({ type: 'socket/destroy' });
+      disconnectSocket();
+    };
+  }, [accessToken]);
 
   useEffect(() => {
     const bootstrap = async () => {
       try {
         if (!storedRefreshToken) return;
 
-        const res = await refreshTokenMutation({ refreshToken: storedRefreshToken }).unwrap();
-        dispatch(setTokens({ accessToken: res.tokens.accessToken, refreshToken: res.tokens.refreshToken }));
+        const res = await refreshTokenMutation({
+          refreshToken: storedRefreshToken,
+        }).unwrap();
+        dispatch(
+          setTokens({
+            accessToken: res.tokens.accessToken,
+            refreshToken: res.tokens.refreshToken,
+          }),
+        );
       } catch (err) {
         dispatch(logout());
       }
@@ -48,24 +101,21 @@ const AppContent = () => {
     bootstrap();
   }, []);
 
-const initialRouteName = React.useMemo(() => {
+  const initialRouteName = React.useMemo(() => {
+    if (accessToken && isLogin) return stackRoutes.TabNavigator;
+    // Has token AND completed onboarding — go to app
+    if (accessToken && onboarding.isComplete) return stackRoutes.TabNavigator;
 
-  
-  if (accessToken && isLogin) return stackRoutes.TabNavigator;
-  // Has token AND completed onboarding — go to app
-  if (accessToken && onboarding.isComplete) return stackRoutes.TabNavigator;
+    // Has token but onboarding incomplete — resume signup
+    if (accessToken && !onboarding.isComplete && hasDraft(onboarding))
+      return stackRoutes.SignUp;
 
-  // Has token but onboarding incomplete — resume signup
-  if (accessToken && !onboarding.isComplete && hasDraft(onboarding)) return stackRoutes.SignUp;
+    // No token but has a draft — resume signup
+    if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
 
-  // No token but has a draft — resume signup
-  if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
-
-  // Fresh start
-  return stackRoutes.WelcomeScreen;
-}, [accessToken, isReady, onboarding]);
-
-
+    // Fresh start
+    return stackRoutes.WelcomeScreen;
+  }, [accessToken, isReady, onboarding]);
 
   return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
@@ -80,18 +130,16 @@ const initialRouteName = React.useMemo(() => {
 };
 
 const App = () => {
-
   return (
-     <KeyboardProvider>
+    <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
-            <StatsCard />
+          <StatsCard />
           <AppContent />
         </Provider>
         <Toast />
       </GestureHandlerRootView>
     </KeyboardProvider>
-
   );
 };
 
