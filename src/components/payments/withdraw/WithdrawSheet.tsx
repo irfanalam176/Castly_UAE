@@ -12,18 +12,19 @@ import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import CrossIcon from '../../vectorIcons/CrossIcon';
-import { Step, BankAccount } from './types';
+import { Step } from './types';
 import AmountStep from './AmountStep';
 import AccountStep from './AccountStep';
 import ConfirmStep from './ConfirmStep';
 import SuccessStep from './SuccessStep';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
+import { useProfile } from '../../../hooks/useProfile';
+import { useWithdrawAmmountMutation } from '../../../services/paymentApi';
+import Toast from 'react-native-toast-message';
 
 type Props = {
   sheetRef: React.RefObject<ActionSheetRef | null>;
-  availableBalance: number;
-  accounts: BankAccount[];
 };
 
 const STEP_TITLES: Record<Step, string> = {
@@ -58,17 +59,24 @@ const dotStyles = StyleSheet.create({
   dotActive: { backgroundColor: colors.primary, width: 16, borderRadius: 3 },
 });
 
-const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
+const WithdrawSheet = ({ sheetRef }: Props) => {
   const insets = useSafeAreaInsets();
-  const bottomInset =
-    Platform.OS === 'android' ? correctSize(48) : insets.bottom;
+  const bottomInset = Platform.OS === 'android' ? correctSize(48) : insets.bottom;
+
+  const { profile } = useProfile();
+  const bankAccounts = profile?.bankAccounts ?? [];
+  const availableBalance = profile?.wallet?.availableBalance ?? 0;
+
+  const [withdrawAmmount, { isLoading }] = useWithdrawAmmountMutation();
+
   const [step, setStep] = useState<Step>('amount');
   const [amount, setAmount] = useState('');
-  const [selectedAccountId, setSelectedAccountId] = useState(
-    accounts.find(a => a.isDefault)?.id ?? accounts[0]?.id ?? '',
-  );
+const [selectedAccountId, setSelectedAccountId] = useState(
+  bankAccounts.find(a => a.isPrimary)?.id ?? bankAccounts[0]?.id ?? '',
+);
+  const [transactionId, setTransactionId] = useState('');
 
-  const selectedAccount = accounts.find(a => a.id === selectedAccountId);
+  const selectedAccount = bankAccounts.find(a => a.id === selectedAccountId);
   const remainingBalance = availableBalance - Number(amount);
 
   const handleClose = () => {
@@ -76,12 +84,39 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
     setTimeout(() => {
       setStep('amount');
       setAmount('');
+      setTransactionId('');
     }, 400);
   };
 
   const handleBack = () => {
     if (step === 'account') setStep('amount');
     else if (step === 'confirm') setStep('account');
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedAccount) return;
+
+    const payload = {
+      amount: Number(amount),
+      iban: selectedAccount.iban,
+      bankName: selectedAccount.bankName,
+      accountHolderName: selectedAccount.accountHolderName,
+      bankAccountId: selectedAccount.id,
+    };
+
+    try {
+      const response = await withdrawAmmount(payload).unwrap();
+      
+      setTransactionId(response?.transactionId ?? '');
+      setStep('success');
+    } catch (e:any) {
+      console.error('Withdrawal failed:', e);
+      Toast.show({
+        type: 'error',
+        text1: 'Withdrawal Failed',
+        text2: e?.data?.message || 'An error occurred while processing your withdrawal.',
+      })
+    }
   };
 
   const showBack = step === 'account' || step === 'confirm';
@@ -96,25 +131,27 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
         { height: correctSize(600) + bottomInset },
       ]}
     >
-      
-        <View style={styles.header}>
-          {showBack ? (
-            <TouchableOpacity style={styles.sideBtn} onPress={handleBack}>
-              <BackIcon color={colors.white}/>
-            </TouchableOpacity>
-          ) : (
-            <View />
-           
-          )}
-        {step!="success"&&<View style={styles.headerCenter}>
+      <View style={{zIndex:99}}>
+        <Toast/>
+      </View>
+      <View style={styles.header}>
+        {showBack ? (
+          <TouchableOpacity style={styles.sideBtn} onPress={handleBack}>
+            <BackIcon color={colors.white} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.sideBtn} />
+        )}
+        {step !== 'success' && (
+          <View style={styles.headerCenter}>
             <Text style={styles.headerTitle}>{STEP_TITLES[step]}</Text>
             <StepDots step={step} />
-          </View>}
-          <TouchableOpacity style={styles.sideBtn} onPress={handleClose}>
-            <CrossIcon fillColor={colors.white} width={12} height={12} />
-          </TouchableOpacity>
-        </View>
-  
+          </View>
+        )}
+        <TouchableOpacity style={styles.sideBtn} onPress={handleClose}>
+          <CrossIcon fillColor={colors.white} width={12} height={12} />
+        </TouchableOpacity>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -122,7 +159,6 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
       >
         {step === 'amount' && (
           <AmountStep
-            balance={availableBalance}
             amount={amount}
             setAmount={setAmount}
             onContinue={() => setStep('account')}
@@ -131,7 +167,6 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
         {step === 'account' && (
           <AccountStep
             amount={amount}
-            accounts={accounts}
             selectedId={selectedAccountId}
             setSelectedId={setSelectedAccountId}
             onContinue={() => setStep('confirm')}
@@ -141,14 +176,15 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
           <ConfirmStep
             amount={amount}
             account={selectedAccount}
-            onConfirm={() => setStep('success')}
+            isLoading={isLoading}
+            onConfirm={handleConfirm}
           />
         )}
         {step === 'success' && (
           <SuccessStep
             amount={amount}
             account={selectedAccount}
-            transactionId="CW-65174582"
+            transactionId={transactionId}
             remainingBalance={remainingBalance}
             onDone={handleClose}
           />
@@ -161,11 +197,11 @@ const WithdrawSheet = ({ sheetRef, availableBalance, accounts }: Props) => {
 export default WithdrawSheet;
 
 const styles = StyleSheet.create({
-  sheet: { 
-    backgroundColor: colors.darkgray_1 ,
-      borderTopLeftRadius: correctSize(24),
-  borderTopRightRadius: correctSize(24),
-  overflow: 'hidden',
+  sheet: {
+    backgroundColor: colors.darkgray_1,
+    borderTopLeftRadius: correctSize(24),
+    borderTopRightRadius: correctSize(24),
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
@@ -188,5 +224,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backArrow: { fontSize: 16, color: colors.white },
 });

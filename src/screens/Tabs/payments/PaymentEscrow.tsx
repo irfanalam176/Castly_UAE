@@ -6,6 +6,7 @@ import EscrowInfoCard from '../../../components/payments/EscrowInfoCard';
 import ActiveHolds from '../../../components/payments/ActiveHolds';
 import DisputeCard from '../../../components/payments/DisputeCard';
 import { SlideLeftFade } from '../../../components/Animation';
+import { useGetPaymentEscrowQuery } from '../../../services/paymentApi';
 
 const dummyHolds = [
   {
@@ -20,15 +21,20 @@ const dummyHolds = [
   },
 ];
 const PaymentEscrow = () => {
+  const { data: escrowData, isLoading } = useGetPaymentEscrowQuery(undefined);
   const STAGGER = 150;
   return (
     <View style={styles.body}>
       <SlideLeftFade delay={STAGGER * 1}>
-        <EscrowInfoCard />
+        <EscrowInfoCard /> 
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
-        <ActiveHolds holds={dummyHolds} />
+       {
+        escrowData?.items?.map((hold: any, index: number) => (
+           <ActiveHolds  holds={hold}/>
+        ))
+       }
       </SlideLeftFade>
       
       <SlideLeftFade delay={STAGGER * 3}>

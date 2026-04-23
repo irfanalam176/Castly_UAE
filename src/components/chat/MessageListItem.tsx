@@ -3,19 +3,16 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import FastImage from 'react-native-fast-image';
+import { imageUrlFormate } from '../../utils/imageUrlFormate';
+import { formatTime } from '../../utils/formatTime';
 
 export interface MessageListItemProps {
-  item: {
-    id?: string | number;
-    name?: string;
-    lastMessage?: string;
-    time?: string;
-    online?: boolean;
-    unreadCount: number;
-  };
+  item?: any;
   onPress?: () => void;
 }
 const MessageListItem = ({ item, onPress }: MessageListItemProps) => {
+
   return (
     <TouchableOpacity
       activeOpacity={0.5}
@@ -26,17 +23,27 @@ const MessageListItem = ({ item, onPress }: MessageListItemProps) => {
         {item?.unreadCount > 0 && (
           <Text style={styles.unread}>{item?.unreadCount}</Text>
         )}
-        <Text style={styles.initial}>{item?.name?.trim()[0]}</Text>
+        {item?.brand.brandLogoUrl ? (
+          <FastImage
+            source={{ uri: imageUrlFormate(item?.brand.brandLogoUrl) }}
+            resizeMode={FastImage.resizeMode.cover}
+            style={styles.brandLogo}
+          />
+        ) : (
+          <Text style={styles.initial}>{item?.brand?.brandName.trim()[0]}</Text>
+        )}
         {item?.online && <Text style={styles.status}>{item?.online}</Text>}
       </View>
 
       <View style={styles.rightContainer}>
         <View style={styles.row}>
-          <Text style={styles.name}>{item?.name}</Text>
-          <Text style={styles.time}>{item?.time}</Text>
+          <Text style={styles.name}>{item?.brand?.brandName}</Text>
+          <Text style={styles.time}>{formatTime(item?.updatedAt)}</Text>
         </View>
         <Text style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
-          {item?.lastMessage}
+          {item?.messages.length == 0
+            ? 'No Conversation Yet'
+            : item?.messages[item?.messages.length-1].text}
         </Text>
       </View>
     </TouchableOpacity>
@@ -59,6 +66,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkgray_1,
     marginRight: correctSize(12),
     position: 'relative',
+  },
+  brandLogo: {
+    width: correctSize(44),
+    height: correctSize(44),
+    borderRadius: 14,
   },
   initial: {
     fontSize: 13,
@@ -101,6 +113,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: correctSize(-7),
     top: correctSize(-7),
+    zIndex:99
   },
   status: {
     width: correctSize(12),

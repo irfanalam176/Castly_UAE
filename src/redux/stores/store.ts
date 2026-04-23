@@ -6,6 +6,9 @@ import { profileApi } from '../../services/profileAPI';
 import { applicationApi } from '../../services/applicationApi';
 import { notificationsApi } from '../../services/notificationsApi';
 import { signupApi } from '../../services/signupApi';
+import { messageApi } from '../../services/messageApi';
+import { paymentApi } from '../../services/paymentApi';
+import { socketMiddleware } from './socketMiddleware';
 
 const store = configureStore({
   reducer: rootReducer,
@@ -15,13 +18,14 @@ const store = configureStore({
         ignoredActions: ['persist/PERSIST'],
       },
     }).concat(
-
       signupApi.middleware,
-
       authApi.middleware,
       profileApi.middleware,
       applicationApi.middleware,
-      notificationsApi.middleware
+      notificationsApi.middleware,
+      messageApi.middleware,
+      paymentApi.middleware,
+      socketMiddleware, 
     )
 });
 

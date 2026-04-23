@@ -41,6 +41,7 @@ const VerificationOTP = () => {
   const { email } = Route.params as { email: string };
   const [otp, setOtp] = useState(['', '', '', '']);
   const [isInvalid, setIsInvalid] = useState(false);
+  const [timer, setTimer] = useState(90);
   const inputRefs = useRef<Array<TextInput | null>>([]);
   const dispatch = useDispatch();
   const [VerifyEmail, { isLoading: resendOtpLoading }] =
@@ -68,6 +69,18 @@ const VerificationOTP = () => {
     }
   };
 
+  const formatTimer = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    if (timer === 0) return;
+    const interval = setInterval(() => setTimer(t => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [timer]);
+
   useEffect(() => {
     if (isOtpComplete) handleVerifyCode();
   }, [otp]);
@@ -76,15 +89,12 @@ const VerificationOTP = () => {
     if (!isOtpComplete) return;
     const code = otp.join('');
     try {
-      Keyboard.dismiss()
+      Keyboard.dismiss();
       const resp = await verifyEmailOtp({ otpCode: code }).unwrap();
-      dispatch(resetOnboarding());
-      dispatch(completeOnboarding(true));
-      dispatch(setLogin(true));
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
-          routes: [{ name: stackRoutes.TabNavigator }],
+          routes: [{ name: stackRoutes.Login }],
         }),
       );
     } catch (e: any) {
@@ -100,11 +110,13 @@ const VerificationOTP = () => {
   const resendEmail = async () => {
     try {
       await VerifyEmail(undefined).unwrap();
-    } catch (e) {
+      setTimer(90);
+    } catch (e: any) {
       Toast.show({
         type: 'error',
         text1: 'Email Verification Failed',
-        text2: 'Something went wrong. Please try again.',
+        text2:
+          e?.data?.message ?? 'Unable to resend OTP. Please try again later.',
       });
     }
   };
@@ -160,17 +172,22 @@ const VerificationOTP = () => {
             <Text style={styles.resendLabel}>Didn't receive the code?</Text>
             <TouchableOpacity
               onPress={resendEmail}
-              disabled={resendOtpLoading}
+              disabled={resendOtpLoading || timer > 0}
               style={styles.resendBtn}
             >
               <RecycleIcon />
               <Text
                 style={[
                   styles.resendButton,
-                  resendOtpLoading && styles.resendButtonDisabled,
+                  (resendOtpLoading || timer > 0) &&
+                    styles.resendButtonDisabled,
                 ]}
               >
-                {resendOtpLoading ? 'Resending...' : 'Resend Code'}
+                {resendOtpLoading
+                  ? 'Resending...'
+                  : timer > 0
+                  ? `Resend in ${formatTimer(timer)}`
+                  : 'Resend Code'}
               </Text>
             </TouchableOpacity>
           </View>

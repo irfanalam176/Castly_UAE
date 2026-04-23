@@ -21,6 +21,8 @@ import { correctSize } from '../utils';
 import { stackRoutes } from '../navigation/screenIds';
 import { useNavigation } from '@react-navigation/native';
 import { SlideUpFade } from '../components/Animation';
+import { useDispatch } from 'react-redux';
+import { resetOnboarding } from '../redux/reducers/onboardingSlice';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -28,6 +30,12 @@ const STAGGER = 150;
 
 export default function WelcomeScreen() {
   const navigation = useNavigation<any>();
+  const dispatch = useDispatch();
+  function goToOnoboardint() {
+
+    dispatch(resetOnboarding());
+    navigation.navigate(stackRoutes.SignUp)
+  }
 
   return (
     <View style={styles.mainContainer}>
@@ -65,7 +73,7 @@ export default function WelcomeScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.cta}
-              onPress={() => navigation.navigate(stackRoutes.SignUp)}
+              onPress={() => goToOnoboardint()}
             >
               <View style={styles.ctaTextWrap}>
                 <Text style={styles.ctaTitle}>Create a Talent Account</Text>

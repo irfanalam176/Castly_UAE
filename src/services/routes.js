@@ -1,12 +1,13 @@
 
 const BASE_URL = 'https://uat-api.castly.co/v1';
+const SOCKET_URL = 'https://uat-api.castly.co';
 
 const MEDIA_URL = 'https://castly.s3.ap-south-1.amazonaws.com/'
 
 export const ROUTES = {
   BASE_URL,
   MEDIA_URL,
-
+  SOCKET_URL,
   // ─── Auth ────────────────────────────────────────────────────────────────────
   Sign_up_step_1: 'auth/signup/talent/step-1',
   Sign_up_step_2: 'auth/signup/talent/step-2',
@@ -40,6 +41,7 @@ export const ROUTES = {
   talent_public_profile: 'talent/', // + {id}/public
   talent_push_tokens: 'talent/push-tokens',
   add_social_media:'talent/me/social-media',
+  get_categories:'categories',
 
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',
@@ -58,10 +60,12 @@ export const ROUTES = {
 
   // ─── Payments ────────────────────────────────────────────────────────────────
   talent_wallet: 'payments/talent/wallet',
-  talent_payment_history: 'payments/talent/history',
   talent_monthly_earnings: 'payments/talent/monthly-earnings',
+  talent_payment_history: 'payments/talent/history',
   talent_bank_accounts: 'payments/talent/bank-accounts',
   talent_withdraw: 'payments/talent/withdraw',
+  talent_escrow: 'payments/talent/escrow',
+  talent_payout: 'payments/talent/payout',
 
   // ─── Notifications ──────────────────────────────────────────────────────────
   talent_notifications: 'talent/notifications',

@@ -20,6 +20,8 @@ import BankIcon from '../../../assets/svg/common/BankIcon';
 import CreditCardIcon from '../../../assets/svg/payments/CreditCardIcon';
 import CustomInput from '../../common/CustomInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useChangeBankMutation } from '../../../services/paymentApi';
+import Toast from 'react-native-toast-message';
 
 const BANK_OPTIONS = [
   { label: 'Emirates NBD', value: 'emirates_nbd' },
@@ -35,10 +37,16 @@ const ACCOUNT_TYPE_OPTIONS = [
 ];
 
 type Props = {
+  onSuccess?: () => void;
+  accIban?: string;
+  accHolderName?: string;
+  accType?: string;
+  accBankName?: string;
+  id?: string;
   sheetRef: React.RefObject<ActionSheetRef | null>;
 };
 
-const ChangeBankAccountSheet = ({ sheetRef }: Props) => {
+const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, accType, accBankName, id }: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -47,12 +55,48 @@ const ChangeBankAccountSheet = ({ sheetRef }: Props) => {
   const [accountType, setAccountType] = useState<string | null>(null);
   const [holderName, setHolderName] = useState('');
   const [iban, setIban] = useState('');
-
+  const [ibanError, setIbanError] = useState('');
+  const [changeBank, { isLoading }] = useChangeBankMutation();
   const isValid =
     bankName && accountType && holderName.trim() && iban.trim().length >= 23;
 
-  const handleSave = () => {
+  const validateIban = (text: string) => {
+    setIban(text);
+    const cleaned = text.replace(/\s/g, '');
+    if (!cleaned) {
+      setIbanError('');
+    } else if (!cleaned.startsWith('AE')) {
+      setIbanError('IBAN must start with AE');
+    } else if (cleaned.length < 23) {
+      setIbanError(`IBAN is too short (${cleaned.length}/23 characters)`);
+    } else if (!/^AE\d{21}$/.test(cleaned)) {
+      setIbanError('IBAN must contain only digits after AE');
+    } else {
+      setIbanError('');
+    }
+  };
+
+  const handleSave = async() => {
     if (!isValid) return;
+    const payload = {
+      iban: iban,
+      bankName: bankName,
+      accountHolderName: holderName,
+      accountType: accountType,
+    };
+    try {
+      await changeBank({ payload, id }).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: 'Bank Account Updated Successfully',
+      });
+      onSuccess?.();
+    } catch (e: any) {
+      Toast.show({
+        type: 'error',
+        text1: e?.data.message ?? 'Cannot Update bank account',
+      });
+    }
     sheetRef.current?.hide();
   };
 
@@ -152,17 +196,24 @@ const ChangeBankAccountSheet = ({ sheetRef }: Props) => {
           leftSvgIcon={
             <CreditCardIcon width={16} height={16} color={colors.darkgray_1} />
           }
-          inputContainerStyle={styles.input}
+          inputContainerStyle={[
+            styles.input,
+            ibanError ? { borderColor: colors.red } : {},
+          ]}
           placeholder="AE  xx  xxxx  xxxx  xxxx  x821"
           placeholderTextColor={colors.gray_3}
           value={iban}
-          onChangeText={setIban}
+          onChangeText={validateIban}
           autoCapitalize="characters"
           maxLength={29}
         />
-        <Text style={styles.ibanHint}>
-          23-character UAE IBAN starting with AE
-        </Text>
+        {ibanError ? (
+          <Text style={styles.ibanError}>{ibanError}</Text>
+        ) : (
+          <Text style={styles.ibanHint}>
+            23-character UAE IBAN starting with AE
+          </Text>
+        )}
 
         {/* Security Note */}
         <View style={styles.securityNote}>
@@ -175,13 +226,14 @@ const ChangeBankAccountSheet = ({ sheetRef }: Props) => {
 
         {/* Save Button */}
         <CustomButton
-          title="Save Changes"
+          title="Add Account"
           style={[styles.saveBtn, !isValid && styles.saveBtnDisabled]}
           textStyle={[
             styles.saveBtnText,
             !isValid && styles.saveBtnTextDisabled,
           ]}
-          disabled={!isValid}
+          loading={isLoading}
+          disabled={!isValid || isLoading}
           onPress={handleSave}
         />
       </KeyboardAwareScrollView>
@@ -344,5 +396,11 @@ const styles = StyleSheet.create({
   },
   saveBtnTextDisabled: {
     color: colors.white,
+  },
+  ibanError: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.red,
+    marginTop: correctSize(4),
   },
 });

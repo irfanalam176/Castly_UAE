@@ -52,6 +52,7 @@ const MyJobs = () => {
     status: selectedFilter.apiStatus,
   });
 
+
   const items: ApplicationItem[] = data?.items ?? [];
   const totalApplications = data?.totalApplications ?? 0;
   const counts: { status: string; count: number }[] = data?.counts ?? [];

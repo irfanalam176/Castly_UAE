@@ -15,6 +15,7 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import { useVerifyEmailMutation } from '../../services/authApi';
 
 const COUNTRY_CODES = [
   { code: '+971', flag: '🇦🇪', country: 'UAE' },

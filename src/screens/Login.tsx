@@ -17,20 +17,27 @@ import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
 import Toast from 'react-native-toast-message';
 import { inputIcons } from '../utils/iconConfig';
-import { useLoginUserMutation, useVerifyEmailMutation } from '../services/authApi';
+import {
+  useLoginUserMutation,
+  useVerifyEmailMutation,
+} from '../services/authApi';
 import { correctSize } from '../utils';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { NavProp } from '../navigation/navigationTypes';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setLogin } from '../redux/reducers/userSlice';
+import { RootState } from '../redux/stores/store';
+import { setSignupStep } from '../redux/reducers/onboardingSlice';
 export default function Login() {
   const navigation = useNavigation<NavProp>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const [loginUser, { isLoading: isLoginLoading }] = useLoginUserMutation();
- const [VerifyEmail, { isLoading:verifyEmailLoading }] = useVerifyEmailMutation();
+  const [VerifyEmail, { isLoading: verifyEmailLoading }] =
+    useVerifyEmailMutation();
+  const onboarding = useSelector((state: RootState) => state.onboarding);
   const handleLogin = async () => {
     const trimmedEmail = email.trim();
     const payload = {
@@ -40,16 +47,15 @@ export default function Login() {
     try {
       const resp = await loginUser(payload).unwrap();
       if (!resp?.user?.emailVerified) {
-
         await VerifyEmail(undefined).unwrap();
 
-        Toast.show({ 
+        Toast.show({
           type: 'success',
           text1: 'Verify Your Email',
           text2: 'OTP has been sent to your mailbox.',
         });
         navigation.navigate(stackRoutes.VerificationOTP, { email: email });
-        return
+        return;
       }
       Toast.show({
         type: 'success',
@@ -59,13 +65,22 @@ export default function Login() {
 
       setEmail('');
       setPassword('');
-      dispatch(setLogin(true))
-      navigation.dispatch( 
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: stackRoutes.TabNavigator }],
-        }),
-      );
+
+      if (resp.user.stepNo === 7 || onboarding.isComplete) {
+        dispatch(setLogin(true));
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: stackRoutes.TabNavigator }],
+          }),
+        );
+        return;
+      }
+
+      // incomplete onboarding — resume at next step
+      const nextStep = (resp.user.stepNo ?? 1) + 1;
+      dispatch(setSignupStep(nextStep));
+      navigation.navigate(stackRoutes.SignUp);
     } catch (err: any) {
       Toast.show({
         type: 'error',

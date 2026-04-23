@@ -379,6 +379,7 @@ const pickSingleVideo = async (): Promise<{
 const Portfolio = () => {
   const dispatch = useDispatch();
   const { profile } = useProfile();
+
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const selections = useSelector(
     (state: RootState) => state.portfolio.selections,
@@ -433,7 +434,11 @@ const Portfolio = () => {
   }));
 
   const progressImages: GridImage[] = (data?.portfolioSelections ?? [])
-    .filter(s => !apiImages.find(a => a.id === s.id))
+    .filter(
+      s =>
+        !apiImages.find(a => a.id === s.id) &&
+        !apiImages.find(a => a.uri.includes(s.assetUrl ?? '')),
+    )
     .map(s => ({
       id: s.id,
       uri: `${ROUTES.MEDIA_URL}${s.assetUrl}`,
@@ -516,8 +521,6 @@ const Portfolio = () => {
         asset.type ?? 'image/jpeg',
         accessToken,
       );
-
-      console.log('photo key = ', key);
 
       // Update the local image with the actual key from S3
       setLocalImages(prev =>
@@ -795,17 +798,33 @@ const Portfolio = () => {
     if (!file || !accessToken) return;
 
     const tempId = `local-video-${Date.now()}`;
-    const newVideo: GridImage = {
-      id: tempId,
-      uri: file.uri,
-      isLocal: true,
-      isVideo: true,
-    };
-
-    setLocalImages(prev => [...prev, newVideo]);
-    setUploadingId(tempId);
 
     try {
+      // ── Check file size before uploading ──────────────────────────────────
+
+      const fileInfo = await RNFS.stat(file.uri.replace('file://', ''));
+
+      const fileSizeMB = fileInfo.size / (1024 * 1024);
+      if (fileSizeMB > 50) {
+        setLocalImages(prev => prev.filter(img => img.id !== tempId));
+        Toast.show({
+          type: 'error',
+          text1: 'Video too large',
+          text2: 'Please select a video under 50MB.',
+        });
+        return;
+      }
+
+      const newVideo: GridImage = {
+        id: tempId,
+        uri: file.uri,
+        isLocal: true,
+        isVideo: true,
+      };
+
+      setLocalImages(prev => [...prev, newVideo]);
+      setUploadingId(tempId);
+
       const { key } = await presignAndUpload(
         file.uri,
         file.fileName,
@@ -863,7 +882,6 @@ const Portfolio = () => {
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.grid}>
           {allImages.map(item => {
-            console.log('item = ', item);
             const isSelected = selectedIds.includes(item.id);
             const isUploading = uploadingId === item.id;
             const isDisabled = (isMaxReached && !isSelected) || isUploading;
@@ -948,7 +966,10 @@ const Portfolio = () => {
 
       <SlideLeftFade delay={STAGGER * 4}>
         {/* Opens ActionSheet instead of going straight to library */}
-        <UploadMediaBtn onPress={() => actionSheetRef.current?.show()} />
+        <UploadMediaBtn
+          onPress={() => actionSheetRef.current?.show()}
+          isLoading={uploadingId}
+        />
       </SlideLeftFade>
 
       {/* ── Action Sheet ────────────────────────────────────────────────────── */}

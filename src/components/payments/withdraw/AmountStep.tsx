@@ -1,41 +1,79 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity , Platform} from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import CustomButton from '../../common/CustomButton';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useProfile } from '../../../hooks/useProfile';
+
 const QUICK_AMOUNTS = ['500', '1K', '2.5K', '5K', 'All'];
 
-const parseQuickAmount = (val: string, balance: number): string => {
-  if (val === 'All') return String(balance);
+const parseQuickAmount = (val: string, max: number): string => {
+  if (val === 'All') return String(max);
   if (val.endsWith('K')) return String(parseFloat(val) * 1000);
   return val;
 };
 
 type Props = {
-  balance: number;
   amount: string;
   setAmount: (v: string) => void;
   onContinue: () => void;
 };
 
-const AmountStep = ({ balance, amount, setAmount, onContinue }: Props) => {
-      const insets = useSafeAreaInsets()
-  const bottomInset = Platform.OS === 'android' ? correctSize(48) : insets.bottom
-  const isConfirmed = Number(amount) >= 500 && Number(amount) <= balance;
+const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
+  const { profile } = useProfile();
+  const insets = useSafeAreaInsets();
+  const bottomInset =
+    Platform.OS === 'android' ? correctSize(48) : insets.bottom;
 
-  const handleKey = (key: string) => {
-    if (key === '⌫') setAmount(amount.slice(0, -1));
-    else setAmount(amount === '0' ? key : amount + key);
-  };
+  const MAX_WITHDRAWAL = profile?.wallet.availableBalance ?? 0;
+  const numAmount = Number(amount);
+
+  const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
+  const belowMin = numAmount > 0 && numAmount < 100;
+  const isConfirmed = numAmount >= 100 && numAmount <= MAX_WITHDRAWAL;
+
+  const handleKey = useCallback(
+    (key: string) => {
+      if (key === '⌫') {
+        setAmount(amount.slice(0, -1));
+      } else {
+        const next = amount === '0' || amount === '' ? key : amount + key;
+        if (Number(next) <= MAX_WITHDRAWAL) setAmount(next);
+      }
+    },
+    [amount, setAmount, MAX_WITHDRAWAL],
+  );
+
+  const quickAmounts = useMemo(
+    () =>
+      QUICK_AMOUNTS.map(q => ({
+        label: q,
+        value: parseQuickAmount(q, MAX_WITHDRAWAL),
+      })),
+    [MAX_WITHDRAWAL],
+  );
 
   return (
-    <View style={[styles.container, { paddingBottom: correctSize(20) + bottomInset }]}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: correctSize(20) + bottomInset },
+      ]}
+    >
       <View style={styles.balanceCard}>
         <Text style={styles.balanceLabel}>Available to Withdraw</Text>
-        <Text style={styles.balanceAmount}>AED {balance.toLocaleString()}</Text>
+        <Text style={styles.balanceAmount}>
+          AED {MAX_WITHDRAWAL.toLocaleString()}
+        </Text>
         <Text style={styles.balanceSub}>Released from completed jobs</Text>
       </View>
 
@@ -43,21 +81,35 @@ const AmountStep = ({ balance, amount, setAmount, onContinue }: Props) => {
         <Text style={styles.aedLabel}>AED</Text>
         <Text style={styles.amountText}>{amount || '0'}</Text>
       </View>
+
       {isConfirmed && <Text style={styles.confirmed}>✓ Amount confirmed</Text>}
+      {belowMin && (
+        <Text style={styles.errorText}>Minimum withdrawal is AED 100</Text>
+      )}
+      {exceedsMax && (
+        <Text style={styles.errorText}>
+          Maximum withdrawal is AED {MAX_WITHDRAWAL.toLocaleString()}
+        </Text>
+      )}
+      {exceedsMax && (
+        <Text style={styles.errorText}>
+          Exceeds your limit of AED {MAX_WITHDRAWAL.toLocaleString()}
+        </Text>
+      )}
 
       <View style={styles.quickRow}>
-        {QUICK_AMOUNTS.map(q => {
-          const isActive = parseQuickAmount(q, balance) === amount;
+        {quickAmounts.map(({ label, value }) => {
+          const isActive = value === amount;
           return (
             <TouchableOpacity
-              key={q}
+              key={label}
               style={[styles.quickBtn, isActive && styles.quickBtnActive]}
-              onPress={() => setAmount(parseQuickAmount(q, balance))}
+              onPress={() => setAmount(value)}
             >
               <Text
                 style={[styles.quickText, isActive && styles.quickTextActive]}
               >
-                {q}
+                {label}
               </Text>
             </TouchableOpacity>
           );
@@ -99,7 +151,7 @@ const AmountStep = ({ balance, amount, setAmount, onContinue }: Props) => {
   );
 };
 
-export default AmountStep;
+export default React.memo(AmountStep);
 
 const styles = StyleSheet.create({
   container: {
@@ -155,6 +207,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: Fonts.Inter_Regular,
     color: colors.darkGreen_6,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  errorText: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.red,
     textAlign: 'center',
     marginBottom: 12,
   },

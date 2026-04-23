@@ -1,40 +1,57 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../utils'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
-import CheveronRight from '../../assets/svg/kyc/CheveronRight'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import CheveronRight from '../../assets/svg/kyc/CheveronRight';
+type Props = {
+  payoutTrigger?: string;
+  releaseTimeline?: string;
+  currency?: string;
+  taxInvoice?: string;
+};
 
-const PAYOUT_ROWS = [
-  { label: 'Payout Trigger', value: 'After shoot confirmation', tappable: true },
-  { label: 'Release Timeline', value: '14 business days', tappable: false },
-  { label: 'Currency', value: 'AED (Dirham)', tappable: true },
-  { label: 'Tax Invoice', value: 'Auto-generated', tappable: false },
-]
+const PayoutPreferences = ({
+  payoutTrigger,
+  releaseTimeline,
+  currency,
+  taxInvoice,
+}: Props) => {
+  const PAYOUT_ROWS = [
+    { label: 'Payout Trigger', value: payoutTrigger ?? '—', tappable: true },
+    {
+      label: 'Release Timeline',
+      value: releaseTimeline ?? '—',
+      tappable: false,
+    },
+    { label: 'Currency', value: currency ?? '—', tappable: true },
+    { label: 'Tax Invoice', value: taxInvoice ?? '—', tappable: false },
+  ];
 
-const PayoutPreferences = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Payout Preferences</Text>
       <View style={styles.divider} />
-
       {PAYOUT_ROWS.map((row, index) => (
         <View key={row.label}>
           <View style={styles.prefRow}>
             <Text style={styles.prefLabel}>{row.label}</Text>
-            <TouchableOpacity disabled={!row.tappable} style={styles.prefValueRow}>
+            <TouchableOpacity
+              disabled={!row.tappable}
+              style={styles.prefValueRow}
+            >
               <Text style={styles.prefValue}>{row.value}</Text>
-              {row.tappable && <CheveronRight/>}
+              {row.tappable && <CheveronRight />}
             </TouchableOpacity>
           </View>
           {index < PAYOUT_ROWS.length - 1 && <View style={styles.divider} />}
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
-export default PayoutPreferences
+export default PayoutPreferences;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white,
@@ -42,7 +59,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.white_1,
     overflow: 'hidden',
-    marginBottom:correctSize(16)
+    marginBottom: correctSize(16),
   },
   heading: {
     fontSize: 15,
@@ -71,7 +88,7 @@ const styles = StyleSheet.create({
   prefValueRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap:correctSize(12)
+    gap: correctSize(12),
   },
   prefValue: {
     fontSize: 13,
@@ -82,4 +99,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.gray_3,
   },
-})
+});

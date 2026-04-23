@@ -10,7 +10,7 @@ import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { colors } from '../../../utils/colors';
 import CommonBookingCard from '../../../components/myJobs/CommonBookingCard';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { useGetMySpecificJobQuery } from '../../../services/applicationApi';
+import { useCompleteJobMutation, useGetMySpecificJobQuery } from '../../../services/applicationApi';
 import { correctSize } from '../../../utils';
 import BookingScreenHeader from '../../../components/myJobs/BookingScreenHeader';
 import PerksCard from '../../../components/myJobs/PerksCard';
@@ -23,6 +23,11 @@ import BookingStatusCard from '../../../components/myJobs/BookingStatusCard';
 import BookingDetailSkeleton from '../../../components/shimmers/BookingDetailSkeleton';
 import ReportIssueSheet from './ReportIssueSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useStartConversationMutation } from '../../../services/messageApi';
+import Toast from 'react-native-toast-message';
+import { useProfile } from '../../../hooks/useProfile';
+import { stackRoutes } from '../../../navigation/screenIds';
+import { NavProp } from '../../../navigation/navigationTypes';
 
 type RouteType = {
   BookingDetails: {
@@ -32,11 +37,54 @@ type RouteType = {
 
 const BookingDetails = () => {
   const route = useRoute<RouteProp<RouteType, 'BookingDetails'>>();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavProp>();
   const reportIssueRef = useRef<ActionSheetRef>(null);
   const { id } = route.params;
+  const { id: talentId }: any = useProfile().profile;
 
   const { data, isLoading } = useGetMySpecificJobQuery(id);
+  const [startConversation, { isLoading: conversationLoading }] =
+    useStartConversationMutation();
+
+  const [completeJob,{isLoading: completeJobLoading}] = useCompleteJobMutation();
+  
+  async function conversation() {
+    const payload = {
+      talentId: talentId,
+      brandId: data?.brand.id,
+      jobId: '',
+    };
+    try {
+      const resp = await startConversation(payload).unwrap();
+      navigation.navigate(stackRoutes.ChatScreen, {
+        brand: resp?.brand,
+        conversationId: resp?.id,
+      });
+    } catch (err: any) {
+      console.log(err);
+
+      Toast.show({
+        type: 'error',
+        text1: 'Faild to create conversation',
+      });
+    }
+  }
+
+  async function handleCompleteJob() {
+    try {
+      await completeJob({ applicationId: data?.applicationId }).unwrap();
+      Toast.show({
+        type: 'success',
+        text1: 'Job marked as complete',
+      });
+    } catch (err: any) {
+      console.log(err);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to complete job',
+      });
+    }
+  }
 
   if (isLoading) {
     return <BookingDetailSkeleton />;
@@ -51,7 +99,6 @@ const BookingDetails = () => {
       </ScreenWrapper>
     );
   }
-
   const status = data.status?.toUpperCase();
   const isApplied = status === 'APPLIED';
   const isShortlisted = status === 'SHORTLISTED';
@@ -95,6 +142,17 @@ const BookingDetails = () => {
 
         <PerksCard perks={data?.includedPerks?.label} />
 
+        {isBooked && (
+          <CustomButton
+            title="Complete"
+            style={styles.completeBtn}
+            textStyle={styles.completeBtnText}
+            onPress={handleCompleteJob}
+            loading={completeJobLoading}
+            disabled={completeJobLoading}
+          /> 
+        )}
+
         {isShortlisted && (
           <View style={styles.shortlistCard}>
             <Text style={styles.shortlistTitle}>📌 Note</Text>
@@ -114,6 +172,9 @@ const BookingDetails = () => {
             <CustomButton
               icon={<ChatIcon color={colors.darkgray_1} />}
               title="Message Brand"
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
           </>
         )}
@@ -127,6 +188,9 @@ const BookingDetails = () => {
               }
               style={[styles.footerBtn]}
               textStyle={styles.footerBtnText}
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
             <CustomButton
               title="Withdraw"
@@ -153,6 +217,9 @@ const BookingDetails = () => {
               }
               style={[styles.footerBtn]}
               textStyle={styles.footerBtnText}
+              onPress={conversation}
+              loading={conversationLoading}
+              disabled={conversationLoading}
             />
           </View>
         )}
@@ -233,5 +300,13 @@ const styles = StyleSheet.create({
   footerBtnText: {
     fontSize: 13,
     fontFamily: Fonts.Inter_SemiBold,
+  },
+  completeBtn: {
+    marginTop: correctSize(16),
+    backgroundColor: colors.primary,
+  },
+  completeBtnText: {
+    fontFamily: Fonts.Inter_SemiBold,
+    fontSize: 13,
   },
 });

@@ -13,19 +13,21 @@ const TIMELINE_STEPS = [
   { label: 'Withdrawal requested', sub: 'Today', done: true },
   { label: 'Castly processes transfer', sub: '1 business day', done: false },
   { label: 'Bank receives funds', sub: '2–3 business days', done: false },
-  { label: 'Funds in your account', sub: '16 Apr 2026', done: false },
+  { label: 'Funds in your account', sub: '2–3 business days', done: false },
 ];
 
 type Props = {
   amount: string;
   account?: BankAccount;
+  isLoading?: boolean;
   onConfirm: () => void;
 };
 
-const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
+const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(48) : insets.bottom;
+
   return (
     <View
       style={[
@@ -52,10 +54,14 @@ const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
           },
           {
             label: 'To Account',
-            value: `${account?.bankName} ···· ${account?.maskedNumber}`,
+            value: `${account?.bankName} ···· ${account?.iban.slice(-4)}`,
             color: colors.white,
           },
-          { label: 'Estimated by', value: '16 Apr 2026', color: colors.white },
+          {
+            label: 'Estimated by',
+            value: '2–3 business days',
+            color: colors.white,
+          },
         ].map((row, i, arr) => (
           <View key={row.label}>
             <View style={styles.row}>
@@ -82,7 +88,7 @@ const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
                     step.done && styles.timelineDotDone,
                   ]}
                 >
-                  {step.done && <CheckIcon color={colors.darkgray_1}/>}
+                  {step.done && <CheckIcon color={colors.darkgray_1} />}
                 </View>
                 {!isLast && (
                   <View
@@ -94,13 +100,7 @@ const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
                 )}
               </View>
               <View style={styles.timelineInfo}>
-                <Text
-                  style={[
-                    styles.timelineLabel,
-                  ]}
-                >
-                  {step.label}
-                </Text>
+                <Text style={styles.timelineLabel}>{step.label}</Text>
                 <Text style={styles.timelineSub}>{step.sub}</Text>
               </View>
             </View>
@@ -109,7 +109,7 @@ const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
       </View>
 
       <View style={styles.warning}>
-        <InfoIcon color={colors.orange_4}/>
+        <InfoIcon color={colors.orange_4} />
         <Text style={styles.warningText}>
           Once submitted, withdrawals cannot be reversed. Ensure your bank
           details are correct before confirming.
@@ -117,9 +117,10 @@ const ConfirmStep = ({ amount, account, onConfirm }: Props) => {
       </View>
 
       <CustomButton
-        title="Confirm Withdrawal"
-        style={styles.btn}
+        title={isLoading ? 'Processing...' : 'Confirm Withdrawal'}
+        style={[styles.btn, isLoading && { opacity: 0.6 }]}
         textStyle={styles.btnText}
+        disabled={isLoading}
         onPress={onConfirm}
       />
     </View>
@@ -172,14 +173,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
   },
-  rowValue: {
-    fontSize: 13,
-    fontFamily: Fonts.Inter_Bold,
-  },
-  divider: {
-    height: 0.5,
-    backgroundColor: colors.gray_10,
-  },
+  rowValue: { fontSize: 13, fontFamily: Fonts.Inter_Bold },
+  divider: { height: 0.5, backgroundColor: colors.gray_10 },
   timelineHeading: {
     fontSize: 10,
     fontFamily: Fonts.Inter_Bold,
@@ -234,8 +229,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     backgroundColor: colors.lightYellow3,
-    borderWidth:1,
-    borderColor:colors.orange_5,
+    borderWidth: 1,
+    borderColor: colors.orange_5,
     borderRadius: correctSize(10),
     padding: correctSize(12),
     marginBottom: correctSize(16),

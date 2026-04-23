@@ -11,6 +11,7 @@ import FileIcon from '../../../assets/svg/common/FileIcon';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
 import { setConfirmProfileField } from '../../../redux/reducers/confirmProfileSlice';
+import { useProfile } from '../../../hooks/useProfile';
 
 type NumericField = 'height' | 'weight' | 'bust' | 'waist' | 'hips' | 'shoeSize';
 type StringField = 'phoneNumber' | 'email' | 'clothingSize';
@@ -28,7 +29,8 @@ const ApplicationDetails = () => {
   const dispatch = useDispatch();
   const confirmProfile = useSelector((state: RootState) => state.confirmProfile);
 const { data } = useSelector((state: RootState) => state.applyJobProgress);
-const profileData = useSelector((state: RootState) => state.profile.data); // add this
+// const profileData = useSelector((state: RootState) => state.profile.data);
+const {profile:profileData} = useProfile() 
 
 useEffect(() => {
   const s = data?.profileSnapshot;

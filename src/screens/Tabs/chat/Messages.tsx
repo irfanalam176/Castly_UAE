@@ -10,65 +10,47 @@ import PinnedMessageCard from '../../../components/chat/PinnedMessageCard';
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
+import {
+  useMarkReadMutation, 
+  useMessagesInboxQuery,
+} from '../../../services/messageApi';
+import Toast from 'react-native-toast-message';
+import MessagesSkeleton from '../../../components/shimmers/MessagesSkeleton';
 
 const Messages = () => {
-   const navigation = useNavigation<NavProp>() 
-  const dummyMessages = [
-    {
-      id: 1,
-      name: 'Zara UAE',
-      lastMessage: 'See you on Dec 22 at 7:30 AM! 📸',
-      time: '1d',
-      online: true,
-      unreadCount: 2,
-    },
-    {
-      id: 2,
-      name: 'H&M Middle East',
-      lastMessage: "Thank you for applying! We'll review and get back to you by Dec 20. 📸",
-      time: '1d',
-      online: false,
-      unreadCount: 0,
-    },
-    {
-      id: 3,
-      name: 'LVMH MENA',
-      lastMessage: 'It was a pleasure working with you, Sarah! 📸',
-      time: '1d',
-      online: false,
-      unreadCount: 0,
-    },
-  ];
+  const navigation = useNavigation<NavProp>();
+  const {
+    data,
+    isLoading: messagesLoading,
+    error: messagesError,
+  } = useMessagesInboxQuery(undefined);
+   
+  const [markRead] = useMarkReadMutation();
 
-  const pinnedDummyMessages = [
-    {
-      id: 1,
-      name: 'Zara UAE',
-      lastMessage: 'See you on Dec 22 at 7:30 AM! 📸',
-      time: '1d',
-      online: true,
-      unreadCount: 2,
-    },
-    {
-      id: 2,
-      name: 'H&M Middle East',
-      lastMessage: "Thank you for applying! We'll review and get back to you by Dec 20. 📸",
-      time: '1d',
-      online: false,
-      unreadCount: 0,
-    },
-  ];
+  if (messagesError) {
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to fetch messages.',
+    });
+  }
 
-  function openChat(){
-    navigation.navigate(stackRoutes.ChatScreen)
+  function openChat(item: any) {
+    navigation.navigate(stackRoutes.ChatScreen, {
+      brand: item?.brand,
+      conversationId: item?.id,
+    });
+
+    if (item?.unreadCount > 0) {
+      markRead({ conversationId: item.id })
+        .unwrap()
+        .catch(error => {
+          console.log('Failed to mark as read:', error);
+        });
+    }
   }
 
   const ListHeader = () => (
     <View>
-      <Text style={styles.title}>Pinned</Text>
-      {pinnedDummyMessages.map(item => (
-        <PinnedMessageCard item={item} key={item.id} onPress={openChat}/>
-      ))}
       <Text style={styles.title}>All Messages</Text>
       <View style={styles.listContainerTop} />
     </View>
@@ -82,10 +64,15 @@ const Messages = () => {
         style={[
           styles.item,
           index === 0 && styles.firstItem,
-          index === dummyMessages.length - 1 && styles.lastItem,
+          index === data?.length - 1 && styles.lastItem,
         ]}
       >
-        <MessageListItem item={item} onPress={openChat}/>
+        <MessageListItem
+          item={item}
+          onPress={() => {
+            openChat(item);
+          }}
+        />
       </View>
     );
   }
@@ -93,16 +80,19 @@ const Messages = () => {
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <MessagesHeader unread={2} onSearch={() => {}} />
-
-      <FlatList
-        data={dummyMessages}
-        keyExtractor={item => item.id.toString()}
-        renderItem={MessageListItems}
-        ListHeaderComponent={ListHeader}
-        ListFooterComponent={ListFooter}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.body}
-      />
+      {messagesLoading ? (
+        <MessagesSkeleton />
+      ) : (
+        <FlatList
+          data={data}
+          keyExtractor={item => item.id.toString()}
+          renderItem={MessageListItems}
+          ListHeaderComponent={ListHeader}
+          ListFooterComponent={ListFooter}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.body}
+        />
+      )}
     </ScreenWrapper>
   );
 };

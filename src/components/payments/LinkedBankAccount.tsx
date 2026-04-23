@@ -1,53 +1,71 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../utils'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
-import CreditCardIcon from '../../assets/svg/payments/CreditCardIcon'
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import CreditCardIcon from '../../assets/svg/payments/CreditCardIcon';
 
-interface LinkedBankAccountProps{
-  onChange?:()=>void;
-  onAddAccount?:()=>void
+interface LinkedBankAccountProps {
+  accounts?: any[];
+   onChange?: (account: any) => void; 
+  onAddAccount?: () => void;
+  isLoading?: boolean;
 }
-const LinkedBankAccount = ({onChange,onAddAccount}:LinkedBankAccountProps) => {
+
+const LinkedBankAccount = ({
+  accounts = [],
+  onChange,
+  onAddAccount,
+  isLoading
+}: LinkedBankAccountProps) => {
   return (
     <View style={styles.container}>
+      {isLoading && <ActivityIndicator color={colors.primary} size={"small"}/>}
       <Text style={styles.heading}>Linked Bank Account</Text>
       <View style={styles.divider} />
 
-      {/* Account Row */}
-      <View style={styles.accountRow}>
-        <View style={styles.bankIconBox}>
-          <CreditCardIcon/>
-        </View>
-
-        <View style={styles.accountInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.bankName}>Emirates NBD · Savings</Text>
-            <View style={styles.defaultBadge}>
-              <Text style={styles.defaultText}>DEFAULT</Text>
+      {accounts.map((account, index) => (
+        <View key={account.id ?? index}>
+          <View style={styles.accountRow}>
+            <View style={styles.bankIconBox}>
+              <CreditCardIcon />
             </View>
+            <View style={styles.accountInfo}>
+              <View style={styles.nameRow}>
+                <Text style={styles.bankName}>{account.bankName}</Text>
+                {account.isDefault && (
+                  <View style={styles.defaultBadge}>
+                    <Text style={styles.defaultText}>DEFAULT</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.iban}>IBAN: {account.ibanMasked}</Text>
+              <Text style={styles.added}>
+                Added{' '}
+                {new Date(account.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={() => onChange?.(account)}>
+              <Text style={styles.changeText}>Change</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.iban}>IBAN: AE xx xxxx xxxx xxxx x821</Text>
-          <Text style={styles.added}>Added Nov 3, 2023 · Verified ✓</Text>
+          {index < accounts.length - 1 && <View style={styles.divider} />}
         </View>
-
-        <TouchableOpacity onPress={onChange}>
-          <Text style={styles.changeText}>Change</Text>
-        </TouchableOpacity>
-      </View>
+      ))}
 
       <View style={styles.divider} />
-
-      {/* Add Another */}
       <TouchableOpacity style={styles.addRow} onPress={onAddAccount}>
         <Text style={styles.addText}>+ Add Another Account</Text>
       </TouchableOpacity>
     </View>
-  )
-}
+  );
+};
 
-export default LinkedBankAccount
+export default LinkedBankAccount;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white,
@@ -55,7 +73,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.white_1,
     overflow: 'hidden',
-    marginBottom:correctSize(16)
+    marginBottom: correctSize(16),
   },
   heading: {
     fontSize: 15,
@@ -138,4 +156,4 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.darkgray_1,
   },
-})
+});

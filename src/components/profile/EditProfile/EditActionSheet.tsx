@@ -73,7 +73,17 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
   const [updateProfile, { isLoading, isSuccess, isError, error }] =
     useUpdateProfileMutation();
 
+  const experienceRegex = /^\d+(\s*(years?|yrs?|months?|mos?|days?|dys?|day?))?$/i;
+
   const handleSave = async () => {
+    if (experience.trim() && !experienceRegex.test(experience.trim())) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid experience format',
+        text2: 'Use formats like: 4, 4 years, 6 months',
+      });
+      return;
+    }
     const isValid = measurementValidation({
       height,
       weight,
@@ -113,13 +123,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
 
     try {
       const res = await updateProfile(payload).unwrap();
-
+      
       Toast.show({
         type: 'success',
         text1: 'Profile updated successfully',
       });
     } catch (err) {
-      console.log('error', err);
+           console.log('error', err);
 
       Toast.show({
         type: 'error',
@@ -137,7 +147,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
 
   const resetFields = () => {
     const p = profileRef.current;
-    setName(p?.name ?? ''); 
+    setName(p?.name ?? '');
     setHandle(p?.handle ?? '');
     setBio(p?.bio ?? '');
     setCategory(p?.category ?? '');
@@ -173,9 +183,6 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       keyboardHandlerEnabled={false}
       onClose={resetFields}
     >
-      <View style={{ zIndex: 99 }}>
-        <Toast />
-      </View>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconContainer}

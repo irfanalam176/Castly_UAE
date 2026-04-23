@@ -21,9 +21,9 @@ export const measurementValidation = (data: Step4Data): boolean => {
   
   const validations = [
     {
-      condition: !data.height.trim() || height < 100 || height > 250,
+      condition: !data.height.trim() || height < 0 || height > 244,
       title: 'Invalid Height',
-      message: 'Height must be between 100-250cm',
+      message: 'Height must be between 0-244cm',
     },
     {
       condition: !data.weight.trim() || weight < 30 || weight > 200,

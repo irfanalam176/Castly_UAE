@@ -45,7 +45,9 @@ const JobCard = ({
   onShare,
   onBookmark,
 }: JobCardProps) => {
-  const [isBookmarked, setIsBookmarked] = React.useState(item?.isBookmarked ?? false);
+  const [isBookmarked, setIsBookmarked] = React.useState(
+    item?.isBookmarked ?? false,
+  );
   // Calculate per day rate (handle string fees with commas)
   const calculatePerDay = () => {
     if (!item.fee || !item.days) return '0';
@@ -59,9 +61,9 @@ const JobCard = ({
     return (feeNum / daysNum).toFixed(0);
   };
 
-   useEffect(() => {
+  useEffect(() => {
     setIsBookmarked(item?.isBookmarked ?? false);
-  }, [item?.isBookmarked]); 
+  }, [item?.isBookmarked]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
@@ -86,7 +88,9 @@ const JobCard = ({
       <TouchableOpacity
         onPress={onApply}
         activeOpacity={0.5}
-        disabled={item?.applicationId ? true : false}
+        disabled={
+          item?.applicationId || getDaysLeft(item?.deadline) <= 0 ? true : false
+        }
       >
         <View style={styles.jobImageContainer}>
           <FastImage
@@ -303,7 +307,11 @@ const JobCard = ({
                 onPress={onPress}
                 style={styles.button}
                 textStyle={styles.buttonText}
-                disabled={item?.applicationId ? true : false}
+                disabled={
+                  item?.applicationId || getDaysLeft(item?.deadline) <= 0
+                    ? true
+                    : false
+                }
               />
             </View>
 

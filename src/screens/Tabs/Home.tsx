@@ -43,7 +43,7 @@ import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 import HorizontalJobCardSkeleton from '../../components/shimmers/HorizontalJobCardSkeleton';
-import { useGetTalentStatesQuery } from '../../services/profileAPI';
+import { useGetTalentStatesQuery } from '../../services/applicationApi';
 import { shareJobLink } from '../../utils/shareJobLink';
 import Icons from '../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
@@ -52,7 +52,6 @@ import { useDebounce } from 'use-debounce';
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
-  const scrollRef = useRef<ScrollView>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
@@ -63,7 +62,7 @@ const Home = () => {
   const [debouncedSearch] = useDebounce(search, 500);
   const params = useMemo(
     () => ({ page, pageSize: 10, query: search }),
-    [page, debouncedSearch] 
+    [page, debouncedSearch],
   );
 
   const {
@@ -72,8 +71,15 @@ const Home = () => {
     refetch,
     isError,
   } = useGetAllJobsQuery(params);
-  const { data: states, isError: talentError } = useGetTalentStatesQuery();
+
+  const {
+    data: states,
+    isError: talentError,
+    refetch: refetchTalentStates,
+  } = useGetTalentStatesQuery();
+
   const [bookMarkJob] = useBookMarkJobMutation();
+  
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
   // ─── Memoized Values ───────────────────────────────────────────────────────
 
@@ -130,7 +136,7 @@ const Home = () => {
     setRefreshing(true);
     setPage(1);
     setJobs([]);
-    const result = await refetch();
+    const [result] = await Promise.all([refetch(), refetchTalentStates()]);
     if (result?.data?.data) {
       setJobs(result.data.data);
     }
@@ -292,7 +298,7 @@ const Home = () => {
         )}
       </View>
     ),
-    [isFetchingMore, handleLoadMore, hasMore], 
+    [isFetchingMore, handleLoadMore, hasMore],
   );
   return (
     <ScreenWrapper
