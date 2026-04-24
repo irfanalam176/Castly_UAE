@@ -8,6 +8,7 @@ import FastImage from 'react-native-fast-image';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import { getChatDateLable } from '../../utils/getChatDateLable';
+import { useRelativeTime } from '../../utils/useRelativeTime';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
  
@@ -46,6 +47,17 @@ const shouldShowDateLabel = (current: Message, prev?: Message): boolean => {
     currentDate.getMonth() !== prevDate.getMonth() ||
     currentDate.getFullYear() !== prevDate.getFullYear()
   );
+};
+
+
+const TimeLabel = ({ createdAt }: { createdAt: string }) => {
+  const time = useRelativeTime(createdAt);
+  return <Text style={styles.time}>{time}</Text>;
+};
+
+const DateLabel = ({ createdAt }: { createdAt: string }) => {
+  const label = useRelativeTime(createdAt, 3600000); // re-check every hour
+  return <Text style={styles.dateLabel}>{getChatDateLable(createdAt)}</Text>;
 };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
@@ -96,10 +108,7 @@ const MessageBox = ({ item, prevItem, senderInfo }: Props) => {
 
   return (
     <View>
-      {/* Only show timestamp when time changes from previous message */}
-      {showDateLabel && (
-        <Text style={styles.dateLabel}>{getChatDateLable(item.createdAt)}</Text>
-      )}
+     {showDateLabel && <DateLabel createdAt={item.createdAt} />}
 
       <View style={[styles.row, isMine && styles.rowMine]}>
         {!isMine && (
@@ -135,7 +144,7 @@ const MessageBox = ({ item, prevItem, senderInfo }: Props) => {
                 {item?.read && <CheckIcon color={colors.blue} />}
               </View>
             )}
-            <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
+            <TimeLabel createdAt={item.createdAt} />
           </View>
         </View>
 

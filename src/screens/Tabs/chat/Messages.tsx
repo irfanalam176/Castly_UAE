@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
 import {
+  useGetUnreadCountQuery,
   useMarkReadMutation, 
   useMessagesInboxQuery,
 } from '../../../services/messageApi';
@@ -24,9 +25,12 @@ const Messages = () => {
     isLoading: messagesLoading,
     error: messagesError,
   } = useMessagesInboxQuery(undefined);
+   console.log("message data = ", data);
    
   const [markRead] = useMarkReadMutation();
 
+  const{data:unreadMessages} = useGetUnreadCountQuery(undefined)
+  
   if (messagesError) {
     Toast.show({
       type: 'error',
@@ -64,7 +68,7 @@ const Messages = () => {
         style={[
           styles.item,
           index === 0 && styles.firstItem,
-          index === data?.length - 1 && styles.lastItem,
+          index === (data?.length ?? 0) - 1 && styles.lastItem,
         ]}
       >
         <MessageListItem
@@ -79,7 +83,7 @@ const Messages = () => {
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
-      <MessagesHeader unread={2} onSearch={() => {}} />
+      <MessagesHeader unread={unreadMessages?.unread || 0} onSearch={() => {}} />
       {messagesLoading ? (
         <MessagesSkeleton />
       ) : (

@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { correctSize } from '../../../utils';
 import LinkedBankAccount from '../../../components/payments/LinkedBankAccount';
 import PayoutPreferences from '../../../components/payments/PayoutPreferences';
@@ -10,7 +10,10 @@ import ChangeBankAccountSheet from '../../../components/payments/actionSheets/Ch
 import AddAnotherAccountSheet from '../../../components/payments/actionSheets/AddAnotherAccountSheet';
 import { useGetPaymentPayoutQuery } from '../../../services/paymentApi';
 
-const PaymentPayout = () => {
+interface PaymentPayoutProps {
+  refreshKey?: number; 
+}
+const PaymentPayout = ({refreshKey}:PaymentPayoutProps) => {
   const changeSheetRef = useRef<ActionSheetRef>(null);
   const addsheetRef = useRef<ActionSheetRef>(null);
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
@@ -21,6 +24,10 @@ const PaymentPayout = () => {
     refetch,
   } = useGetPaymentPayoutQuery(undefined);
 
+  useEffect(() => {
+     if (refreshKey === 0) return;
+      refetch();
+  }, [refreshKey]);
   return (
     <View style={styles.body}>
       <ChangeBankAccountSheet

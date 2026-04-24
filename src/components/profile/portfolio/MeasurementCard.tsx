@@ -32,20 +32,20 @@ const MeasurementCard = ({
 
   const MEASUREMENTS = [
     [
-      { label: 'Height', value: height ? `${height} cm` : '—' },
-      { label: 'Weight', value: weight ? `${weight} kg` : '—' },
+      { label: 'Height', value: height ? `${height} cm` : '0' },
+      { label: 'Weight', value: weight ? `${weight} kg` : '0' },
     ],
     [
-      { label: 'Bust', value: bust ? `${bust}"` : '—' },
-      { label: 'Waist', value: waist ? `${waist}"` : '—' },
+      { label: 'Bust', value: bust ? `${bust}"` : '0' },
+      { label: 'Waist', value: waist ? `${waist}"` : '0' },
     ],
     [
-      { label: 'Hips', value: hips ? `${hips}"` : '—' },
-      { label: 'Shoe', value: shoeSize ? `UK ${shoeSize}` : '—' },
+      { label: 'Hips', value: hips ? `${hips}"` : '0' },
+      { label: 'Shoe', value: shoeSize ? `UK ${shoeSize}` : '0' },
     ],
     [
-      { label: 'Clothing', value: clothingSize ?? '—' },
-      { label: 'Experience', value: experience ?? '—' },
+      { label: 'Clothing', value: clothingSize ?? '0' },
+      { label: 'Experience', value: experience ?? '0' },
     ],
   ];
 

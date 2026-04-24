@@ -1,5 +1,5 @@
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { correctSize } from '../../../utils';
 import PaymentHistoryCard from '../../../components/payments/PaymentHistoryCard';
 import HistoryInfoCard from '../../../components/payments/HistoryInfoCard';
@@ -7,8 +7,11 @@ import { SlideLeftFade } from '../../../components/Animation';
 import { useGetPaymentHistoryQuery } from '../../../services/paymentApi';
 import { colors } from '../../../utils/colors';
 
-const PaymentHistory = () => {
-  const { data: historyData, isLoading } = useGetPaymentHistoryQuery(undefined);
+interface PaymentHistoryProps {
+  refreshKey?: number; 
+}
+const PaymentHistory = ({refreshKey}:PaymentHistoryProps) => {
+  const { data: historyData, isLoading,refetch:refetchHistory } = useGetPaymentHistoryQuery(undefined);
   const STAGGER = 150;
 
   const payments = (historyData ?? []).map((tx:any) => {
@@ -31,6 +34,13 @@ const PaymentHistory = () => {
     .filter((p:any) => p.type === 'ESCROW_RELEASE')
     .reduce((sum:any, p:any) => sum + p.netPay, 0);
  
+
+    useEffect(() => {
+     if (refreshKey === 0) return;
+        refetchHistory();
+      
+    }, [refreshKey]);
+
   if (isLoading) {
     return (
       <View style={styles.loader}>

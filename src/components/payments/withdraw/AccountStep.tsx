@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
@@ -9,6 +9,8 @@ import ClockIcon from '../../../assets/svg/Home/ClockIcon';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import MoneyIcon from '../../../assets/svg/common/MoneyIcon';
 import { useProfile } from '../../../hooks/useProfile';
+import { ActionSheetRef } from 'react-native-actions-sheet';
+import AddAnotherAccountSheet from '../actionSheets/AddAnotherAccountSheet';
 
 type Props = {
   amount: string;
@@ -17,9 +19,15 @@ type Props = {
   onContinue: () => void;
 };
 
-const AccountStep = ({ amount, selectedId, setSelectedId, onContinue }: Props) => {
-  const { profile } = useProfile();
+const AccountStep = ({
+  amount,
+  selectedId,
+  setSelectedId,
+  onContinue,
+}: Props) => {
+  const { profile, fetchProfile } = useProfile();
   const bankAccounts = profile?.bankAccounts || [];
+  const addSheetRef = useRef<ActionSheetRef>(null);
 
   const infoCardList = [
     {
@@ -41,6 +49,12 @@ const AccountStep = ({ amount, selectedId, setSelectedId, onContinue }: Props) =
 
   return (
     <View style={styles.container}>
+      {/* Mount the sheet here */}
+      <AddAnotherAccountSheet
+        addsheetRef={addSheetRef}
+        onSuccess={() => fetchProfile()}
+      />
+
       <Text style={styles.sending}>
         Sending{' '}
         <Text style={styles.sendingAmount}>
@@ -78,7 +92,11 @@ const AccountStep = ({ amount, selectedId, setSelectedId, onContinue }: Props) =
         );
       })}
 
-      <TouchableOpacity style={styles.addCard}>
+      {/* Add account button now opens the sheet */}
+      <TouchableOpacity
+        style={styles.addCard}
+        onPress={() => addSheetRef.current?.show()}
+      >
         <View style={styles.addIcon}>
           <Text style={styles.addPlus}>+</Text>
         </View>
@@ -91,7 +109,6 @@ const AccountStep = ({ amount, selectedId, setSelectedId, onContinue }: Props) =
       <View style={styles.infoCard}>
         {infoCardList.map(row => (
           <View key={row.label} style={styles.infoRow}>
-            {/* FIX: use View not Text to wrap icon JSX */}
             <View style={styles.infoIconWrapper}>{row.icon}</View>
             <Text style={styles.infoLabel}>{row.label}</Text>
             <Text style={styles.infoValue}>{row.value}</Text>
@@ -151,7 +168,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   accountInfo: { flex: 1, gap: 3 },
-  bankName: { fontSize: 13, fontFamily: Fonts.Inter_Bold, color: colors.white },
+  bankName: {
+    fontSize: 13,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.white,
+    textTransform: 'uppercase',
+  },
   accountSub: {
     fontSize: 11,
     fontFamily: Fonts.Inter_Regular,

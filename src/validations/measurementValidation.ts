@@ -1,6 +1,9 @@
 // validations/measurementValidation.ts or add to a separate file
 import Toast from 'react-native-toast-message';
 
+const VALID_CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
+export type ClothingSize = typeof VALID_CLOTHING_SIZES[number];
+
 export interface Step4Data {
   height: string;
   weight: string;
@@ -18,7 +21,7 @@ export const measurementValidation = (data: Step4Data): boolean => {
   const waist = Number(data.waist);
   const hips = Number(data.hips);
   const shoeSize = Number(data.shoeSize);
-  
+
   const validations = [
     {
       condition: !data.height.trim() || height < 0 || height > 244,
@@ -51,12 +54,12 @@ export const measurementValidation = (data: Step4Data): boolean => {
       message: 'Shoe size must be between 30-50 EU',
     },
     {
-      condition: !data.clothingSize,
-      title: 'Clothing Size Required',
-      message: 'Please select your clothing size',
+      condition: !data.clothingSize || !VALID_CLOTHING_SIZES.includes(data.clothingSize as ClothingSize),
+      title: 'Invalid Clothing Size',
+      message: `Clothing size must be one of: ${VALID_CLOTHING_SIZES.join(', ')}`,
     },
   ];
-  
+
   for (const validation of validations) {
     if (validation.condition) {
       Toast.show({
@@ -67,6 +70,6 @@ export const measurementValidation = (data: Step4Data): boolean => {
       return false;
     }
   }
-  
+
   return true;
 };

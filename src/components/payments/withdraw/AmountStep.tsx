@@ -38,8 +38,8 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
   const numAmount = Number(amount);
 
   const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
-  const belowMin = numAmount > 0 && numAmount < 100;
-  const isConfirmed = numAmount >= 100 && numAmount <= MAX_WITHDRAWAL;
+  const belowMin = numAmount > 0 && numAmount < 0;
+  const isConfirmed = numAmount > 0 && numAmount <= MAX_WITHDRAWAL;
 
   const handleKey = useCallback(
     (key: string) => {
@@ -84,7 +84,7 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
 
       {isConfirmed && <Text style={styles.confirmed}>✓ Amount confirmed</Text>}
       {belowMin && (
-        <Text style={styles.errorText}>Minimum withdrawal is AED 100</Text>
+        <Text style={styles.errorText}>Minimum withdrawal is AED 0</Text>
       )}
       {exceedsMax && (
         <Text style={styles.errorText}>

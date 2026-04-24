@@ -87,6 +87,17 @@ export const applicationApi = createApi({
     }),
 
     // ── Step 3: Portfolio ─────────────────────────────────────────────────────────
+       getJobPortfolio: builder.query({
+      query: params => {
+        console.log("parmsn = ",params);
+        
+        return {
+          url: `${ROUTES.job_Apply}${params.id}/portfolio`,
+        };
+      },
+      providesTags: ['Applications'],
+    }),
+   
     saveApplicationPortfolio: builder.mutation({
       query: ({ jobId, payload }) => ({
         url: `${ROUTES.job_Apply}${jobId}/portfolio`,
@@ -185,4 +196,6 @@ export const {
   useDeleteBookMarkJobMutation,
   useCompleteJobMutation,
    useGetTalentStatesQuery,
+   useGetJobPortfolioQuery
 } = applicationApi;
+ 

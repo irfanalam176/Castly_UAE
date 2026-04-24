@@ -52,6 +52,7 @@ const HomeHeader = ({
   children,
   states,
 }: HomeHeaderProps) => {
+  
   return (
     <View style={styles.container}>
       {/* Top Bar: Logo & Actions */}

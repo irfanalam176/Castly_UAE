@@ -49,6 +49,8 @@ import Icons from '../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
 import CrossIcon from '../../components/vectorIcons/CrossIcon';
 import { useDebounce } from 'use-debounce';
+import FilterSheet from '../../components/home/actionSheets/FilterSheet';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -79,10 +81,11 @@ const Home = () => {
   } = useGetTalentStatesQuery();
 
   const [bookMarkJob] = useBookMarkJobMutation();
-  
+
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
   // ─── Memoized Values ───────────────────────────────────────────────────────
-
+  const filterSheetRef = useRef<ActionSheetRef>(null);
+ 
   const { profile } = useProfile();
 
   const userImage = useMemo(() => {
@@ -108,8 +111,10 @@ const Home = () => {
   }, [navigation]);
 
   const handleFilterPress = useCallback(() => {
-    navigation.navigate(stackRoutes.Filter);
-  }, [navigation]);
+    console.log("filter press");
+    
+    filterSheetRef.current?.show();
+  }, []);
 
   const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
 
@@ -326,7 +331,6 @@ const Home = () => {
             notificationCount={1}
             location={profile?.location}
             states={states}
-            onFilterPress={handleFilterPress}
             onNotificationPress={handleNotificationPress}
             onProfilePress={handleProfilePress}
           >
@@ -359,7 +363,7 @@ const Home = () => {
               ) : (
                 <TouchableOpacity
                   style={styles.filterButton}
-                  onPress={() => {}}
+                  onPress={handleFilterPress}
                   activeOpacity={0.8}
                 >
                   <SliderHorizontalIcon />
@@ -427,6 +431,13 @@ const Home = () => {
           {/* </ScrollView> */}
         </View>
       </ScrollView>
+      <FilterSheet
+        sheetRef={filterSheetRef}
+        onApply={filters => {
+          console.log('Applied filters:', filters);
+          // apply to your query params
+        }}
+      />
     </ScreenWrapper>
   );
 };

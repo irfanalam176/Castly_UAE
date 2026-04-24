@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   tagsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    // flexWrap: 'wrap',
     gap: correctSize(8),
     marginBottom: correctSize(16),
   },

@@ -21,7 +21,7 @@ import {
 import notifee, { EventType } from '@notifee/react-native';
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { AppStackParamList } from './src/navigation/navigationTypes';
-import { useMessagesInboxQuery } from './src/services/messageApi';
+import { messageApi, useMessagesInboxQuery } from './src/services/messageApi';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -52,6 +52,7 @@ const AppContent = () => {
     if (!accessToken) {
       store.dispatch({ type: 'socket/destroy' });
       disconnectSocket();
+      store.dispatch(messageApi.util.resetApiState());
       return;
     }
 
