@@ -51,7 +51,8 @@ export default function ApplicationsDetail({
 }: ApplicationsDetailScreenProps) {
   const dispatch = useDispatch();
   const { id: jobId } = route.params || {};
-  const{id: talentId }:any = useProfile().profile;
+  const{ profile } = useProfile();
+  const talentId = profile?.id || '';
   const { data, refetch, isError } = useGetSpecificJobsQuery({ id: jobId });
    const [startConversation, { isLoading: conversationLoading }] =
       useStartConversationMutation();

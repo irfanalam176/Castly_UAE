@@ -18,10 +18,11 @@ import {
   createNotificationChannel,
   requestNotificationPermission,
 } from './src/services/notifications';
-import notifee, { EventType } from '@notifee/react-native';
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { AppStackParamList } from './src/navigation/navigationTypes';
 import { messageApi, useMessagesInboxQuery } from './src/services/messageApi';
+import { useConfigQuery } from './src/services/publicPlateformApi';
+import { setConfig } from './src/redux/reducers/configSlice';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -35,8 +36,11 @@ const hasDraft = (onboarding: RootState['onboarding']): boolean => {
 export const navigationRef = createNavigationContainerRef<AppStackParamList>();
 const AppContent = () => {
   const [isReady, setIsReady] = React.useState(false);
+  const [isBootstrapping, setIsBootstrapping] = React.useState(true);
   const dispatch = useDispatch();
   const [refreshTokenMutation] = useRefreshTokenMutation();
+  const { data: configData, isSuccess:isConfigSuccess } = useConfigQuery(undefined);
+
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const isLogin = useSelector((state: RootState) => state.user.isLogin);
   const storedRefreshToken = useSelector(
@@ -48,6 +52,19 @@ const AppContent = () => {
   useMessagesInboxQuery(undefined, {
     skip: !accessToken,
   });
+ 
+useEffect(() => {
+  if (isConfigSuccess && configData) {
+    dispatch(
+      setConfig({
+        platformFeePercent: configData.platformFeePercent,
+        maintenanceMode: configData.maintenanceMode,
+        minimumWithdrawalAed: configData.minimumWithdrawalAed,
+      })
+    );
+  }
+}, [isConfigSuccess, configData]);
+
   useEffect(() => {
     if (!accessToken) {
       store.dispatch({ type: 'socket/destroy' });
@@ -96,6 +113,8 @@ const AppContent = () => {
         );
       } catch (err) {
         dispatch(logout());
+      } finally {
+        setIsBootstrapping(false);
       }
     };
 
@@ -118,16 +137,23 @@ const AppContent = () => {
     return stackRoutes.WelcomeScreen;
   }, [accessToken, isReady, onboarding]);
 
-  return (
+ return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
-      {isReady && (
-        <RootNavigator
-          onReady={() => SplashScreen.hide()}
-          initialRouteName={initialRouteName}
-        />
-      )}
-    </PersistGate>
-  );
+    {isReady && isConfigSuccess && !isBootstrapping && (  // ← guards moved here
+      <RootNavigator
+        onReady={() => SplashScreen.hide()}
+        initialRouteName={
+          configData?.maintenanceMode
+            ? stackRoutes.Maintenance
+            : initialRouteName
+        }
+        isMaintenance={configData?.maintenanceMode ?? false}
+        isAuthenticated={!!accessToken && (isLogin || onboarding.isComplete)}
+        isBootstrapping={isBootstrapping}
+      />
+    )}
+  </PersistGate>
+);
 };
 
 const App = () => {

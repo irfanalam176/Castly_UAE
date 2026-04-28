@@ -13,6 +13,8 @@ import CustomButton from '../../common/CustomButton';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfile } from '../../../hooks/useProfile';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/stores/store';
 
 const QUICK_AMOUNTS = ['500', '1K', '2.5K', '5K', 'All'];
 
@@ -30,6 +32,7 @@ type Props = {
 
 const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
   const { profile } = useProfile();
+
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(48) : insets.bottom;
@@ -37,9 +40,12 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
   const MAX_WITHDRAWAL = profile?.wallet.availableBalance ?? 0;
   const numAmount = Number(amount);
 
+  const minAmount = useSelector(
+    (state: RootState) => state.config.minimumWithdrawalAed ?? 0,
+  );
   const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
-  const belowMin = numAmount > 0 && numAmount < 0;
-  const isConfirmed = numAmount > 0 && numAmount <= MAX_WITHDRAWAL;
+  const belowMin = numAmount > 0 && numAmount < minAmount;
+  const isConfirmed = numAmount >= minAmount && numAmount <= MAX_WITHDRAWAL;
 
   const handleKey = useCallback(
     (key: string) => {
@@ -84,7 +90,9 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
 
       {isConfirmed && <Text style={styles.confirmed}>✓ Amount confirmed</Text>}
       {belowMin && (
-        <Text style={styles.errorText}>Minimum withdrawal is AED 0</Text>
+        <Text style={styles.errorText}>
+          Minimum withdrawal is AED {minAmount.toLocaleString()}
+        </Text>
       )}
       {exceedsMax && (
         <Text style={styles.errorText}>

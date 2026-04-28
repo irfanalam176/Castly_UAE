@@ -17,6 +17,7 @@ import NewPassword from '../screens/NewPassword';
 import PasswordReset from '../screens/PasswordReset';
 import BookingDetails from '../screens/Tabs/myJobs/BookingDetails';
 import VerificationOTP from '../screens/VerificationOTP';
+import Maintenance from '../screens/Maintenance';
 
 const Stack = createNativeStackNavigator();
 
@@ -78,6 +79,10 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       <Stack.Screen
         name={stackRoutes.BookingDetails}
         component={BookingDetails}
+      />
+      <Stack.Screen
+        name={stackRoutes.Maintenance}
+        component={Maintenance}
       />
 
     </Stack.Navigator>

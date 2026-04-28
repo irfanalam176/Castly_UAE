@@ -63,20 +63,25 @@ useEffect(() => {
     { key: 'clothingSize', label: 'Clothing Size',  placeholder: 'S (EU 36)',        icon: <FileIcon /> },
   ];
 
-  const handleChange = (key: FieldKey, value: string) => {
-    const numericFields: NumericField[] = ['height', 'weight', 'bust', 'waist', 'hips', 'shoeSize'];
-    if (numericFields.includes(key as NumericField)) {
-      dispatch(setConfirmProfileField({ [key]: value === '' ? 0 : Number(value) }));
-    } else {
-      dispatch(setConfirmProfileField({ [key]: value }));
-    }
-  };
+const handleChange = (key: FieldKey, value: string) => {
+  const numericFields: NumericField[] = ['height', 'weight', 'bust', 'waist', 'hips', 'shoeSize'];
 
-  const getDisplayValue = (key: FieldKey): string => {
-    const val = confirmProfile[key];
-    if (typeof val === 'number') return val === 0 ? '' : String(val);
-    return val;
-  };
+  if (numericFields.includes(key as NumericField)) {
+    dispatch(
+      setConfirmProfileField({
+        [key]: value === '' ? null : Number(value),
+      })
+    );
+  } else {
+    dispatch(setConfirmProfileField({ [key]: value }));
+  }
+};
+
+const getDisplayValue = (key: FieldKey): string => {
+  const val = confirmProfile[key];
+  if (val === null || val === undefined) return '';
+  return String(val);
+};
 
   return (
     <View style={styles.container}>

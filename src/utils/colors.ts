@@ -129,5 +129,6 @@ export const colors = {
   darkBrown_3: 'rgba(247, 255, 54, 0.10);',
   darkBrown_4: 'rgba(247, 255, 54, 0.20)',
   overlay: '#0000006f',
+  amber:"#BA7517"
 
 };

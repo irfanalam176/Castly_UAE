@@ -51,6 +51,8 @@ import CrossIcon from '../../components/vectorIcons/CrossIcon';
 import { useDebounce } from 'use-debounce';
 import FilterSheet from '../../components/home/actionSheets/FilterSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
+import { useAnnouncementQuery } from '../../services/publicPlateformApi';
+import AnnouncementModal from '../../components/home/AnnouncementModal';
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
   // const actionSheetRef = useRef<ActionSheetRef>(null);
@@ -58,6 +60,7 @@ const Home = () => {
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState<any[]>([]);
   const [search, setSearch] = useState<string>('');
+  const [announcementVisible, setAnnouncementVisible] = useState(false);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
 
@@ -83,9 +86,12 @@ const Home = () => {
   const [bookMarkJob] = useBookMarkJobMutation();
 
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
+
+  const { data: announcement } = useAnnouncementQuery(undefined);
+
   // ─── Memoized Values ───────────────────────────────────────────────────────
   const filterSheetRef = useRef<ActionSheetRef>(null);
- 
+
   const { profile } = useProfile();
 
   const userImage = useMemo(() => {
@@ -111,8 +117,6 @@ const Home = () => {
   }, [navigation]);
 
   const handleFilterPress = useCallback(() => {
-    console.log("filter press");
-    
     filterSheetRef.current?.show();
   }, []);
 
@@ -160,6 +164,12 @@ const Home = () => {
     }
   }, [isFetchingMore, hasMore]);
   // ─── Effects ───────────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (announcement?.announcementBanner) {
+      setAnnouncementVisible(true);
+    }
+  }, [announcement]);
 
   useEffect(() => {
     if (jobResponse?.data) {
@@ -437,6 +447,12 @@ const Home = () => {
           console.log('Applied filters:', filters);
           // apply to your query params
         }}
+      />
+
+      <AnnouncementModal
+        visible={announcementVisible}
+        message={announcement?.announcementBanner ?? ''}
+        onClose={() => setAnnouncementVisible(false)}
       />
     </ScreenWrapper>
   );

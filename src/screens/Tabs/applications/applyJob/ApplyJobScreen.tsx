@@ -228,6 +228,7 @@ const ApplyJobScreen = () => {
     }
   };
 
+  const isFilled = (val: any) => val !== null && val !== undefined;
   const isStepValid = (): boolean => {
     switch (currentStep) {
       case 0:
@@ -241,12 +242,12 @@ const ApplyJobScreen = () => {
           confirmProfile.email?.trim() &&
           confirmProfile.clothingSize?.trim() &&
           confirmProfile.avatarUrl?.trim() &&
-          Number(confirmProfile.height) > 0 &&
-          Number(confirmProfile.weight) > 0 &&
-          Number(confirmProfile.bust) > 0 &&
-          Number(confirmProfile.waist) > 0 &&
-          Number(confirmProfile.hips) > 0 &&
-          Number(confirmProfile.shoeSize) > 0
+          isFilled(confirmProfile.height) &&
+          isFilled(confirmProfile.weight) &&
+          isFilled(confirmProfile.bust) &&
+          isFilled(confirmProfile.waist) &&
+          isFilled(confirmProfile.hips) &&
+          isFilled(confirmProfile.shoeSize)
         );
 
       case 1:
