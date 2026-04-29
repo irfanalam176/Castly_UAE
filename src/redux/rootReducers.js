@@ -33,6 +33,7 @@ const persistConfig = {
     messageApi.reducerPath,
     paymentApi.reducerPath,
     publicPlateformApi.reducerPath,
+    notificationsApi.reducerPath,
     'confirmProfile',
     'availability',
     'portfolio',
@@ -41,6 +42,7 @@ const persistConfig = {
     'JobData',
     'profileRefresh',
     'config'
+    
   ],
 };
 

@@ -116,6 +116,7 @@ export const colors = {
   lightYellow: '#FFFBEB',
   lightYellow2: 'rgba(247, 255, 54, 0.08)',
   lightYellow3: 'rgba(254, 252, 232, 0.08)',
+  lightYellow4: '#FAFAF6',
   orange: '#F59E0B',
   orange_1: '#D97706',
   orange_2: '#EA580C',

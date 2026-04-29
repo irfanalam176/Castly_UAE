@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
-FilterBadge
+FilterBadge;
 import { colors } from '../../utils/colors';
 import FilterBadge from './FilterBadge';
 import { Fonts } from '../../assets/fonts';
@@ -14,32 +14,37 @@ interface FilterItem {
 
 interface HorizontalFilterListProps {
   items: FilterItem[];
-  selectedId: number | null;
-  onSelectItem: (id: number) => void;
+  selectedLabel: string;                    
+  onSelectItem: (label: string) => void; 
   containerStyle?: ViewStyle;
 }
 
 export const HorizontalFilterList: React.FC<HorizontalFilterListProps> = ({
   items,
-  selectedId,
+  selectedLabel,
   onSelectItem,
   containerStyle,
 }) => {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-    >
-      {items.map((item) => (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {items.map(item => (
         <FilterBadge
           key={item.id}
           item={item}
-          labelStyle={{ color: selectedId === item.id ? colors.primary : colors.darkgray, fontSize: 14, fontFamily: Fonts.Inter_SemiBold }}
-          style={{ backgroundColor: selectedId === item.id ? colors.darkgray_1 : colors.white_1, marginRight: correctSize(10),borderWidth:0 }}
-          onPress={() => onSelectItem(item.id)}
+          labelStyle={{
+            color: selectedLabel === item.label ? colors.primary : colors.darkgray,
+            fontSize: 14,
+            fontFamily: Fonts.Inter_SemiBold,
+          }}
+          style={{
+            backgroundColor:
+              selectedLabel === item.label ? colors.darkgray_1 : colors.white_1,
+            marginRight: correctSize(10),
+            borderWidth: 0,
+          }}
+          onPress={() => onSelectItem(item?.label)}
         />
       ))}
     </ScrollView>
   );
 };
-

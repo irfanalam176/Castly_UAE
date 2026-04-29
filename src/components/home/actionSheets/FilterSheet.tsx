@@ -7,7 +7,10 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
+import ActionSheet, {
+  ActionSheetRef,
+  ScrollView,
+} from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
@@ -17,24 +20,36 @@ import CustomButton from '../../common/CustomButton';
 import CustomSwitch from '../../common/CustomSwitch';
 import FilterBadge from '../../common/FilterBadge';
 import CheveronDown from '../../../assets/svg/kyc/CheveronDown';
+import { useGetCategoriesQuery } from '../../../services/signupApi';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 type Props = {
   sheetRef: React.RefObject<ActionSheetRef | null>;
-  onApply?: (filters: FilterState) => void;
+  onApply?: (filters: FilterParams) => void;
 };
 
+/** Shape that maps directly to the API query params */
+export type FilterParams = {
+  sortBy: string | null;
+  sortOrder: 'asc' | 'desc';
+  minPay: number | null;
+  maxPay: number | null;
+  category: string[];
+  specialty: string[]; // was jobTypes — maps to API `specialty`
+  durationRanges: string[]; // was durations
+  urgent: boolean; // was escrowOnly
+  verifiedOnly: boolean;
+};
+
+/** Internal UI state — kept separate so labels stay readable */
 type FilterState = {
   sortBy: string;
-  payRange: string;
-  minPay: number;
-  maxPay: number;
-  categories: string[];
-  jobTypes: string[];
-  durations: string[];
-  perks: string[];
-  escrowOnly: boolean;
+  payRange: string; // UI label only; mapped to minPay/maxPay on apply
+  category: string[];
+  specialty: string[];
+  durationRanges: string[];
+  urgent: boolean;
   verifiedOnly: boolean;
 };
 
@@ -64,18 +79,19 @@ const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest First', sub: 'Most recently posted' },
 ];
 
-const PAY_RANGES = ['Any', '< 2K', '2K – 5K', '5K – 10K', '10K+'];
+/** Each entry maps a UI label → { minPay, maxPay } sent to the API.
+ *  null means "no restriction" (omit the param / send null). */
+const PAY_RANGES: { label: string; min: number | null; max: number | null }[] =
+  [
+    { label: 'Any', min: null, max: null },
+    { label: '< 2K', min: null, max: 2000 },
+    { label: '2K – 5K', min: 2000, max: 5000 },
+    { label: '5K – 10K', min: 5000, max: 10000 },
+    { label: '10K+', min: 10000, max: null },
+  ];
 
-const CATEGORIES = [
-  'Modeling',
-  'Influencer',
-  'Runway',
-  'Brand Ambassador',
-  'Fitness',
-  'Commercial',
-];
-
-const JOB_TYPES = [
+/** Maps to the API `specialty` param */
+const SPECIALTY_OPTIONS = [
   'Photo Shoot',
   'Video Shoot',
   'Content Creation',
@@ -83,28 +99,45 @@ const JOB_TYPES = [
   'Campaign',
 ];
 
-const DURATIONS = ['1 Day', '2–3 Days', '4–7 Days', '1 Week+'];
-
-const PERKS = [
-  'Wardrobe Provided',
-  'Hair & Makeup',
-  'Catering',
-  'Transport',
-  'Brand Gifting',
-  'BTS Photos',
+/** Maps to the API `durationRanges` param — values match backend enum */
+const DURATION_OPTIONS: { label: string; value: string }[] = [
+  { label: '1 Day', value: '1-3' },
+  { label: '2–3 Days', value: '1-3' },
+  { label: '4–7 Days', value: '4-7' },
+  { label: '1 Week+', value: '8+' },
 ];
 
 const DEFAULT_FILTERS: FilterState = {
   sortBy: 'best_match',
   payRange: 'Any',
-  minPay: 0,
-  maxPay: 0,
-  categories: [],
-  jobTypes: [],
-  durations: [],
-  perks: [],
-  escrowOnly: false,
+  category: [],
+  specialty: [],
+  durationRanges: [],
+  urgent: false,
   verifiedOnly: false,
+};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+const toApiCategory = (name: string): string =>
+  name.trim().toUpperCase().replace(/\s+/g, '_');
+
+/** Convert the UI FilterState into the API FilterParams shape */
+const toApiParams = (filters: FilterState): FilterParams => {
+  const range = PAY_RANGES.find(r => r.label === filters.payRange);
+  return {
+    sortBy: filters.sortBy || null,
+    sortOrder: 'desc',
+    minPay: range?.min ?? null,
+    maxPay: range?.max ?? null,
+    category: filters.category.map(toApiCategory),
+    specialty: filters.specialty,
+    durationRanges: filters.durationRanges.map(
+      label => DURATION_OPTIONS.find(d => d.label === label)?.value ?? label,
+    ),
+    urgent: filters.urgent,
+    verifiedOnly: filters.verifiedOnly,
+  };
 };
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -184,6 +217,11 @@ const TagChip = ({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const FilterSheet = ({ sheetRef, onApply }: Props) => {
+  const { data: categoriesData } = useGetCategoriesQuery({
+    page: 1,
+    pageSize: 50,
+  });
+
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(48) : insets.bottom;
@@ -193,9 +231,8 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
     sortBy: true,
     payRange: true,
     category: true,
-    jobType: true,
+    specialty: true,
     duration: true,
-    perks: true,
     options: true,
   });
 
@@ -204,10 +241,7 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
   };
 
   const toggleChip = (
-    key: keyof Pick<
-      FilterState,
-      'categories' | 'jobTypes' | 'durations' | 'perks'
-    >,
+    key: keyof Pick<FilterState, 'category' | 'specialty' | 'durationRanges'>,
     value: string,
   ) => {
     setFilters(prev => {
@@ -221,10 +255,12 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
     });
   };
 
+  const selectedRange = PAY_RANGES.find(r => r.label === filters.payRange);
+
   const handleReset = () => setFilters(DEFAULT_FILTERS);
 
   const handleApply = () => {
-    onApply?.(filters);
+    onApply?.(toApiParams(filters));
     sheetRef.current?.hide();
   };
 
@@ -310,11 +346,11 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
             <View style={styles.chipRow}>
               {PAY_RANGES.map(range => (
                 <TagChip
-                  key={range}
-                  label={range}
-                  selected={filters.payRange === range}
+                  key={range.label}
+                  label={range.label}
+                  selected={filters.payRange === range.label}
                   onPress={() =>
-                    setFilters(prev => ({ ...prev, payRange: range }))
+                    setFilters(prev => ({ ...prev, payRange: range.label }))
                   }
                 />
               ))}
@@ -322,12 +358,20 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
             <View style={styles.payMinMax}>
               <View>
                 <Text style={styles.payMinMaxLabel}>MIN</Text>
-                <Text style={styles.payMinMaxValue}>Any</Text>
+                <Text style={styles.payMinMaxValue}>
+                  {selectedRange?.min != null
+                    ? selectedRange.min.toLocaleString()
+                    : 'Any'}
+                </Text>
               </View>
               <Text style={styles.payTo}>to</Text>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={styles.payMinMaxLabel}>MAX</Text>
-                <Text style={styles.payMinMaxValue}>Any</Text>
+                <Text style={styles.payMinMaxValue}>
+                  {selectedRange?.max != null
+                    ? selectedRange.max.toLocaleString()
+                    : 'Any'}
+                </Text>
               </View>
             </View>
           </View>
@@ -342,40 +386,40 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
         {expanded.category && (
           <View style={styles.section}>
             <View style={styles.chipRow}>
-              {CATEGORIES.map(cat => (
+              {categoriesData?.data.map((cat: any) => (
                 <TagChip
-                  key={cat}
-                  label={cat}
-                  selected={filters.categories.includes(cat)}
-                  onPress={() => toggleChip('categories', cat)}
+                  key={cat?.id}
+                  label={cat?.categoryName}
+                  selected={filters.category.includes(cat?.categoryName)}
+                  onPress={() => toggleChip('category', cat?.categoryName)}
                 />
               ))}
             </View>
           </View>
         )}
 
-        {/* ── Job Type ── */}
+        {/* ── Job Type → specialty ── */}
         <SectionHeader
           title="Job Type"
-          expanded={expanded.jobType}
-          onToggle={() => toggle('jobType')}
+          expanded={expanded.specialty}
+          onToggle={() => toggle('specialty')}
         />
-        {expanded.jobType && (
+        {expanded.specialty && (
           <View style={styles.section}>
             <View style={styles.chipRow}>
-              {JOB_TYPES.map(type => (
+              {SPECIALTY_OPTIONS.map(type => (
                 <TagChip
                   key={type}
                   label={type}
-                  selected={filters.jobTypes.includes(type)}
-                  onPress={() => toggleChip('jobTypes', type)}
+                  selected={filters.specialty.includes(type)}
+                  onPress={() => toggleChip('specialty', type)}
                 />
               ))}
             </View>
           </View>
         )}
 
-        {/* ── Duration ── */}
+        {/* ── Duration → durationRanges ── */}
         <SectionHeader
           title="Duration"
           expanded={expanded.duration}
@@ -384,33 +428,12 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
         {expanded.duration && (
           <View style={styles.section}>
             <View style={styles.chipRow}>
-              {DURATIONS.map(dur => (
+              {DURATION_OPTIONS.map(dur => (
                 <TagChip
-                  key={dur}
-                  label={dur}
-                  selected={filters.durations.includes(dur)}
-                  onPress={() => toggleChip('durations', dur)}
-                />
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* ── Perks Included ── */}
-        <SectionHeader
-          title="Perks Included"
-          expanded={expanded.perks}
-          onToggle={() => toggle('perks')}
-        />
-        {expanded.perks && (
-          <View style={styles.section}>
-            <View style={styles.chipRow}>
-              {PERKS.map(perk => (
-                <TagChip
-                  key={perk}
-                  label={perk}
-                  selected={filters.perks.includes(perk)}
-                  onPress={() => toggleChip('perks', perk)}
+                  key={dur.label}
+                  label={dur.label}
+                  selected={filters.durationRanges.includes(dur.label)}
+                  onPress={() => toggleChip('durationRanges', dur.label)}
                 />
               ))}
             </View>
@@ -425,17 +448,18 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
         />
         {expanded.options && (
           <View style={styles.section}>
+            {/* urgent (was escrowOnly) */}
             <View style={styles.switchRow}>
               <View style={styles.switchInfo}>
-                <Text style={styles.switchLabel}>Escrow Protected Only</Text>
+                <Text style={styles.switchLabel}>Urgent Jobs Only</Text>
                 <Text style={styles.switchSub}>
-                  Only show jobs with payment guaranteed via Castly Escrow
+                  Only show jobs marked as urgent by the brand
                 </Text>
               </View>
               <CustomSwitch
-                value={filters.escrowOnly}
+                value={filters.urgent}
                 onValueChange={(val: any) =>
-                  setFilters(prev => ({ ...prev, escrowOnly: val }))
+                  setFilters(prev => ({ ...prev, urgent: val }))
                 }
               />
             </View>

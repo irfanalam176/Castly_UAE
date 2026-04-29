@@ -93,5 +93,4 @@ export const ROUTES = {
   specific_applied_job: 'project-apply/applications/',
   project_apply: 'project-apply/',
   get_applied_projects: 'project-apply/applications/me',
-  get_notifications: 'notifications/me',
 };

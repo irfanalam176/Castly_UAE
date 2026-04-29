@@ -38,7 +38,7 @@ const Payments = () => {
   const settingModalRef = useRef<ActionSheetRef>(null);
   const withdrawRef = useRef<ActionSheetRef>(null);
 
-  const { data: walletData, isLoading, refetch: refetchWallet } = useGetWalletQuery(undefined);
+  const { data: walletData, refetch: refetchWallet } = useGetWalletQuery(undefined);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

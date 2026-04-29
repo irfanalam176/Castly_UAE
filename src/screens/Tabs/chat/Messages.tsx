@@ -25,7 +25,6 @@ const Messages = () => {
     isLoading: messagesLoading,
     error: messagesError,
   } = useMessagesInboxQuery(undefined);
-   console.log("message data = ", data);
    
   const [markRead] = useMarkReadMutation();
 

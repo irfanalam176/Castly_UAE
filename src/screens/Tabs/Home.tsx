@@ -34,6 +34,7 @@ import {
   useBookMarkJobMutation,
   useDeleteBookMarkJobMutation,
   useGetAllJobsQuery,
+  useGetTalentStatesQuery,
 } from '../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../navigation/screenIds';
@@ -43,38 +44,49 @@ import { HomeNavProp } from '../../navigation/navigationTypes';
 import { useProfile } from '../../hooks/useProfile';
 import HorizontalJobCard from '../../components/home/HorizontalJobCard';
 import HorizontalJobCardSkeleton from '../../components/shimmers/HorizontalJobCardSkeleton';
-import { useGetTalentStatesQuery } from '../../services/applicationApi';
 import { shareJobLink } from '../../utils/shareJobLink';
 import Icons from '../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
 import CrossIcon from '../../components/vectorIcons/CrossIcon';
-import { useDebounce } from 'use-debounce';
 import FilterSheet from '../../components/home/actionSheets/FilterSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useAnnouncementQuery } from '../../services/publicPlateformApi';
 import AnnouncementModal from '../../components/home/AnnouncementModal';
+import NotificationSheet from '../../components/home/actionSheets/NotificationSheet';
+import { useJobFilters } from '../../hooks/useJobFilters';
+
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
-  // const actionSheetRef = useRef<ActionSheetRef>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [page, setPage] = useState(1);
-  const [jobs, setJobs] = useState<any[]>([]);
-  const [search, setSearch] = useState<string>('');
+
+  // ─── Local UI state ──────────────────────────────────────────────────────────
+  const [jobs, setJobs]                         = useState<any[]>([]);
+  const [refreshing, setRefreshing]             = useState(false);
+  const [isFetchingMore, setIsFetchingMore]     = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [selectedId, setSelectedId] = useState(recomendedJobs[0].id);
 
-  const [debouncedSearch] = useDebounce(search, 500);
-  const params = useMemo(
-    () => ({ page, pageSize: 10, query: search }),
-    [page, debouncedSearch],
-  );
+  const filterSheetRef    = useRef<ActionSheetRef>(null);
 
+  // ─── Filter / query params (all param logic lives here) ─────────────────────
+  const {
+    search,
+    selectedLabel,
+    params,
+    handleSelectTab,
+    handleFiltersApply,
+    handleSearchChange,
+    handleLoadMore: loadMorePage,
+    resetAll,
+  } = useJobFilters();
+
+  // ─── Queries ─────────────────────────────────────────────────────────────────
   const {
     isLoading,
+    isFetching,
     data: jobResponse,
     refetch,
     isError,
+    error,
   } = useGetAllJobsQuery(params);
 
   const {
@@ -83,193 +95,135 @@ const Home = () => {
     refetch: refetchTalentStates,
   } = useGetTalentStatesQuery();
 
-  const [bookMarkJob] = useBookMarkJobMutation();
-
-  const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
-
   const { data: announcement } = useAnnouncementQuery(undefined);
 
-  // ─── Memoized Values ───────────────────────────────────────────────────────
-  const filterSheetRef = useRef<ActionSheetRef>(null);
+  const [bookMarkJob]       = useBookMarkJobMutation();
+  const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
 
+  // ─── Profile ─────────────────────────────────────────────────────────────────
   const { profile } = useProfile();
 
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
-    const profileMedia = (
-      profile?.media ??
-      profile?.portfolioImages ??
-      []
-    ).find((m: any) => m.type === 'PROFILE');
+    const profileMedia = (profile?.media ?? profile?.portfolioImages ?? [])
+      .find((m: any) => m.type === 'PROFILE');
     return profileMedia ? `${ROUTES.MEDIA_URL}${profileMedia.url}` : null;
   }, [profile]);
 
-  const userName = useMemo(() => {
-    return profile?.name?.split(' ')[0] || '';
-  }, [profile]);
+  const userName = useMemo(() => profile?.name?.split(' ')[0] || '', [profile]);
 
-  const handleNotificationPress = useCallback(() => {
-    navigation.navigate(stackRoutes.Notifications);
-  }, [navigation]);
-
-  const handleProfilePress = useCallback(() => {
-    navigation.navigate(stackRoutes.UserProfile);
-  }, [navigation]);
-
-  const handleFilterPress = useCallback(() => {
-    filterSheetRef.current?.show();
-  }, []);
-
+  // ─── Derived ─────────────────────────────────────────────────────────────────
   const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
+  const hasMore        = useMemo(() => (jobResponse?.data?.length ?? 0) >= 10, [jobResponse]);
+  const showSkeleton   = (isLoading || isFetching || refreshing) && jobs.length === 0;
 
-  const handleQuickActions = useCallback(
-    (path: string) => {
-      navigation.navigate(path as any);
-    },
-    [navigation],
-  );
-
-  const handleApplyJob = useCallback(
-    (item: any) => {
-      navigation.navigate(stackRoutes.ApplicationsDetail as any, {
-        id: item.id,
-      });
-      // requestAnimationFrame(() => {
-      //   actionSheetRef.current?.show();
-      // });
-    },
-    [navigation],
-  );
-
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    setPage(1);
-    setJobs([]);
-    const [result] = await Promise.all([refetch(), refetchTalentStates()]);
-    if (result?.data?.data) {
-      setJobs(result.data.data);
-    }
-    setRefreshing(false);
-  }, [refetch]);
-
-  const hasMore = useMemo(
-    () => (jobResponse?.data?.length ?? 0) >= 10,
-    [jobResponse],
-  );
+  // ─── Handlers ────────────────────────────────────────────────────────────────
+  const handleApplyJob = useCallback((item: any) => {
+    navigation.navigate(stackRoutes.ApplicationsDetail as any, { id: item.id });
+  }, [navigation]);
 
   const handleLoadMore = useCallback(() => {
     if (!isFetchingMore && hasMore) {
       setIsFetchingMore(true);
-      setPage(prev => prev + 1);
+      loadMorePage(isFetchingMore, hasMore);
     }
-  }, [isFetchingMore, hasMore]);
-  // ─── Effects ───────────────────────────────────────────────────────────────
+  }, [isFetchingMore, hasMore, loadMorePage]);
 
-  useEffect(() => {
-    if (announcement?.announcementBanner) {
-      setAnnouncementVisible(true);
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    resetAll();
+    setJobs([]);
+    const [result] = await Promise.all([refetch(), refetchTalentStates()]);
+    if (result?.data?.data) setJobs(result.data.data);
+    setRefreshing(false);
+  }, [refetch, refetchTalentStates, resetAll]);
+
+  const bookMark = useCallback(async (id: string) => {
+    const job = jobs.find(j => j.id === id);
+    const isBookmarked = job?.isBookmarked ?? false;
+    try {
+      if (isBookmarked) {
+        await deleteBookMarkJob(id).unwrap();
+      } else {
+        await bookMarkJob(id).unwrap();
+      }
+      setJobs(prev =>
+        prev.map(j => j.id === id ? { ...j, isBookmarked: !isBookmarked } : j),
+      );
+    } catch {
+      Toast.show({
+        type: 'error',
+        text1: isBookmarked
+          ? 'Something went wrong while removing your bookmark.'
+          : 'Something went wrong while saving your bookmark.',
+      });
     }
+  }, [jobs, bookMarkJob, deleteBookMarkJob]);
+
+  // ─── Effects ─────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (announcement?.announcementBanner) setAnnouncementVisible(true);
   }, [announcement]);
 
   useEffect(() => {
-    if (jobResponse?.data) {
-      if (page === 1) {
-        setJobs(jobResponse.data);
-      } else {
-        setJobs(prev => [...prev, ...jobResponse.data]);
-        setIsFetchingMore(false);
-      }
+    if (!jobResponse?.data) return;
+    if (params.page === 1) {
+      setJobs(jobResponse.data);
+    } else {
+      setJobs(prev => [...prev, ...jobResponse.data]);
+      setIsFetchingMore(false);
     }
   }, [jobResponse]);
 
   useEffect(() => {
     if (isError) {
+      const msg = (error as any)?.data?.message;
       Toast.show({
         type: 'error',
         text1: 'Failed to load jobs',
-        text2: 'Please check your connection and try again.',
+        text2: (Array.isArray(msg) ? msg[0] : msg) ?? 'Please check your connection and try again.',
       });
     }
   }, [isError]);
 
   useEffect(() => {
-    if (talentError) {
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to load profile stats',
-      });
-    }
+    if (talentError) Toast.show({ type: 'error', text1: 'Failed to load profile stats' });
   }, [talentError]);
 
+  // ─── Render helpers ───────────────────────────────────────────────────────────
   const verticalSkeleton = useMemo(
     () => Array.from({ length: 5 }).map((_, i) => <JobCardSkeleton key={i} />),
     [],
   );
 
   const horizontalSkeleton = useMemo(
-    () =>
-      Array.from({ length: 4 }).map((_, i) => (
-        <HorizontalJobCardSkeleton key={i} />
-      )),
+    () => Array.from({ length: 4 }).map((_, i) => <HorizontalJobCardSkeleton key={i} />),
     [],
   );
 
-  const bookMark = useCallback(
-    async (id: string) => {
-      const job = jobs.find(j => j.id === id);
-      const isCurrentlyBookmarked = job?.isBookmarked ?? false;
+  const keyExtractor = useCallback((item: any) => item.id.toString(), []);
 
-      try {
-        if (isCurrentlyBookmarked) {
-          await deleteBookMarkJob(id).unwrap();
-        } else {
-          await bookMarkJob(id).unwrap();
-        }
-
-        setJobs(prev =>
-          prev.map(j =>
-            j.id === id ? { ...j, isBookmarked: !isCurrentlyBookmarked } : j,
-          ),
-        );
-      } catch (err: any) {
-        Toast.show({
-          type: 'error',
-          text1: isCurrentlyBookmarked
-            ? 'Something went wrong while removing your bookmark.'
-            : 'Something went wrong while saving your bookmark.',
-        });
-      }
-    },
-    [jobs, bookMarkJob, deleteBookMarkJob],
-  );
-
-  // useCallback so FlatList doesn't re-render rows unnecessarily
   const renderItem = useCallback(
-    ({ item, index }: { item: any; index: number }) => (
+    ({ item }: { item: any }) => (
       <JobCard
         item={item}
-        // index={index}
-        onBookmark={() => bookMark(item?.id)}
+        onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
-        onShare={() =>
-          Share.share({
-            message: `Check out this job: ${shareJobLink}/${item.id}`,
-            url: `${shareJobLink}/${item.id}`,
-          })
-        }
+        onShare={() => Share.share({
+          message: `Check out this job: ${shareJobLink}/${item.id}`,
+          url: `${shareJobLink}/${item.id}`,
+        })}
       />
     ),
     [handleApplyJob, bookMark],
   );
 
-  // useCallback so FlatList doesn't re-render rows unnecessarily
   const renderHorizontalItem = useCallback(
-    ({ item, index }: { item: any; index: number }) => (
+    ({ item }: { item: any }) => (
       <HorizontalJobCard
         item={item}
-        // index={index}
-        onBookmark={() => bookMark(item?.id)}
+        onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
         onShare={() => console.log('Share', item.id)}
@@ -278,43 +232,31 @@ const Home = () => {
     [handleApplyJob, bookMark],
   );
 
-  const keyExtractor = useCallback((item: any) => item.id.toString(), []);
+  const ListHeader = useMemo(() => (
+    <View style={styles.listHeader}>
+      <Text style={styles.listHeaderText}>Recommended for You</Text>
+      <Text style={styles.listHeaderSubText}>See All</Text>
+    </View>
+  ), []);
 
-  // useMemo so the header/footer elements are not recreated on every render
-  const renderListHeader = useMemo(
-    () => (
-      <View style={styles.listHeader}>
-        <Text style={styles.listHeaderText}>Recommended for You</Text>
-        <Text style={styles.listHeaderSubText}>See All</Text>
-      </View>
-    ),
-    [],
-  );
+  const ListFooter = useMemo(() => (
+    <View style={styles.listFooter}>
+      {isFetchingMore ? (
+        <ActivityIndicator color={colors.primary} size={24} />
+      ) : hasMore ? (
+        <CustomButton
+          title="Load More Jobs"
+          onPress={handleLoadMore}
+          style={styles.button}
+          textStyle={styles.buttonText}
+        />
+      ) : (
+        <Text style={styles.noMoreText}>No more jobs</Text>
+      )}
+    </View>
+  ), [isFetchingMore, hasMore, handleLoadMore]);
 
-  const renderListFooter = useMemo(
-    () => (
-      <View
-        style={{
-          paddingHorizontal: correctSize(20),
-          paddingTop: correctSize(8),
-        }}
-      >
-        {isFetchingMore ? (
-          <ActivityIndicator color={colors.primary} size={24} />
-        ) : hasMore ? (
-          <CustomButton
-            title="Load More Jobs"
-            onPress={handleLoadMore}
-            style={styles.button}
-            textStyle={styles.buttonText}
-          />
-        ) : (
-          <Text style={styles.noMoreText}>No more jobs</Text>
-        )}
-      </View>
-    ),
-    [isFetchingMore, handleLoadMore, hasMore],
-  );
+  // ─── Render ───────────────────────────────────────────────────────────────────
   return (
     <ScreenWrapper
       statusBarColor={colors.darkgray_1}
@@ -322,7 +264,7 @@ const Home = () => {
       backgroundColor={colors.darkgray_1}
     >
       <ScrollView
-        nestedScrollEnabled={true}
+        nestedScrollEnabled
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -335,70 +277,51 @@ const Home = () => {
         }
       >
         <View style={styles.mainContainer}>
+
+          {/* ── Header + Search ── */}
           <HomeHeader
             userName={userName || '••••'}
             userImage={userImage}
             notificationCount={1}
             location={profile?.location}
             states={states}
-            onNotificationPress={handleNotificationPress}
-            onProfilePress={handleProfilePress}
+            onNotificationPress={() => setShowNotifications(true)}
+            onProfilePress={() => navigation.navigate(stackRoutes.UserProfile)}
           >
             <View style={styles.searchContainer}>
-              <Icons
-                family="Ionicons"
-                name="search"
-                size={20}
-                color={colors.gray_3}
-                style={styles.searchIcon}
-              />
+              <Icons family="Ionicons" name="search" size={20} color={colors.gray_3} style={styles.searchIcon} />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search jobs, brands, categories..."
                 placeholderTextColor={colors.gray_3}
-                onChangeText={e => setSearch(e)}
+                onChangeText={handleSearchChange}
                 value={search}
               />
-
-              {search?.length != 0 ? (
-                <TouchableOpacity
-                  style={styles.filterButton}
-                  onPress={() => {
-                    setSearch('');
-                  }}
-                  activeOpacity={0.8}
-                >
+              {search.length > 0 ? (
+                <TouchableOpacity style={styles.filterButton} onPress={() => handleSearchChange('')} activeOpacity={0.8}>
                   <CrossIcon fillColor={colors.darkgray_1} />
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity
-                  style={styles.filterButton}
-                  onPress={handleFilterPress}
-                  activeOpacity={0.8}
-                >
+                <TouchableOpacity style={styles.filterButton} onPress={() => filterSheetRef.current?.show()} activeOpacity={0.8}>
                   <SliderHorizontalIcon />
                 </TouchableOpacity>
               )}
             </View>
           </HomeHeader>
-          {/* <View style={styles.quickActions}>
-            <QuickActions onQuickActionPress={handleQuickActions} />
-          </View> */}
 
+          {/* ── Banner ── */}
           <AnimatedWrapper style={styles.matchingCard}>
             <Banner totalMatchingJobs={states?.totalMatchingJobs} />
           </AnimatedWrapper>
 
+          {/* ── Hot Picks ── */}
           <View style={styles.hotPickJobs}>
             <View style={styles.hotPickListHeader}>
               <Text style={styles.listHeaderText}>Hot Picks</Text>
               <Text style={styles.listHeaderSubText}>See all</Text>
             </View>
-            {(isLoading || refreshing) && jobs.length === 0 ? (
-              <ScrollView
-                horizontal
-                contentContainerStyle={styles.horizontalListContainer}
-              >
+            {showSkeleton ? (
+              <ScrollView horizontal contentContainerStyle={styles.horizontalListContainer}>
                 {horizontalSkeleton}
               </ScrollView>
             ) : (
@@ -413,42 +336,37 @@ const Home = () => {
             )}
           </View>
 
+          {/* ── Tab Filter ── */}
           <View style={styles.filterBadgeContainer}>
             <HorizontalFilterList
               items={recomendedJobs}
-              selectedId={selectedId}
-              onSelectItem={setSelectedId}
+              selectedLabel={selectedLabel}
+              onSelectItem={handleSelectTab}
             />
           </View>
 
-          {/* <ScrollView ref={scrollRef} contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}> */}
+          {/* ── Job List ── */}
           <View style={styles.listWrapper}>
-            {(isLoading || refreshing) && jobs.length === 0 ? (
+            {showSkeleton ? (
               <View style={styles.listContent}>{verticalSkeleton}</View>
             ) : (
               <FlatList
                 data={jobs}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
-                ListHeaderComponent={() => renderListHeader}
-                ListFooterComponent={() => renderListFooter}
+                ListHeaderComponent={() => ListHeader}
+                ListFooterComponent={() => ListFooter}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.listContent}
               />
             )}
           </View>
-          {/* </ScrollView> */}
+
         </View>
       </ScrollView>
-      <FilterSheet
-        sheetRef={filterSheetRef}
-        onApply={filters => {
-          console.log('Applied filters:', filters);
-          // apply to your query params
-        }}
-      />
 
+      <FilterSheet sheetRef={filterSheetRef} onApply={handleFiltersApply} />
+      <NotificationSheet visible={showNotifications} onClose={() => setShowNotifications(false)} />
       <AnnouncementModal
         visible={announcementVisible}
         message={announcement?.announcementBanner ?? ''}
@@ -458,21 +376,17 @@ const Home = () => {
   );
 };
 
+export default Home;
+
 const styles = StyleSheet.create({
-  noMoreText: {
-    textAlign: 'center',
-    color: colors.gray_3,
-    fontFamily: Fonts.Inter_Regular,
-    fontSize: 13,
-    paddingVertical: correctSize(12),
+  mainContainer: {
+    flex: 1,
+    backgroundColor: colors.lightBlue_5,
   },
-  listContent: {
-    paddingBottom: correctSize(20),
-    paddingHorizontal: correctSize(24),
-  },
-  horizontalListContainer: {
-    gap: correctSize(12),
-    paddingBottom: correctSize(12),
+  matchingCard: {
+    marginVertical: correctSize(16),
+    paddingHorizontal: correctSize(16),
+    backgroundColor: colors.lightBlue_5,
   },
   hotPickJobs: {
     marginHorizontal: correctSize(16),
@@ -480,17 +394,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.white_1,
   },
+  hotPickListHeader: {
+    marginBottom: correctSize(10),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  filterBadgeContainer: {
+    paddingVertical: correctSize(12),
+    marginHorizontal: correctSize(16),
+    borderBottomWidth: 1,
+    borderColor: colors.white_1,
+  },
   listWrapper: {
     flex: 1,
   },
-  mainContainer: {
-    flex: 1,
-    backgroundColor: colors.lightBlue_5,
-  },
-  container: {
-    flexGrow: 1,
-    paddingBottom: correctSize(170),
-    backgroundColor: colors.lightBlue_5,
+  listContent: {
+    paddingBottom: correctSize(20),
+    paddingHorizontal: correctSize(24),
   },
   listHeader: {
     paddingVertical: correctSize(12),
@@ -498,11 +419,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  hotPickListHeader: {
-    marginBottom: correctSize(10),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  listFooter: {
+    paddingHorizontal: correctSize(20),
+    paddingTop: correctSize(8),
   },
   listHeaderText: {
     fontFamily: Fonts.InriaSerif_Bold,
@@ -513,38 +432,10 @@ const styles = StyleSheet.create({
     ...font(12, 500, 'Inter'),
     color: colors.blue_5,
   },
-  matchingCard: {
-    marginVertical: correctSize(16),
-    paddingHorizontal: correctSize(16),
-    backgroundColor: colors.lightBlue_5,
+  horizontalListContainer: {
+    gap: correctSize(12),
+    paddingBottom: correctSize(12),
   },
-  quickActions: {
-    paddingHorizontal: correctSize(24),
-  },
-  filterBadgeContainer: {
-    paddingVertical: correctSize(12),
-    marginHorizontal: correctSize(16),
-    borderBottomWidth: 1,
-    borderColor: colors.white_1,
-  },
-  button: {
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: colors.gray,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  buttonText: {
-    fontFamily: Fonts.Inter_Bold,
-    fontSize: 16,
-    textTransform: 'none',
-    color: colors.black,
-    textAlign: 'center',
-  },
-
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -575,6 +466,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginLeft: correctSize(8),
   },
-});
-
-export default Home;
+  button: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.gray,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  buttonText: {
+    fontFamily: Fonts.Inter_Bold,
+    fontSize: 16,
+    textTransform: 'none',
+    color: colors.black,
+    textAlign: 'center',
+  },
+  noMoreText: {
+    textAlign: 'center',
+    color: colors.gray_3,
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 13,
+    paddingVertical: correctSize(12),
+  },
+}); 
