@@ -17,6 +17,8 @@ const MessageCard = () => {
   const progress = Math.min(message.length / MAX, 1);
   const { data } = useSelector((state: RootState) => state.applyJobProgress);
    
+  console.log(data);
+  
   useEffect(() => {
     if (!data?.messageDraft) return;
     dispatch(setMessage(data.messageDraft));

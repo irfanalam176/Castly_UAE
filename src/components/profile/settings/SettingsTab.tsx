@@ -20,14 +20,13 @@ import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
-import { useProfile } from '../../../hooks/useProfile';
 import {
   useGetSettingsQuery,
   useToggleSettingMutation,
 } from '../../../services/profileAPI';
-import { persistor } from '../../../redux/stores/store';
-import { clearProfile } from '../../../redux/reducers/profileSlice';
 import { resetAllApis } from '../../../services/apiReset';
+import { resetApplyJobProgress } from '../../../redux/reducers/applyJobProgressSlice';
+import { clearMessage } from '../../../redux/reducers/messageSlice';
 
 const STAGGER = 150;
 const SettingsTab = () => {
@@ -43,6 +42,8 @@ const SettingsTab = () => {
     dispatch(logout());
     dispatch(resetOnboarding());
     dispatch(completeOnboarding(false));
+    dispatch(resetApplyJobProgress())
+    dispatch(clearMessage())
     resetAllApis(dispatch)
     navigation.dispatch(
       CommonActions.reset({
