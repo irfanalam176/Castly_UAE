@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -20,10 +20,36 @@ import GlobeIcon from '../../../assets/svg/applications/GlobeIcon';
 import LockIcon from '../../../assets/svg/common/LockIcon';
 import HelpIcon from '../../../assets/svg/common/HelpIcon';
 import WarningIcons from '../../../assets/svg/common/WarningIcons';
+import PayoutSchedule from './paymentSettings/PayoutSchedule';
+import BackIcon from '../../../assets/svg/Home/BackIcon';
+import TaxInvoices from './paymentSettings/TaxInvoices';
+import DisputeHistory from './paymentSettings/DisputeHistory';
+
+type ActiveScreen =
+  | 'home'
+  | 'payout'
+  | 'tax'
+  | 'dispute'
+  | 'currency'
+  | 'privacy'
+  | 'help'
+  | 'report';
+
+const SCREEN_TITLES: Record<ActiveScreen, string> = {
+  home: 'Payment Settings',
+  payout: 'Payout Schedule',
+  tax: 'Tax Invoices',
+  dispute: 'Dispute History',
+  currency: 'Currency & Region',
+  privacy: 'Privacy & Data',
+  help: 'Help & Support',
+  report: 'Report an Issue',
+};
 
 interface Props {
   settingModalRef: React.RefObject<ActionSheetRef | null>;
 }
+
 const PaymentSettings = ({ settingModalRef }: Props) => {
   const [settings, setSettings] = useState<{ [key: string]: boolean }>({
     paymentAlerts: true,
@@ -33,12 +59,28 @@ const PaymentSettings = ({ settingModalRef }: Props) => {
     weeklySummary: true,
   });
 
+  const [activeScreen, setActiveScreen] = useState<ActiveScreen>('home');
+
   const toggleSwitch = (key: string) => {
     setSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleClose = () => {
+    setActiveScreen('home');
     settingModalRef.current?.hide();
+  };
+
+  const renderScreen = () => {
+    switch (activeScreen) {
+      case 'payout':
+        return <PayoutSchedule />;
+      case 'tax':
+        return <TaxInvoices />;
+      case 'dispute':
+        return <DisputeHistory />;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -48,87 +90,91 @@ const PaymentSettings = ({ settingModalRef }: Props) => {
       keyboardHandlerEnabled={false}
       gestureEnabled={false}
     >
+      {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Payment Settings</Text>
-          <Text style={styles.smText}>Notifications & preferences</Text>
+        <View style={styles.headerLeft}>
+          {activeScreen !== 'home' && (
+            <TouchableOpacity
+              style={styles.iconContainer}
+              onPress={() => setActiveScreen('home')}
+            >
+              <BackIcon />
+            </TouchableOpacity>
+          )}
+          <View>
+            <Text style={styles.title}>{SCREEN_TITLES[activeScreen]}</Text>
+            {activeScreen === 'home' && (
+              <Text style={styles.smText}>Notifications & preferences</Text>
+            )}
+          </View>
         </View>
         <TouchableOpacity style={styles.iconContainer} onPress={handleClose}>
           <CrossIcon fillColor={colors.gray_4} />
         </TouchableOpacity>
       </View>
 
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.body}>
-          <NotificationsCard settings={settings} onToggle={toggleSwitch} />
-
-          <AccountCard
-            items={[
-              {
-                key: 'payout',
-                icon: (
-                  <ClockIcon width={14} height={14} color={colors.darkgray} />
-                ),
-                label: 'Payout Schedule',
-                description: '14 business days after shoot',
-                onPress: () => {},
-              },
-              {
-                key: 'tax',
-                icon: (
-                  <FileIcon width={14} height={14} color={colors.darkgray} />
-                ),
-                label: 'Tax Invoices',
-                description: 'Download past invoices',
-                onPress: () => {},
-              },
-              {
-                key: 'dispute',
-                icon: (
-                  <ShieldIcon width={14} height={14} color={colors.darkgray} />
-                ),
-                label: 'Dispute History',
-                description: 'View past disputes & outcomes',
-                onPress: () => {},
-              },
-              {
-                key: 'currency',
-                icon: (
-                  <GlobeIcon width={14} height={14} color={colors.darkgray} />
-                ),
-                label: 'Currency & Region',
-                description: 'AED · UAE',
-                onPress: () => {},
-              },
-              {
-                key: 'privacy',
-                icon: <LockIcon />,
-                label: 'Privacy & Data',
-                description: 'Manage your data',
-                onPress: () => {},
-              },
-              {
-                key: 'help',
-                icon: <HelpIcon />,
-                label: 'Help & Support',
-                description: 'Chat with Castly support',
-                onPress: () => {},
-              },
-              {
-                key: 'report',
-                icon: (
-                  <WarningIcons
-                    width={14}
-                    height={14}
-                    color={colors.darkgray}
-                  />
-                ),
-                label: 'Report an Issue',
-                description: 'Something wrong? Let us know',
-                onPress: () => {},
-              },
-            ]}
-          />
+          {activeScreen === 'home' ? (
+            <>
+              <NotificationsCard settings={settings} onToggle={toggleSwitch} />
+              <AccountCard
+                items={[
+                  {
+                    key: 'payout',
+                    icon: <ClockIcon width={14} height={14} color={colors.darkgray} />,
+                    label: 'Payout Schedule',
+                    description: '14 business days after shoot',
+                    onPress: () => setActiveScreen('payout'),
+                  },
+                  {
+                    key: 'tax',
+                    icon: <FileIcon width={14} height={14} color={colors.darkgray} />,
+                    label: 'Tax Invoices',
+                    description: 'Download past invoices',
+                    onPress: () => setActiveScreen('tax'),
+                  },
+                  {
+                    key: 'dispute',
+                    icon: <ShieldIcon width={14} height={14} color={colors.darkgray} />,
+                    label: 'Dispute History',
+                    description: 'View past disputes & outcomes',
+                    onPress: () => setActiveScreen('dispute'),
+                  },
+                  {
+                    key: 'currency',
+                    icon: <GlobeIcon width={14} height={14} color={colors.darkgray} />,
+                    label: 'Currency & Region',
+                    description: 'AED · UAE',
+                    onPress: () => setActiveScreen('currency'),
+                  },
+                  {
+                    key: 'privacy',
+                    icon: <LockIcon />,
+                    label: 'Privacy & Data',
+                    description: 'Manage your data',
+                    onPress: () => setActiveScreen('privacy'),
+                  },
+                  {
+                    key: 'help',
+                    icon: <HelpIcon />,
+                    label: 'Help & Support',
+                    description: 'Chat with Castly support',
+                    onPress: () => setActiveScreen('help'),
+                  },
+                  {
+                    key: 'report',
+                    icon: <WarningIcons width={14} height={14} color={colors.darkgray} />,
+                    label: 'Report an Issue',
+                    description: 'Something wrong? Let us know',
+                    onPress: () => setActiveScreen('report'),
+                  },
+                ]}
+              />
+            </>
+          ) : (
+            renderScreen()
+          )}
         </View>
       </ScrollView>
     </ActionSheet>
@@ -143,6 +189,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     paddingBottom: correctSize(120),
     paddingTop: correctSize(20),
+    gap: correctSize(16),
   },
   header: {
     flexDirection: 'row',
@@ -152,6 +199,12 @@ const styles = StyleSheet.create({
     paddingVertical: correctSize(18),
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(10),
+    flex: 1,
   },
   iconContainer: {
     width: correctSize(36),
@@ -172,4 +225,4 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
   },
-});
+}); 

@@ -1,15 +1,17 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../utils'
-import CheckIcon from '../../assets/svg/applications/CheckIcon'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import CheckIcon from '../../assets/svg/applications/CheckIcon';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import FastImage from 'react-native-fast-image';
+import { ROUTES } from '../../services/routes';
 
 interface TalentCardProps {
-  title?: string
-  image?: string
-  selected?: boolean
-  onPress?: () => void
+  title?: string;
+  image?: string;
+  selected?: boolean;
+  onPress?: () => void;
 }
 
 const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
@@ -19,9 +21,18 @@ const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
       onPress={onPress}
       activeOpacity={0.8}
     >
-
-      <Text style={styles.emoji}>{image}</Text>
-      <Text style={[styles.title, selected && styles.titleSelected]}>{title}</Text>
+      <FastImage
+        source={{
+          uri: image
+            ? `${ROUTES.MEDIA_URL}${image}`
+            : 'https://fenaice.com/wp-content/uploads/2022/08/istockphoto-183271464-612x612-1-scaled.jpg',
+        }}
+        resizeMode={FastImage.resizeMode.cover}
+        style={styles.image}
+      />
+      <Text style={[styles.title, selected && styles.titleSelected]}>
+        {title}
+      </Text>
 
       {selected && (
         <View style={styles.iconContainer}>
@@ -29,10 +40,10 @@ const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
         </View>
       )}
     </TouchableOpacity>
-  )
-}
+  );
+};
 
-export default TalentCard
+export default TalentCard;
 
 const styles = StyleSheet.create({
   container: {
@@ -57,9 +68,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-  },
-  emoji: {
-    fontSize: 28,
+    position:"absolute",
+    right:correctSize(5),
+    top:correctSize(5)
   },
   title: {
     fontSize: 12,
@@ -70,4 +81,9 @@ const styles = StyleSheet.create({
   titleSelected: {
     color: colors.primary,
   },
-})
+  image:{
+    width:correctSize(60),
+    height:correctSize(60),
+    borderRadius:10
+  }
+});

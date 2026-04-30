@@ -219,7 +219,10 @@ const NotificationModal = ({ visible, onClose }: Props) => {
         >
           {/* Header */}
           <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <BellIcon width={18} height={18}/>
             <Text style={styles.headerTitle}>Notifications</Text>
+            </View>
 
             <View style={styles.headerRight}>
               <TouchableOpacity onPress={handleReadAll}>
@@ -250,7 +253,8 @@ const NotificationModal = ({ visible, onClose }: Props) => {
               />
             ) : notifications.length === 0 ? (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyIcon}>🔔</Text>
+                <BellIcon width={40} height={40} color={colors.gray_5}/>
+                <Text style={styles.emptyTitle}>All caught up!</Text>
                 <Text style={styles.emptyText}>No notifications yet</Text>
               </View>
             ) : (
@@ -342,10 +346,21 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     marginTop: correctSize(8),
   },
+  emptyTitle:{
+    fontSize:16,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.darkgray,
+    marginTop: correctSize(12),
+  },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: correctSize(16),
+  },
+  headerLeft:{
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(8),
   },
   clearAll: {
     fontSize: 12,

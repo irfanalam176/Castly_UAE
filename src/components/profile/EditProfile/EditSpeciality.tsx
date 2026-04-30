@@ -13,8 +13,32 @@ import Badge from '../../common/Badge';
 import PlusIcon from '../../../assets/svg/common/PlusIcon';
 import CrossIcon from '../../vectorIcons/CrossIcon';
 
-const ALL_SPECIALTIES = ['Editorial', 'Sportswear', 'Runway', 'Commercial', 'Fitness'];
-const ALL_LANGUAGES = ['English', 'Urdu', 'French', 'Arabic', 'Spanish'];
+const ALL_SPECIALTIES = [
+  'Editorial',
+  'Sportswear',
+  'Modest Fashion',
+  'Commercial',
+  'Runway',
+  'Swimwear',
+  ' Lingerie',
+  ' Kids Fashion',
+  ' E-Commerce',
+  ' Lookbook',
+  ' Beauty / Skincare',
+  ' Jewellery',
+  ' Wedding',
+  ' Fitness',
+];
+const ALL_LANGUAGES = [
+  'English',
+  'Urdu',
+  'French',
+  'Arabic',
+  ' Hindi',
+  'Russian',
+  'Chinese',
+  ' Tagalog',
+];
 
 type Props = {
   specialties: string[];
@@ -23,11 +47,18 @@ type Props = {
   setLanguages: (v: string[]) => void;
 };
 
-const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }: Props) => {
+const EditSpeciality = ({
+  specialties,
+  setSpecialties,
+  languages,
+  setLanguages,
+}: Props) => {
   const [isEditSpeciality, setIsEditSpeciality] = useState(false);
   const [isEditLang, setIsEditLang] = useState(false);
 
-  const availableSpecialties = ALL_SPECIALTIES.filter(s => !specialties.includes(s));
+  const availableSpecialties = ALL_SPECIALTIES.filter(
+    s => !specialties.includes(s),
+  );
   const availableLanguages = ALL_LANGUAGES.filter(l => !languages.includes(l));
 
   const rotateSpeciality = useSharedValue(0);
@@ -43,7 +74,9 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
 
   const toggleSpeciality = () => {
     setIsEditSpeciality(prev => !prev);
-    rotateSpeciality.value = withTiming(isEditSpeciality ? 0 : 180, { duration: 200 });
+    rotateSpeciality.value = withTiming(isEditSpeciality ? 0 : 180, {
+      duration: 200,
+    });
   };
 
   const toggleLang = () => {
@@ -51,11 +84,14 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
     rotateLang.value = withTiming(isEditLang ? 0 : 180, { duration: 200 });
   };
 
-  const addSpeciality = (item: string) => setSpecialties([...specialties, item]);
-  const removeSpeciality = (item: string) => setSpecialties(specialties.filter(s => s !== item));
+  const addSpeciality = (item: string) =>
+    setSpecialties([...specialties, item]);
+  const removeSpeciality = (item: string) =>
+    setSpecialties(specialties.filter(s => s !== item));
 
   const addLang = (item: string) => setLanguages([...languages, item]);
-  const removeLang = (item: string) => setLanguages(languages.filter(l => l !== item));
+  const removeLang = (item: string) =>
+    setLanguages(languages.filter(l => l !== item));
 
   return (
     <View style={styles.container}>
@@ -63,7 +99,10 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Specialties</Text>
-          <TouchableOpacity onPress={toggleSpeciality} style={styles.editButton}>
+          <TouchableOpacity
+            onPress={toggleSpeciality}
+            style={styles.editButton}
+          >
             <Text style={styles.editButtonTextBlue}>
               {isEditSpeciality ? 'Done' : 'Edit'}
             </Text>
@@ -82,7 +121,7 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
               textStyle={styles.selectedSpecialityText}
               rightIcon={
                 isEditSpeciality ? (
-                  <TouchableOpacity onPress={() => removeSpeciality(item)}>
+                  <TouchableOpacity onPress={() => removeSpeciality(item)} hitSlop={30}>
                     <CrossIcon width={9} height={9} fillColor={colors.blue_5} />
                   </TouchableOpacity>
                 ) : null
@@ -99,7 +138,9 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
                   title={item}
                   containerStyle={styles.availableBadge}
                   textStyle={styles.availableBadgeText}
-                  leftIcon={<PlusIcon width={9} height={9} color={colors.gray_4} />}
+                  leftIcon={
+                    <PlusIcon width={9} height={9} color={colors.gray_4} />
+                  }
                 />
               </TouchableOpacity>
             ))}
@@ -131,7 +172,11 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
               rightIcon={
                 isEditLang ? (
                   <TouchableOpacity onPress={() => removeLang(item)}>
-                    <CrossIcon width={9} height={9} fillColor={colors.green_5} />
+                    <CrossIcon
+                      width={9}
+                      height={9}
+                      fillColor={colors.green_5}
+                    />
                   </TouchableOpacity>
                 ) : null
               }
@@ -147,7 +192,9 @@ const EditSpeciality = ({ specialties, setSpecialties, languages, setLanguages }
                   title={item}
                   containerStyle={styles.availableBadge}
                   textStyle={styles.availableBadgeText}
-                  leftIcon={<PlusIcon width={9} height={9} color={colors.gray_4} />}
+                  leftIcon={
+                    <PlusIcon width={9} height={9} color={colors.gray_4} />
+                  }
                 />
               </TouchableOpacity>
             ))}

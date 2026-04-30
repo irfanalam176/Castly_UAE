@@ -58,7 +58,6 @@ export default function ApplicationsDetail({
       useStartConversationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
-  
   async function handleRefresh() {
     setRefreshing(true);
     try {
@@ -160,7 +159,7 @@ export default function ApplicationsDetail({
         <SlideLeftFade delay={STAGGER * 4}>
           <ApplicationInfoCard heading="Location">
             <LocationCard
-              location={data?.brand?.brandLocation}
+              location={data?.location}
               locationDetail={'...'}
               country={data?.brand?.brandCountry}
               parking={data?.additionalNotes}

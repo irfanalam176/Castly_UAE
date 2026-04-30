@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import React, { useRef } from 'react';
 import NotificationsCard from './NotificationsCard';
 import JobPrefrences from './JobPrefrences';
@@ -11,46 +11,72 @@ import { correctSize } from '../../../utils';
 import { SlideLeftFade } from '../../Animation';
 import { useDispatch } from 'react-redux';
 import { logout } from '../../../redux/reducers/userSlice';
-import { completeOnboarding, resetOnboarding } from '../../../redux/reducers/onboardingSlice';
+import {
+  completeOnboarding,
+  resetOnboarding,
+} from '../../../redux/reducers/onboardingSlice';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
 import { useProfile } from '../../../hooks/useProfile';
+import {
+  useGetSettingsQuery,
+  useToggleSettingMutation,
+} from '../../../services/profileAPI';
+import { persistor } from '../../../redux/stores/store';
+import { clearProfile } from '../../../redux/reducers/profileSlice';
+import { resetAllApis } from '../../../services/apiReset';
 
 const STAGGER = 150;
 const SettingsTab = () => {
+  const { data: settings, isLoading } = useGetSettingsQuery(undefined);
+  const [toggleSetting] = useToggleSettingMutation();
+
+  
   const sheetRef = useRef<ActionSheetRef>(null);
-  const {profile} = useProfile()
-  const navigation = useNavigation<NavProp>()
-  const dispatch = useDispatch()
+  const navigation = useNavigation<NavProp>();
+  
+  const dispatch = useDispatch();
   function signOut() {
     dispatch(logout());
     dispatch(resetOnboarding());
-    dispatch(completeOnboarding(false))
-    navigation.dispatch( 
+    dispatch(completeOnboarding(false));
+    resetAllApis(dispatch)
+    navigation.dispatch(
       CommonActions.reset({
         index: 0,
         routes: [{ name: stackRoutes.WelcomeScreen }],
       }),
     );
   }
-    function handleEdit() {
+  function handleEdit() {
     sheetRef.current?.show();
   }
+  if (isLoading || !settings) return <ActivityIndicator />;
   return (
     <View>
       <EditActionSheet actionSheetRef={sheetRef} />
       <SlideLeftFade delay={STAGGER * 1}>
-        <NotificationsCard />
+        <NotificationsCard
+          initialValues={settings.notificationPreferences}
+          onToggle={(key, value) =>
+            toggleSetting({ notificationPreferences: { [key]: value } }) 
+          }
+        />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
-        <JobPrefrences />
+        <JobPrefrences
+          initialValues={settings.jobPreferences}
+          onToggle={(key, value) =>
+            toggleSetting({ jobPreferences: { [key]: value } })
+          }
+        />
       </SlideLeftFade>
       <SlideLeftFade delay={STAGGER * 3}>
-        <AccountCard onEdit={handleEdit}/>
+        <AccountCard onEdit={handleEdit} />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
@@ -62,9 +88,7 @@ const SettingsTab = () => {
           onPress={signOut}
         />
 
-        <Text style={styles.footerText}>
-          Castly Talent v2.4.1
-        </Text>
+        <Text style={styles.footerText}>Castly Talent v2.4.1</Text>
       </SlideLeftFade>
     </View>
   );

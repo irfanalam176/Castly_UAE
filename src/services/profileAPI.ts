@@ -137,6 +137,22 @@ export const profileApi = createApi({
       }),
       invalidatesTags: ['Profile'],
     }),
+    toggleSetting: builder.mutation({
+      query: payload => ({
+        url: ROUTES.settings,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['Profile'],
+    }),
+
+    getSettings: builder.query({
+      query: () => ({
+        url: ROUTES.settings,
+        method: 'GET',
+      }),
+      providesTags: ['Profile'], 
+    }),
     
   }),
 });
@@ -156,5 +172,7 @@ export const {
   useUpdateProfileMutation,
   useAddPortfolioMutation,
   useAddAvailabilityMutation,
-  useAddSocialMediaMutation
+  useAddSocialMediaMutation,
+  useToggleSettingMutation,
+  useGetSettingsQuery
 } = profileApi;
