@@ -5,37 +5,39 @@ import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import CustomSwitch from '../../common/CustomSwitch';
 
-const JobPrefrences: React.FC = () => {
-  const [settings, setSettings] = useState({
-    openToWork: false,
-    verifiedBrands: false,
-    escrow: false,
-  });
+type JobKeys = 'openToWork' | 'escrowOnlyJobs' | 'verifiedBrandsOnly';
 
-  const toggleSwitch = (key: keyof typeof settings) => {
-    setSettings(prev => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+type Props = {
+  initialValues: Record<JobKeys, boolean>;
+  onToggle: (key: JobKeys, value: boolean) => void;
+};
+
+const data: { key: JobKeys; title: string; desc: string }[] = [
+  {
+    key: 'openToWork',
+    title: 'Open to Work',
+    desc: 'Brands can see your profile',
+  },
+  {
+    key: 'escrowOnlyJobs',
+    title: 'Escrow-Only Jobs',
+    desc: 'Only show escrow-protected jobs',
+  },
+  {
+    key: 'verifiedBrandsOnly',
+    title: 'Verified Brands Only',
+    desc: 'Filter to verified brand accounts',
+  },
+];
+
+const JobPrefrences: React.FC<Props> = ({ initialValues, onToggle }) => {
+  const [settings, setSettings] = useState(initialValues);
+
+  const toggle = (key: JobKeys) => {
+    const next = !settings[key];
+    setSettings(prev => ({ ...prev, [key]: next }));
+    onToggle(key, next);
   };
-
-  const data = [
-    {
-      key: 'openToWork',
-      title: 'Open to Work',
-      desc: 'Brands can see your profile',
-    },
-    {
-      key: 'escrow',
-      title: 'Escrow-Only Jobs',
-      desc: 'Only show escrow-protected jobs',
-    },
-    {
-      key: 'verifiedBrands',
-      title: 'Verified Brands Only',
-      desc: 'Filter to verified brand accounts',
-    },
-  ] as const;
 
   return (
     <View style={styles.container}>
@@ -43,20 +45,15 @@ const JobPrefrences: React.FC = () => {
 
       {data.map((item, index) => {
         const isLast = index === data.length - 1;
-
         return (
-          <View
-            key={item.key}
-            style={[styles.row, isLast && styles.lastRow]}
-          >
+          <View key={item.key} style={[styles.row, isLast && styles.lastRow]}>
             <View>
               <Text style={styles.heading}>{item.title}</Text>
               <Text style={styles.description}>{item.desc}</Text>
             </View>
-
             <CustomSwitch
               value={settings[item.key]}
-              onValueChange={() => toggleSwitch(item.key)}
+              onValueChange={() => toggle(item.key)}
             />
           </View>
         );

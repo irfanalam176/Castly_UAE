@@ -5,74 +5,73 @@ import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import CustomSwitch from '../../common/CustomSwitch';
 
-const NotificationsCard: React.FC = () => {
-  const [settings, setSettings] = useState({
-    appUpdates: false,
-    jobMatches: false,
-    messages: false,
-    escrow: false,
-    weekly: false,
-  });
+type NotifKeys =
+  | 'applicationUpdates'
+  | 'newJobMatches'
+  | 'messagesFromBrands'
+  | 'escrowUpdates'
+  | 'weeklyOpportunities';
 
-  const toggleSwitch = (key: keyof typeof settings) => {
-    setSettings(prev => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+type Props = {
+  initialValues: Record<NotifKeys, boolean>;
+  onToggle: (key: NotifKeys, value: boolean) => void;
+};
+
+const data: { key: NotifKeys; title: string; desc: string }[] = [
+  {
+    key: 'applicationUpdates',
+    title: 'Application Updates',
+    desc: 'Shortlisted, booked, rejected alerts',
+  },
+  {
+    key: 'newJobMatches',
+    title: 'New Job Matches',
+    desc: 'When jobs match your 90%+ criteria',
+  },
+  {
+    key: 'messagesFromBrands',
+    title: 'Messages from Brands',
+    desc: 'Incoming brand messages',
+  },
+  {
+    key: 'escrowUpdates',
+    title: 'Escrow Updates',
+    desc: 'Payment deposited, released',
+  },
+  {
+    key: 'weeklyOpportunities',
+    title: 'Weekly Opportunities',
+    desc: 'Summary of new matching jobs',
+  },
+];
+
+const NotificationsCard: React.FC<Props> = ({ initialValues, onToggle }) => {
+  const [settings, setSettings] = useState(initialValues);
+
+  const toggle = (key: NotifKeys) => {
+    const next = !settings[key];
+    setSettings(prev => ({ ...prev, [key]: next }));
+    onToggle(key, next);
   };
-
-  const data = [
-    {
-      key: 'appUpdates',
-      title: 'Application Updates',
-      desc: 'Shortlisted, booked, rejected alerts',
-    },
-    {
-      key: 'jobMatches',
-      title: 'New Job Matches',
-      desc: 'When jobs match your 90%+ criteria',
-    },
-    {
-      key: 'messages',
-      title: 'Messages from Brands',
-      desc: 'Incoming brand messages',
-    },
-    {
-      key: 'escrow',
-      title: 'Escrow Updates',
-      desc: 'Payment deposited, released',
-    },
-    {
-      key: 'weekly',
-      title: 'Weekly Opportunities',
-      desc: 'Summary of new matching jobs',
-    },
-  ] as const;
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Notifications</Text>
-
-      {data.map((item, index) => {
-        const isLast = index === data.length - 1;
-
-        return (
-          <View
-            key={item.key}
-            style={[styles.row, isLast && styles.lastRow]}
-          >
-            <View>
-              <Text style={styles.heading}>{item.title}</Text>
-              <Text style={styles.description}>{item.desc}</Text>
-            </View>
-
-            <CustomSwitch
-              value={settings[item.key]}
-              onValueChange={() => toggleSwitch(item.key)}
-            />
+      {data.map((item, index) => (
+        <View
+          key={item.key}
+          style={[styles.row, index === data.length - 1 && styles.lastRow]}
+        >
+          <View>
+            <Text style={styles.heading}>{item.title}</Text>
+            <Text style={styles.description}>{item.desc}</Text>
           </View>
-        );
-      })}
+          <CustomSwitch
+            value={settings[item.key]}
+            onValueChange={() => toggle(item.key)}
+          />
+        </View>
+      ))}
     </View>
   );
 };

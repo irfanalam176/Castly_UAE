@@ -43,6 +43,8 @@ export const ROUTES = {
   add_social_media:'talent/me/social-media',
   get_categories:'categories',
 
+  // ---------settings-------------------------------
+  settings:"talent/me/settings",
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',
   job_Apply: 'talent/applications/job/',

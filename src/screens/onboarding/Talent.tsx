@@ -1,11 +1,12 @@
 import { StyleSheet, FlatList } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { correctSize } from '../../utils';
 import TalentCard from '../../components/onboarding/TalentCard';
 import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import { useGetCategoriesQuery } from '../../services/signupApi';
 
 const TALENTS = [
   { id: 1, title: 'Fashion Model', emoji: '👗' },
@@ -22,12 +23,13 @@ const STAGGER = 100;
 
 const Talent = () => {
   const dispatch = useDispatch();
+  const {data,isError} = useGetCategoriesQuery({page:1,pageSize:30})
+  const categories = data?.data
   const talent = useSelector((state: RootState) => state.onboarding.talent);
-
   return (
     <FlatList
-      data={TALENTS}
-      keyExtractor={item => item.id.toString()}
+      data={categories}
+      keyExtractor={item => item.id.toString()} 
       numColumns={2}
       scrollEnabled={false}
       columnWrapperStyle={styles.row}
@@ -35,10 +37,10 @@ const Talent = () => {
       renderItem={({ item, index }) => (
         <SlideLeftFade delay={STAGGER * (index + 1)} style={styles.cardWrapper}>
           <TalentCard
-            title={item.title}
-            image={item.emoji}
-            selected={talent === item.title}
-            onPress={() => dispatch(setField({ talent: item.title }))}
+            title={item?.categoryName}
+            image={item?.image}
+            selected={talent === item?.categoryName}
+            onPress={() => dispatch(setField({ talent: item?.categoryName }))}
           />
         </SlideLeftFade>
       )}

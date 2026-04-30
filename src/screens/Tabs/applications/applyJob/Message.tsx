@@ -21,9 +21,9 @@ const Message = () => {
       <SlideLeftFade delay={STAGGER*2}>
         <MessageCard/>
       </SlideLeftFade>
-      <SlideLeftFade delay={STAGGER*3}>
+      {/* <SlideLeftFade delay={STAGGER*3}>
       <AIPromptCard/>
-      </SlideLeftFade>
+      </SlideLeftFade> */}
     </View>
   );
 };
