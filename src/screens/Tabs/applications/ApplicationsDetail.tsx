@@ -38,6 +38,8 @@ import { setJobData } from '../../../redux/reducers/JobDataSlice';
 import ApplicationsDetailSkeleton from '../../../components/shimmers/ApplicationsDetailSkeleton';
 import { shareJobLink } from '../../../utils/shareJobLink';
 import Toast from 'react-native-toast-message';
+import { useProfile } from '../../../hooks/useProfile';
+import { useStartConversationMutation } from '../../../services/messageApi';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -49,9 +51,14 @@ export default function ApplicationsDetail({
 }: ApplicationsDetailScreenProps) {
   const dispatch = useDispatch();
   const { id: jobId } = route.params || {};
+  const{ profile } = useProfile();
+  const talentId = profile?.id || '';
   const { data, refetch, isError } = useGetSpecificJobsQuery({ id: jobId });
+   const [startConversation, { isLoading: conversationLoading }] =
+      useStartConversationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
+  
   async function handleRefresh() {
     setRefreshing(true);
     try {
@@ -89,6 +96,28 @@ export default function ApplicationsDetail({
   if (!data) {
     return <ApplicationsDetailSkeleton />;
   }
+
+    async function conversation() {
+      const payload = {
+        talentId: talentId,
+        brandId: data?.brand.id,
+        jobId: '',
+      };
+      try {
+        const resp = await startConversation(payload).unwrap();
+        navigation.navigate(stackRoutes.ChatScreen, {
+          brand: resp?.brand,
+          conversationId: resp?.id,
+        });
+      } catch (err: any) {
+        console.log(err);
+  
+        Toast.show({
+          type: 'error',
+          text1: 'Faild to create conversation',
+        });
+      }
+    }
   return (
     <ScreenWrapper
       backgroundColor={colors.lightBlue_5}
@@ -233,9 +262,9 @@ export default function ApplicationsDetail({
           <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
         </SlideLeftFade> */}
       </ScrollView>
-
+ 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.chatBtn}>
+        <TouchableOpacity style={styles.chatBtn} onPress={conversation}>
           <ChatIcon width={18} height={18} color={colors.darkgray} />
         </TouchableOpacity>
         <CustomButton

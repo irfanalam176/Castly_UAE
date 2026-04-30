@@ -41,7 +41,7 @@ type Props = {
   addsheetRef: React.RefObject<ActionSheetRef | null>;
 };
 
-const AddAnotherAccountSheet = ({ addsheetRef,onSuccess }: Props) => {
+const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -71,6 +71,14 @@ const AddAnotherAccountSheet = ({ addsheetRef,onSuccess }: Props) => {
     }
   };
 
+  const resetForm = () => {
+    setBankName(null);
+    setAccountType(null);
+    setHolderName('');
+    setIban('');
+    setIbanError('');
+  };
+
   const handleSave = async () => {
     if (!isValid) return;
     const payload = {
@@ -85,6 +93,7 @@ const AddAnotherAccountSheet = ({ addsheetRef,onSuccess }: Props) => {
         type: 'success',
         text1: 'Bank Account Added Successfully',
       });
+      resetForm();
       onSuccess?.();
     } catch (e: any) {
       Toast.show({

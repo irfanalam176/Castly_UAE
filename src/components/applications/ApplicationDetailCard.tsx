@@ -77,10 +77,14 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
             {item?.brand?.totalJobsPosted} jobs posted
           </Text>
         </View>
-        <View style={styles.socialDetail}>
+        <Pressable style={styles.socialDetail}  onPress={() =>
+            Linking.openURL(
+              item?.brand?.brandWebsite
+            )
+          }>
           <GlobeIcon />
           <Text style={styles.socialText}>{item?.brand?.brandWebsite}</Text>
-        </View>
+        </Pressable>
         <Pressable
           style={styles.socialDetail}
           onPress={() =>

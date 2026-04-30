@@ -1,4 +1,9 @@
-import { Middleware, MiddlewareAPI, Dispatch, UnknownAction } from '@reduxjs/toolkit';
+import {
+  Middleware,
+  MiddlewareAPI,
+  Dispatch,
+  UnknownAction,
+} from '@reduxjs/toolkit';
 import { getSocket } from '../../services/socket';
 import { messageApi } from '../../services/messageApi';
 import { displayMessageNotification } from '../../services/notifications';
@@ -20,20 +25,21 @@ export const setActiveChatId = (id: string | null) => {
   activeChatConversationId = id;
 };
 
-const joinAllConversations = (store: MiddlewareAPI) => {
-  const socket = getSocket();
-  if (!socket.connected) return;
-
+const getInboxData = (store: MiddlewareAPI): any[] => {
   const inboxState = store.getState()[messageApi.reducerPath];
-
-  // RTK Query stores queries with the serialized arg as key
   const queries = inboxState?.queries ?? {};
   const inboxEntry = Object.values(queries).find(
     (entry: any) =>
       entry?.endpointName === 'messagesInbox' && entry?.status === 'fulfilled',
   ) as any;
+  return inboxEntry?.data ?? [];
+};
 
-  const inboxData: any[] = inboxEntry?.data ?? [];
+const joinAllConversations = (store: MiddlewareAPI) => {
+  const socket = getSocket();
+  if (!socket.connected) return;
+
+  const inboxData = getInboxData(store);
 
   if (inboxData.length) {
     console.log(`[Socket] joining ${inboxData.length} conversation rooms`);
@@ -42,16 +48,14 @@ const joinAllConversations = (store: MiddlewareAPI) => {
     });
   }
 };
- 
+
 export const socketMiddleware: Middleware =
-  (store: MiddlewareAPI<Dispatch<UnknownAction>, any>) =>
-  next =>
-  action => {
-    // ── Let the action pass through FIRST so RTK Query cache is updated ──
+  (store: MiddlewareAPI<Dispatch<UnknownAction>, any>) => next => action => {
+    // Let the action pass through FIRST so RTK Query cache is updated
     const result = next(action);
 
-    // ── After inbox query fulfills, join all rooms ────────────────────────
-    // This handles the case where socket/init fires before inbox data loads
+    // After inbox query fulfills, join all rooms
+    // Handles the case where socket/init fires before inbox data loads
     if (
       action.type === `${messageApi.reducerPath}/executeQuery/fulfilled` &&
       (action as any).meta?.arg?.endpointName === 'messagesInbox' &&
@@ -74,12 +78,11 @@ export const socketMiddleware: Middleware =
       }
 
       initialized = true;
-
       const socket = getSocket();
 
       // ── new_message ───────────────────────────────────────────────
       socket.on('new_message', (message: Message) => {
-        // Update chat cache
+        // 1. Update chat cache
         store.dispatch(
           messageApi.util.updateQueryData(
             'getChat',
@@ -91,40 +94,49 @@ export const socketMiddleware: Middleware =
           ) as any,
         );
 
-        // Update inbox cache
+        // 2. Update inbox cache
         store.dispatch(
-          messageApi.util.updateQueryData('messagesInbox', undefined, draft => {
-            const convo = draft.find(c => c.id === message.conversationId);
-            if (!convo) return;
-            const exists = convo.messages.some(
-              (m: Message) => m.id === message.id,
-            );
-            if (!exists) {
-              convo.messages = [...convo.messages, message];
-              convo.updatedAt = message.createdAt;
-              if (activeChatConversationId !== message.conversationId) {
-                convo.unreadCount += 1;
+          messageApi.util.updateQueryData(
+            'messagesInbox',
+            undefined,
+            draft => {
+              const convo = draft.find(c => c.id === message.conversationId);
+              if (!convo) return;
+              const exists = convo.messages.some(
+                (m: Message) => m.id === message.id,
+              );
+              if (!exists) {
+                convo.messages = [...convo.messages, message];
+                convo.updatedAt = message.createdAt;
+                if (activeChatConversationId !== message.conversationId) {
+                  convo.unreadCount += 1;
+                }
               }
-            }
-          }) as any,
+            },
+          ) as any,
         );
 
-        // Show notification
+        // 3. Update unread count cache
+        store.dispatch(
+          messageApi.util.updateQueryData(
+            'getUnreadCount',
+            undefined,
+            draft => {
+              if (activeChatConversationId !== message.conversationId) {
+                draft.unread += 1;
+              }
+            },
+          ) as any,
+        );
+
+        // 4. Show notification if not my message and not viewing this chat
         const isMyMessage = message.senderRole === 'talent';
         const isViewingThisChat =
           activeChatConversationId === message.conversationId &&
           AppState.currentState === 'active';
 
         if (!isMyMessage && !isViewingThisChat) {
-          // Get sender name from inbox cache
-          const inboxState = store.getState()[messageApi.reducerPath];
-          const queries = inboxState?.queries ?? {};
-          const inboxEntry = Object.values(queries).find(
-            (entry: any) =>
-              entry?.endpointName === 'messagesInbox' &&
-              entry?.status === 'fulfilled',
-          ) as any;
-          const inboxData: any[] = inboxEntry?.data ?? [];
+          const inboxData = getInboxData(store);
           const convo = inboxData.find(
             (c: any) => c.id === message.conversationId,
           );
@@ -142,6 +154,7 @@ export const socketMiddleware: Middleware =
       socket.on(
         'message_read',
         ({ conversationId }: { conversationId: string }) => {
+          // 1. Update chat cache — mark all messages as read
           store.dispatch(
             messageApi.util.updateQueryData(
               'getChat',
@@ -154,6 +167,7 @@ export const socketMiddleware: Middleware =
             ) as any,
           );
 
+          // 2. Update inbox — reset unread count for this conversation
           store.dispatch(
             messageApi.util.updateQueryData(
               'messagesInbox',
@@ -161,6 +175,23 @@ export const socketMiddleware: Middleware =
               draft => {
                 const convo = draft.find(c => c.id === conversationId);
                 if (convo) convo.unreadCount = 0;
+              },
+            ) as any,
+          );
+
+          // 3. Recalculate total unread AFTER inbox has been updated
+          const inboxData = getInboxData(store);
+          const totalUnread = inboxData.reduce(
+            (sum: number, c: any) => sum + (c.unreadCount ?? 0),
+            0,
+          );
+
+          store.dispatch(
+            messageApi.util.updateQueryData(
+              'getUnreadCount',
+              undefined,
+              draft => {
+                draft.unread = totalUnread;
               },
             ) as any,
           );

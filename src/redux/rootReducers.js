@@ -20,6 +20,8 @@ import JobDataSlice from './reducers/JobDataSlice';
 import profileRefreshSlice from './reducers/profileRefreshSlice';
 import { signupApi } from '../services/signupApi';
 import { paymentApi } from '../services/paymentApi';
+import { publicPlateformApi } from '../services/publicPlateformApi';
+import configSlice from './reducers/configSlice';
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
@@ -30,6 +32,8 @@ const persistConfig = {
     applicationApi.reducerPath,
     messageApi.reducerPath,
     paymentApi.reducerPath,
+    publicPlateformApi.reducerPath,
+    notificationsApi.reducerPath,
     'confirmProfile',
     'availability',
     'portfolio',
@@ -37,6 +41,8 @@ const persistConfig = {
     'applyJobProgress',
     'JobData',
     'profileRefresh',
+    'config'
+    
   ],
 };
 
@@ -53,6 +59,7 @@ const rootReducer = combineReducers({
   applyJobProgress:applyJobProgressSlice,
   JobData:JobDataSlice,
   profileRefresh:profileRefreshSlice,
+  config:configSlice,
   [signupApi.reducerPath]: signupApi.reducer,
   [authApi.reducerPath]: authApi.reducer,
   [profileApi.reducerPath]: profileApi.reducer,
@@ -60,6 +67,7 @@ const rootReducer = combineReducers({
   [notificationsApi.reducerPath]: notificationsApi.reducer,
   [messageApi.reducerPath]: messageApi.reducer,
   [paymentApi.reducerPath]: paymentApi.reducer,
+  [publicPlateformApi.reducerPath]: publicPlateformApi.reducer,
 });
 
 export default persistReducer(persistConfig, rootReducer);

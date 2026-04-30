@@ -55,6 +55,7 @@ export type AppStackParamList = {
   // Misc
   HelpCenter: undefined;
   Filter: undefined;
+  Maintenance: undefined;
 };
 
 export type TabParamList = {

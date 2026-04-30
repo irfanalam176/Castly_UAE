@@ -19,6 +19,7 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
+import Toast from 'react-native-toast-message';
 
 const STAGGER = 150;
 
@@ -53,6 +54,7 @@ const UserProfile = () => {
   }, []);
   return (
     <ScreenWrapper>
+
       <EditActionSheet actionSheetRef={sheetRef} />
       <ScrollView
         contentContainerStyle={styles.content}

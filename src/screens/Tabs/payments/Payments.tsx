@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import React, { useRef, useState } from 'react';
+import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import React, { useRef, useState, useCallback } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import PaymentsHero from '../../../components/payments/PaymentsHero';
 import { colors } from '../../../utils/colors';
@@ -16,42 +16,60 @@ import { useGetWalletQuery } from '../../../services/paymentApi';
 
 const filters = ['Overview', 'Escrow', 'History', 'Payout'];
 
-
-const renderContent = (selectedFilter: string) => {
+const renderContent = (selectedFilter: string, refreshKey: number) => {
   switch (selectedFilter) {
     case 'Overview':
-      return <PaymentOverview />;
+      return <PaymentOverview refreshKey={refreshKey} />;
     case 'Escrow':
-      return <PaymentEscrow />;
+      return <PaymentEscrow refreshKey={refreshKey} />;
     case 'History':
-      return <PaymentHistory />;
+      return <PaymentHistory refreshKey={refreshKey} />;
     case 'Payout':
-      return <PaymentPayout />;
+      return <PaymentPayout refreshKey={refreshKey} />;
     default:
       return null;
   }
 };
- 
+
 const Payments = () => {
   const [selectedFilter, setSelectedFilter] = useState('Overview');
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const settingModalRef = useRef<ActionSheetRef>(null);
   const withdrawRef = useRef<ActionSheetRef>(null);
 
-  const { data: walletData, isLoading } = useGetWalletQuery(undefined);
-  
+  const { data: walletData, refetch: refetchWallet } = useGetWalletQuery(undefined);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refetchWallet();
+    setRefreshKey(prev => prev + 1); 
+    setRefreshing(false);
+  }, [refetchWallet]);
+
   function handleSettingPress() {
     settingModalRef.current?.show();
   }
   function handleWithdarw() {
     withdrawRef.current?.show();
   }
+
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
       <PaymentSettings settingModalRef={settingModalRef} />
-      <WithdrawSheet
-        sheetRef={withdrawRef}
-      />
-      <ScrollView contentContainerStyle={styles.body}>
+      <WithdrawSheet sheetRef={withdrawRef} />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            progressBackgroundColor={colors.darkgray_1}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      >
         <PaymentsHero
           onSettingPress={handleSettingPress}
           onWithdrawPress={handleWithdarw}
@@ -69,7 +87,7 @@ const Payments = () => {
           ))}
         </View>
 
-        {renderContent(selectedFilter)}
+        {renderContent(selectedFilter, refreshKey)}
       </ScrollView>
     </ScreenWrapper>
   );
@@ -92,15 +110,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.white_1,
     paddingHorizontal: correctSize(16),
-  },
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: correctSize(40),
-  },
-  placeholderText: {
-    fontSize: 18,
-    color: colors.gray_3,
   },
 });

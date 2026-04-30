@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { correctSize } from '../../../utils';
 import PaymentInfoCard from '../../../components/payments/PaymentInfoCard';
 import ColumnChart from '../../../components/payments/ColumnChart';
@@ -7,11 +7,22 @@ import LatestPayoutCard from '../../../components/payments/LatestPayoutCard';
 import { SlideLeftFade } from '../../../components/Animation';
 import { useGetMontlyEarningQuery, useGetWalletQuery } from '../../../services/paymentApi';
 
-const PaymentOverview = () => {
+interface PaymentOverviewProps {
+  refreshKey?: number; // Optional prop to trigger refresh
+}
+const PaymentOverview = ({refreshKey}:PaymentOverviewProps) => {
 
-  const {data:chartData} = useGetMontlyEarningQuery(undefined)
-  const { data: walletData, isLoading } = useGetWalletQuery(undefined);
+  const {data:chartData , refetch:refetchChart} = useGetMontlyEarningQuery(undefined)
+  const { data: walletData, refetch:refetchWallet } = useGetWalletQuery(undefined);
   const STAGGER  = 150
+
+  useEffect(() => {
+    if (refreshKey === 0) return;
+      refetchChart();
+      refetchWallet();
+    
+  }, [refreshKey]);
+
   return (
     <View style={styles.body}>
   

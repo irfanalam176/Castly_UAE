@@ -196,6 +196,11 @@ export const messageApi = createApi({
       }),
       invalidatesTags: ['Inbox'],
     }),
+
+    getUnreadCount: builder.query<{ unread: number }, undefined>({
+      query: () => ({ url: ROUTES.messages_unread }),
+      providesTags: ['Inbox'],
+    }),
   }),
 });
 
@@ -205,4 +210,5 @@ export const {
   useGetChatQuery,
   useMarkReadMutation,
   useMessageSendMutation,
+  useGetUnreadCountQuery,
 } = messageApi;

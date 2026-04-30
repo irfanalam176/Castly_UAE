@@ -49,6 +49,7 @@ const screenIds = {
     PasswordReset: 'PasswordReset',
 
     Filter: 'Filter',
+    Maintenance: 'Maintenance',
   },
 } as const;
 export default screenIds;

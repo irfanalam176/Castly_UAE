@@ -55,7 +55,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
     profile?.languages ?? [],
   );
 
-  // Social
+  // Social 
   const [instagramHandle, setInstagramHandle] = useState(
     profile?.instagramHandle ?? '',
   );
@@ -91,10 +91,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       waist,
       hips,
       shoeSize,
-      clothingSize: clothingSize || null,
+      clothingSize,
     });
 
-    if (!isValid) return;
+    if (!isValid) {
+      actionSheetRef.current?.hide();
+      return;
+    };
 
     const payload = {
       name,
@@ -108,7 +111,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       waist: Number(waist),
       hips: Number(hips),
       shoeSize: Number(shoeSize),
-      clothingSize,
+      clothingSize ,
       experience,
       specialties,
       languages,

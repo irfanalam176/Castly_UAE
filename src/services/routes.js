@@ -67,6 +67,10 @@ export const ROUTES = {
   talent_escrow: 'payments/talent/escrow',
   talent_payout: 'payments/talent/payout',
 
+// -----public platform------------------------------
+  announcement:'public/platform/announcement',
+  config:'public/platform/config',
+
   // ─── Notifications ──────────────────────────────────────────────────────────
   talent_notifications: 'talent/notifications',
 
@@ -89,5 +93,4 @@ export const ROUTES = {
   specific_applied_job: 'project-apply/applications/',
   project_apply: 'project-apply/',
   get_applied_projects: 'project-apply/applications/me',
-  get_notifications: 'notifications/me',
 };

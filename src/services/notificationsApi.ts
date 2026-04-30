@@ -9,13 +9,37 @@ export const notificationsApi = createApi({
 
   endpoints: builder => ({
     getAllNotifications: builder.query({
-      query: params => ({
-        url: ROUTES.get_notifications,
-        params,
+      query: () => ({
+        url: ROUTES.talent_notifications
       }),
       providesTags: ['notifications'],
     }),
+
+    deleteNotification: builder.mutation({
+      query: (id: string) => ({
+        url: `${ROUTES.talent_notifications}/${id}`,
+        method: 'DELETE'
+      }),
+      invalidatesTags: ['notifications'],
+    }),
+
+    readNotification: builder.mutation({
+      query: (id: string) => ({
+        url: `${ROUTES.talent_notifications}/${id}/read`,
+        method: 'PATCH'
+      }),
+      invalidatesTags: ['notifications'],
+    }),
+
+    readAllNotification: builder.mutation({
+      query: () => ({
+        url: `${ROUTES.talent_notifications}/read-all`,
+        method: 'PATCH'
+      }),
+      invalidatesTags: ['notifications'],
+    }),
+
   }),
 });
 
-export const { useGetAllNotificationsQuery} = notificationsApi;
+export const { useGetAllNotificationsQuery, useDeleteNotificationMutation, useReadNotificationMutation, useReadAllNotificationMutation } = notificationsApi;

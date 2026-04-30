@@ -118,6 +118,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
+    textTransform:"uppercase"
   },
   defaultBadge: {
     backgroundColor: colors.primary,

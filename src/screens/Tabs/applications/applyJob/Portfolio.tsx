@@ -348,7 +348,7 @@ type GridImage = {
   uri: string;
   isLocal?: boolean;
   isVideo?: boolean;
-  isAudio?: boolean; // Add this line
+  isAudio?: boolean; 
 };
 
 // ─── Pickers ──────────────────────────────────────────────────────────────────
@@ -413,7 +413,7 @@ const Portfolio = () => {
     data.portfolioSelections.forEach(s => {
       dispatch(
         addSelection({
-          sourcePortfolioImageId: s.id,
+          sourcePortfolioImageId: s.sourcePortfolioImageId,
           assetUrl: s.assetUrl,
           title: s.title ?? '',
           category: s.category ?? '',
@@ -440,7 +440,7 @@ const Portfolio = () => {
         !apiImages.find(a => a.uri.includes(s.assetUrl ?? '')),
     )
     .map(s => ({
-      id: s.id,
+      id: s.sourcePortfolioImageId,
       uri: `${ROUTES.MEDIA_URL}${s.assetUrl}`,
       isLocal: false,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(s.assetUrl ?? ''),
