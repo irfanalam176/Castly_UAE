@@ -114,19 +114,22 @@ const EditSpeciality = ({
 
         <View style={styles.badgeRow}>
           {specialties.map(item => (
-            <Badge
+            <TouchableOpacity
+              onPress={() => isEditSpeciality && removeSpeciality(item)}
+              activeOpacity={0.4}
               key={item}
-              title={item}
-              containerStyle={styles.selectedSpecialityBadge}
-              textStyle={styles.selectedSpecialityText}
-              rightIcon={
-                isEditSpeciality ? (
-                  <TouchableOpacity onPress={() => removeSpeciality(item)} hitSlop={30}>
+            >
+              <Badge
+                title={item}
+                containerStyle={styles.selectedSpecialityBadge}
+                textStyle={styles.selectedSpecialityText}
+                rightIcon={
+                  isEditSpeciality ? (
                     <CrossIcon width={9} height={9} fillColor={colors.blue_5} />
-                  </TouchableOpacity>
-                ) : null
-              }
-            />
+                  ) : null
+                }
+              />
+            </TouchableOpacity>
           ))}
         </View>
 
@@ -164,23 +167,26 @@ const EditSpeciality = ({
 
         <View style={styles.badgeRow}>
           {languages.map(item => (
-            <Badge
-              key={item}
-              title={item}
-              containerStyle={styles.selectedLangBadge}
-              textStyle={styles.selectedLangText}
-              rightIcon={
-                isEditLang ? (
-                  <TouchableOpacity onPress={() => removeLang(item)}>
+            <TouchableOpacity
+              onPress={() => isEditLang && removeLang(item)}
+              activeOpacity={0.4}
+            >
+              <Badge
+                key={item}
+                title={item}
+                containerStyle={styles.selectedLangBadge}
+                textStyle={styles.selectedLangText}
+                rightIcon={
+                  isEditLang ? (
                     <CrossIcon
                       width={9}
                       height={9}
                       fillColor={colors.green_5}
                     />
-                  </TouchableOpacity>
-                ) : null
-              }
-            />
+                  ) : null
+                }
+              />
+            </TouchableOpacity>
           ))}
         </View>
 
