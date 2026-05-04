@@ -70,9 +70,9 @@ const WithdrawSheet = ({ sheetRef }: Props) => {
 
   const [step, setStep] = useState<Step>('amount');
   const [amount, setAmount] = useState('');
-const [selectedAccountId, setSelectedAccountId] = useState(
-  bankAccounts.find(a => a.isPrimary)?.id ?? bankAccounts[0]?.id ?? '',
-);
+  const [selectedAccountId, setSelectedAccountId] = useState(
+    bankAccounts.find(a => a.isPrimary)?.id ?? bankAccounts[0]?.id ?? '',
+  );
   const [transactionId, setTransactionId] = useState('');
 
   const selectedAccount = bankAccounts.find(a => a.id === selectedAccountId);
@@ -105,10 +105,10 @@ const [selectedAccountId, setSelectedAccountId] = useState(
 
     try {
       const response = await withdrawAmmount(payload).unwrap();
-      
+
       setTransactionId(response?.transactionId ?? '');
       setStep('success');
-    } catch (e:any) {
+    } catch (e: any) {
       console.error('Withdrawal failed:', e);
       Toast.show({
         type: 'error',
@@ -130,8 +130,8 @@ const [selectedAccountId, setSelectedAccountId] = useState(
         { height: correctSize(600) + bottomInset },
       ]}
     >
-      <View style={{zIndex:99}}>
-        <Toast/>
+      <View style={{ zIndex: 99 }}>
+        <Toast />
       </View>
       <View style={styles.header}>
         {showBack ? (

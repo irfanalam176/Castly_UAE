@@ -15,17 +15,17 @@ const DisputeCard = ({ onOpenDispute }: Props) => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <InfoIcon color={colors.red_3} width={14} height={14}/>
+        <InfoIcon color={colors.red_3} width={14} height={14} />
         <Text style={styles.title}>Issue with a Booking?</Text>
       </View>
 
       {/* Description */}
       <Text style={styles.description}>
-       If the brand cancels, doesn't pay, or something goes wrong, Castly's dispute team will investigate and protect your funds.
+        If the brand cancels, doesn't pay, or something goes wrong, Castly's dispute team will investigate and protect your funds.
       </Text>
 
       {/* Button */}
-     <CustomButton title='Open a Dispute' style={styles.button} textStyle={styles.buttonText}/>
+      <CustomButton disabled={true} title='Open a Dispute' style={styles.button} textStyle={styles.buttonText} />
     </View>
   )
 }
@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: correctSize(14),
     paddingVertical: correctSize(14),
-    borderWidth:1,
-    borderColor:colors.pink_2,
+    borderWidth: 1,
+    borderColor: colors.pink_2,
     alignItems: 'center',
   },
   buttonText: {

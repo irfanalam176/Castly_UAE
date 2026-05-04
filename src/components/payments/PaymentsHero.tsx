@@ -7,13 +7,13 @@ import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
 import { Fonts } from '../../assets/fonts'
 
 
-interface PaymentsHeroProps{
-  onSettingPress?:()=>void;
-  onWithdrawPress?:()=>void;
-  item?:any
+interface PaymentsHeroProps {
+  onSettingPress?: () => void;
+  onWithdrawPress?: () => void;
+  item?: any
 }
 
-const PaymentsHero = ({onSettingPress,onWithdrawPress,item}:PaymentsHeroProps) => {
+const PaymentsHero = ({ onSettingPress, onWithdrawPress, item }: PaymentsHeroProps) => {
   const PAYMENT_STATS = [
     { amount: `AED ${item?.activeEscrow[0]?.amount || 0}`, label: 'In Escrow 🔒', amountColor: colors.primary },
     { amount: `AED ${item?.thisMonthEarned || 0}`, label: 'This Month', amountColor: colors.darkGreen_6 },
@@ -55,7 +55,7 @@ const PaymentsHero = ({onSettingPress,onWithdrawPress,item}:PaymentsHeroProps) =
           <Text style={styles.withdrawSub}>Released from completed jobs</Text>
         </View>
 
-        <TouchableOpacity style={styles.withdrawBtn} onPress={onWithdrawPress}>
+        <TouchableOpacity disabled={item?.availableBalance === 0} style={[styles.withdrawBtn, { opacity: item?.availableBalance === 0 ? 0.5 : 1 }]} onPress={onWithdrawPress}>
           <CrossArrowIcon width={16} height={16} color={colors.darkgray_1} />
           <Text style={styles.withdrawBtnText}>Withdraw</Text>
         </TouchableOpacity>
@@ -105,17 +105,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: correctSize(14),
     marginBottom: correctSize(16),
-    gap:correctSize(8)
+    gap: correctSize(8)
   },
   statCard: {
     flex: 1,
     paddingVertical: correctSize(14),
     paddingHorizontal: correctSize(10),
-    backgroundColor:colors.gray_10,
+    backgroundColor: colors.gray_10,
     alignItems: 'center',
-    borderWidth:1,
-    borderColor:colors.gray_9,
-    borderRadius:14
+    borderWidth: 1,
+    borderColor: colors.gray_9,
+    borderRadius: 14
   },
   statAmount: {
     fontSize: 14,

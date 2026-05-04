@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React, { useEffect } from 'react';
 import { correctSize } from '../../../utils';
 import PaymentInfoCard from '../../../components/payments/PaymentInfoCard';
@@ -6,27 +6,37 @@ import ColumnChart from '../../../components/payments/ColumnChart';
 import LatestPayoutCard from '../../../components/payments/LatestPayoutCard';
 import { SlideLeftFade } from '../../../components/Animation';
 import { useGetMontlyEarningQuery, useGetWalletQuery } from '../../../services/paymentApi';
+import PaymentEmptyScreenIcon from '../../../assets/svg/emptyScreen/paymentEmptyScreenIcon';
+import { Fonts } from '../../../assets/fonts';
+import { colors } from '../../../utils/colors';
 
 interface PaymentOverviewProps {
   refreshKey?: number; // Optional prop to trigger refresh
 }
-const PaymentOverview = ({refreshKey}:PaymentOverviewProps) => {
+const PaymentOverview = ({ refreshKey }: PaymentOverviewProps) => {
 
-  const {data:chartData , refetch:refetchChart} = useGetMontlyEarningQuery(undefined)
-  const { data: walletData, refetch:refetchWallet } = useGetWalletQuery(undefined);
-  const STAGGER  = 150
+  const { data: chartData, refetch: refetchChart } = useGetMontlyEarningQuery(undefined)
+  const { data: walletData, refetch: refetchWallet } = useGetWalletQuery(undefined);
+  const STAGGER = 150
 
   useEffect(() => {
     if (refreshKey === 0) return;
-      refetchChart();
-      refetchWallet();
-    
+    refetchChart();
+    refetchWallet();
+
   }, [refreshKey]);
 
   return (
     <View style={styles.body}>
-  
-       <ColumnChart item={chartData}/>
+      {chartData?.length > 0 ?
+        <ColumnChart item={chartData} />
+        : <View
+          style={styles.emptyContainer} >
+          <PaymentEmptyScreenIcon />
+          <Text style={styles.emptyText} >
+            No Data Available
+          </Text>
+        </View>}
 
 
       {/* <SlideLeftFade delay={STAGGER * 1}>
@@ -43,12 +53,12 @@ const PaymentOverview = ({refreshKey}:PaymentOverviewProps) => {
       </View>
       </SlideLeftFade> */}
 
-     <SlideLeftFade delay={STAGGER * 2}>
-       <LatestPayoutCard
-        item={walletData?.recentPayments}
-      />
-     </SlideLeftFade>
-    </View>
+      <SlideLeftFade delay={STAGGER * 2}>
+        <LatestPayoutCard
+          item={walletData?.recentPayments}
+        />
+      </SlideLeftFade>
+    </View >
   );
 };
 
@@ -64,4 +74,15 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: correctSize(10),
   },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: correctSize(300)
+  },
+  emptyText: {
+    color: colors.black_1,
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 14
+  }
 });

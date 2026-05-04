@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import FastImage from 'react-native-fast-image';
 import { ROUTES } from '../../services/routes';
+import ProfileImagePlaceholder from '../../assets/svg/portfolio/profileImagePlaceholder';
 
 interface TalentCardProps {
   title?: string;
@@ -21,15 +22,19 @@ const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <FastImage
-        source={{
-          uri: image
-            ? `${ROUTES.MEDIA_URL}${image}`
-            : 'https://fenaice.com/wp-content/uploads/2022/08/istockphoto-183271464-612x612-1-scaled.jpg',
-        }}
-        resizeMode={FastImage.resizeMode.cover}
-        style={styles.image}
-      />
+      {image ?
+        <FastImage
+          source={{
+            uri:
+              `${ROUTES.MEDIA_URL}${image}`
+          }}
+          resizeMode={FastImage.resizeMode.cover}
+          style={styles.image}
+        /> :
+        <View style={styles.image}>
+          <ProfileImagePlaceholder fill={selected ? colors.primary : colors.gray_1} />
+        </View>
+      }
       <Text style={[styles.title, selected && styles.titleSelected]}>
         {title}
       </Text>
@@ -68,9 +73,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    position:"absolute",
-    right:correctSize(5),
-    top:correctSize(5)
+    position: "absolute",
+    right: correctSize(5),
+    top: correctSize(5)
   },
   title: {
     fontSize: 12,
@@ -81,9 +86,9 @@ const styles = StyleSheet.create({
   titleSelected: {
     color: colors.primary,
   },
-  image:{
-    width:correctSize(60),
-    height:correctSize(60),
-    borderRadius:10
+  image: {
+    width: correctSize(60),
+    height: correctSize(60),
+    borderRadius: 10
   }
 });
