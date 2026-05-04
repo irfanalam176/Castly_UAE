@@ -24,6 +24,10 @@ import PayoutSchedule from './paymentSettings/PayoutSchedule';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
 import TaxInvoices from './paymentSettings/TaxInvoices';
 import DisputeHistory from './paymentSettings/DisputeHistory';
+import CurrencyRegion from './paymentSettings/CurrencyRegion';
+import PrivacyData from './paymentSettings/PrivacyData';
+import HelpSupport from './paymentSettings/HelpSupport';
+import ReportIssue from './paymentSettings/ReportIssue';
 
 type ActiveScreen =
   | 'home'
@@ -78,6 +82,14 @@ const PaymentSettings = ({ settingModalRef }: Props) => {
         return <TaxInvoices />;
       case 'dispute':
         return <DisputeHistory />;
+      case 'currency':
+        return <CurrencyRegion />;  
+      case 'privacy':
+        return <PrivacyData />;  
+      case 'help':
+        return <HelpSupport />; 
+      case 'report':
+        return <ReportIssue />;   
       default:
         return null;
     }

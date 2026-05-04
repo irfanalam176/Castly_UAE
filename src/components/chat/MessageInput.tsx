@@ -114,7 +114,8 @@ import ShineIcon from '../../assets/svg/Profile/ShineIcon';
 import FilePinIcon from '../../assets/svg/chat/FilePinIcon';
 import SendArrowIcon from '../../assets/svg/chat/SendArrowIcon';
 import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
-
+import { EmojiPopup } from 'react-native-emoji-popup';
+import CrossIcon from '../vectorIcons/CrossIcon';
 type Props = {
   onSend: (text: string) => void;
   onChangeText?: (text: string) => void; // forwarded to ChatScreen for typing emit
@@ -123,7 +124,6 @@ type Props = {
 
 const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
   const [text, setText] = useState('');
-
   const handleChange = (val: string) => {
     setText(val);
     onChangeText?.(val);
@@ -135,11 +135,23 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
     setText('');
   };
 
+  const handleEmojiSelected = (selectedEmoji: string) => {
+  const next = text + selectedEmoji; 
+  setText(next);
+  onChangeText?.(next);
+};
+
+const CloseButton = ({ close }: { close: () => void }) => (
+  <TouchableOpacity style={styles.emojiCrossBtn} onPress={close}>
+    <CrossIcon fillColor={colors.gray_3} />
+  </TouchableOpacity>
+);
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.iconBtn}>
+      <EmojiPopup onEmojiSelected={handleEmojiSelected} closeButton={CloseButton}>
         <EmojiIcon />
-      </TouchableOpacity>
+      </EmojiPopup>
 
       <TextInput
         style={styles.input}
@@ -169,7 +181,7 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
     </View>
   );
 };
-
+ 
 export default MessageInput;
 
 const styles = StyleSheet.create({
@@ -208,4 +220,14 @@ const styles = StyleSheet.create({
   sendBtnActive: {
     backgroundColor: colors.darkgray_1,
   },
+  emojiCrossBtn:{
+    width:correctSize(30),
+    height:correctSize(30),
+    borderRadius:100,
+    alignItems:"center",
+    justifyContent:"center",
+    backgroundColor:colors.white_1,
+    alignSelf:"flex-end",
+    marginRight:correctSize(16)
+  }
 });

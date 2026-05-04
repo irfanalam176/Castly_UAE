@@ -262,7 +262,7 @@ const Home = () => {
       statusBarColor={colors.darkgray_1}
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
-    >
+    > 
       <ScrollView
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
