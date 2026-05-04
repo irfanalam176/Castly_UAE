@@ -11,19 +11,19 @@ interface CameraButtonProps {
 }
 
 const CameraButton = ({ uri, onPress }: CameraButtonProps) => {
-  
+
   return (
-  <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={onPress}>
-    {uri ? (
-      <Image source={{ uri }} style={styles.image} />
-    ) : (
-      <>
-        <CameraIcon />
-        <Text style={styles.text}>Tap to add</Text>
-      </>
-    )}
-  </TouchableOpacity>
-)
+    <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={onPress}>
+      {uri ? (
+        <Image source={{ uri }} style={styles.image} />
+      ) : (
+        <>
+          <CameraIcon />
+          <Text style={styles.text}>Tap to add</Text>
+        </>
+      )}
+    </TouchableOpacity>
+  )
 }
 
 export default CameraButton

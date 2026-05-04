@@ -12,7 +12,7 @@ import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
 import {
   useGetUnreadCountQuery,
-  useMarkReadMutation, 
+  useMarkReadMutation,
   useMessagesInboxQuery,
 } from '../../../services/messageApi';
 import Toast from 'react-native-toast-message';
@@ -25,11 +25,11 @@ const Messages = () => {
     isLoading: messagesLoading,
     error: messagesError,
   } = useMessagesInboxQuery(undefined);
-   
+
   const [markRead] = useMarkReadMutation();
 
-  const{data:unreadMessages} = useGetUnreadCountQuery(undefined)
-  
+  const { data: unreadMessages } = useGetUnreadCountQuery(undefined)
+
   if (messagesError) {
     Toast.show({
       type: 'error',
@@ -82,7 +82,7 @@ const Messages = () => {
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
-      <MessagesHeader unread={unreadMessages?.unread || 0} onSearch={() => {}} />
+      <MessagesHeader unread={unreadMessages?.unread || 0} onSearch={() => { }} />
       {messagesLoading ? (
         <MessagesSkeleton />
       ) : (

@@ -19,7 +19,7 @@ const StartBrowsing = () => {
     navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{ name: stackRoutes.Login }],
+        routes: [{ name: stackRoutes.TabNavigator, params: { screen: stackRoutes.Home } }],
       }),
     );
   }

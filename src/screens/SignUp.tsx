@@ -227,8 +227,8 @@ const SignUp = () => {
     }
   };
 
-  const handleContinue = async () => {
-    if (currentStep === 4) {
+  const handleContinue = async (isSkipping?: boolean) => {
+    if (currentStep === 4 && !isSkipping) {
       const isValid = measurementValidation({
         height: o.height,
         weight: o.weight,
@@ -323,6 +323,23 @@ const SignUp = () => {
               disabled={!isStepValid() || isLoading}
               loading={isLoading}
             />
+
+            {currentStep === 4 && (
+              <CustomButton
+                title={
+                  'Skip for now'
+                }
+                arrow={currentStep < totalSteps}
+                onPress={() => {
+                  dispatch(setSignupStep(currentStep + 1));
+                }}
+                loading={isLoading}
+                style={{
+                  marginTop: correctSize(13),
+                }}
+              />
+            )}
+
             {/* {currentStep !== totalSteps && currentStep !== 1 && (
               <TouchableOpacity onPress={handleContinue}>
                 <Text style={styles.skipText}>Skip for now →</Text>

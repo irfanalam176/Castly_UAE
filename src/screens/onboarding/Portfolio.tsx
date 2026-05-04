@@ -574,7 +574,7 @@ const Portfolio = () => {
     portfolioImages?.map((img: any) => ({
       uri: `${ROUTES.MEDIA_URL}${img}`,
       isVideo: /\.(mp4|mov|avi|mkv|webm)$/i.test(img),
-      isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(img), 
+      isAudio: /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(img),
     })) || [],
   );
   const [uploadingProfile, setUploadingProfile] = useState(false);
@@ -722,9 +722,8 @@ const Portfolio = () => {
 
     let uploadUri = file.uri;
     if (Platform.OS === 'android' && file.uri.startsWith('content://')) {
-      const localCopyPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}_${
-        file.fileName
-      }`;
+      const localCopyPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}_${file.fileName
+        }`;
       await RNFS.copyFile(file.uri, localCopyPath);
       uploadUri = localCopyPath;
     }
@@ -760,7 +759,7 @@ const Portfolio = () => {
       dispatch(setField({ portfolioImages: [...portfolioImages, finalKey] }));
 
       // Clean up temp file if created
-      if (uploadUri !== file.uri) await RNFS.unlink(uploadUri).catch(() => {});
+      if (uploadUri !== file.uri) await RNFS.unlink(uploadUri).catch(() => { });
     } finally {
       setUploadingIndex(null);
     }
@@ -779,7 +778,7 @@ const Portfolio = () => {
   };
 
   // ─────────────────────────────────────────────────────────────────────────
-
+  console.log('`${ROUTES.MEDIA_URL}${imageUrl}`', `${ROUTES.MEDIA_URL}${imageUrl}`)
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
@@ -794,7 +793,7 @@ const Portfolio = () => {
         <View style={styles.mainPhotoRow}>
           <View>
             <CameraButton
-              uri={`${ROUTES.MEDIA_URL}${imageUrl}`}
+              uri={imageUrl ? `${ROUTES.MEDIA_URL}${imageUrl}` : undefined}
               onPress={handleProfilePress}
             />
             {uploadingProfile && (
@@ -836,28 +835,28 @@ const Portfolio = () => {
         <View style={styles.grid}>
           {mediaItems?.map((item, index) => {
             console.log(item);
-            
+
             return (
-            <View key={index}>
-              <AddButton
-                uri={item.uri}
-                isVideo={item.isVideo}
-                isAudio={item.isAudio}
-                onAudioPress={() => {
-                  setActiveAudioUri(item.uri);
-                  setAudioModalVisible(true);
-                }}
-                onRemove={() => handleRemoveMedia(index)}
-              />
-              {uploadingIndex === index && (
-                <ActivityIndicator
-                  style={styles.gridLoader}
-                  size={'small'}
-                  color={colors.primary}
+              <View key={index}>
+                <AddButton
+                  uri={item.uri}
+                  isVideo={item.isVideo}
+                  isAudio={item.isAudio}
+                  onAudioPress={() => {
+                    setActiveAudioUri(item.uri);
+                    setAudioModalVisible(true);
+                  }}
+                  onRemove={() => handleRemoveMedia(index)}
                 />
-              )}
-            </View>
-          )
+                {uploadingIndex === index && (
+                  <ActivityIndicator
+                    style={styles.gridLoader}
+                    size={'small'}
+                    color={colors.primary}
+                  />
+                )}
+              </View>
+            )
           })}
           {canAddMore && uploadingIndex === null && (
             <AddButton onPress={() => actionSheetRef.current?.show()} />

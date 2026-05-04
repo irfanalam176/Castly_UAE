@@ -1,0 +1,56 @@
+diff --git a/node_modules/react-native-pager-view/ios/PagerView.swift b/node_modules/react-native-pager-view/ios/PagerView.swift
+index 4b86629..87f6954 100644
+--- a/node_modules/react-native-pager-view/ios/PagerView.swift
++++ b/node_modules/react-native-pager-view/ios/PagerView.swift
+@@ -9,6 +9,28 @@ struct PagerView: View {
+   @Weak var collectionView: UICollectionView?
+ 
+   var body: some View {
++    baseView
++      .onChange(of: props.children) { newValue in
++        if props.currentPage >= newValue.count && !newValue.isEmpty {
++          props.currentPage = newValue.count - 1
++        }
++      }
++      .onChange(of: props.currentPage) { newValue in
++        delegate?.onPageSelected(position: newValue)
++      }
++      .onChange(of: props.scrollEnabled) { newValue in
++        collectionView?.isScrollEnabled = newValue
++      }
++      .onChange(of: props.overdrag) { newValue in
++        collectionView?.bounces = newValue
++      }
++      .onChange(of: props.keyboardDismissMode) { newValue in
++        collectionView?.keyboardDismissMode = newValue
++      }
++  }
++
++  @ViewBuilder
++  private var baseView: some View {
+     TabView(selection: $props.currentPage) {
+       ForEach(props.children) { child in
+         if let index = props.children.firstIndex(of: child) {
+@@ -38,22 +60,5 @@ struct PagerView: View {
+         collectionView.delegate = scrollDelegate
+       }
+     }
+-    .onChange(of: props.children) { newValue in
+-      if props.currentPage >= newValue.count && !newValue.isEmpty {
+-        props.currentPage = newValue.count - 1
+-      }
+-    }
+-    .onChange(of: props.currentPage) { newValue in
+-      delegate?.onPageSelected(position: newValue)
+-    }
+-    .onChange(of: props.scrollEnabled) { newValue in
+-      collectionView?.isScrollEnabled = newValue
+-    }
+-    .onChange(of: props.overdrag) { newValue in
+-      collectionView?.bounces = newValue
+-    }
+-    .onChange(of: props.keyboardDismissMode) { newValue in
+-      collectionView?.keyboardDismissMode = newValue
+-    }
+   }
+ }

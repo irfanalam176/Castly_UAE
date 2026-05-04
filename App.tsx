@@ -39,7 +39,7 @@ const AppContent = () => {
   const [isBootstrapping, setIsBootstrapping] = React.useState(true);
   const dispatch = useDispatch();
   const [refreshTokenMutation] = useRefreshTokenMutation();
-  const { data: configData, isSuccess:isConfigSuccess } = useConfigQuery(undefined);
+  const { data: configData, isSuccess: isConfigSuccess } = useConfigQuery(undefined);
 
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
   const isLogin = useSelector((state: RootState) => state.user.isLogin);
@@ -52,18 +52,18 @@ const AppContent = () => {
   useMessagesInboxQuery(undefined, {
     skip: !accessToken,
   });
- 
-useEffect(() => {
-  if (isConfigSuccess && configData) {
-    dispatch(
-      setConfig({
-        platformFeePercent: configData.platformFeePercent,
-        maintenanceMode: configData.maintenanceMode,
-        minimumWithdrawalAed: configData.minimumWithdrawalAed,
-      })
-    );
-  }
-}, [isConfigSuccess, configData]);
+
+  useEffect(() => {
+    if (isConfigSuccess && configData) {
+      dispatch(
+        setConfig({
+          platformFeePercent: configData.platformFeePercent,
+          maintenanceMode: configData.maintenanceMode,
+          minimumWithdrawalAed: configData.minimumWithdrawalAed,
+        })
+      );
+    }
+  }, [isConfigSuccess, configData]);
 
   useEffect(() => {
     if (!accessToken) {
@@ -137,23 +137,23 @@ useEffect(() => {
     return stackRoutes.WelcomeScreen;
   }, [accessToken, isReady, onboarding]);
 
- return (
+  return (
     <PersistGate persistor={persistor} onBeforeLift={() => setIsReady(true)}>
-    {isReady && isConfigSuccess && !isBootstrapping && (  // ← guards moved here
-      <RootNavigator
-        onReady={() => SplashScreen.hide()}
-        initialRouteName={
-          configData?.maintenanceMode
-            ? stackRoutes.Maintenance
-            : initialRouteName
-        }
-        isMaintenance={configData?.maintenanceMode ?? false}
-        isAuthenticated={!!accessToken && (isLogin || onboarding.isComplete)}
-        isBootstrapping={isBootstrapping}
-      />
-    )}
-  </PersistGate>
-);
+      {isReady && isConfigSuccess && !isBootstrapping && (  // ← guards moved here
+        <RootNavigator
+          onReady={() => SplashScreen.hide()}
+          initialRouteName={
+            configData?.maintenanceMode
+              ? stackRoutes.Maintenance
+              : initialRouteName
+          }
+          isMaintenance={configData?.maintenanceMode ?? false}
+          isAuthenticated={!!accessToken && (isLogin || onboarding.isComplete)}
+          isBootstrapping={isBootstrapping}
+        />
+      )}
+    </PersistGate>
+  );
 };
 
 const App = () => {
@@ -161,7 +161,7 @@ const App = () => {
     <KeyboardProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Provider store={store}>
-          <StatsCard />
+          {__DEV__ ? <StatsCard /> : null}
           <AppContent />
         </Provider>
         <Toast />

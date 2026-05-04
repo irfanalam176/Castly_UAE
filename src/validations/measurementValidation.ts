@@ -23,36 +23,36 @@ export const measurementValidation = (data: Step4Data): boolean => {
   const shoeSize = Number(data.shoeSize);
 
   const validations = [
-    {
-      condition: !data.height.trim() || height < 0 || height > 244,
-      title: 'Invalid Height',
-      message: 'Height must be between 0-244cm',
-    },
-    {
-      condition: !data.weight.trim() || weight < 30 || weight > 200,
-      title: 'Invalid Weight',
-      message: 'Weight must be between 30-200kg',
-    },
-    {
-      condition: !data.bust.trim() || bust < 50 || bust > 150,
-      title: 'Invalid Bust Measurement',
-      message: 'Bust must be between 50-150cm',
-    },
-    {
-      condition: !data.waist.trim() || waist < 40 || waist > 130,
-      title: 'Invalid Waist Measurement',
-      message: 'Waist must be between 40-130cm',
-    },
-    {
-      condition: !data.hips.trim() || hips < 50 || hips > 150,
-      title: 'Invalid Hips Measurement',
-      message: 'Hips must be between 50-150cm',
-    },
-    {
-      condition: !data.shoeSize.trim() || shoeSize < 30 || shoeSize > 50,
-      title: 'Invalid Shoe Size',
-      message: 'Shoe size must be between 30-50 EU',
-    },
+    // {
+    //   condition: !data.height.trim() || height < 0 || height > 244,
+    //   title: 'Invalid Height',
+    //   message: 'Height must be between 0-244cm',
+    // },
+    // {
+    //   condition: !data.weight.trim() || weight < 30 || weight > 200,
+    //   title: 'Invalid Weight',
+    //   message: 'Weight must be between 30-200kg',
+    // },
+    // {
+    //   condition: !data.bust.trim() || bust < 50 || bust > 150,
+    //   title: 'Invalid Bust Measurement',
+    //   message: 'Bust must be between 50-150cm',
+    // },
+    // {
+    //   condition: !data.waist.trim() || waist < 40 || waist > 130,
+    //   title: 'Invalid Waist Measurement',
+    //   message: 'Waist must be between 40-130cm',
+    // },
+    // {
+    //   condition: !data.hips.trim() || hips < 50 || hips > 150,
+    //   title: 'Invalid Hips Measurement',
+    //   message: 'Hips must be between 50-150cm',
+    // },
+    // {
+    //   condition: !data.shoeSize.trim() || shoeSize < 30 || shoeSize > 50,
+    //   title: 'Invalid Shoe Size',
+    //   message: 'Shoe size must be between 30-50 EU',
+    // },
     {
       condition: !data.clothingSize || !VALID_CLOTHING_SIZES.includes(data.clothingSize as ClothingSize),
       title: 'Invalid Clothing Size',

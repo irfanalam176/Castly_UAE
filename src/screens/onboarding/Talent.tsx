@@ -23,13 +23,13 @@ const STAGGER = 100;
 
 const Talent = () => {
   const dispatch = useDispatch();
-  const {data,isError} = useGetCategoriesQuery({page:1,pageSize:30})
+  const { data, isError } = useGetCategoriesQuery({ page: 1, pageSize: 30 })
   const categories = data?.data
   const talent = useSelector((state: RootState) => state.onboarding.talent);
   return (
     <FlatList
       data={categories}
-      keyExtractor={item => item.id.toString()} 
+      keyExtractor={item => item.id.toString()}
       numColumns={2}
       scrollEnabled={false}
       columnWrapperStyle={styles.row}

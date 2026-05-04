@@ -1,5 +1,5 @@
-import { View, StyleSheet, Text } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, BackHandler } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
 import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
 import { colors } from '../../../../utils/colors';
 import ApplyJobHeader from '../../../../components/applications/applyJob/ApplyJobHeader';
@@ -12,7 +12,7 @@ import Portfolio from './Portfolio';
 import Message from './Message';
 import Review from './Review';
 import { stackRoutes } from '../../../../navigation/screenIds';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { NavProp } from '../../../../navigation/navigationTypes';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/stores/store';
@@ -73,6 +73,20 @@ const ApplyJobScreen = () => {
   const [submitApplication, { isLoading: submitLoading }] =
     useSubmitApplicationMutation();
   const [getApplyProgress, { data, error }] = useLazyGetApplyProgressQuery();
+
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+      const parent = navigation.getParent?.();
+      parent?.setOptions?.({ gestureEnabled: false });
+      navigation.setOptions({ gestureEnabled: false });
+      return () => {
+        sub.remove();
+        parent?.setOptions?.({ gestureEnabled: true });
+        navigation.setOptions({ gestureEnabled: true });
+      };
+    }, [navigation]),
+  );
 
   const refreshProgress = async () => {
     try {

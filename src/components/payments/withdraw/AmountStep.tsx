@@ -40,23 +40,23 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
   const MAX_WITHDRAWAL = profile?.wallet.availableBalance ?? 0;
   const numAmount = Number(amount);
 
-  const minAmount = useSelector(
-    (state: RootState) => state.config.minimumWithdrawalAed ?? 0,
-  );
-  const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
+  // const minAmount = useSelector(
+  //   (state: RootState) => state.config.minimumWithdrawalAed ?? 0,
+  // );
+  const minAmount = 100;
+  // const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
   const belowMin = numAmount > 0 && numAmount < minAmount;
-  const isConfirmed = numAmount >= minAmount && numAmount <= MAX_WITHDRAWAL;
+  const isConfirmed = numAmount >= minAmount;
 
   const handleKey = useCallback(
     (key: string) => {
       if (key === '⌫') {
         setAmount(amount.slice(0, -1));
-      } else {
-        const next = amount === '0' || amount === '' ? key : amount + key;
-        if (Number(next) <= MAX_WITHDRAWAL) setAmount(next);
+        return;
       }
+      setAmount(amount === '0' || amount === '' ? key : amount + key);
     },
-    [amount, setAmount, MAX_WITHDRAWAL],
+    [amount, setAmount],
   );
 
   const quickAmounts = useMemo(
@@ -94,7 +94,7 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
           Minimum withdrawal is AED {minAmount.toLocaleString()}
         </Text>
       )}
-      {exceedsMax && (
+      {/* {exceedsMax && (
         <Text style={styles.errorText}>
           Maximum withdrawal is AED {MAX_WITHDRAWAL.toLocaleString()}
         </Text>
@@ -103,7 +103,7 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
         <Text style={styles.errorText}>
           Exceeds your limit of AED {MAX_WITHDRAWAL.toLocaleString()}
         </Text>
-      )}
+      )} */}
 
       <View style={styles.quickRow}>
         {quickAmounts.map(({ label, value }) => {

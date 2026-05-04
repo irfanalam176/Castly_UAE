@@ -46,6 +46,20 @@ const MessagesSkeleton = () => {
       <SkeletonBox style={styles.sectionLabel} />
       <MessageItemSkeleton isFirst />
       <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
+      <MessageItemSkeleton />
       <MessageItemSkeleton isLast />
     </View>
   );
