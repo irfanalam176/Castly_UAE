@@ -20,6 +20,8 @@ const screenIds = {
     PaymentInfoScreen: 'PaymentInfoScreen',
     TabNavigator: 'TabNavigator',
     Home: 'Home',
+    HotPicks:"HotPicks",
+
     Wallet: 'Wallet',
     WithDrawMoney: 'WithDrawMoney',
     TransactionHistory: 'TransactionHistory',

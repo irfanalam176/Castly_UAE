@@ -112,7 +112,7 @@ const JobCard = ({
                     </Text>
                   </View>
                   {/* )} */}
-                  {item.status == 'ACTIVE' && (
+                  {item.verifiedOnly&& (
                     <View
                       style={[
                         styles.tag,

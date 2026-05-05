@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ScrollView,
   Platform,
 } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
@@ -23,18 +22,16 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useChangeBankMutation } from '../../../services/paymentApi';
 import Toast from 'react-native-toast-message';
 
-const BANK_OPTIONS = [
-  { label: 'Emirates NBD', value: 'emirates_nbd' },
-  { label: 'ADCB', value: 'adcb' },
-  { label: 'FAB', value: 'fab' },
-  { label: 'Dubai Islamic Bank', value: 'dib' },
-  { label: 'Mashreq Bank', value: 'mashreq' },
-];
-
 const ACCOUNT_TYPE_OPTIONS = [
   { label: 'Savings', value: 'savings' },
   { label: 'Current', value: 'current' },
 ];
+
+type Bank = {
+  id: string;
+  name: string;
+  swiftCode?: string | null;
+};
 
 type Props = {
   onSuccess?: () => void;
@@ -44,9 +41,19 @@ type Props = {
   accBankName?: string;
   id?: string;
   sheetRef: React.RefObject<ActionSheetRef | null>;
+  banks?: Bank[];
 };
 
-const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, accType, accBankName, id }: Props) => {
+const ChangeBankAccountSheet = ({
+  sheetRef,
+  onSuccess,
+  accIban,
+  accHolderName,
+  accType,
+  accBankName,
+  id,
+  banks,
+}: Props) => {
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -57,6 +64,16 @@ const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, a
   const [iban, setIban] = useState('');
   const [ibanError, setIbanError] = useState('');
   const [changeBank, { isLoading }] = useChangeBankMutation();
+
+  const bankOptions = useMemo(
+    () =>
+      (banks ?? []).map((bank) => ({
+        label: bank.name,
+        value: bank.id,
+      })),
+    [banks]
+  );
+
   const isValid =
     bankName && accountType && holderName.trim() && iban.trim().length >= 23;
 
@@ -76,14 +93,19 @@ const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, a
     }
   };
 
-  const handleSave = async() => {
+  const handleSave = async () => {
     if (!isValid) return;
+
+    const selectedBankLabel =
+      bankOptions.find((b) => b.value === bankName)?.label ?? bankName;
+
     const payload = {
       iban: iban,
-      bankName: bankName,
+      bankName: selectedBankLabel,
       accountHolderName: holderName,
       accountType: accountType,
     };
+
     try {
       await changeBank({ payload, id }).unwrap();
       Toast.show({
@@ -94,7 +116,7 @@ const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, a
     } catch (e: any) {
       Toast.show({
         type: 'error',
-        text1: e?.data.message ?? 'Cannot Update bank account',
+        text1: e?.data?.message ?? 'Cannot Update bank account',
       });
     }
     sheetRef.current?.hide();
@@ -148,12 +170,15 @@ const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, a
           selectedTextStyle={styles.dropdownSelectedText}
           placeholderStyle={styles.dropdownPlaceholder}
           itemTextStyle={styles.dropdownItemText}
-          data={BANK_OPTIONS}
+          data={bankOptions}
           labelField="label"
           valueField="value"
           placeholder="Select bank"
           value={bankName}
-          onChange={item => setBankName(item.value)}
+          onChange={(item) => setBankName(item.value)}
+          search
+          searchPlaceholder="Search bank..."
+          inputSearchStyle={styles.searchInput}
           renderLeftIcon={() => (
             <View style={styles.dropdownIcon}>
               <BankIcon width={16} height={16} color={colors.darkgray_1} />
@@ -175,7 +200,7 @@ const ChangeBankAccountSheet = ({ sheetRef, onSuccess, accIban, accHolderName, a
           valueField="value"
           placeholder="Select account type"
           value={accountType}
-          onChange={item => setAccountType(item.value)}
+          onChange={(item) => setAccountType(item.value)}
           renderItem={renderDropdownItem}
         />
 
@@ -283,8 +308,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     gap: correctSize(4),
   },
-
-  // Label
   label: {
     fontSize: 13,
     fontFamily: Fonts.Inter_SemiBold,
@@ -292,8 +315,6 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(8),
     marginTop: correctSize(12),
   },
-
-  // Dropdown
   dropdown: {
     borderWidth: 1,
     borderColor: colors.gray,
@@ -333,9 +354,13 @@ const styles = StyleSheet.create({
   dropdownIcon: {
     marginRight: correctSize(10),
   },
-
-  // Input
-
+  searchInput: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray_1,
+    borderColor: colors.white_1,
+    borderRadius: correctSize(8),
+  },
   inputIconLeft: {
     paddingLeft: correctSize(14),
   },
@@ -360,8 +385,6 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     marginTop: correctSize(6),
   },
-
-  // Security note
   securityNote: {
     flexDirection: 'row',
     gap: correctSize(8),
@@ -381,8 +404,6 @@ const styles = StyleSheet.create({
     color: colors.green_5,
     lineHeight: correctSize(18),
   },
-
-  // Button
   saveBtn: {
     backgroundColor: colors.darkgray_1,
     borderRadius: correctSize(14),

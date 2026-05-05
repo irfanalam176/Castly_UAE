@@ -10,7 +10,7 @@ export const notificationsApi = createApi({
   endpoints: builder => ({
     getAllNotifications: builder.query({
       query: () => ({
-        url: ROUTES.talent_notifications
+        url: ROUTES.talent_notifications,
       }),
       providesTags: ['notifications'],
     }),
@@ -18,7 +18,14 @@ export const notificationsApi = createApi({
     deleteNotification: builder.mutation({
       query: (id: string) => ({
         url: `${ROUTES.talent_notifications}/${id}`,
-        method: 'DELETE'
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['notifications'],
+    }),
+    deleteAllNotification: builder.mutation({
+      query: () => ({
+        url: `${ROUTES.talent_notifications}/delete-all`,
+        method: 'DELETE',
       }),
       invalidatesTags: ['notifications'],
     }),
@@ -26,7 +33,7 @@ export const notificationsApi = createApi({
     readNotification: builder.mutation({
       query: (id: string) => ({
         url: `${ROUTES.talent_notifications}/${id}/read`,
-        method: 'PATCH'
+        method: 'PATCH',
       }),
       invalidatesTags: ['notifications'],
     }),
@@ -34,12 +41,17 @@ export const notificationsApi = createApi({
     readAllNotification: builder.mutation({
       query: () => ({
         url: `${ROUTES.talent_notifications}/read-all`,
-        method: 'PATCH'
+        method: 'PATCH',
       }),
       invalidatesTags: ['notifications'],
     }),
-
   }),
 });
 
-export const { useGetAllNotificationsQuery, useDeleteNotificationMutation, useReadNotificationMutation, useReadAllNotificationMutation } = notificationsApi;
+export const {
+  useGetAllNotificationsQuery,
+  useDeleteNotificationMutation,
+  useReadNotificationMutation,
+  useReadAllNotificationMutation,
+  useDeleteAllNotificationMutation,
+} = notificationsApi;

@@ -58,6 +58,7 @@ export default function ApplicationsDetail({
       useStartConversationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
+  
   async function handleRefresh() {
     setRefreshing(true);
     try {

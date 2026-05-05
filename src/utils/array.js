@@ -663,15 +663,15 @@ export const recomendedJobs = [
   { id: 1, label: 'All Jobs' },
   {
     id: 2,
-    label: '⭐ Top Rated',
+    label: 'Verified',
   },
   {
     id: 3,
-    label: '⚡ Urgent',
+    label: 'Urgent',
   },
   {
     id: 4,
-    label: '📍 Nearby',
+    label: 'Nearby',
   },
 ];
 

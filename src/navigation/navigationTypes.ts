@@ -9,7 +9,7 @@ export type AppStackParamList = {
   WelcomeScreen: undefined;
   StartBrowsing: undefined;
   VerificationOTP: {email?:string} | undefined;
-
+  HotPicks:undefined;
   Login: undefined;
   SignUp: undefined;
   EmailVerification:undefined;

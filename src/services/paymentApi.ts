@@ -11,7 +11,7 @@ export const paymentApi = createApi({
       query: () => ({
         url: ROUTES.talent_wallet,
       }),
-      providesTags: ['Wallet']
+      providesTags: ['Wallet'],
     }),
 
     getMontlyEarning: builder.query({
@@ -36,13 +36,18 @@ export const paymentApi = createApi({
         url: ROUTES.talent_payout,
       }),
     }),
+    getUaeBanks: builder.query({
+      query: () => ({
+        url: ROUTES.uae_banks,
+      }),
+    }),
     withdrawAmmount: builder.mutation({
       query: payload => ({
         url: ROUTES.talent_withdraw,
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['Wallet']
+      invalidatesTags: ['Wallet'],
     }),
     addBank: builder.mutation({
       query: payload => ({
@@ -69,5 +74,6 @@ export const {
   useGetPaymentPayoutQuery,
   useWithdrawAmmountMutation,
   useAddBankMutation,
-  useChangeBankMutation
+  useChangeBankMutation,
+  useGetUaeBanksQuery,
 } = paymentApi;

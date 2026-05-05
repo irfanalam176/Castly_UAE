@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { stackRoutes } from './screenIds';
-import Home from '../screens/Tabs/Home';
+import Home from '../screens/Tabs/home/Home';
 import Applications from '../screens/Tabs/applications/Applications';
 import UserProfile from '../screens/Tabs/UserProfile';
 import { colors } from '../utils/colors';

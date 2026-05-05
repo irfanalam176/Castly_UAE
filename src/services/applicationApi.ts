@@ -16,6 +16,13 @@ export const applicationApi = createApi({
       providesTags: ['Applications'],
     }),
 
+    getHotJobs: builder.query({
+      query: () => ({
+        url: `${ROUTES.all_jobs}/hot-jobs`,
+      }),
+      providesTags: ['Applications'],
+    }),
+
     getTalentStates: builder.query<any, void>({
       query: () => ROUTES.talent_states,
       providesTags: ['Applications'],
@@ -87,17 +94,17 @@ export const applicationApi = createApi({
     }),
 
     // ── Step 3: Portfolio ─────────────────────────────────────────────────────────
-       getJobPortfolio: builder.query({
+    getJobPortfolio: builder.query({
       query: params => {
-        console.log("parmsn = ",params);
-        
+        console.log('parmsn = ', params);
+
         return {
           url: `${ROUTES.job_Apply}${params.id}/portfolio`,
         };
       },
       providesTags: ['Applications'],
     }),
-   
+
     saveApplicationPortfolio: builder.mutation({
       query: ({ jobId, payload }) => ({
         url: `${ROUTES.job_Apply}${jobId}/portfolio`,
@@ -151,7 +158,7 @@ export const applicationApi = createApi({
     }),
 
     bookMarkJob: builder.mutation({
-      query: (id:string) => ({
+      query: (id: string) => ({
         url: `${ROUTES.jobs}/${id}/bookmark`,
         method: 'POST',
       }),
@@ -159,14 +166,14 @@ export const applicationApi = createApi({
     }),
 
     deleteBookMarkJob: builder.mutation({
-      query: (id:string) => ({
+      query: (id: string) => ({
         url: `${ROUTES.jobs}/${id}/bookmark`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Applications'],
     }),
 
-      completeJob: builder.mutation({
+    completeJob: builder.mutation({
       query: ({ applicationId }) => ({
         url: `${ROUTES.talent_applications}/${applicationId}/complete`,
         method: 'PATCH',
@@ -195,7 +202,7 @@ export const {
   useBookMarkJobMutation,
   useDeleteBookMarkJobMutation,
   useCompleteJobMutation,
-   useGetTalentStatesQuery,
-   useGetJobPortfolioQuery
+  useGetTalentStatesQuery,
+  useGetJobPortfolioQuery,
+  useGetHotJobsQuery,
 } = applicationApi;
- 

@@ -1,0 +1,259 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  Share,
+  RefreshControl,
+} from 'react-native';
+import React, { useCallback, useState, useEffect } from 'react';
+import ScreenWrapper from '../../../components/layout/ScreenWrapper';
+import BackIcon from '../../../assets/svg/Home/BackIcon';
+import { correctSize } from '../../../utils';
+import { colors } from '../../../utils/colors';
+import { Fonts } from '../../../assets/fonts';
+import Badge from '../../../components/common/Badge';
+import ShineIcon from '../../../assets/svg/Profile/ShineIcon';
+import { useNavigation } from '@react-navigation/native';
+import {
+  useGetHotJobsQuery,
+  useBookMarkJobMutation,
+  useDeleteBookMarkJobMutation,
+} from '../../../services/applicationApi';
+import JobCard from '../../../components/home/JobCard';
+import JobCardSkeleton from '../../../components/shimmers/JobCardSkeleton';
+import { stackRoutes } from '../../../navigation/screenIds';
+import { shareJobLink } from '../../../utils/shareJobLink';
+import Toast from 'react-native-toast-message';
+import { NavProp } from '../../../navigation/navigationTypes';
+
+const HotPicks = () => {
+  const navigation = useNavigation<NavProp>();
+
+  const {
+    data: jobResponse,
+    isError,
+    isLoading,
+    refetch,
+  } = useGetHotJobsQuery(undefined);
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [jobs, setJobs] = useState<any[]>([]);
+
+  const [bookMarkJob] = useBookMarkJobMutation();
+  const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
+
+  // ─── Sync jobs from query ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (jobResponse?.data) {
+      setJobs(jobResponse.data);
+    }
+  }, [jobResponse]);
+
+  useEffect(() => {
+    if (isError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load hot picks',
+        text2: 'Please check your connection and try again.',
+      });
+    }
+  }, [isError]);
+
+  // ─── Handlers ────────────────────────────────────────────────────────────
+  const handleApplyJob = useCallback(
+    (item: any) => {
+      navigation.navigate(stackRoutes.ApplicationsDetail as any, {
+        id: item.id,
+      });
+    },
+    [navigation],
+  );
+
+  const bookMark = useCallback(
+    async (id: string) => {
+      const job = jobs.find(j => j.id === id);
+      const isBookmarked = job?.isBookmarked ?? false;
+      try {
+        if (isBookmarked) {
+          await deleteBookMarkJob(id).unwrap();
+        } else {
+          await bookMarkJob(id).unwrap();
+        }
+        setJobs(prev =>
+          prev.map(j =>
+            j.id === id ? { ...j, isBookmarked: !isBookmarked } : j,
+          ),
+        );
+      } catch {
+        Toast.show({
+          type: 'error',
+          text1: isBookmarked
+            ? 'Something went wrong while removing your bookmark.'
+            : 'Something went wrong while saving your bookmark.',
+        });
+      }
+    },
+    [jobs, bookMarkJob, deleteBookMarkJob],
+  );
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    const result = await refetch();
+    if (result?.data?.data) setJobs(result.data.data);
+    setRefreshing(false);
+  }, [refetch]);
+
+  // ─── Render helpers ───────────────────────────────────────────────────────
+  const keyExtractor = useCallback((item: any) => item.id.toString(), []);
+
+  const renderItem = useCallback(
+    ({ item }: { item: any }) => (
+      <JobCard
+        item={item}
+        onBookmark={() => bookMark(item.id)}
+        onApply={() => handleApplyJob(item)}
+        onPress={() => handleApplyJob(item)}
+        onShare={() =>
+          Share.share({
+            message: `Check out this job: ${shareJobLink}/${item.id}`,
+            url: `${shareJobLink}/${item.id}`,
+          })
+        }
+      />
+    ),
+    [handleApplyJob, bookMark],
+  );
+
+  const skeletons = Array.from({ length: 5 }).map((_, i) => (
+    <JobCardSkeleton key={i} />
+  ));
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  return (
+    <ScreenWrapper backgroundColor={colors.lightBlue_5}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => navigation.goBack()}
+        >
+          <BackIcon color={colors.white} />
+        </TouchableOpacity>
+
+        <View>
+          <Text style={styles.heading}>🔥 Hot Picks</Text>
+          <Text style={styles.description}>
+            {isLoading ? '...' : `${jobs.length} high-match jobs for you`}
+          </Text>
+        </View>
+      </View>
+
+      {/* Sort info */}
+      <View style={styles.infoHeader}>
+        <Text style={styles.sortByText}>Sorted by:</Text>
+        <Badge
+          title=" Match %"
+          leftIcon={<ShineIcon width={9} height={9} color={colors.primary} />}
+          containerStyle={styles.badge}
+          textStyle={styles.badgeText}
+        />
+      </View>
+
+      {/* Job list */}
+      {isLoading ? (
+        <View style={styles.listContent}>{skeletons}</View>
+      ) : (
+        <FlatList
+          data={jobs}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+              progressBackgroundColor={colors.darkgray_1}
+            />
+          }
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>
+              No hot picks available right now.
+            </Text>
+          }
+        />
+      )}
+    </ScreenWrapper>
+  );
+};
+
+export default HotPicks;
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(12),
+    backgroundColor: colors.darkgray_1,
+    padding: correctSize(16),
+  },
+  iconContainer: {
+    width: correctSize(36),
+    height: correctSize(36),
+    borderRadius: 99,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white_rgb6,
+  },
+  heading: {
+    fontSize: 22,
+    fontFamily: Fonts.InriaSerif_Bold,
+    color: colors.white,
+  },
+  description: {
+    fontSize: 12,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_4,
+    marginTop: correctSize(5),
+  },
+  badge: {
+    backgroundColor: colors.darkgray_1,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontFamily: Fonts.Inter_Bold,
+    color: colors.primary,
+  },
+  sortByText: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Medium,
+    color: colors.gray_3,
+  },
+  infoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: correctSize(5),
+    paddingVertical: correctSize(12),
+    paddingHorizontal: correctSize(16),
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBlockColor: colors.white_1,
+  },
+  listContent: {
+    paddingBottom: correctSize(20),
+    paddingHorizontal: correctSize(24),
+    paddingTop: correctSize(8),
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: colors.gray_3,
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 13,
+    paddingVertical: correctSize(24),
+  },
+});
