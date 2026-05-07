@@ -17,43 +17,43 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import { colors } from '../../utils/colors';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import HomeHeader from '../../components/home/HomeHeader';
-import JobCard from '../../components/home/JobCard';
-import { ROUTES } from '../../services/routes';
-import CustomButton from '../../components/common/CustomButton';
-import { Fonts } from '../../assets/fonts';
-import { font } from '../../utils/font';
-import { correctSize } from '../../utils';
-import { AnimatedWrapper } from '../../components/Animation';
-import Banner from '../../components/home/Banner';
-import { recomendedJobs } from '../../utils/array';
-import { HorizontalFilterList } from '../../components/common/HorizontalFilterList';
+import { colors } from '../../../utils/colors';
+import ScreenWrapper from '../../../components/layout/ScreenWrapper';
+import HomeHeader from '../../../components/home/HomeHeader';
+import JobCard from '../../../components/home/JobCard';
+import { ROUTES } from '../../../services/routes';
+import CustomButton from '../../../components/common/CustomButton';
+import { Fonts } from '../../../assets/fonts';
+import { font } from '../../../utils/font';
+import { correctSize } from '../../../utils';
+import { AnimatedWrapper } from '../../../components/Animation';
+import Banner from '../../../components/home/Banner';
+import { recomendedJobs } from '../../../utils/array';
+import { HorizontalFilterList } from '../../../components/common/HorizontalFilterList';
 import {
   useBookMarkJobMutation,
   useDeleteBookMarkJobMutation,
   useGetAllJobsQuery,
   useGetTalentStatesQuery,
-} from '../../services/applicationApi';
+} from '../../../services/applicationApi';
 import { useNavigation } from '@react-navigation/native';
-import { stackRoutes } from '../../navigation/screenIds';
+import { stackRoutes } from '../../../navigation/screenIds';
 import Toast from 'react-native-toast-message';
-import JobCardSkeleton from '../../components/shimmers/JobCardSkeleton';
-import { HomeNavProp } from '../../navigation/navigationTypes';
-import { useProfile } from '../../hooks/useProfile';
-import HorizontalJobCard from '../../components/home/HorizontalJobCard';
-import HorizontalJobCardSkeleton from '../../components/shimmers/HorizontalJobCardSkeleton';
-import { shareJobLink } from '../../utils/shareJobLink';
-import Icons from '../../components/vectorIcons/Icons';
-import SliderHorizontalIcon from '../../assets/svg/Home/SliderHorizontalIcon';
-import CrossIcon from '../../components/vectorIcons/CrossIcon';
-import FilterSheet from '../../components/home/actionSheets/FilterSheet';
+import JobCardSkeleton from '../../../components/shimmers/JobCardSkeleton';
+import { HomeNavProp } from '../../../navigation/navigationTypes';
+import { useProfile } from '../../../hooks/useProfile';
+import HorizontalJobCard from '../../../components/home/HorizontalJobCard';
+import HorizontalJobCardSkeleton from '../../../components/shimmers/HorizontalJobCardSkeleton';
+import { shareJobLink } from '../../../utils/shareJobLink';
+import Icons from '../../../components/vectorIcons/Icons';
+import SliderHorizontalIcon from '../../../assets/svg/Home/SliderHorizontalIcon';
+import CrossIcon from '../../../components/vectorIcons/CrossIcon';
+import FilterSheet from '../../../components/home/actionSheets/FilterSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
-import { useAnnouncementQuery } from '../../services/publicPlateformApi';
-import AnnouncementModal from '../../components/home/AnnouncementModal';
-import NotificationSheet from '../../components/home/actionSheets/NotificationSheet';
-import { useJobFilters } from '../../hooks/useJobFilters';
+import { useAnnouncementQuery } from '../../../services/publicPlateformApi';
+import AnnouncementModal from '../../../components/home/AnnouncementModal';
+import NotificationSheet from '../../../components/home/actionSheets/NotificationSheet';
+import { useJobFilters } from '../../../hooks/useJobFilters';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
@@ -88,7 +88,7 @@ const Home = () => {
     isError,
     error,
   } = useGetAllJobsQuery(params);
-
+  
   const {
     data: states,
     isError: talentError,
@@ -235,7 +235,7 @@ const Home = () => {
   const ListHeader = useMemo(() => (
     <View style={styles.listHeader}>
       <Text style={styles.listHeaderText}>Recommended for You</Text>
-      <Text style={styles.listHeaderSubText}>See All</Text>
+      <Text style={[styles.listHeaderSubText,{color:colors.gray_3}]}>{jobResponse?.data.length} Jobs</Text>
     </View>
   ), []);
 
@@ -262,7 +262,7 @@ const Home = () => {
       statusBarColor={colors.darkgray_1}
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
-    >
+    > 
       <ScrollView
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
@@ -318,7 +318,11 @@ const Home = () => {
           <View style={styles.hotPickJobs}>
             <View style={styles.hotPickListHeader}>
               <Text style={styles.listHeaderText}>Hot Picks</Text>
-              <Text style={styles.listHeaderSubText}>See all</Text>
+              <TouchableOpacity onPress={()=>{
+                navigation.navigate(stackRoutes.HotPicks)
+              }}>
+                <Text style={styles.listHeaderSubText}>See all</Text>
+              </TouchableOpacity>
             </View>
             {showSkeleton ? (
               <ScrollView horizontal contentContainerStyle={styles.horizontalListContainer}>

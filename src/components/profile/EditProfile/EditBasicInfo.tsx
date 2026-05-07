@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: colors.lightBlue_5,
-    height: correctSize(41),
+    // height: correctSize(41),
     paddingLeft: correctSize(12),
     marginBottom: correctSize(13),
   },

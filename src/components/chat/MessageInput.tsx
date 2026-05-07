@@ -105,8 +105,14 @@
 //   },
 // })
 
-import { View, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+} from 'react-native';
+import React, { useState, useRef } from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
@@ -114,16 +120,40 @@ import ShineIcon from '../../assets/svg/Profile/ShineIcon';
 import FilePinIcon from '../../assets/svg/chat/FilePinIcon';
 import SendArrowIcon from '../../assets/svg/chat/SendArrowIcon';
 import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
-
+import { EmojiPopup } from 'react-native-emoji-popup';
+import CrossIcon from '../vectorIcons/CrossIcon';
+import ActionSheet, { ActionSheetRef,ScrollView } from 'react-native-actions-sheet';
 type Props = {
   onSend: (text: string) => void;
   onChangeText?: (text: string) => void; // forwarded to ChatScreen for typing emit
   disabled?: boolean;
 };
 
+const quickMessages = [
+  "I'm interested in this position.",
+  'Can you share more details about the job?',
+  'Thanks for your interest in the role.',
+  'What is your expected salary?',
+  'Is this role still open?',
+  'We would like to schedule an interview.',
+  'Do you offer remote work options?',
+  "I'm available for an interview anytime.",
+  'Can you share your experience?',
+  'When is the interview scheduled?',
+  'I have relevant experience for this role.',
+  'Please confirm your availability.',
+  'Looking forward to your response.',
+  'Can you complete a short task?',
+  'What are the working hours?',
+  'We reviewed your profile and want to proceed.',
+  'I have submitted my application.',
+  'When can you join if selected?',
+  'Is there any test or assignment?',
+  'We will get back to you soon.',
+];
 const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
   const [text, setText] = useState('');
-
+  const actionSheetRef = useRef<ActionSheetRef>(null);
   const handleChange = (val: string) => {
     setText(val);
     onChangeText?.(val);
@@ -135,11 +165,39 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
     setText('');
   };
 
+  const handleEmojiSelected = (selectedEmoji: string) => {
+    const next = text + selectedEmoji;
+    setText(next);
+    onChangeText?.(next);
+  };
+
+  const openSheet = () => {
+    actionSheetRef.current?.show();
+  };
+  const closeSheet = () => {
+    actionSheetRef.current?.hide();
+  };
+
+  const handleQuickMessage = (msg: string) => {
+    const next = text ? text + ' ' + msg : msg;
+    setText(next);
+    onChangeText?.(next);
+  }; 
+
+  const CloseButton = ({ close }: { close: () => void }) => (
+    <TouchableOpacity style={styles.emojiCrossBtn} onPress={close}>
+      <CrossIcon fillColor={colors.gray_3} />
+    </TouchableOpacity>
+  ); 
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.iconBtn}>
+      <EmojiPopup
+        onEmojiSelected={handleEmojiSelected}
+        closeButton={CloseButton}
+      >
         <EmojiIcon />
-      </TouchableOpacity>
+      </EmojiPopup>
 
       <TextInput
         style={styles.input}
@@ -151,7 +209,7 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
         scrollEnabled={false}
       />
 
-      <TouchableOpacity style={styles.iconBtn}>
+      <TouchableOpacity style={styles.iconBtn} onPress={openSheet}>
         <ShineIcon color={colors.gray_3} />
       </TouchableOpacity>
 
@@ -166,6 +224,28 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
       >
         <SendArrowIcon />
       </TouchableOpacity>
+
+      <ActionSheet
+        ref={actionSheetRef}
+        containerStyle={styles.sheetContainer}
+        indicatorStyle={styles.indicator}
+        gestureEnabled={false}
+      >
+        <ScrollView contentContainerStyle={styles.quickMsgsScrollView}>
+          {quickMessages.map((msg, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.sheetItem}
+              onPress={() => {
+                handleQuickMessage(msg);
+                closeSheet();
+              }}
+            >
+              <Text style={styles.sheetText}>{msg}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </ActionSheet>
     </View>
   );
 };
@@ -208,4 +288,44 @@ const styles = StyleSheet.create({
   sendBtnActive: {
     backgroundColor: colors.darkgray_1,
   },
+  emojiCrossBtn: {
+    width: correctSize(30),
+    height: correctSize(30),
+    borderRadius: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white_1,
+    alignSelf: 'flex-end',
+    marginRight: correctSize(16),
+  },
+
+
+
+  sheetContainer: {
+    borderTopLeftRadius: correctSize(18),
+    borderTopRightRadius: correctSize(18),
+    height:correctSize(500)
+  },
+
+  indicator: {
+    width: correctSize(40),
+    height: correctSize(4),
+    backgroundColor: colors.white_1,
+  },
+
+  sheetItem: {
+    paddingVertical: correctSize(14),
+    paddingHorizontal: correctSize(16),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.white_1,
+  },
+
+  sheetText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray_1,
+  },
+  quickMsgsScrollView:{
+    paddingBottom:correctSize(50)
+  }
 });

@@ -6,9 +6,9 @@ import { FilterParams } from '../components/home/actionSheets/FilterSheet';
 // ─── Tab → API param map ──────────────────────────────────────────────────────
 
 const getTabParams = (label: string) => {
-  if (label.includes('Top Rated')) return { sortBy: 'highest_pay', sortOrder: 'desc' };
+  if (label.includes('Verified')) return { verifiedOnly: true };
   if (label.includes('Urgent'))    return { urgent: true };
-  if (label.includes('Nearby'))    return { sortBy: 'nearest' };
+  if (label.includes('Nearby'))    return { nearby: true };
   return {};
 };
 

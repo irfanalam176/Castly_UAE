@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ScrollView,
   Platform,
 } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
@@ -20,64 +19,22 @@ import BankIcon from '../../../assets/svg/common/BankIcon';
 import CreditCardIcon from '../../../assets/svg/payments/CreditCardIcon';
 import CustomInput from '../../common/CustomInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { useAddBankMutation } from '../../../services/paymentApi';
+import {
+  useAddBankMutation,
+  useGetUaeBanksQuery,
+} from '../../../services/paymentApi';
 import Toast from 'react-native-toast-message';
-
-// FOR IRFAN- MAKE ONE SOURCE OF TRUTH FOR BANK NAMES AND CODES
-const BANK_OPTIONS = [
-  // Major National Banks
-  { label: 'Emirates NBD', value: 'emirates_nbd' },
-  { label: 'First Abu Dhabi Bank (FAB)', value: 'fab' },
-  { label: 'Abu Dhabi Commercial Bank (ADCB)', value: 'adcb' },
-  { label: 'Dubai Islamic Bank (DIB)', value: 'dib' },
-  { label: 'Mashreq Bank', value: 'mashreq' },
-  { label: 'Abu Dhabi Islamic Bank (ADIB)', value: 'adib' },
-  { label: 'Emirates Islamic Bank', value: 'emirates_islamic' },
-  { label: 'Commercial Bank of Dubai (CBD)', value: 'cbd' },
-  { label: 'National Bank of Fujairah (NBF)', value: 'nbf' },
-  { label: 'National Bank of Ras Al Khaimah (RAKBANK)', value: 'rakbank' },
-  { label: 'Sharjah Islamic Bank (SIB)', value: 'sib' },
-  { label: 'Bank of Sharjah', value: 'bank_of_sharjah' },
-  { label: 'United Arab Bank (UAB)', value: 'uab' },
-  { label: 'Ajman Bank', value: 'ajman_bank' },
-  { label: 'Emirates Investment Bank', value: 'emirates_investment_bank' },
-  { label: 'Invest Bank', value: 'invest_bank' },
-  { label: 'National Bank of Umm Al Qaiwain (NBQ)', value: 'nbq' },
-  { label: 'Bank of Baroda UAE', value: 'bank_of_baroda' },
-
-  // International Banks Operating in UAE
-  { label: 'HSBC UAE', value: 'hsbc' },
-  { label: 'Citibank UAE', value: 'citibank' },
-  { label: 'Standard Chartered UAE', value: 'standard_chartered' },
-  { label: 'Barclays UAE', value: 'barclays' },
-  { label: 'BNP Paribas UAE', value: 'bnp_paribas' },
-  { label: 'Deutsche Bank UAE', value: 'deutsche_bank' },
-  { label: 'Credit Agricole UAE', value: 'credit_agricole' },
-  { label: 'Societe Generale UAE', value: 'societe_generale' },
-  { label: 'Arab Bank UAE', value: 'arab_bank' },
-  { label: 'Habib Bank AG Zurich UAE', value: 'habib_bank_ag' },
-  { label: 'Habib Bank Limited UAE', value: 'habib_bank_limited' },
-  { label: 'National Bank of Kuwait UAE', value: 'nbk_uae' },
-  { label: 'Doha Bank UAE', value: 'doha_bank' },
-  { label: 'Ahli Bank Qatar UAE', value: 'ahli_bank' },
-  { label: 'Bank Muscat UAE', value: 'bank_muscat' },
-  { label: 'Al Ahli Bank of Kuwait UAE', value: 'al_ahli_bank_kuwait' },
-  { label: 'Janata Bank UAE', value: 'janata_bank' },
-  { label: 'State Bank of India UAE', value: 'sbi_uae' },
-  { label: 'Indian Bank UAE', value: 'indian_bank' },
-  { label: 'Axis Bank UAE', value: 'axis_bank' },
-  { label: 'ICICI Bank UAE', value: 'icici_bank' },
-  { label: 'United Bank Limited UAE', value: 'ubl_uae' },
-  { label: 'MCB Bank UAE', value: 'mcb_uae' },
-  { label: 'Al Maryah Community Bank', value: 'al_maryah_bank' },
-  { label: 'Wio Bank', value: 'wio_bank' },
-  { label: 'Zand Bank', value: 'zand_bank' },
-];
 
 const ACCOUNT_TYPE_OPTIONS = [
   { label: 'Savings', value: 'savings' },
   { label: 'Current', value: 'current' },
 ];
+
+type Bank = {
+  id: string;
+  name: string;
+  swiftCode?: string | null;
+};
 
 type Props = {
   onSuccess?: () => void;
@@ -85,6 +42,7 @@ type Props = {
 };
 
 const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
+  const { data: banksData } = useGetUaeBanksQuery(undefined);
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -95,6 +53,16 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
   const [iban, setIban] = useState('');
   const [ibanError, setIbanError] = useState('');
   const [addBank, { isLoading }] = useAddBankMutation();
+
+  const bankOptions = useMemo(
+    () =>
+      (banksData?.banks ?? []).map((bank: any) => ({
+        label: bank.name,
+        value: bank.id,
+      })),
+    [banksData],
+  );
+
   const isValid =
     bankName && accountType && holderName.trim() && iban.trim().length >= 23;
 
@@ -124,12 +92,17 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
 
   const handleSave = async () => {
     if (!isValid) return;
+
+    const selectedBankLabel =
+      bankOptions.find((b: any) => b.value === bankName)?.label ?? bankName;
+
     const payload = {
       iban: iban,
-      bankName: bankName,
+      bankName: selectedBankLabel,
       accountHolderName: holderName,
       accountType: accountType,
     };
+
     try {
       await addBank(payload).unwrap();
       Toast.show({
@@ -141,7 +114,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
     } catch (e: any) {
       Toast.show({
         type: 'error',
-        text1: e?.data.message ?? 'Cannot add bank account',
+        text1: e?.data?.message ?? 'Cannot add bank account',
       });
     }
     addsheetRef.current?.hide();
@@ -195,12 +168,15 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
           selectedTextStyle={styles.dropdownSelectedText}
           placeholderStyle={styles.dropdownPlaceholder}
           itemTextStyle={styles.dropdownItemText}
-          data={BANK_OPTIONS}
+          data={bankOptions}
           labelField="label"
           valueField="value"
           placeholder="Select bank"
           value={bankName}
           onChange={item => setBankName(item.value)}
+          search
+          searchPlaceholder="Search bank..."
+          inputSearchStyle={styles.searchInput}
           renderLeftIcon={() => (
             <View style={styles.dropdownIcon}>
               <BankIcon width={16} height={16} color={colors.darkgray_1} />
@@ -330,8 +306,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(20),
     gap: correctSize(4),
   },
-
-  // Label
   label: {
     fontSize: 13,
     fontFamily: Fonts.Inter_SemiBold,
@@ -339,8 +313,6 @@ const styles = StyleSheet.create({
     marginBottom: correctSize(8),
     marginTop: correctSize(12),
   },
-
-  // Dropdown
   dropdown: {
     borderWidth: 1,
     borderColor: colors.gray,
@@ -380,9 +352,13 @@ const styles = StyleSheet.create({
   dropdownIcon: {
     marginRight: correctSize(10),
   },
-
-  // Input
-
+  searchInput: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.darkgray_1,
+    borderColor: colors.white_1,
+    borderRadius: correctSize(8),
+  },
   inputIconLeft: {
     paddingLeft: correctSize(14),
   },
@@ -407,8 +383,6 @@ const styles = StyleSheet.create({
     color: colors.gray_3,
     marginTop: correctSize(6),
   },
-
-  // Security note
   securityNote: {
     flexDirection: 'row',
     gap: correctSize(8),
@@ -428,8 +402,6 @@ const styles = StyleSheet.create({
     color: colors.green_5,
     lineHeight: correctSize(18),
   },
-
-  // Button
   saveBtn: {
     backgroundColor: colors.darkgray_1,
     borderRadius: correctSize(14),

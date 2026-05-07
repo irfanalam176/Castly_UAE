@@ -68,6 +68,7 @@ export const ROUTES = {
   talent_withdraw: 'payments/talent/withdraw',
   talent_escrow: 'payments/talent/escrow',
   talent_payout: 'payments/talent/payout',
+  uae_banks: 'payments/talent/banks/uae',
 
 // -----public platform------------------------------
   announcement:'public/platform/announcement',

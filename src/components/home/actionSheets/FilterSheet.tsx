@@ -76,7 +76,7 @@ const SORT_OPTIONS = [
     label: 'Deadline Soon',
     sub: 'Closes soonest first',
   },
-  { value: 'newest', label: 'Newest First', sub: 'Most recently posted' },
+  { value: 'newest_first', label: 'Newest First', sub: 'Most recently posted' },
 ];
 
 /** Each entry maps a UI label → { minPay, maxPay } sent to the API.

@@ -1,24 +1,39 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../utils'
-import { colors } from '../../utils/colors'
-import GearIcon from '../../assets/svg/payments/GearIcon'
-import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
-import { Fonts } from '../../assets/fonts'
-
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import GearIcon from '../../assets/svg/payments/GearIcon';
+import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon';
+import { Fonts } from '../../assets/fonts';
 
 interface PaymentsHeroProps {
   onSettingPress?: () => void;
   onWithdrawPress?: () => void;
-  item?: any
+  item?: any;
 }
 
-const PaymentsHero = ({ onSettingPress, onWithdrawPress, item }: PaymentsHeroProps) => {
+const PaymentsHero = ({
+  onSettingPress,
+  onWithdrawPress,
+  item,
+}: PaymentsHeroProps) => {
   const PAYMENT_STATS = [
-    { amount: `AED ${item?.activeEscrow[0]?.amount || 0}`, label: 'In Escrow 🔒', amountColor: colors.primary },
-    { amount: `AED ${item?.thisMonthEarned || 0}`, label: 'This Month', amountColor: colors.darkGreen_6 },
-    { amount: `AED ${item?.totalEarned || 0}`, label: 'All Time', amountColor: '#60A5FA' },
-  ]
+    {
+      amount: `AED ${item?.activeEscrow[0]?.amount || 0}`,
+      label: 'In Escrow 🔒',
+      amountColor: colors.primary,
+    },
+    {
+      amount: `AED ${item?.thisMonthEarned || 0}`,
+      label: 'This Month',
+      amountColor: colors.darkGreen_6,
+    },
+    {
+      amount: `AED ${item?.totalEarned || 0}`,
+      label: 'All Time',
+      amountColor: '#60A5FA',
+    },
+  ];
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -35,10 +50,7 @@ const PaymentsHero = ({ onSettingPress, onWithdrawPress, item }: PaymentsHeroPro
       {/* Stats Row */}
       <View style={styles.statsRow}>
         {PAYMENT_STATS.map((stat, index) => (
-          <View
-            key={stat.label}
-            style={styles.statCard}
-          >
+          <View key={stat.label} style={styles.statCard}>
             <Text style={[styles.statAmount, { color: stat.amountColor }]}>
               {stat.amount}
             </Text>
@@ -51,20 +63,29 @@ const PaymentsHero = ({ onSettingPress, onWithdrawPress, item }: PaymentsHeroPro
       <View style={styles.withdrawCard}>
         <View>
           <Text style={styles.withdrawLabel}>Available to Withdraw</Text>
-          <Text style={styles.withdrawAmount}>AED {item?.availableBalance}</Text>
+          <Text style={styles.withdrawAmount}>
+            AED {item?.availableBalance}
+          </Text>
           <Text style={styles.withdrawSub}>Released from completed jobs</Text>
         </View>
 
-        <TouchableOpacity disabled={item?.availableBalance === 0} style={[styles.withdrawBtn, { opacity: item?.availableBalance === 0 ? 0.5 : 1 }]} onPress={onWithdrawPress}>
+        <TouchableOpacity
+          disabled={item?.availableBalance === 0}
+          style={[
+            styles.withdrawBtn,
+            { opacity: item?.availableBalance === 0 ? 0.5 : 1 },
+          ]}
+          onPress={onWithdrawPress}
+        >
           <CrossArrowIcon width={16} height={16} color={colors.darkgray_1} />
           <Text style={styles.withdrawBtnText}>Withdraw</Text>
         </TouchableOpacity>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default PaymentsHero
+export default PaymentsHero;
 
 const styles = StyleSheet.create({
   container: {
@@ -105,7 +126,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: correctSize(14),
     marginBottom: correctSize(16),
-    gap: correctSize(8)
+    gap: correctSize(8),
   },
   statCard: {
     flex: 1,
@@ -115,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.gray_9,
-    borderRadius: 14
+    borderRadius: 14,
   },
   statAmount: {
     fontSize: 14,
@@ -170,4 +191,4 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Bold,
     color: colors.darkgray_1,
   },
-})
+});

@@ -25,6 +25,7 @@ import { Fonts } from '../../../assets/fonts';
 import CrossIcon from '../../vectorIcons/CrossIcon';
 import NotificationItem from '../NotificationItem';
 import {
+  useDeleteAllNotificationMutation,
   useDeleteNotificationMutation,
   useGetAllNotificationsQuery,
   useReadAllNotificationMutation,
@@ -110,6 +111,7 @@ const NotificationModal = ({ visible, onClose }: Props) => {
   const [deleteNotification] = useDeleteNotificationMutation();
   const [readNotification] = useReadNotificationMutation();
   const [readAllNotification] = useReadAllNotificationMutation();
+  const [deleteAllNotification] = useDeleteAllNotificationMutation()
   const notifications: ApiNotification[] = (data ?? []).filter(
     (n: ApiNotification) => !dismissed.has(n.id),
   );
@@ -171,6 +173,28 @@ const NotificationModal = ({ visible, onClose }: Props) => {
       });
     }
   };
+
+ const handleDeleteAll = async () => {
+  const previousDismissed = new Set(dismissed);
+
+  const allIds = notifications.map(n => n.id);
+  setDismissed(new Set([...dismissed, ...allIds]));
+
+  try {
+    await deleteAllNotification(undefined).unwrap();
+  } catch (error) {
+    console.error('Error deleting all notifications:', error);
+
+    Toast.show({
+      type: 'error',
+      text1: 'Failed to clear notifications',
+      text2: 'Please try again later.',
+    });
+
+    setDismissed(previousDismissed);
+  }
+};
+
   const handleRead = async (id: string) => {
     try {
       await readNotification(id).unwrap();
@@ -278,9 +302,11 @@ const NotificationModal = ({ visible, onClose }: Props) => {
                   />
                 );
               })
-            )} 
+            )}  
           </ScrollView>
-          <Text style={styles.clearAll}>Clear All Notifications</Text>
+          <TouchableOpacity onPress={handleDeleteAll} activeOpacity={0.7}>
+            <Text style={styles.clearAll}>Clear All Notifications</Text>
+          </TouchableOpacity>
         </Animated.View>
       </GestureDetector>
     </View>

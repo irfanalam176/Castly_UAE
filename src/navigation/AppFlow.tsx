@@ -18,6 +18,7 @@ import PasswordReset from '../screens/PasswordReset';
 import BookingDetails from '../screens/Tabs/myJobs/BookingDetails';
 import VerificationOTP from '../screens/VerificationOTP';
 import Maintenance from '../screens/Maintenance';
+import HotPicks from '../screens/Tabs/home/HotPicks';
 
 const Stack = createNativeStackNavigator();
 
@@ -83,6 +84,10 @@ const AppFlow = ({ initialRouteName }: { initialRouteName?: string }) => {
       <Stack.Screen
         name={stackRoutes.Maintenance}
         component={Maintenance}
+      />
+      <Stack.Screen
+        name={stackRoutes.HotPicks}
+        component={HotPicks}
       />
 
     </Stack.Navigator>
