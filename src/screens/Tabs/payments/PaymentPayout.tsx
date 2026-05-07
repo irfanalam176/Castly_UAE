@@ -8,7 +8,7 @@ import { SlideLeftFade } from '../../../components/Animation';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import ChangeBankAccountSheet from '../../../components/payments/actionSheets/ChangeBankAccountSheet';
 import AddAnotherAccountSheet from '../../../components/payments/actionSheets/AddAnotherAccountSheet';
-import { useGetPaymentPayoutQuery, useGetUaeBanksQuery } from '../../../services/paymentApi';
+import { useGetPaymentPayoutQuery } from '../../../services/paymentApi';
 
 interface PaymentPayoutProps {
   refreshKey?: number; 
@@ -23,20 +23,19 @@ const PaymentPayout = ({refreshKey}:PaymentPayoutProps) => {
     isLoading,
     refetch,
   } = useGetPaymentPayoutQuery(undefined);
-  const{data:banksData,refetch:banksRefetch} = useGetUaeBanksQuery(undefined)
+ 
   useEffect(() => {
      if (refreshKey === 0) return;
       refetch();
-  }, [refreshKey,banksRefetch]);
+  }, [refreshKey]);
   return (
     <View style={styles.body}>
       <ChangeBankAccountSheet
         sheetRef={changeSheetRef}
         onSuccess={refetch}
         id={selectedAccount?.id}
-        banks={banksData?.banks}
       />
-      <AddAnotherAccountSheet addsheetRef={addsheetRef} onSuccess={refetch} banks={banksData?.banks}/>
+      <AddAnotherAccountSheet addsheetRef={addsheetRef} onSuccess={refetch} />
  
       <SlideLeftFade delay={STAGGER * 1}>
         <LinkedBankAccount

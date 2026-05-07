@@ -19,7 +19,10 @@ import BankIcon from '../../../assets/svg/common/BankIcon';
 import CreditCardIcon from '../../../assets/svg/payments/CreditCardIcon';
 import CustomInput from '../../common/CustomInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { useAddBankMutation } from '../../../services/paymentApi';
+import {
+  useAddBankMutation,
+  useGetUaeBanksQuery,
+} from '../../../services/paymentApi';
 import Toast from 'react-native-toast-message';
 
 const ACCOUNT_TYPE_OPTIONS = [
@@ -36,10 +39,10 @@ type Bank = {
 type Props = {
   onSuccess?: () => void;
   addsheetRef: React.RefObject<ActionSheetRef | null>;
-  banks?: Bank[];
 };
 
-const AddAnotherAccountSheet = ({ addsheetRef, onSuccess, banks }: Props) => {
+const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
+  const { data: banksData } = useGetUaeBanksQuery(undefined);
   const insets = useSafeAreaInsets();
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
@@ -53,11 +56,11 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess, banks }: Props) => {
 
   const bankOptions = useMemo(
     () =>
-      (banks ?? []).map((bank) => ({
+      (banksData?.banks ?? []).map((bank: any) => ({
         label: bank.name,
         value: bank.id,
       })),
-    [banks]
+    [banksData],
   );
 
   const isValid =
@@ -91,7 +94,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess, banks }: Props) => {
     if (!isValid) return;
 
     const selectedBankLabel =
-      bankOptions.find((b) => b.value === bankName)?.label ?? bankName;
+      bankOptions.find((b: any) => b.value === bankName)?.label ?? bankName;
 
     const payload = {
       iban: iban,
@@ -170,7 +173,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess, banks }: Props) => {
           valueField="value"
           placeholder="Select bank"
           value={bankName}
-          onChange={(item) => setBankName(item.value)}
+          onChange={item => setBankName(item.value)}
           search
           searchPlaceholder="Search bank..."
           inputSearchStyle={styles.searchInput}
@@ -195,7 +198,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess, banks }: Props) => {
           valueField="value"
           placeholder="Select account type"
           value={accountType}
-          onChange={(item) => setAccountType(item.value)}
+          onChange={item => setAccountType(item.value)}
           renderItem={renderDropdownItem}
         />
 

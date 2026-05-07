@@ -40,10 +40,10 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
   const MAX_WITHDRAWAL = profile?.wallet.availableBalance ?? 0;
   const numAmount = Number(amount);
 
-  // const minAmount = useSelector(
-  //   (state: RootState) => state.config.minimumWithdrawalAed ?? 0,
-  // );
-  const minAmount = 100;
+  const minAmount = useSelector(
+    (state: RootState) => state.config.minimumWithdrawalAed ?? 0,
+  );
+  // const minAmount = 100; 
   // const exceedsMax = numAmount > MAX_WITHDRAWAL && numAmount > 0;
   const belowMin = numAmount > 0 && numAmount < minAmount;
   const isConfirmed = numAmount >= minAmount;

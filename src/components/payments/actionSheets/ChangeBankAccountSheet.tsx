@@ -19,7 +19,10 @@ import BankIcon from '../../../assets/svg/common/BankIcon';
 import CreditCardIcon from '../../../assets/svg/payments/CreditCardIcon';
 import CustomInput from '../../common/CustomInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { useChangeBankMutation } from '../../../services/paymentApi';
+import {
+  useChangeBankMutation,
+  useGetUaeBanksQuery,
+} from '../../../services/paymentApi';
 import Toast from 'react-native-toast-message';
 
 const ACCOUNT_TYPE_OPTIONS = [
@@ -52,9 +55,10 @@ const ChangeBankAccountSheet = ({
   accType,
   accBankName,
   id,
-  banks,
 }: Props) => {
   const insets = useSafeAreaInsets();
+  const { data: banksData } = useGetUaeBanksQuery(undefined);
+
   const bottomInset =
     Platform.OS === 'android' ? correctSize(60) : insets.bottom;
 
@@ -67,11 +71,11 @@ const ChangeBankAccountSheet = ({
 
   const bankOptions = useMemo(
     () =>
-      (banks ?? []).map((bank) => ({
+      (banksData?.banks ?? []).map((bank: any) => ({
         label: bank.name,
         value: bank.id,
       })),
-    [banks]
+    [banksData],
   );
 
   const isValid =
@@ -97,7 +101,7 @@ const ChangeBankAccountSheet = ({
     if (!isValid) return;
 
     const selectedBankLabel =
-      bankOptions.find((b) => b.value === bankName)?.label ?? bankName;
+      bankOptions.find((b: any) => b.value === bankName)?.label ?? bankName;
 
     const payload = {
       iban: iban,
@@ -175,7 +179,7 @@ const ChangeBankAccountSheet = ({
           valueField="value"
           placeholder="Select bank"
           value={bankName}
-          onChange={(item) => setBankName(item.value)}
+          onChange={item => setBankName(item.value)}
           search
           searchPlaceholder="Search bank..."
           inputSearchStyle={styles.searchInput}
@@ -200,7 +204,7 @@ const ChangeBankAccountSheet = ({
           valueField="value"
           placeholder="Select account type"
           value={accountType}
-          onChange={(item) => setAccountType(item.value)}
+          onChange={item => setAccountType(item.value)}
           renderItem={renderDropdownItem}
         />
 
