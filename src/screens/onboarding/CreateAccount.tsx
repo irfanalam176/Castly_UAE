@@ -15,8 +15,7 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
-import { useVerifyEmailMutation } from '../../services/authApi';
-
+import DatePicker from 'react-native-date-picker';
 const COUNTRY_CODES = [
   { code: '+971', flag: '🇦🇪', country: 'UAE' },
   { code: '+1', flag: '🇺🇸', country: 'US' },
@@ -34,12 +33,12 @@ const STAGGER = 150;
 
 const CreateAccount = () => {
   const dispatch = useDispatch();
-  const { fullName, email, phoneNumber, phoneNumberPrefix, password } = useSelector(
-    (state: RootState) => state.onboarding,
-  );
+  const { fullName, email, phoneNumber, phoneNumberPrefix, password, dob } =
+    useSelector((state: RootState) => state.onboarding);
 
   const [showCountryModal, setShowCountryModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const selectedCountry =
     COUNTRY_CODES.find(c => c.code === phoneNumberPrefix) ?? COUNTRY_CODES[0];
@@ -50,11 +49,25 @@ const CreateAccount = () => {
     hasNumber: /[0-9]/.test(password),
   };
 
+  const selectedDate = dob ? new Date(dob) : new Date();
+
+  const formatDate = (iso: string) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
         <Text style={styles.title}>Let's start with you</Text>
-        <Text style={styles.subHeading}>Create your Castly talent profile.</Text>
+        <Text style={styles.subHeading}>
+          Create your Castly talent profile.
+        </Text>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -83,8 +96,45 @@ const CreateAccount = () => {
         />
       </SlideLeftFade>
 
+      <SlideLeftFade delay={STAGGER * 3}>
+        <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
+          Date of Birth *
+        </Text>
+        <TouchableOpacity
+          style={[styles.inputContainer, styles.dobButton]}
+          onPress={() => setShowDatePicker(true)}
+          activeOpacity={0.7}
+        >
+          <Text
+            style={[
+              styles.inputStyle,
+              { color: dob ? colors.darkgray_1 : colors.gray_3 },
+            ]}
+          >
+            {dob ? formatDate(dob) : 'DD MMM YYYY'}
+          </Text>
+        </TouchableOpacity>
+
+        <DatePicker
+          modal
+          open={showDatePicker}
+          date={selectedDate}
+          mode="date"
+          maximumDate={
+            new Date(new Date().setFullYear(new Date().getFullYear() - 16))
+          } // 16+ only
+          onConfirm={date => {
+            setShowDatePicker(false);
+            dispatch(setField({ dob: date.toISOString() }));
+          }}
+          onCancel={() => setShowDatePicker(false)}
+        />
+      </SlideLeftFade>
+
       <SlideLeftFade delay={STAGGER * 4}>
-        <Text style={[styles.inputLabel,{marginBottom:correctSize(5)}]}>Phone Number *</Text>
+        <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
+          Phone Number *
+        </Text>
         <View style={styles.phoneWrapper}>
           <TouchableOpacity
             style={styles.countrySelector}
@@ -105,6 +155,8 @@ const CreateAccount = () => {
               value={phoneNumber}
               onChangeText={v => dispatch(setField({ phoneNumber: v }))}
               keyboardType="phone-pad"
+              maxLength={15}
+              
             />
           </View>
         </View>
@@ -128,19 +180,34 @@ const CreateAccount = () => {
         <View style={styles.validationRow}>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.minLength && styles.barMet]} />
-            <Text style={[styles.validationText, rules.minLength && styles.validationTextMet]}>
+            <Text
+              style={[
+                styles.validationText,
+                rules.minLength && styles.validationTextMet,
+              ]}
+            >
               8+ chars
             </Text>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasUppercase && styles.barMet]} />
-            <Text style={[styles.validationText, rules.hasUppercase && styles.validationTextMet]}>
+            <Text
+              style={[
+                styles.validationText,
+                rules.hasUppercase && styles.validationTextMet,
+              ]}
+            >
               Uppercase
             </Text>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasNumber && styles.barMet]} />
-            <Text style={[styles.validationText, rules.hasNumber && styles.validationTextMet]}>
+            <Text
+              style={[
+                styles.validationText,
+                rules.hasNumber && styles.validationTextMet,
+              ]}
+            >
               Number
             </Text>
           </View>
@@ -299,5 +366,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_3,
+  },
+  dobButton: {
+    justifyContent: 'center',
+    paddingHorizontal: correctSize(12),
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.gray,
   },
 });

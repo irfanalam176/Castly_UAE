@@ -59,6 +59,7 @@ export default function ApplicationsDetail({
   const [refreshing, setRefreshing] = useState(false);
 
   
+  
   async function handleRefresh() {
     setRefreshing(true);
     try {

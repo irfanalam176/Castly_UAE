@@ -26,6 +26,7 @@ export const signupApi = createApi({
         phoneNumber: string;
         phoneNumberPrefix: string;
         password: string;
+        dob: string;
       }
     >({
       query: body => ({ url: ROUTES.Sign_up_step_1, method: 'POST', body }),
