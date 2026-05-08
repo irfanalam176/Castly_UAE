@@ -111,7 +111,8 @@ const SignUp = () => {
           phoneRegex.test(o.phoneNumber.trim()) &&
           o.password.length >= 8 &&
           /[A-Z]/.test(o.password) &&
-          /[0-9]/.test(o.password)
+          /[0-9]/.test(o.password) &&
+           o.dob.trim().length > 0 
         );
       }
       case 2:
@@ -159,6 +160,7 @@ const SignUp = () => {
             phoneNumber: o.phoneNumber,
             phoneNumberPrefix: o.phoneNumberPrefix,
             password: o.password,
+            dob: o.dob, 
           }).unwrap();
 
           break;

@@ -11,7 +11,7 @@ interface OnboardingState {
   phoneNumber: string;
   phoneNumberPrefix: string;
   password: string;
-
+  dob: string;
   // Step 2
   talent: string | null;
 
@@ -50,6 +50,7 @@ const initialState: OnboardingState = {
   currentStep: 1,
   fullName: '',
   email: '',
+  dob: '',
   phoneNumber: '',
   phoneNumberPrefix: '+971',
   password: '',
