@@ -11,6 +11,8 @@ import AwardIcon from '../../assets/svg/applications/AwardIcon';
 import GlobeIcon from '../../assets/svg/applications/GlobeIcon';
 import InstaIcon from '../../assets/svg/applications/InstaIcon';
 import CustomButton from '../common/CustomButton';
+import FastImage from 'react-native-fast-image';
+import { ROUTES } from '../../services/routes';
 
 interface ApplicationDetailCardProps {
   item: any;
@@ -39,7 +41,19 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
               { backgroundColor: item?.logoColor || colors.darkgray_1 },
             ]}
           >
-            <Text style={styles.logoInitial}>{item?.title[0] || '...'}</Text>
+            {item?.brand?.brandLogoUrl ? (
+              <FastImage
+                source={{
+                  uri: `${ROUTES.MEDIA_URL}${item?.brand?.brandLogoUrl}`,
+                }}
+                style={styles.logo}
+                resizeMode={FastImage.resizeMode.cover}
+              />
+            ) : (
+              <Text style={styles.logoInitial}>
+                {item?.brand?.brandName[0] || '...'}
+              </Text>
+            )}
           </View>
 
           <View style={styles.titleContainer}>
@@ -77,11 +91,10 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
             {item?.brand?.totalJobsPosted} jobs posted
           </Text>
         </View>
-        <Pressable style={styles.socialDetail}  onPress={() =>
-            Linking.openURL(
-              item?.brand?.brandWebsite
-            )
-          }>
+        <Pressable
+          style={styles.socialDetail}
+          onPress={() => Linking.openURL(item?.brand?.brandWebsite)}
+        >
           <GlobeIcon />
           <Text style={styles.socialText}>{item?.brand?.brandWebsite}</Text>
         </Pressable>
