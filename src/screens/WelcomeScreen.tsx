@@ -23,6 +23,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SlideUpFade } from '../components/Animation';
 import { useDispatch } from 'react-redux';
 import { resetOnboarding } from '../redux/reducers/onboardingSlice';
+import FastImage from 'react-native-fast-image';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -52,16 +53,21 @@ export default function WelcomeScreen() {
         >
           <View style={styles.heroSpacer} />
 
+        <SlideUpFade delay={STAGGER * 1}>
+            <FastImage source={images.logoWhite} resizeMode={FastImage.resizeMode.contain} style={styles.logo}/>
+          </SlideUpFade>
+
           {/* 1 — Headline */}
-          <SlideUpFade delay={STAGGER * 1}>
+          <SlideUpFade delay={STAGGER * 2}>
             <Text style={styles.headline}>
               Your next shoot {'\n'}
               <Text style={styles.headlineAccent}>starts here.</Text>
             </Text>
           </SlideUpFade>
+     
 
           {/* 2 — Body */}
-          <SlideUpFade delay={STAGGER * 2}>
+          <SlideUpFade delay={STAGGER * 3}>
             <Text style={styles.body}>
               Join 12,000+ verified talent across the UAE & GCC booking premium
               brand campaigns.
@@ -69,7 +75,7 @@ export default function WelcomeScreen() {
           </SlideUpFade>
 
           {/* 3 — CTA Button */}
-          <SlideUpFade delay={STAGGER * 3}>
+          <SlideUpFade delay={STAGGER * 4}>
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.cta}
@@ -86,7 +92,7 @@ export default function WelcomeScreen() {
           </SlideUpFade>
 
           {/* 4 — Sign In Row */}
-          <SlideUpFade delay={STAGGER * 4}>
+          <SlideUpFade delay={STAGGER * 5}>
             <View style={styles.signInRow}>
               <Text style={styles.signInPrompt}>Already have an account? </Text>
               <Pressable
@@ -100,7 +106,7 @@ export default function WelcomeScreen() {
           </SlideUpFade>
 
           {/* 5 — Legal */}
-          <SlideUpFade delay={STAGGER * 5}>
+          <SlideUpFade delay={STAGGER * 6}>
             <Text style={styles.legal}>
               By continuing, you agree to Castly's{' '}
               <Text style={styles.terms}>Terms of Service </Text> and{' '}
@@ -135,6 +141,11 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
+  },
+  logo:{
+    width:correctSize(145),
+    height:correctSize(33),
+    marginBottom:correctSize(28)
   },
   headline: {
     fontFamily: Fonts.InriaSerif_Bold,

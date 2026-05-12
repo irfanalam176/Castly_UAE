@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, FlatList } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import { colors } from '../../../utils/colors';
 import MessagesHeader from '../../../components/chat/MessagesHeader';
@@ -28,7 +28,15 @@ const Messages = () => {
 
   const [markRead] = useMarkReadMutation();
 
-  const { data: unreadMessages } = useGetUnreadCountQuery(undefined)
+  const { data: unreadMessages } = useGetUnreadCountQuery(undefined);
+
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredData = searchQuery.trim()
+    ? data?.filter(item =>
+        item?.brand?.brandName?.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : data;
 
   if (messagesError) {
     Toast.show({
@@ -67,7 +75,7 @@ const Messages = () => {
         style={[
           styles.item,
           index === 0 && styles.firstItem,
-          index === (data?.length ?? 0) - 1 && styles.lastItem,
+          index === (filteredData?.length ?? 0) - 1 && styles.lastItem,
         ]}
       >
         <MessageListItem
@@ -82,12 +90,15 @@ const Messages = () => {
 
   return (
     <ScreenWrapper backgroundColor={colors.lightBlue_5}>
-      <MessagesHeader unread={unreadMessages?.unread || 0} onSearch={() => { }} />
+      <MessagesHeader
+        unread={unreadMessages?.unread || 0}
+        onSearch={(query: string) => setSearchQuery(query)}
+      />
       {messagesLoading ? (
         <MessagesSkeleton />
       ) : (
         <FlatList
-          data={data}
+          data={filteredData}
           keyExtractor={item => item.id.toString()}
           renderItem={MessageListItems}
           ListHeaderComponent={ListHeader}
@@ -116,8 +127,6 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
 
-  // Splits the white rounded container across header/items/footer
-  // so the FlatList rows sit inside a visually seamless white card
   listContainerTop: {
     backgroundColor: colors.white,
     borderTopLeftRadius: 16,
@@ -128,7 +137,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
-    height: correctSize(1), // just enough to close the bottom curve
+    height: correctSize(1),
   },
 
   item: {

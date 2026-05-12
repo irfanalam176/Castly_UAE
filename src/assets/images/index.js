@@ -12,5 +12,6 @@ export const images = {
     application1: require('./application1.png'),
     application2: require('./application2.png'),
     dummyBanner: require('./dummyBanner.png'),
-    dummyPic: require('./dummyPic.png')
+    dummyPic: require('./dummyPic.png'),
+    logoWhite:require("./logoWhite.png")
 }
