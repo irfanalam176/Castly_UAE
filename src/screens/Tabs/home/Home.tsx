@@ -54,19 +54,29 @@ import { useAnnouncementQuery } from '../../../services/publicPlateformApi';
 import AnnouncementModal from '../../../components/home/AnnouncementModal';
 import NotificationSheet from '../../../components/home/actionSheets/NotificationSheet';
 import { useJobFilters } from '../../../hooks/useJobFilters';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/stores/store';
+import { useAuthGuard } from '../../../hooks/useAuthGuard';
+import AuthPromptModal from '../../../components/auth/AuthPromptModal';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
 
   // ─── Local UI state ──────────────────────────────────────────────────────────
-  const [jobs, setJobs]                         = useState<any[]>([]);
-  const [refreshing, setRefreshing]             = useState(false);
-  const [isFetchingMore, setIsFetchingMore]     = useState(false);
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
+  const filterSheetRef = useRef<ActionSheetRef>(null);
 
-  const filterSheetRef    = useRef<ActionSheetRef>(null);
-
+  const {
+    authModalVisible,
+    requireAuth,
+    handleLogin,
+    handleSignUp,
+    handleClose,
+  } = useAuthGuard();
   // ─── Filter / query params (all param logic lives here) ─────────────────────
   const {
     search,
@@ -88,7 +98,7 @@ const Home = () => {
     isError,
     error,
   } = useGetAllJobsQuery(params);
-  
+
   const {
     data: states,
     isError: talentError,
@@ -97,7 +107,7 @@ const Home = () => {
 
   const { data: announcement } = useAnnouncementQuery(undefined);
 
-  const [bookMarkJob]       = useBookMarkJobMutation();
+  const [bookMarkJob] = useBookMarkJobMutation();
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
 
   // ─── Profile ─────────────────────────────────────────────────────────────────
@@ -105,8 +115,11 @@ const Home = () => {
 
   const userImage = useMemo(() => {
     if (profile?.avatarUrl) return `${ROUTES.MEDIA_URL}${profile.avatarUrl}`;
-    const profileMedia = (profile?.media ?? profile?.portfolioImages ?? [])
-      .find((m: any) => m.type === 'PROFILE');
+    const profileMedia = (
+      profile?.media ??
+      profile?.portfolioImages ??
+      []
+    ).find((m: any) => m.type === 'PROFILE');
     return profileMedia ? `${ROUTES.MEDIA_URL}${profileMedia.url}` : null;
   }, [profile]);
 
@@ -114,13 +127,22 @@ const Home = () => {
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
   const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
-  const hasMore        = useMemo(() => (jobResponse?.data?.length ?? 0) >= 10, [jobResponse]);
-  const showSkeleton   = (isLoading || isFetching || refreshing) && jobs.length === 0;
+  const hasMore = useMemo(
+    () => (jobResponse?.data?.length ?? 0) >= 10,
+    [jobResponse],
+  );
+  const showSkeleton =
+    (isLoading || isFetching || refreshing) && jobs.length === 0;
 
   // ─── Handlers ────────────────────────────────────────────────────────────────
-  const handleApplyJob = useCallback((item: any) => {
-    navigation.navigate(stackRoutes.ApplicationsDetail as any, { id: item.id });
-  }, [navigation]);
+  const handleApplyJob = useCallback(
+    (item: any) => {
+      navigation.navigate(stackRoutes.ApplicationsDetail as any, {
+        id: item.id,
+      });
+    },
+    [navigation],
+  );
 
   const handleLoadMore = useCallback(() => {
     if (!isFetchingMore && hasMore) {
@@ -138,27 +160,32 @@ const Home = () => {
     setRefreshing(false);
   }, [refetch, refetchTalentStates, resetAll]);
 
-  const bookMark = useCallback(async (id: string) => {
-    const job = jobs.find(j => j.id === id);
-    const isBookmarked = job?.isBookmarked ?? false;
-    try {
-      if (isBookmarked) {
-        await deleteBookMarkJob(id).unwrap();
-      } else {
-        await bookMarkJob(id).unwrap();
+  const bookMark = useCallback(
+    async (id: string) => {
+      const job = jobs.find(j => j.id === id);
+      const isBookmarked = job?.isBookmarked ?? false;
+      try {
+        if (isBookmarked) {
+          await deleteBookMarkJob(id).unwrap();
+        } else {
+          await bookMarkJob(id).unwrap();
+        }
+        setJobs(prev =>
+          prev.map(j =>
+            j.id === id ? { ...j, isBookmarked: !isBookmarked } : j,
+          ),
+        );
+      } catch {
+        Toast.show({
+          type: 'error',
+          text1: isBookmarked
+            ? 'Something went wrong while removing your bookmark.'
+            : 'Something went wrong while saving your bookmark.',
+        });
       }
-      setJobs(prev =>
-        prev.map(j => j.id === id ? { ...j, isBookmarked: !isBookmarked } : j),
-      );
-    } catch {
-      Toast.show({
-        type: 'error',
-        text1: isBookmarked
-          ? 'Something went wrong while removing your bookmark.'
-          : 'Something went wrong while saving your bookmark.',
-      });
-    }
-  }, [jobs, bookMarkJob, deleteBookMarkJob]);
+    },
+    [jobs, bookMarkJob, deleteBookMarkJob],
+  );
 
   // ─── Effects ─────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -181,13 +208,16 @@ const Home = () => {
       Toast.show({
         type: 'error',
         text1: 'Failed to load jobs',
-        text2: (Array.isArray(msg) ? msg[0] : msg) ?? 'Please check your connection and try again.',
+        text2:
+          (Array.isArray(msg) ? msg[0] : msg) ??
+          'Please check your connection and try again.',
       });
     }
   }, [isError]);
 
   useEffect(() => {
-    if (talentError) Toast.show({ type: 'error', text1: 'Failed to load profile stats' });
+    if (talentError)
+      Toast.show({ type: 'error', text1: 'Failed to load profile stats' });
   }, [talentError]);
 
   // ─── Render helpers ───────────────────────────────────────────────────────────
@@ -197,7 +227,10 @@ const Home = () => {
   );
 
   const horizontalSkeleton = useMemo(
-    () => Array.from({ length: 4 }).map((_, i) => <HorizontalJobCardSkeleton key={i} />),
+    () =>
+      Array.from({ length: 4 }).map((_, i) => (
+        <HorizontalJobCardSkeleton key={i} />
+      )),
     [],
   );
 
@@ -210,10 +243,12 @@ const Home = () => {
         onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
-        onShare={() => Share.share({
-          message: `Check out this job: ${shareJobLink}/${item.id}`,
-          url: `${shareJobLink}/${item.id}`,
-        })}
+        onShare={() =>
+          Share.share({
+            message: `Check out this job: ${shareJobLink}/${item.id}`,
+            url: `${shareJobLink}/${item.id}`,
+          })
+        }
       />
     ),
     [handleApplyJob, bookMark],
@@ -232,29 +267,37 @@ const Home = () => {
     [handleApplyJob, bookMark],
   );
 
-  const ListHeader = useMemo(() => (
-    <View style={styles.listHeader}>
-      <Text style={styles.listHeaderText}>Recommended for You</Text>
-      <Text style={[styles.listHeaderSubText,{color:colors.gray_3}]}>{jobResponse?.data.length} Jobs</Text>
-    </View>
-  ), []);
+  const ListHeader = useMemo(
+    () => (
+      <View style={styles.listHeader}>
+        <Text style={styles.listHeaderText}>Recommended for You</Text>
+        <Text style={[styles.listHeaderSubText, { color: colors.gray_3 }]}>
+          {jobResponse?.data.length} Jobs
+        </Text>
+      </View>
+    ),
+    [],
+  );
 
-  const ListFooter = useMemo(() => (
-    <View style={styles.listFooter}>
-      {isFetchingMore ? (
-        <ActivityIndicator color={colors.primary} size={24} />
-      ) : hasMore ? (
-        <CustomButton
-          title="Load More Jobs"
-          onPress={handleLoadMore}
-          style={styles.button}
-          textStyle={styles.buttonText}
-        />
-      ) : (
-        <Text style={styles.noMoreText}>No more jobs</Text>
-      )}
-    </View>
-  ), [isFetchingMore, hasMore, handleLoadMore]);
+  const ListFooter = useMemo(
+    () => (
+      <View style={styles.listFooter}>
+        {isFetchingMore ? (
+          <ActivityIndicator color={colors.primary} size={24} />
+        ) : hasMore ? (
+          <CustomButton
+            title="Load More Jobs"
+            onPress={handleLoadMore}
+            style={styles.button}
+            textStyle={styles.buttonText}
+          />
+        ) : (
+          <Text style={styles.noMoreText}>No more jobs</Text>
+        )}
+      </View>
+    ),
+    [isFetchingMore, hasMore, handleLoadMore],
+  );
 
   // ─── Render ───────────────────────────────────────────────────────────────────
   return (
@@ -262,7 +305,7 @@ const Home = () => {
       statusBarColor={colors.darkgray_1}
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
-    > 
+    >
       <ScrollView
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
@@ -277,7 +320,6 @@ const Home = () => {
         }
       >
         <View style={styles.mainContainer}>
-
           {/* ── Header + Search ── */}
           <HomeHeader
             userName={userName || '••••'}
@@ -286,10 +328,18 @@ const Home = () => {
             location={profile?.location}
             states={states}
             onNotificationPress={() => setShowNotifications(true)}
-            onProfilePress={() => navigation.navigate(stackRoutes.UserProfile)}
+            onProfilePress={() =>
+              requireAuth(() => navigation.navigate(stackRoutes.UserProfile))
+            }
           >
             <View style={styles.searchContainer}>
-              <Icons family="Ionicons" name="search" size={20} color={colors.gray_3} style={styles.searchIcon} />
+              <Icons
+                family="Ionicons"
+                name="search"
+                size={20}
+                color={colors.gray_3}
+                style={styles.searchIcon}
+              />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search jobs, brands, categories..."
@@ -298,11 +348,19 @@ const Home = () => {
                 value={search}
               />
               {search.length > 0 ? (
-                <TouchableOpacity style={styles.filterButton} onPress={() => handleSearchChange('')} activeOpacity={0.8}>
+                <TouchableOpacity
+                  style={styles.filterButton}
+                  onPress={() => handleSearchChange('')}
+                  activeOpacity={0.8}
+                >
                   <CrossIcon fillColor={colors.darkgray_1} />
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity style={styles.filterButton} onPress={() => filterSheetRef.current?.show()} activeOpacity={0.8}>
+                <TouchableOpacity
+                  style={styles.filterButton}
+                  onPress={() => filterSheetRef.current?.show()}
+                  activeOpacity={0.8}
+                >
                   <SliderHorizontalIcon />
                 </TouchableOpacity>
               )}
@@ -318,14 +376,19 @@ const Home = () => {
           <View style={styles.hotPickJobs}>
             <View style={styles.hotPickListHeader}>
               <Text style={styles.listHeaderText}>Hot Picks</Text>
-              <TouchableOpacity onPress={()=>{
-                navigation.navigate(stackRoutes.HotPicks)
-              }}>
+              <TouchableOpacity
+                onPress={() => {
+                  navigation.navigate(stackRoutes.HotPicks);
+                }}
+              >
                 <Text style={styles.listHeaderSubText}>See all</Text>
               </TouchableOpacity>
             </View>
             {showSkeleton ? (
-              <ScrollView horizontal contentContainerStyle={styles.horizontalListContainer}>
+              <ScrollView
+                horizontal
+                contentContainerStyle={styles.horizontalListContainer}
+              >
                 {horizontalSkeleton}
               </ScrollView>
             ) : (
@@ -365,16 +428,23 @@ const Home = () => {
               />
             )}
           </View>
-
         </View>
       </ScrollView>
 
       <FilterSheet sheetRef={filterSheetRef} onApply={handleFiltersApply} />
-      <NotificationSheet visible={showNotifications} onClose={() => setShowNotifications(false)} />
+      <NotificationSheet
+        visible={showNotifications}
+        onClose={() => setShowNotifications(false)}
+      />
       <AnnouncementModal
         visible={announcementVisible}
         message={announcement?.announcementBanner ?? ''}
         onClose={() => setAnnouncementVisible(false)}
+      />
+      <AuthPromptModal
+        visible={authModalVisible}
+        onClose={handleClose}
+        onLogin={handleLogin}
       />
     </ScreenWrapper>
   );
@@ -494,4 +564,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     paddingVertical: correctSize(12),
   },
-}); 
+});

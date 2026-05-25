@@ -27,6 +27,7 @@ const UserProfile = () => {
   const [activeTab, setActiveTab] = useState<Tab>('Portfolio');
   const [refreshing, setRefreshing] = useState(false);
   const { profile, fetchProfile } = useProfile();
+
   const renderTab = () => {
     switch (activeTab) {
       case 'Portfolio':

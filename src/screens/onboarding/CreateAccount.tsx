@@ -100,7 +100,7 @@ const CreateAccount = () => {
 
       <SlideLeftFade delay={STAGGER * 3}>
         <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
-          Date of Birth *
+          Date of Birth (optional)
         </Text>
         <TouchableOpacity
           style={[styles.inputContainer, styles.dobButton]}
