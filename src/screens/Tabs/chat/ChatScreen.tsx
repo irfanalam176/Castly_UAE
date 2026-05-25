@@ -321,19 +321,19 @@ const ChatScreen = () => {
   }
 
   useEffect(() => {
-  setActiveChatId(conversationId); // mark this chat as open
+    setActiveChatId(conversationId); // mark this chat as open
 
-  return () => {
-    setActiveChatId(null); // clear when leaving
-  };
-}, [conversationId]); 
+    return () => {
+      setActiveChatId(null); // clear when leaving
+    };
+  }, [conversationId]);
   return (
     <KeyboardAvoidingView style={{ flex: 1 }}>
       <ScreenWrapper>
         <ChatHeader
           name={brandName}
           brandLogo={brandAvatarUrl}
-          onMore={() => {}}
+          onMore={() => { }}
         />
 
         <View style={styles.body}>

@@ -20,7 +20,7 @@ type Props = {
   onMore?: () => void;
 };
 
-const ChatHeader = ({ name, subtitle, status, onBack, onMore,brandLogo }: Props) => {
+const ChatHeader = ({ name, subtitle, status, onBack, onMore, brandLogo }: Props) => {
   const navigation = useNavigation();
 
   return (
@@ -32,7 +32,7 @@ const ChatHeader = ({ name, subtitle, status, onBack, onMore,brandLogo }: Props)
         <BackIcon />
       </TouchableOpacity>
 
-    {brandLogo?  <View style={styles.avatar}>
+      {brandLogo ? <View style={styles.avatar}>
         <FastImage
           source={{
             uri: imageUrlFormate(brandLogo),
@@ -40,10 +40,10 @@ const ChatHeader = ({ name, subtitle, status, onBack, onMore,brandLogo }: Props)
           resizeMode={FastImage.resizeMode.cover}
           style={styles.brandLogo}
         />
-      </View>:
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
-      </View>}
+      </View> :
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+        </View>}
 
       <View style={styles.info}>
         <Text style={styles.name}>{name}</Text>
@@ -58,10 +58,10 @@ const ChatHeader = ({ name, subtitle, status, onBack, onMore,brandLogo }: Props)
           textStyle={styles.badgeText}
         />
       )}
-
-      <TouchableOpacity style={styles.moreBtn} onPress={onMore}>
+      {/* TODO: FUTURE IMPLEMENTATION */}
+      {/* <TouchableOpacity style={styles.moreBtn} onPress={onMore}>
         <Text style={styles.moreDots}>⋮</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };
@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandLogo:{
-       width: correctSize(36),
+  brandLogo: {
+    width: correctSize(36),
     height: correctSize(36),
     borderRadius: 99,
   },

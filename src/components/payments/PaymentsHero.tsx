@@ -70,7 +70,6 @@ const PaymentsHero = ({
         </View>
 
         <TouchableOpacity
-          disabled={item?.availableBalance === 0}
           style={[
             styles.withdrawBtn,
             { opacity: item?.availableBalance === 0 ? 0.5 : 1 },

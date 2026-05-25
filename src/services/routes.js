@@ -45,6 +45,8 @@ export const ROUTES = {
 
   // ---------settings-------------------------------
   settings:"talent/me/settings",
+  delete_account_send_otp: 'auth/delete-account/send-otp',
+  delete_account_verify_otp: 'auth/delete-account/verify-otp',
   // ─── Jobs ────────────────────────────────────────────────────────────────────
   jobs: 'jobs',
   job_Apply: 'talent/applications/job/',

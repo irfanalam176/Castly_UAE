@@ -3,8 +3,8 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  FlatList,
-  Modal,
+  // FlatList, // phone number temporarily disabled for App Store review
+  // Modal, // phone number temporarily disabled for App Store review
 } from 'react-native';
 import React, { useState } from 'react';
 import { Fonts } from '../../assets/fonts';
@@ -16,7 +16,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 import DatePicker from 'react-native-date-picker';
-const COUNTRY_CODES = [
+// Phone number temporarily disabled for App Store review (Guideline 5.1.1(v))
+/* const COUNTRY_CODES = [
   { code: '+971', flag: '🇦🇪', country: 'UAE' },
   { code: '+1', flag: '🇺🇸', country: 'US' },
   { code: '+44', flag: '🇬🇧', country: 'UK' },
@@ -27,21 +28,22 @@ const COUNTRY_CODES = [
   { code: '+33', flag: '🇫🇷', country: 'FR' },
   { code: '+49', flag: '🇩🇪', country: 'DE' },
   { code: '+81', flag: '🇯🇵', country: 'JP' },
-];
+]; */
 
 const STAGGER = 150;
 
 const CreateAccount = () => {
   const dispatch = useDispatch();
-  const { fullName, email, phoneNumber, phoneNumberPrefix, password, dob } =
-    useSelector((state: RootState) => state.onboarding);
+  const { fullName, email, password, dob } = useSelector(
+    (state: RootState) => state.onboarding,
+  );
 
-  const [showCountryModal, setShowCountryModal] = useState(false);
+  // const [showCountryModal, setShowCountryModal] = useState(false); // phone number temporarily disabled for App Store review
   const [showPassword, setShowPassword] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const selectedCountry =
-    COUNTRY_CODES.find(c => c.code === phoneNumberPrefix) ?? COUNTRY_CODES[0];
+  // const selectedCountry =
+  //   COUNTRY_CODES.find(c => c.code === phoneNumberPrefix) ?? COUNTRY_CODES[0]; // phone number temporarily disabled for App Store review
 
   const rules = {
     minLength: password.length >= 8,
@@ -131,6 +133,7 @@ const CreateAccount = () => {
         />
       </SlideLeftFade>
 
+      {/* Phone number temporarily disabled for App Store review (Guideline 5.1.1(v))
       <SlideLeftFade delay={STAGGER * 4}>
         <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
           Phone Number *
@@ -156,11 +159,11 @@ const CreateAccount = () => {
               onChangeText={v => dispatch(setField({ phoneNumber: v }))}
               keyboardType="phone-pad"
               maxLength={15}
-              
             />
           </View>
         </View>
       </SlideLeftFade>
+      */}
 
       <SlideLeftFade delay={STAGGER * 5}>
         <CustomInput
@@ -214,6 +217,7 @@ const CreateAccount = () => {
         </View>
       </SlideLeftFade>
 
+      {/* Country code picker — temporarily disabled with phone number for App Store review
       <Modal visible={showCountryModal} transparent animationType="fade">
         <TouchableOpacity
           style={styles.modalOverlay}
@@ -245,6 +249,7 @@ const CreateAccount = () => {
           </View>
         </TouchableOpacity>
       </Modal>
+      */}
     </View>
   );
 };

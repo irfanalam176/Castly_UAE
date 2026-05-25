@@ -104,15 +104,13 @@ const SignUp = () => {
     switch (currentStep) {
       case 1: {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const phoneRegex = /^\d{7,15}$/;
         return (
           o.fullName.trim().length >= 2 &&
           emailRegex.test(o.email.trim()) &&
-          phoneRegex.test(o.phoneNumber.trim()) &&
           o.password.length >= 8 &&
           /[A-Z]/.test(o.password) &&
           /[0-9]/.test(o.password) &&
-           o.dob.trim().length > 0 
+          o.dob.trim().length > 0
         );
       }
       case 2:

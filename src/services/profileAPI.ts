@@ -151,9 +151,9 @@ export const profileApi = createApi({
         url: ROUTES.settings,
         method: 'GET',
       }),
-      providesTags: ['Profile'], 
+      providesTags: ['Profile'],
     }),
-    
+
   }),
 });
 
@@ -174,5 +174,5 @@ export const {
   useAddAvailabilityMutation,
   useAddSocialMediaMutation,
   useToggleSettingMutation,
-  useGetSettingsQuery
+  useGetSettingsQuery,
 } = profileApi;
