@@ -6,8 +6,8 @@ import { colors } from '../../../../utils/colors';
 import { Fonts } from '../../../../assets/fonts';
 import CustomSwitch from '../../../common/CustomSwitch';
 import CheveronRight from '../../../../assets/svg/kyc/CheveronRight';
-import WarningIcons from '../../../../assets/svg/common/WarningIcons';
 import DownloadIcon from '../../../../assets/svg/chat/DownloadIcon';
+import Toast from 'react-native-toast-message';
 
 type PrivacySetting = {
   key: string;
@@ -68,43 +68,27 @@ const PrivacyData = () => {
         })}
       </View>
 
-        {/* Download My Data */}
-        <TouchableOpacity
-          style={styles.actionRow}
-          activeOpacity={0.7}
-          onPress={() => console.log('Download data')}
-        >
-          <View style={styles.actionIconBox}>
-            <DownloadIcon/>
-          </View>
-          <View style={styles.actionInfo}>
-            <Text style={styles.actionLabel}>Download My Data</Text>
-            <Text style={styles.actionSub}>Export all your Castly data as JSON</Text>
-          </View>
-          <CheveronRight/>
-        </TouchableOpacity>
-
-
-        {/* Delete My Account */}
-        <TouchableOpacity
-          style={[styles.actionRow,styles.deleteCard]}
-          activeOpacity={0.7}
-          onPress={() => console.log('Delete account')}
-        >
-          <View style={[styles.actionIconBox, styles.actionIconBoxDanger]}>
-            <WarningIcons/>
-          </View>
-          <View style={styles.actionInfo}>
-            <Text style={[styles.actionLabel, styles.dangerText]}>
-              Delete My Account
-            </Text>
-            <Text style={styles.actionSub}>
-              Permanently remove your account & data
-            </Text>
-          </View>
-         <CheveronRight color={colors.red}/>
-        </TouchableOpacity>
-      </View>
+      {/* Download My Data */}
+      <TouchableOpacity
+        style={styles.actionRow}
+        activeOpacity={0.7}
+        onPress={() => {
+          Toast.show({
+            type: 'info',
+            text2: 'This service will be available soon'
+          })
+        }}
+      >
+        <View style={styles.actionIconBox}>
+          <DownloadIcon />
+        </View>
+        <View style={styles.actionInfo}>
+          <Text style={styles.actionLabel}>Download My Data</Text>
+          <Text style={styles.actionSub}>Export all your Castly data as JSON</Text>
+        </View>
+        <CheveronRight />
+      </TouchableOpacity>
+    </View>
   );
 };
 
@@ -151,11 +135,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: correctSize(16),
     paddingVertical: correctSize(14),
     gap: correctSize(12),
-    borderRadius:correctSize(16),
-    backgroundColor:colors.white_1
+    borderRadius: correctSize(16),
+    backgroundColor: colors.white_1
   },
-  deleteCard:{
-    backgroundColor:colors.light_red,
+  deleteCard: {
+    backgroundColor: colors.light_red,
   },
   actionIconBox: {
     width: correctSize(32),

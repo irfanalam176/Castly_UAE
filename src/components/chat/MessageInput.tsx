@@ -122,7 +122,8 @@ import SendArrowIcon from '../../assets/svg/chat/SendArrowIcon';
 import EmojiIcon from '../../assets/svg/chat/EmojiIcon';
 import { EmojiPopup } from 'react-native-emoji-popup';
 import CrossIcon from '../vectorIcons/CrossIcon';
-import ActionSheet, { ActionSheetRef,ScrollView } from 'react-native-actions-sheet';
+import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type Props = {
   onSend: (text: string) => void;
   onChangeText?: (text: string) => void; // forwarded to ChatScreen for typing emit
@@ -154,6 +155,7 @@ const quickMessages = [
 const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
   const [text, setText] = useState('');
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const insets = useSafeAreaInsets();
   const handleChange = (val: string) => {
     setText(val);
     onChangeText?.(val);
@@ -182,16 +184,18 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
     const next = text ? text + ' ' + msg : msg;
     setText(next);
     onChangeText?.(next);
-  }; 
+  };
 
   const CloseButton = ({ close }: { close: () => void }) => (
     <TouchableOpacity style={styles.emojiCrossBtn} onPress={close}>
       <CrossIcon fillColor={colors.gray_3} />
     </TouchableOpacity>
-  ); 
+  );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {
+      paddingBottom: insets.bottom
+    }]}>
       <EmojiPopup
         onEmojiSelected={handleEmojiSelected}
         closeButton={CloseButton}
@@ -206,16 +210,16 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
         value={text}
         onChangeText={handleChange}
         multiline
-        scrollEnabled={false}
       />
 
       <TouchableOpacity style={styles.iconBtn} onPress={openSheet}>
         <ShineIcon color={colors.gray_3} />
       </TouchableOpacity>
-
+      {/* TODO: FUTURE IMPLEMENTATION */}
+      {/* 
       <TouchableOpacity style={styles.iconBtn}>
         <FilePinIcon />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
       <TouchableOpacity
         style={[styles.sendBtn, text.trim() && styles.sendBtnActive]}
@@ -256,7 +260,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: correctSize(12),
+    paddingHorizontal: correctSize(16),
     paddingVertical: correctSize(10),
     backgroundColor: colors.white,
     borderTopWidth: 1,
@@ -304,7 +308,7 @@ const styles = StyleSheet.create({
   sheetContainer: {
     borderTopLeftRadius: correctSize(18),
     borderTopRightRadius: correctSize(18),
-    height:correctSize(500)
+    height: correctSize(500)
   },
 
   indicator: {
@@ -325,7 +329,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.darkgray_1,
   },
-  quickMsgsScrollView:{
-    paddingBottom:correctSize(50)
+  quickMsgsScrollView: {
+    paddingBottom: correctSize(50)
   }
 });

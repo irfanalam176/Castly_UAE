@@ -63,6 +63,25 @@ export const authApi = createApi({
       }),
       extraOptions: { skipReauth: true },
     }),
+
+    sendDeleteAccountOtp: builder.mutation<any, { email: string }>({
+      query: payload => ({
+        url: ROUTES.delete_account_send_otp,
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+
+    verifyDeleteAccountOtp: builder.mutation<
+      any,
+      { email: string; otpCode: string }
+    >({
+      query: payload => ({
+        url: ROUTES.delete_account_verify_otp,
+        method: 'POST',
+        body: payload,
+      }),
+    }),
   }),
 });
 
@@ -73,5 +92,7 @@ export const {
   useSendOtpMutation,
   useVerifyOtpMutation,
   useVerifyEmailMutation,
-  useVerifyEmailOtpMutation
+  useVerifyEmailOtpMutation,
+  useSendDeleteAccountOtpMutation,
+  useVerifyDeleteAccountOtpMutation,
 } = authApi;

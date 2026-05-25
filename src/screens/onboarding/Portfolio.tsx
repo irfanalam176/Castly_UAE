@@ -581,6 +581,7 @@ const Portfolio = () => {
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
 
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const pendingActionRef = useRef<null | (() => void)>(null);
   const [audioModalVisible, setAudioModalVisible] = useState(false);
   const [activeAudioUri, setActiveAudioUri] = useState<string | null>(null);
   const canAddMore = mediaItems.length < MAX_MEDIA;
@@ -610,6 +611,7 @@ const Portfolio = () => {
 
   const handleAddPhotos = async () => {
     const remaining = MAX_MEDIA - mediaItems.length;
+
     if (remaining <= 0) return;
 
     const files = await pickMultipleImages(remaining);
@@ -876,6 +878,15 @@ const Portfolio = () => {
         ref={actionSheetRef}
         gestureEnabled
         containerStyle={{ height: '70%' }}
+        onClose={() => {
+          const action = pendingActionRef.current;
+          pendingActionRef.current = null;
+          if (action) {
+            // Defer to next tick so the sheet is fully unmounted before
+            // the native picker tries to present.
+            setTimeout(action, Platform.OS === 'ios' ? 350 : 200);
+          }
+        }}
       >
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
@@ -885,8 +896,8 @@ const Portfolio = () => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = handleAddPhotos;
               actionSheetRef.current?.hide();
-              handleAddPhotos();
             }}
           >
             <View style={pickerStyles.optionIcon}>
@@ -904,8 +915,8 @@ const Portfolio = () => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = handleAddVideo;
               actionSheetRef.current?.hide();
-              handleAddVideo();
             }}
           >
             <View style={pickerStyles.optionIcon}>
@@ -923,8 +934,8 @@ const Portfolio = () => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = handleAddAudio;
               actionSheetRef.current?.hide();
-              handleAddAudio();
             }}
           >
             <View style={pickerStyles.optionIcon}>

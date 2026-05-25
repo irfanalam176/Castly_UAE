@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import React, { useRef } from 'react';
 import NotificationsCard from './NotificationsCard';
 import JobPrefrences from './JobPrefrences';
@@ -24,17 +24,23 @@ import {
   useGetSettingsQuery,
   useToggleSettingMutation,
 } from '../../../services/profileAPI';
+import { useSendDeleteAccountOtpMutation } from '../../../services/authApi';
 import { resetAllApis } from '../../../services/apiReset';
 import { resetApplyJobProgress } from '../../../redux/reducers/applyJobProgressSlice';
 import { clearMessage } from '../../../redux/reducers/messageSlice';
+import { useProfile } from '../../../hooks/useProfile';
+import DeleteAccountSheet from './DeleteAccountSheet';
 
 const STAGGER = 150;
 const SettingsTab = () => {
   const { data: settings, isLoading } = useGetSettingsQuery(undefined);
   const [toggleSetting] = useToggleSettingMutation();
+  const [sendDeleteOtp, { isLoading: isSendingDeleteOtp }] =
+    useSendDeleteAccountOtpMutation();
+  const { profile } = useProfile();
 
-  
   const sheetRef = useRef<ActionSheetRef>(null);
+  const deleteSheetRef = useRef<ActionSheetRef>(null);
   const navigation = useNavigation<NavProp>();
   
   const dispatch = useDispatch();
@@ -55,10 +61,49 @@ const SettingsTab = () => {
   function handleEdit() {
     sheetRef.current?.show();
   }
+  function handleDeleteAccount() {
+    const email = profile?.email;
+    if (!email) {
+      Alert.alert(
+        'Unable to delete account',
+        'Could not load your account email. Please try again in a moment.',
+      );
+      return;
+    }
+    Alert.alert(
+      'Delete Account',
+      'We will email you a 4-digit code to confirm. This will permanently delete your Castly account and all your data. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await sendDeleteOtp({ email }).unwrap();
+              deleteSheetRef.current?.show();
+            } catch (e: any) {
+              Alert.alert(
+                'Unable to send code',
+                e?.data?.message ?? 'Something went wrong. Please try again.',
+              );
+            }
+          },
+        },
+      ],
+    );
+  }
   if (isLoading || !settings) return <ActivityIndicator />;
   return (
     <View>
       <EditActionSheet actionSheetRef={sheetRef} />
+      {profile?.email ? (
+        <DeleteAccountSheet
+          actionSheetRef={deleteSheetRef}
+          email={profile.email}
+          onDeleted={signOut}
+        />
+      ) : null}
       <SlideLeftFade delay={STAGGER * 1}>
         <NotificationsCard
           initialValues={settings.notificationPreferences}
@@ -89,6 +134,15 @@ const SettingsTab = () => {
           onPress={signOut}
         />
 
+        <CustomButton
+          title="Delete Account"
+          style={styles.deleteBtn}
+          textStyle={styles.deleteBtnText}
+          onPress={handleDeleteAccount}
+          loading={isSendingDeleteOtp}
+          disabled={isSendingDeleteOtp}
+        />
+
         <Text style={styles.footerText}>Castly Talent v2.4.1</Text>
       </SlideLeftFade>
     </View>
@@ -101,6 +155,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light_red,
   },
   logoutBtnText: {
+    fontSize: 14,
+    fontFamily: Fonts.Inter_SemiBold,
+    color: colors.red_3,
+  },
+  deleteBtn: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.red_3,
+    marginTop: correctSize(12),
+  },
+  deleteBtnText: {
     fontSize: 14,
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.red_3,
