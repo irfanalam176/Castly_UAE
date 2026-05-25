@@ -30,7 +30,7 @@ import { setLogin } from '../redux/reducers/userSlice';
 import { RootState } from '../redux/stores/store';
 import { setSignupStep } from '../redux/reducers/onboardingSlice';
 export default function Login() {
-  const navigation = useNavigation<NavProp>();
+  const navigation = useNavigation<any>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
@@ -212,6 +212,13 @@ export default function Login() {
               style={styles.signupButton}
               textStyle={styles.signupButtonText}
             />
+
+            <TouchableOpacity
+              style={styles.skipBtn}
+              onPress={() => navigation.replace(stackRoutes.TabNavigator)}
+            >
+              <Text style={styles.skipText}>Skip For Now</Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -370,13 +377,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue_1,
     borderRadius: 12,
     paddingVertical: 14,
-    marginBottom: 28,
+    marginBottom: correctSize(16),
   },
   signupButtonText: {
     fontFamily: Fonts.Inter_SemiBold,
     fontSize: 16,
     color: colors.black_1,
     textTransform: 'none',
+    textAlign: 'center',
+  },
+  skipBtn: {
+    marginBottom: correctSize(30),
+  },
+  skipText: {
+    fontSize: 16,
+    color: colors.darkgray_1,
+    fontFamily: Fonts.Inter_SemiBold,
     textAlign: 'center',
   },
 });
