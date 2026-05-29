@@ -341,6 +341,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
   const [mediaItems, setMediaItems] = useState<GalleryMedia[]>([]);
   const { fetchProfile } = useProfile();
   const actionSheetRef = useRef<ActionSheetRef>(null);
+  const pendingActionRef = useRef<null | (() => void)>(null);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -647,6 +648,13 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
         ref={actionSheetRef}
         gestureEnabled
         containerStyle={{ height: '70%' }}
+        onClose={() => {
+          const action = pendingActionRef.current;
+          pendingActionRef.current = null;
+          if (action) {
+            setTimeout(action, Platform.OS === 'ios' ? 350 : 200);
+          }
+        }}
       >
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
@@ -655,8 +663,8 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = () => handleUpload('photo');
               actionSheetRef.current?.hide();
-              handleUpload('photo');
             }}
           >
             <View style={pickerStyles.optionIcon}>
@@ -673,8 +681,8 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = () => handleUpload('video');
               actionSheetRef.current?.hide();
-              handleUpload('video');
             }}
           >
             <View style={pickerStyles.optionIcon}>
@@ -691,8 +699,8 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
           <TouchableOpacity
             style={pickerStyles.option}
             onPress={() => {
+              pendingActionRef.current = handleUploadAudio;
               actionSheetRef.current?.hide();
-              handleUploadAudio();
             }}
           >
             <View style={pickerStyles.optionIcon}>

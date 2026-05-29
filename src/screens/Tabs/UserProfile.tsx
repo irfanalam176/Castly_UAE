@@ -19,7 +19,6 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useProfile } from '../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../../components/profile/EditProfile/EditActionSheet';
-import Toast from 'react-native-toast-message';
 
 const STAGGER = 150;
 
@@ -27,6 +26,7 @@ const UserProfile = () => {
   const [activeTab, setActiveTab] = useState<Tab>('Portfolio');
   const [refreshing, setRefreshing] = useState(false);
   const { profile, fetchProfile } = useProfile();
+
   const renderTab = () => {
     switch (activeTab) {
       case 'Portfolio':
@@ -47,7 +47,7 @@ const UserProfile = () => {
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-       fetchProfile();
+      fetchProfile();
     } finally {
       setRefreshing(false);
     }

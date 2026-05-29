@@ -58,8 +58,6 @@ export default function ApplicationsDetail({
       useStartConversationMutation();
   const [refreshing, setRefreshing] = useState(false);
 
-  
-  
   async function handleRefresh() {
     setRefreshing(true);
     try {
@@ -115,7 +113,8 @@ export default function ApplicationsDetail({
   
         Toast.show({
           type: 'error',
-          text1: 'Faild to create conversation',
+          text1:  'Failed to create conversation',
+          text2: err?.data?.message || 'Please try again later.',
         });
       }
     }

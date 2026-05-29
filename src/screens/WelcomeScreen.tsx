@@ -51,6 +51,11 @@ export default function WelcomeScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)}>
+              <Text style={styles.skip}>Skip</Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.heroSpacer} />
 
         <SlideUpFade delay={STAGGER * 1}>
@@ -216,4 +221,9 @@ const styles = StyleSheet.create({
   terms: {
     color: colors.gray_4,
   },
+  skip:{
+    color:colors.primary,
+    fontFamily:Fonts.Inter_Medium,
+    fontSize:18
+  }
 });

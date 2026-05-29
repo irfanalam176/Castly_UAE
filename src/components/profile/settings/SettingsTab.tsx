@@ -30,6 +30,8 @@ import { resetApplyJobProgress } from '../../../redux/reducers/applyJobProgressS
 import { clearMessage } from '../../../redux/reducers/messageSlice';
 import { useProfile } from '../../../hooks/useProfile';
 import DeleteAccountSheet from './DeleteAccountSheet';
+import { clearProfile } from '../../../redux/reducers/profileSlice';
+import { persistor } from '../../../redux/stores/store';
 
 const STAGGER = 150;
 const SettingsTab = () => {
@@ -44,8 +46,9 @@ const SettingsTab = () => {
   const navigation = useNavigation<NavProp>();
   
   const dispatch = useDispatch();
-  function signOut() {
+  async function signOut() {
     dispatch(logout());
+    dispatch(clearProfile())
     dispatch(resetOnboarding());
     dispatch(completeOnboarding(false));
     dispatch(resetApplyJobProgress())

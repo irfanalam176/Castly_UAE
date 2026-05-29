@@ -109,8 +109,8 @@ const SignUp = () => {
           emailRegex.test(o.email.trim()) &&
           o.password.length >= 8 &&
           /[A-Z]/.test(o.password) &&
-          /[0-9]/.test(o.password) &&
-          o.dob.trim().length > 0
+          /[0-9]/.test(o.password) 
+          // o.dob.trim().length > 0
         );
       }
       case 2:
