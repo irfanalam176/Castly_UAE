@@ -16,6 +16,7 @@ import {
   Share,
   TextInput,
   TouchableOpacity,
+  Animated as RNAnimated,
 } from 'react-native';
 import { colors } from '../../../utils/colors';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
@@ -69,6 +70,21 @@ const Home = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
   const filterSheetRef = useRef<ActionSheetRef>(null);
+
+  // Fade-in guard: hides initial layout passes (safe-area inset arrival,
+  // async data fill, animation entrance) so the user never sees a jittery frame.
+  const screenFade = useRef(new RNAnimated.Value(0)).current;
+  const layoutSettled = useRef(false);
+  const onScreenLayout = useCallback(() => {
+    if (!layoutSettled.current) {
+      layoutSettled.current = true;
+      RNAnimated.timing(screenFade, {
+        toValue: 1,
+        duration: 180,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [screenFade]);
 
   const {
     authModalVisible,
@@ -216,9 +232,9 @@ const Home = () => {
   }, [isError]);
 
   useEffect(() => {
-    if (talentError)
+    if (talentError && profile?.email)
       Toast.show({ type: 'error', text1: 'Failed to load profile stats' });
-  }, [talentError]);
+  }, [talentError, profile?.email]);
 
   // ─── Render helpers ───────────────────────────────────────────────────────────
   const verticalSkeleton = useMemo(
@@ -306,146 +322,151 @@ const Home = () => {
       statusBarStyle="light-content"
       backgroundColor={colors.darkgray_1}
     >
-      <ScrollView
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            progressBackgroundColor={colors.darkgray_1}
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-          />
-        }
+      <RNAnimated.View
+        style={{ flex: 1, opacity: screenFade }}
+        onLayout={onScreenLayout}
       >
-        <View style={styles.mainContainer}>
-          {/* ── Header + Search ── */}
-          <HomeHeader
-            userName={userName || '••••'}
-            userImage={userImage}
-            notificationCount={1}
-            location={profile?.location}
-            states={states}
-            onNotificationPress={() => setShowNotifications(true)}
-            onProfilePress={() =>
-              requireAuth(() => navigation.navigate(stackRoutes.UserProfile))
-            }
-          >
-            <View style={styles.searchContainer}>
-              <Icons
-                family="Ionicons"
-                name="search"
-                size={20}
-                color={colors.gray_3}
-                style={styles.searchIcon}
-              />
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search jobs, brands, categories..."
-                placeholderTextColor={colors.gray_3}
-                onChangeText={handleSearchChange}
-                value={search}
-              />
-              {search.length > 0 ? (
+        <ScrollView
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              progressBackgroundColor={colors.darkgray_1}
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
+          }
+        >
+          <View style={styles.mainContainer}>
+            {/* ── Header + Search ── */}
+            <HomeHeader
+              userName={userName || '••••'}
+              userImage={userImage}
+              notificationCount={1}
+              location={profile?.location}
+              states={states}
+              onNotificationPress={() => setShowNotifications(true)}
+              onProfilePress={() =>
+                requireAuth(() => navigation.navigate(stackRoutes.UserProfile))
+              }
+            >
+              <View style={styles.searchContainer}>
+                <Icons
+                  family="Ionicons"
+                  name="search"
+                  size={20}
+                  color={colors.gray_3}
+                  style={styles.searchIcon}
+                />
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder="Search jobs, brands, categories..."
+                  placeholderTextColor={colors.gray_3}
+                  onChangeText={handleSearchChange}
+                  value={search}
+                />
+                {search.length > 0 ? (
+                  <TouchableOpacity
+                    style={styles.filterButton}
+                    onPress={() => handleSearchChange('')}
+                    activeOpacity={0.8}
+                  >
+                    <CrossIcon fillColor={colors.darkgray_1} />
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.filterButton}
+                    onPress={() => filterSheetRef.current?.show()}
+                    activeOpacity={0.8}
+                  >
+                    <SliderHorizontalIcon />
+                  </TouchableOpacity>
+                )}
+              </View>
+            </HomeHeader>
+
+            {/* ── Banner ── */}
+            <AnimatedWrapper style={styles.matchingCard}>
+              <Banner totalMatchingJobs={states?.totalMatchingJobs} />
+            </AnimatedWrapper>
+
+            {/* ── Hot Picks ── */}
+            <View style={styles.hotPickJobs}>
+              <View style={styles.hotPickListHeader}>
+                <Text style={styles.listHeaderText}>Hot Picks</Text>
                 <TouchableOpacity
-                  style={styles.filterButton}
-                  onPress={() => handleSearchChange('')}
-                  activeOpacity={0.8}
+                  onPress={() => {
+                    navigation.navigate(stackRoutes.HotPicks);
+                  }}
                 >
-                  <CrossIcon fillColor={colors.darkgray_1} />
+                  <Text style={styles.listHeaderSubText}>See all</Text>
                 </TouchableOpacity>
+              </View>
+              {showSkeleton ? (
+                <ScrollView
+                  horizontal
+                  contentContainerStyle={styles.horizontalListContainer}
+                >
+                  {horizontalSkeleton}
+                </ScrollView>
               ) : (
-                <TouchableOpacity
-                  style={styles.filterButton}
-                  onPress={() => filterSheetRef.current?.show()}
-                  activeOpacity={0.8}
-                >
-                  <SliderHorizontalIcon />
-                </TouchableOpacity>
+                <FlatList
+                  data={horizontalJobs}
+                  keyExtractor={keyExtractor}
+                  renderItem={renderHorizontalItem}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.horizontalListContainer}
+                />
               )}
             </View>
-          </HomeHeader>
 
-          {/* ── Banner ── */}
-          <AnimatedWrapper style={styles.matchingCard}>
-            <Banner totalMatchingJobs={states?.totalMatchingJobs} />
-          </AnimatedWrapper>
-
-          {/* ── Hot Picks ── */}
-          <View style={styles.hotPickJobs}>
-            <View style={styles.hotPickListHeader}>
-              <Text style={styles.listHeaderText}>Hot Picks</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate(stackRoutes.HotPicks);
-                }}
-              >
-                <Text style={styles.listHeaderSubText}>See all</Text>
-              </TouchableOpacity>
+            {/* ── Tab Filter ── */}
+            <View style={styles.filterBadgeContainer}>
+              <HorizontalFilterList
+                items={recomendedJobs}
+                selectedLabel={selectedLabel}
+                onSelectItem={handleSelectTab}
+              />
             </View>
-            {showSkeleton ? (
-              <ScrollView
-                horizontal
-                contentContainerStyle={styles.horizontalListContainer}
-              >
-                {horizontalSkeleton}
-              </ScrollView>
-            ) : (
-              <FlatList
-                data={horizontalJobs}
-                keyExtractor={keyExtractor}
-                renderItem={renderHorizontalItem}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.horizontalListContainer}
-              />
-            )}
-          </View>
 
-          {/* ── Tab Filter ── */}
-          <View style={styles.filterBadgeContainer}>
-            <HorizontalFilterList
-              items={recomendedJobs}
-              selectedLabel={selectedLabel}
-              onSelectItem={handleSelectTab}
-            />
+            {/* ── Job List ── */}
+            <View style={styles.listWrapper}>
+              {showSkeleton ? (
+                <View style={styles.listContent}>{verticalSkeleton}</View>
+              ) : (
+                <FlatList
+                  data={jobs}
+                  keyExtractor={keyExtractor}
+                  renderItem={renderItem}
+                  ListHeaderComponent={() => ListHeader}
+                  ListFooterComponent={() => ListFooter}
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={styles.listContent}
+                />
+              )}
+            </View>
           </View>
+        </ScrollView>
 
-          {/* ── Job List ── */}
-          <View style={styles.listWrapper}>
-            {showSkeleton ? (
-              <View style={styles.listContent}>{verticalSkeleton}</View>
-            ) : (
-              <FlatList
-                data={jobs}
-                keyExtractor={keyExtractor}
-                renderItem={renderItem}
-                ListHeaderComponent={() => ListHeader}
-                ListFooterComponent={() => ListFooter}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.listContent}
-              />
-            )}
-          </View>
-        </View>
-      </ScrollView>
-
-      <FilterSheet sheetRef={filterSheetRef} onApply={handleFiltersApply} />
-      <NotificationSheet
-        visible={showNotifications}
-        onClose={() => setShowNotifications(false)}
-      />
-      <AnnouncementModal
-        visible={announcementVisible}
-        message={announcement?.announcementBanner ?? ''}
-        onClose={() => setAnnouncementVisible(false)}
-      />
-      <AuthPromptModal
-        visible={authModalVisible}
-        onClose={handleClose}
-        onLogin={handleLogin}
-      />
+        <FilterSheet sheetRef={filterSheetRef} onApply={handleFiltersApply} />
+        <NotificationSheet
+          visible={showNotifications}
+          onClose={() => setShowNotifications(false)}
+        />
+        <AnnouncementModal
+          visible={announcementVisible}
+          message={announcement?.announcementBanner ?? ''}
+          onClose={() => setAnnouncementVisible(false)}
+        />
+        <AuthPromptModal
+          visible={authModalVisible}
+          onClose={handleClose}
+          onLogin={handleLogin}
+        />
+      </RNAnimated.View>
     </ScreenWrapper>
   );
 };
