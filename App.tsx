@@ -6,6 +6,10 @@ import { store, persistor, RootState } from './src/redux/stores/store';
 import { PersistGate } from 'redux-persist/integration/react';
 import Toast from 'react-native-toast-message';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GOOGLE_CLIENT_ID } from '@env';
 import SplashScreen from 'react-native-splash-screen';
@@ -133,8 +137,8 @@ const AppContent = () => {
     // No token but has a draft — resume signup
     if (isReady && hasDraft(onboarding)) return stackRoutes.SignUp;
 
-    // Fresh start
-    return stackRoutes.WelcomeScreen;
+    // Fresh start — guest mode lands directly on Home
+    return stackRoutes.TabNavigator;
   }, [accessToken, isReady, onboarding]);
 
   return (
@@ -159,13 +163,15 @@ const AppContent = () => {
 const App = () => {
   return (
     <KeyboardProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <Provider store={store}>
-          {__DEV__ ? <StatsCard /> : null}
-          <AppContent />
-        </Provider>
-        <Toast />
-      </GestureHandlerRootView>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <Provider store={store}>
+            {__DEV__ ? <StatsCard /> : null}
+            <AppContent />
+          </Provider>
+          <Toast />
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
     </KeyboardProvider>
   );
 };

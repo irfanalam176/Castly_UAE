@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 import {
   NavigationContainer,
@@ -27,6 +27,7 @@ const RootNavigator = ({
   const navigationRef = useNavigationContainerRef();
   const [lastBackPress, setLastBackPress] = useState(0);
   const [isNavReady, setIsNavReady] = useState(false);
+  const wasAuthenticatedRef = useRef(isAuthenticated);
 
   // ── Maintenance ──────────────────────────────────────────
   function resetToMaintenance() {
@@ -43,21 +44,13 @@ const RootNavigator = ({
       resetToMaintenance();
       return;
     }
-    if (!isAuthenticated) {
-      // Don't reset — let initialRouteName handle it on first mount
-      // Only reset if we were previously authenticated (actual logout)
-      const currentRoute = navigationRef.getCurrentRoute()?.name;
-      const isOnAuthScreen =
-        currentRoute === stackRoutes.WelcomeScreen ||
-        currentRoute === stackRoutes.SignUp;
-
-      if (!isOnAuthScreen) {
-        navigationRef.reset({
-          index: 0,
-          routes: [{ name: stackRoutes.WelcomeScreen }],
-        });
-      }
+    if (!isAuthenticated && wasAuthenticatedRef.current) {
+      navigationRef.reset({
+        index: 0,
+        routes: [{ name: stackRoutes.TabNavigator }],
+      });
     }
+    wasAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated, isBootstrapping, isNavReady]);
 
   // ── Back handler ─────────────────────────────────────────

@@ -44,7 +44,7 @@
 //         component={VerificationOTP}
 //       />
 //       <Stack.Screen name={stackRoutes.TabNavigator} component={TabNavigator} />
-    
+
 //       <Stack.Screen
 //         name={stackRoutes.ApplyJobScreen}
 //         component={ApplyJobScreen}
