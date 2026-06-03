@@ -24,7 +24,6 @@
 		38DD159F617D49688ED086BC /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 73F943B95E624FA39447F33F /* Poppins-ExtraBoldItalic.ttf */; };
 		39B5EEB147EB410F9C9F182E /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEA7EC78FA574722840D996A /* Poppins-MediumItalic.ttf */; };
 		401079565E094479B82B200D /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB86CDEE5DA844248C94DFF1 /* Poppins-BoldItalic.ttf */; };
-		42CCC0EBD345D23147C7F310 /* libPods-Castly.a in Frameworks */ = {isa = PBXBuildFile; fileRef = E4D2D0530F714BEC7A3CE0C7 /* libPods-Castly.a */; };
 		4DFCE7C7306B49BAB5A0BAF3 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7430AFAE0A35429C8E0CBB27 /* Poppins-Light.ttf */; };
 		7239B934FCB34A1F93F470AE /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FCF4FB26381342F09AA3C11B /* Poppins-ExtraBold.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
@@ -40,6 +39,7 @@
 		B61DD913426F4B9A8C829044 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BEB20BC7DD74C44B2E77DD5 /* Poppins-Medium.ttf */; };
 		C220BF07981A4B36BF1E7DB3 /* Inter-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0185F8DC3F4E4DEBA03B00E4 /* Inter-Black.ttf */; };
 		C62C103094E24937A988FE22 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D8DF26DC191A4411A6F2843B /* Inter-Bold.ttf */; };
+		CF61E740190D634D5E12CE55 /* libPods-Castly.a in Frameworks */ = {isa = PBXBuildFile; fileRef = FFED3878732928363B14A117 /* libPods-Castly.a */; };
 		DBEA57ED8F094670B51C16B4 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D5319CAA2ABB43328CE7889B /* Poppins-Italic.ttf */; };
 		DFF981831CB4611681021106 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		E23AD74CDCC34FA08423807B /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B5988B92610D4A45AD805554 /* Inter-SemiBold.ttf */; };
@@ -61,10 +61,10 @@
 		16B81695775E4EC0BC9632C4 /* SFUIText-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIText-LightItalic.ttf"; path = "../src/assets/fonts/SFUIText-LightItalic.ttf"; sourceTree = "<group>"; };
 		20A0C39D353D46ECBD3674FE /* Poppins-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ThinItalic.ttf"; path = "../src/assets/fonts/Poppins-ThinItalic.ttf"; sourceTree = "<group>"; };
 		20EA864EEF6C41F3866663CA /* Inter-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-ExtraLight.ttf"; path = "../src/assets/fonts/Inter-ExtraLight.ttf"; sourceTree = "<group>"; };
-		307E34561831D1429E46594E /* Pods-Castly.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Castly.release.xcconfig"; path = "Target Support Files/Pods-Castly/Pods-Castly.release.xcconfig"; sourceTree = "<group>"; };
 		31C14061BE4F498DB7058F88 /* InriaSerif-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "InriaSerif-Regular.ttf"; path = "../src/assets/fonts/InriaSerif-Regular.ttf"; sourceTree = "<group>"; };
 		37D1EFE5E90A45C682637F8A /* Inter-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Regular.ttf"; path = "../src/assets/fonts/Inter-Regular.ttf"; sourceTree = "<group>"; };
 		436A0871DEEF40FFB6F7E0EE /* SFUIText-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIText-Regular.ttf"; path = "../src/assets/fonts/SFUIText-Regular.ttf"; sourceTree = "<group>"; };
+		4545E1A190EB6ECE920CA578 /* Pods-Castly.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Castly.debug.xcconfig"; path = "Target Support Files/Pods-Castly/Pods-Castly.debug.xcconfig"; sourceTree = "<group>"; };
 		4BEB20BC7DD74C44B2E77DD5 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../src/assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		514F8B91AF35421E81E4C938 /* OFL.txt */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = OFL.txt; path = ../src/assets/fonts/OFL.txt; sourceTree = "<group>"; };
 		56C4AEA42BCD41339007933E /* InriaSerif-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "InriaSerif-Italic.ttf"; path = "../src/assets/fonts/InriaSerif-Italic.ttf"; sourceTree = "<group>"; };
@@ -110,20 +110,20 @@
 		DEFD7C9085A74321A555774F /* Inter-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Light.ttf"; path = "../src/assets/fonts/Inter-Light.ttf"; sourceTree = "<group>"; };
 		DFD8F8D5D4704E2ABF9BB6E0 /* Inter-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Medium.ttf"; path = "../src/assets/fonts/Inter-Medium.ttf"; sourceTree = "<group>"; };
 		E07D735ECEC24181801B017C /* Merriweather-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Merriweather-LightItalic.ttf"; path = "../src/assets/fonts/Merriweather-LightItalic.ttf"; sourceTree = "<group>"; };
-		E4D2D0530F714BEC7A3CE0C7 /* libPods-Castly.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Castly.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1BD55A1A171A4902E53F6CD /* Pods-Castly.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Castly.release.xcconfig"; path = "Target Support Files/Pods-Castly/Pods-Castly.release.xcconfig"; sourceTree = "<group>"; };
 		E51708EB2A9C4F1999FCCB6A /* Merriweather-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Merriweather-Italic.ttf"; path = "../src/assets/fonts/Merriweather-Italic.ttf"; sourceTree = "<group>"; };
 		E755493B946748F3BCCB46AF /* Merriweather-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Merriweather-BoldItalic.ttf"; path = "../src/assets/fonts/Merriweather-BoldItalic.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		EECFA0C27489429B943FE5B3 /* Outfit-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Regular.ttf"; path = "../src/assets/fonts/Outfit-Regular.ttf"; sourceTree = "<group>"; };
 		F0EB6580E66048FD8F048E1D /* InriaSerif-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "InriaSerif-Light.ttf"; path = "../src/assets/fonts/InriaSerif-Light.ttf"; sourceTree = "<group>"; };
 		F3087902FAE147328A3799B5 /* Inter-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-ExtraBold.ttf"; path = "../src/assets/fonts/Inter-ExtraBold.ttf"; sourceTree = "<group>"; };
-		F3D8ACD648E733B401655648 /* Pods-Castly.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Castly.debug.xcconfig"; path = "Target Support Files/Pods-Castly/Pods-Castly.debug.xcconfig"; sourceTree = "<group>"; };
 		F44C436624444CCB9DC2E765 /* SFUIText-Semibold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIText-Semibold.ttf"; path = "../src/assets/fonts/SFUIText-Semibold.ttf"; sourceTree = "<group>"; };
 		F557C427CAD943C1830E87FE /* Outfit-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-ExtraBold.ttf"; path = "../src/assets/fonts/Outfit-ExtraBold.ttf"; sourceTree = "<group>"; };
 		FAB37280A10F483D8DBD0B64 /* Merriweather-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Merriweather-Bold.ttf"; path = "../src/assets/fonts/Merriweather-Bold.ttf"; sourceTree = "<group>"; };
 		FC0B0022857E46CCA27642B6 /* Poppins-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLight.ttf"; path = "../src/assets/fonts/Poppins-ExtraLight.ttf"; sourceTree = "<group>"; };
 		FCF4FB26381342F09AA3C11B /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBold.ttf"; path = "../src/assets/fonts/Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
 		FFE6784C47634DE9B1A48307 /* SFUIText-Heavy.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIText-Heavy.ttf"; path = "../src/assets/fonts/SFUIText-Heavy.ttf"; sourceTree = "<group>"; };
+		FFED3878732928363B14A117 /* libPods-Castly.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Castly.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,7 +131,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42CCC0EBD345D23147C7F310 /* libPods-Castly.a in Frameworks */,
+				CF61E740190D634D5E12CE55 /* libPods-Castly.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -225,7 +225,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				E4D2D0530F714BEC7A3CE0C7 /* libPods-Castly.a */,
+				FFED3878732928363B14A117 /* libPods-Castly.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -263,8 +263,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				F3D8ACD648E733B401655648 /* Pods-Castly.debug.xcconfig */,
-				307E34561831D1429E46594E /* Pods-Castly.release.xcconfig */,
+				4545E1A190EB6ECE920CA578 /* Pods-Castly.debug.xcconfig */,
+				E1BD55A1A171A4902E53F6CD /* Pods-Castly.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -276,13 +276,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Castly" */;
 			buildPhases = (
-				885449B8C89E445FC5A71212 /* [CP] Check Pods Manifest.lock */,
+				CBE1243298622F6C0DA8D2D8 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
-				F9DF2CF7AB23B673AF8E967D /* [CP] Embed Pods Frameworks */,
-				F7F5EF778E660089E0029AE2 /* [CP] Copy Pods Resources */,
+				FABC454563927E7AF0158291 /* [CP] Embed Pods Frameworks */,
+				74EC3276DE6D631E0919F189 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -389,7 +389,24 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
 		};
-		885449B8C89E445FC5A71212 /* [CP] Check Pods Manifest.lock */ = {
+		74EC3276DE6D631E0919F189 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		CBE1243298622F6C0DA8D2D8 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -411,24 +428,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		F7F5EF778E660089E0029AE2 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Castly/Pods-Castly-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F9DF2CF7AB23B673AF8E967D /* [CP] Embed Pods Frameworks */ = {
+		FABC454563927E7AF0158291 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -461,15 +461,14 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F3D8ACD648E733B401655648 /* Pods-Castly.debug.xcconfig */;
+			baseConfigurationReference = 4545E1A190EB6ECE920CA578 /* Pods-Castly.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = L4Y8CDC53U;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Castly/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15;
@@ -486,7 +485,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.castly.co;
 				PRODUCT_NAME = Castly;
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Castly Dev Profile";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -495,15 +493,14 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 307E34561831D1429E46594E /* Pods-Castly.release.xcconfig */;
+			baseConfigurationReference = E1BD55A1A171A4902E53F6CD /* Pods-Castly.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = L4Y8CDC53U;
 				INFOPLIST_FILE = Castly/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -519,7 +516,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = dev.castly.co;
 				PRODUCT_NAME = Castly;
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Castly Dev Profile";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};

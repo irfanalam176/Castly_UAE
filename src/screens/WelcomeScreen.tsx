@@ -11,6 +11,7 @@ import {
   ScrollView,
   ImageBackground,
   TouchableOpacity,
+  StatusBar,
 } from 'react-native';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import { images } from '../assets/images';
@@ -40,22 +41,28 @@ export default function WelcomeScreen() {
 
   return (
     <View style={styles.mainContainer}>
+       <StatusBar
+              backgroundColor={colors.white}
+              barStyle='light-content'
+              translucent={true}
+            />
       <ImageBackground
         source={images.welcomeBg}
         style={styles.bg}
         imageStyle={styles.bgImage}
         resizeMode="cover"
       >
+        <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)} style={styles.skipBtn} hitSlop={10}>
+              <Text style={styles.skip}>Skip</Text>
+            </TouchableOpacity>
         <ScrollView
           contentContainerStyle={[styles.scroll]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)}>
-              <Text style={styles.skip}>Skip</Text>
-            </TouchableOpacity>
-          </View>
+          {/* <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            
+          </View> */}
           <View style={styles.heroSpacer} />
 
         <SlideUpFade delay={STAGGER * 1}>
@@ -221,6 +228,11 @@ const styles = StyleSheet.create({
   terms: {
     color: colors.gray_4,
   },
+  skipBtn: {
+  alignSelf: 'flex-end',
+  zIndex: 10,
+  paddingTop: correctSize(20),
+},
   skip:{
     color:colors.primary,
     fontFamily:Fonts.Inter_Medium,
