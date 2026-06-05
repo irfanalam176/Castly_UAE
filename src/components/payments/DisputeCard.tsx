@@ -1,14 +1,14 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { correctSize } from '../../utils'
-import { colors } from '../../utils/colors'
-import { Fonts } from '../../assets/fonts'
-import InfoIcon from '../../assets/svg/common/InfoIcon'
-import CustomButton from '../common/CustomButton'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { correctSize } from '../../utils';
+import { colors } from '../../utils/colors';
+import { Fonts } from '../../assets/fonts';
+import InfoIcon from '../../assets/svg/common/InfoIcon';
+import CustomButton from '../common/CustomButton';
 
 type Props = {
-  onOpenDispute: () => void
-}
+  onOpenDispute: () => void;
+};
 
 const DisputeCard = ({ onOpenDispute }: Props) => {
   return (
@@ -21,16 +21,17 @@ const DisputeCard = ({ onOpenDispute }: Props) => {
 
       {/* Description */}
       <Text style={styles.description}>
-        If the brand cancels, doesn't pay, or something goes wrong, Castly's dispute team will investigate and protect your funds.
+        If the brand cancels, doesn't pay, or something goes wrong, Castly's
+        dispute team will investigate and protect your funds. For any query please contact hi@castly.co.
       </Text>
 
       {/* Button */}
-      <CustomButton disabled={true} title='Open a Dispute' style={styles.button} textStyle={styles.buttonText} />
+      {/* <CustomButton disabled={true} title='Open a Dispute' style={styles.button} textStyle={styles.buttonText} /> */}
     </View>
-  )
-}
+  );
+};
 
-export default DisputeCard
+export default DisputeCard;
 
 const styles = StyleSheet.create({
   container: {
@@ -71,4 +72,4 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_SemiBold,
     color: colors.red,
   },
-})
+});

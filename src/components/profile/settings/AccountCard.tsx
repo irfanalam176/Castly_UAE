@@ -29,7 +29,7 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
         <ChevronRight />
       </TouchableOpacity>
 
-      <TouchableOpacity activeOpacity={0.7} style={styles.action}>
+      {/* <TouchableOpacity activeOpacity={0.7} style={styles.action}>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
             <ShieldIcon/>
@@ -40,9 +40,9 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
           </View>
         </View>
         <ChevronRight />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
-      <TouchableOpacity activeOpacity={0.7} style={styles.action}>
+      {/* <TouchableOpacity activeOpacity={0.7} style={styles.action}>
         <View style={styles.row}>
           <View style={styles.iconContainer}>
             <BadgeIcon/>
@@ -53,7 +53,7 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
           </View>
         </View>
         <ChevronRight />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
 
     </View>
   );

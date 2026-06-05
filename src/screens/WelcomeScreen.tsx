@@ -11,6 +11,8 @@ import {
   ScrollView,
   ImageBackground,
   TouchableOpacity,
+  StatusBar,
+  Linking,
 } from 'react-native';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import { images } from '../assets/images';
@@ -38,25 +40,35 @@ export default function WelcomeScreen() {
     navigation.navigate(stackRoutes.SignUp)
   }
 
+  function openPrivacyPolicy(){
+    Linking.openURL('https://castly.co/privacy')
+  }
+
   return (
     <View style={styles.mainContainer}>
+       <StatusBar
+              backgroundColor={colors.white}
+              barStyle='light-content'
+              translucent={true}
+            />
       <ImageBackground
         source={images.welcomeBg}
         style={styles.bg}
         imageStyle={styles.bgImage}
         resizeMode="cover"
       >
+        <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)} style={styles.skipBtn} hitSlop={10}>
+              <Text style={styles.skip}>Skip</Text>
+            </TouchableOpacity>
         <ScrollView
           contentContainerStyle={[styles.scroll]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)}>
-              <Text style={styles.skip}>Skip</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.heroSpacer} />
+          {/* <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            
+          </View> */}
+          <View style={styles.heroSpacer} /> 
 
         <SlideUpFade delay={STAGGER * 1}>
             <FastImage source={images.logoWhite} resizeMode={FastImage.resizeMode.contain} style={styles.logo}/>
@@ -102,7 +114,7 @@ export default function WelcomeScreen() {
               <Text style={styles.signInPrompt}>Already have an account? </Text>
               <Pressable
                 style={({ pressed }) => [pressed && { opacity: 0.7 }]}
-                hitSlop={8}
+                hitSlop={10}
                 onPress={() => navigation.navigate(stackRoutes.Login)}
               >
                 <Text style={styles.signInLink}>Sign In</Text>
@@ -114,8 +126,8 @@ export default function WelcomeScreen() {
           <SlideUpFade delay={STAGGER * 6}>
             <Text style={styles.legal}>
               By continuing, you agree to Castly's{' '}
-              <Text style={styles.terms}>Terms of Service </Text> and{' '}
-              <Text style={styles.terms}>Privacy Policy</Text>
+              <Text style={styles.terms} onPress={openPrivacyPolicy}>Terms of Service </Text > and{' '}
+              <Text style={styles.terms} onPress={openPrivacyPolicy}>Privacy Policy</Text>
             </Text>
           </SlideUpFade>
 
@@ -175,7 +187,7 @@ const styles = StyleSheet.create({
     padding: correctSize(20),
     borderRadius: 16,
     marginTop: correctSize(66.28),
-    marginBottom: correctSize(21.44),
+    marginBottom: correctSize(40.44),
   },
   ctaTextWrap: {
     flex: 1,
@@ -202,6 +214,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom:correctSize(20)
   },
   signInPrompt: {
     fontSize: 14,
@@ -221,6 +234,12 @@ const styles = StyleSheet.create({
   terms: {
     color: colors.gray_4,
   },
+  skipBtn: {
+  alignSelf: 'flex-end',
+  zIndex: 10,
+  paddingTop: correctSize(40),
+  paddingRight:correctSize(20)
+},
   skip:{
     color:colors.primary,
     fontFamily:Fonts.Inter_Medium,

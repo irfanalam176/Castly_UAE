@@ -42,9 +42,9 @@ const PaymentsHero = ({
           <Text style={styles.label}>Your Castly Wallet</Text>
           <Text style={styles.title}>Payments & Escrow</Text>
         </View>
-        <TouchableOpacity style={styles.iconContainer} onPress={onSettingPress}>
+        {/* <TouchableOpacity style={styles.iconContainer} onPress={onSettingPress}>
           <GearIcon />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       {/* Stats Row */}
