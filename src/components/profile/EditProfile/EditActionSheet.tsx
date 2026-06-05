@@ -84,20 +84,20 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       });
       return;
     }
-    const isValid = measurementValidation({
-      height,
-      weight,
-      bust,
-      waist,
-      hips,
-      shoeSize,
-      clothingSize,
-    });
+    // const isValid = measurementValidation({
+    //   height,
+    //   weight,
+    //   bust,
+    //   waist,
+    //   hips,
+    //   shoeSize,
+    //   clothingSize,
+    // });
 
-    if (!isValid) {
-      actionSheetRef.current?.hide();
-      return;
-    };
+    // if (!isValid) {
+    //   actionSheetRef.current?.hide();
+    //   return;
+    // };
 
     const payload = {
       name,
@@ -111,7 +111,7 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
       waist: Number(waist),
       hips: Number(hips),
       shoeSize: Number(shoeSize),
-      clothingSize ,
+      clothingSize: clothingSize.trim() === '' ? null : clothingSize,
       experience,
       specialties,
       languages,
@@ -131,12 +131,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
         type: 'success',
         text1: 'Profile updated successfully',
       });
-    } catch (err) {
-           console.log('error', err);
+    } catch (err:any) {
+      console.log('error', err);
 
       Toast.show({
         type: 'error',
         text1: 'Failed to update profile',
+        text2: err?.data?.message || 'An error occurred. Please try again.',
       });
     } finally {
       actionSheetRef.current?.hide();

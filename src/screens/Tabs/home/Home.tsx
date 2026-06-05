@@ -307,9 +307,9 @@ const Home = () => {
             style={styles.button}
             textStyle={styles.buttonText}
           />
-        ) : (
-          <Text style={styles.noMoreText}>No more jobs</Text>
-        )}
+        ): jobs.length > 0 ? (
+        <Text style={styles.noMoreText}>No more jobs</Text>
+      ) : null}
       </View>
     ),
     [isFetchingMore, hasMore, handleLoadMore],
@@ -443,6 +443,11 @@ const Home = () => {
                   renderItem={renderItem}
                   ListHeaderComponent={() => ListHeader}
                   ListFooterComponent={() => ListFooter}
+                  ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                      <Text style={styles.emptyTitle}>Currently no jobs available please come back later</Text>
+                    </View>
+                  }
                   showsVerticalScrollIndicator={false}
                   contentContainerStyle={styles.listContent}
                 />
@@ -585,4 +590,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     paddingVertical: correctSize(12),
   },
+  emptyContainer: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingVertical: correctSize(40),
+},
+emptyTitle: {
+  fontFamily: Fonts.Inter_Bold,
+  fontSize: 18,
+  color: colors.darkgray_1,
+  textAlign:"center"
+},
+emptyDescription: {
+  marginTop: 8,
+  textAlign: 'center',
+  color: colors.gray_3,
+  fontFamily: Fonts.Inter_Regular,
+  fontSize: 14,
+},
 });

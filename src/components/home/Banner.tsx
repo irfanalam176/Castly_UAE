@@ -24,13 +24,13 @@ const Banner = ({totalMatchingJobs}:BannerProps) => {
           Based on your skills, experience & past bookings
         </Text>
       </View>
-      <View style={styles.buttonContainer}>
+      {/* <View style={styles.buttonContainer}>
         <CustomButton
           title="View All"
           style={styles.button}
           textStyle={styles.buttonText}
         />
-      </View>
+      </View> */}
     </View>
   );
 };

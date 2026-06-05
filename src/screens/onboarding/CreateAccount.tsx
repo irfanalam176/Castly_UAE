@@ -3,6 +3,8 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
+  Linking,
   // FlatList, // phone number temporarily disabled for App Store review
   // Modal, // phone number temporarily disabled for App Store review
 } from 'react-native';
@@ -217,6 +219,16 @@ const CreateAccount = () => {
         </View>
       </SlideLeftFade>
 
+      <Text style={styles.privacyText}>
+        By continuing, you agree to Castly's Terms of Service and{" "}
+        <Text
+          style={styles.underLine}
+          onPress={() => Linking.openURL('https://castly.co/privacy')}
+        >
+          Privacy Policy
+        </Text>
+      </Text>
+
       {/* Country code picker — temporarily disabled with phone number for App Store review
       <Modal visible={showCountryModal} transparent animationType="fade">
         <TouchableOpacity
@@ -378,5 +390,16 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.gray,
+  },
+  privacyText: {
+    fontSize: 11,
+    fontFamily: Fonts.Inter_Regular,
+    color: colors.gray_1,
+    lineHeight: correctSize(20),
+    marginTop: correctSize(10),
+  },
+  underLine: {
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'solid',
   },
 });

@@ -146,7 +146,7 @@ const SettingsTab = () => {
           disabled={isSendingDeleteOtp}
         />
 
-        <Text style={styles.footerText}>Castly Talent v2.4.1</Text>
+        {/* <Text style={styles.footerText}>Castly Talent v2.4.1</Text> */}
       </SlideLeftFade>
     </View>
   );

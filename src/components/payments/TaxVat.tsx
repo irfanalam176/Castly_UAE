@@ -19,12 +19,12 @@ const TaxVat = ({ title, description, onDownload }: Props) => {
         {description ??
           'Castly handles VAT compliance on your behalf for UAE shoots.'}
       </Text>
-      <CustomButton
+      {/* <CustomButton
         title="Download Tax Invoices"
         style={styles.downloadBtn}
         textStyle={styles.downloadBtnText}
         onPress={onDownload}
-      />
+      /> */}
     </View>
   );
 };

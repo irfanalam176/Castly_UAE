@@ -18,13 +18,13 @@ const PayoutPreferences = ({
   taxInvoice,
 }: Props) => {
   const PAYOUT_ROWS = [
-    { label: 'Payout Trigger', value: payoutTrigger ?? '—', tappable: true },
+    { label: 'Payout Trigger', value: payoutTrigger ?? '—', tappable: false },
     {
       label: 'Release Timeline',
       value: releaseTimeline ?? '—',
       tappable: false,
     },
-    { label: 'Currency', value: currency ?? '—', tappable: true },
+    { label: 'Currency', value: currency ?? '—', tappable: false },
     { label: 'Tax Invoice', value: taxInvoice ?? '—', tappable: false },
   ];
 
