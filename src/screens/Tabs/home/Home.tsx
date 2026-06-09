@@ -50,6 +50,9 @@ import Icons from '../../../components/vectorIcons/Icons';
 import SliderHorizontalIcon from '../../../assets/svg/Home/SliderHorizontalIcon';
 import CrossIcon from '../../../components/vectorIcons/CrossIcon';
 import FilterSheet from '../../../components/home/actionSheets/FilterSheet';
+import ReportJobSheet, {
+  ReportJobData,
+} from '../../../components/home/actionSheets/ReportJobSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useAnnouncementQuery } from '../../../services/publicPlateformApi';
 import AnnouncementModal from '../../../components/home/AnnouncementModal';
@@ -70,6 +73,8 @@ const Home = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
   const filterSheetRef = useRef<ActionSheetRef>(null);
+  const reportSheetRef = useRef<ActionSheetRef>(null);
+  const [reportJob, setReportJob] = useState<ReportJobData | null>(null);
 
   // Fade-in guard: hides initial layout passes (safe-area inset arrival,
   // async data fill, animation entrance) so the user never sees a jittery frame.
@@ -158,6 +163,20 @@ const Home = () => {
       });
     },
     [navigation],
+  );
+
+  const handleReportJob = useCallback(
+    (item: any) => {
+      requireAuth(() => {
+        setReportJob({
+          id: item.id,
+          title: item.title,
+          brandName: item?.brand?.brandName,
+        });
+        reportSheetRef.current?.show();
+      });
+    },
+    [requireAuth],
   );
 
   const handleLoadMore = useCallback(() => {
@@ -259,6 +278,7 @@ const Home = () => {
         onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
+        onReport={() => handleReportJob(item)}
         onShare={() =>
           Share.share({
             message: `Check out this job: ${shareJobLink}/${item.id}`,
@@ -267,7 +287,7 @@ const Home = () => {
         }
       />
     ),
-    [handleApplyJob, bookMark],
+    [handleApplyJob, handleReportJob, bookMark],
   );
 
   const renderHorizontalItem = useCallback(
@@ -277,10 +297,11 @@ const Home = () => {
         onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
+        onReport={() => handleReportJob(item)}
         onShare={() => console.log('Share', item.id)}
       />
     ),
-    [handleApplyJob, bookMark],
+    [handleApplyJob, handleReportJob, bookMark],
   );
 
   const ListHeader = useMemo(
@@ -457,6 +478,11 @@ const Home = () => {
         </ScrollView>
 
         <FilterSheet sheetRef={filterSheetRef} onApply={handleFiltersApply} />
+        <ReportJobSheet
+          sheetRef={reportSheetRef}
+          job={reportJob}
+          onClose={() => setReportJob(null)}
+        />
         <NotificationSheet
           visible={showNotifications}
           onClose={() => setShowNotifications(false)}

@@ -2,6 +2,28 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { ROUTES } from './routes';
 import { baseQueryWithReauth } from './baseQuery';
 
+export enum JobReportReason {
+  SCAM_OR_FRAUDULENT = 'SCAM_OR_FRAUDULENT',
+  MISLEADING_PAY_OR_CONDITIONS = 'MISLEADING_PAY_OR_CONDITIONS',
+  POSITION_CLOSED = 'POSITION_CLOSED',
+  SPAM_OR_DUPLICATE = 'SPAM_OR_DUPLICATE',
+  INAPPROPRIATE_CONTENT = 'INAPPROPRIATE_CONTENT',
+  OTHER = 'OTHER',
+}
+
+export type ReportJobRequest = {
+  jobId: string;
+  reason: JobReportReason;
+  additionalDetails?: string;
+};
+
+export type ReportJobResponse = {
+  reference?: string;
+  data?: {
+    reference?: string;
+  };
+};
+
 export const applicationApi = createApi({
   reducerPath: 'applicationApi',
   baseQuery: baseQueryWithReauth,
@@ -157,6 +179,17 @@ export const applicationApi = createApi({
       invalidatesTags: ['Applications'],
     }),
 
+    reportJob: builder.mutation<ReportJobResponse, ReportJobRequest>({
+      query: ({ jobId, reason, additionalDetails }) => ({
+        url: `${ROUTES.jobs}/${jobId}/report`,
+        method: 'POST',
+        body: {
+          reason,
+          ...(additionalDetails ? { additionalDetails } : {}),
+        },
+      }),
+    }),
+
     bookMarkJob: builder.mutation({
       query: (id: string) => ({
         url: `${ROUTES.jobs}/${id}/bookmark`,
@@ -199,6 +232,7 @@ export const {
   useGetMyJobsQuery,
   useGetMySpecificJobQuery,
   useReportIssueMutation,
+  useReportJobMutation,
   useBookMarkJobMutation,
   useDeleteBookMarkJobMutation,
   useCompleteJobMutation,

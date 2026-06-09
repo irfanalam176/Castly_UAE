@@ -7,7 +7,7 @@ import {
   Share,
   RefreshControl,
 } from 'react-native';
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import ScreenWrapper from '../../../components/layout/ScreenWrapper';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
 import { correctSize } from '../../../utils';
@@ -23,13 +23,25 @@ import {
 } from '../../../services/applicationApi';
 import JobCard from '../../../components/home/JobCard';
 import JobCardSkeleton from '../../../components/shimmers/JobCardSkeleton';
+import ReportJobSheet, {
+  ReportJobData,
+} from '../../../components/home/actionSheets/ReportJobSheet';
+import { ActionSheetRef } from 'react-native-actions-sheet';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { shareJobLink } from '../../../utils/shareJobLink';
 import Toast from 'react-native-toast-message';
 import { NavProp } from '../../../navigation/navigationTypes';
+import { useAuthGuard } from '../../../hooks/useAuthGuard';
+import AuthPromptModal from '../../../components/auth/AuthPromptModal';
 
 const HotPicks = () => {
   const navigation = useNavigation<NavProp>();
+  const {
+    authModalVisible,
+    requireAuth,
+    handleLogin,
+    handleClose,
+  } = useAuthGuard();
 
   const {
     data: jobResponse,
@@ -41,6 +53,8 @@ const HotPicks = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   const [jobs, setJobs] = useState<any[]>([]);
+  const reportSheetRef = useRef<ActionSheetRef>(null);
+  const [reportJob, setReportJob] = useState<ReportJobData | null>(null);
 
   const [bookMarkJob] = useBookMarkJobMutation();
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
@@ -70,6 +84,20 @@ const HotPicks = () => {
       });
     },
     [navigation],
+  );
+
+  const handleReportJob = useCallback(
+    (item: any) => {
+      requireAuth(() => {
+        setReportJob({
+          id: item.id,
+          title: item.title,
+          brandName: item?.brand?.brandName,
+        });
+        reportSheetRef.current?.show();
+      });
+    },
+    [requireAuth],
   );
 
   const bookMark = useCallback(
@@ -116,6 +144,7 @@ const HotPicks = () => {
         onBookmark={() => bookMark(item.id)}
         onApply={() => handleApplyJob(item)}
         onPress={() => handleApplyJob(item)}
+        onReport={() => handleReportJob(item)}
         onShare={() =>
           Share.share({
             message: `Check out this job: ${shareJobLink}/${item.id}`,
@@ -124,7 +153,7 @@ const HotPicks = () => {
         }
       />
     ),
-    [handleApplyJob, bookMark],
+    [handleApplyJob, handleReportJob, bookMark],
   );
 
   const skeletons = Array.from({ length: 5 }).map((_, i) => (
@@ -188,6 +217,16 @@ const HotPicks = () => {
           }
         />
       )}
+      <ReportJobSheet
+        sheetRef={reportSheetRef}
+        job={reportJob}
+        onClose={() => setReportJob(null)}
+      />
+      <AuthPromptModal
+        visible={authModalVisible}
+        onClose={handleClose}
+        onLogin={handleLogin}
+      />
     </ScreenWrapper>
   );
 };
