@@ -237,7 +237,8 @@ const styles = StyleSheet.create({
   skipBtn: {
   alignSelf: 'flex-end',
   zIndex: 10,
-  paddingTop: correctSize(20),
+  paddingTop: correctSize(40),
+  paddingRight:correctSize(20)
 },
   skip:{
     color:colors.primary,

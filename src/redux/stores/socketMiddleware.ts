@@ -54,18 +54,22 @@ export const socketMiddleware: Middleware =
     // Let the action pass through FIRST so RTK Query cache is updated
     const result = next(action);
 
+    const typedAction = action as UnknownAction & {
+      meta?: { arg?: { endpointName?: string } };
+    };
+
     // After inbox query fulfills, join all rooms
     // Handles the case where socket/init fires before inbox data loads
     if (
-      action.type === `${messageApi.reducerPath}/executeQuery/fulfilled` &&
-      (action as any).meta?.arg?.endpointName === 'messagesInbox' &&
+      typedAction.type === `${messageApi.reducerPath}/executeQuery/fulfilled` &&
+      typedAction.meta?.arg?.endpointName === 'messagesInbox' &&
       initialized
     ) {
       joinAllConversations(store);
     }
 
     // ── Socket init ───────────────────────────────────────────────────────
-    if ((action as any).type === 'socket/init') {
+    if (typedAction.type === 'socket/init') {
       // Clean up previous listeners if re-initializing
       if (initialized) {
         try {
@@ -208,7 +212,7 @@ export const socketMiddleware: Middleware =
     }
 
     // ── Socket destroy ────────────────────────────────────────────────────
-    if ((action as any).type === 'socket/destroy') {
+    if (typedAction.type === 'socket/destroy') {
       if (initialized) {
         try {
           const socket = getSocket();

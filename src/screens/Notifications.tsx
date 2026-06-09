@@ -208,7 +208,9 @@ import { formatTime } from '../utils/formatTime';
 const PAGE_LIMIT = 20;
 
 const Notifications = () => {
-  const [selectedId, setSelectedId]         = useState(notifacationsFilterList[0].id);
+  const [selectedLabel, setSelectedLabel] = useState(
+    notifacationsFilterList[0].label,
+  );
   const [page, setPage]                     = useState(1);
   const [allItems, setAllItems]             = useState<any[]>([]);
   const [hasMore, setHasMore]               = useState(true);
@@ -239,7 +241,7 @@ const Notifications = () => {
     setPage(1);
     setAllItems([]);
     setHasMore(true);
-  }, [selectedId]);
+  }, [selectedLabel]);
 
   const loadMore = useCallback(() => {
     if (!isFetching && !isFetchingMore && hasMore) {
@@ -265,8 +267,8 @@ const Notifications = () => {
       <View style={styles.filterContainer}>
         <HorizontalFilterList
           items={notifacationsFilterList}
-          selectedId={selectedId}
-          onSelectItem={setSelectedId}
+          selectedLabel={selectedLabel}
+          onSelectItem={setSelectedLabel}
         />
       </View>
 

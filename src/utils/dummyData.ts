@@ -1,4 +1,19 @@
-import { Job } from "../components/home/JobCard";
+type Job = {
+  id: string;
+  title: string;
+  company: string;
+  logoInitial: string;
+  logoColor: string;
+  rating: number;
+  matchScore?: number;
+  isVerified?: boolean;
+  tag?: string;
+  location: string;
+  date: string;
+  price: string;
+  priceUnit: string;
+  reviews?: number;
+};
 
 export const DUMMY_JOBS: Job[] = [
     {

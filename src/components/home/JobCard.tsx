@@ -27,6 +27,7 @@ import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
 import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
+import FlagIcon from '../../assets/svg/kyc/FlagIcon';
 
 interface JobCardProps {
   item: any;
@@ -35,6 +36,7 @@ interface JobCardProps {
   onApply: () => void;
   onShare: () => void;
   onBookmark: () => void;
+  onReport?: () => void;
 }
 
 const JobCard = ({
@@ -44,6 +46,7 @@ const JobCard = ({
   onApply,
   onShare,
   onBookmark,
+  onReport,
 }: JobCardProps) => {
   const [isBookmarked, setIsBookmarked] = React.useState(
     item?.isBookmarked ?? false,
@@ -326,6 +329,17 @@ const JobCard = ({
           </View>
         </View>
       </TouchableOpacity>
+
+      {onReport ? (
+        <TouchableOpacity
+          style={styles.reportButton}
+          onPress={onReport}
+          activeOpacity={0.7}
+        >
+          <FlagIcon width={16} height={16} color={colors.gray_3} />
+          <Text style={styles.reportButtonText}>Report this Job</Text>
+        </TouchableOpacity>
+      ) : null}
       {/* </TouchableOpacity> */}
     </AnimatedWrapper>
   );
@@ -576,6 +590,19 @@ const styles = StyleSheet.create({
   },
   jobFacilities: {
     marginVertical: correctSize(12),
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: correctSize(4),
+    paddingVertical: correctSize(12),
+    paddingBottom: correctSize(16),
+  },
+  reportButtonText: {
+    fontFamily: Fonts.Inter_Regular,
+    fontSize: 15,
+    color: colors.gray_4,
   },
 });
 
