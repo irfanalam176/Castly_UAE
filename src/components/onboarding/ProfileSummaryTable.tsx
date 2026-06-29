@@ -5,46 +5,47 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/stores/store';
+import AppText from '../common/AppText';
 
 const ProfileSummaryTable = () => {
   const o = useSelector((state: RootState) => state.onboarding);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Profile Summary</Text>
+      <AppText style={styles.title}>Profile Summary</AppText>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Name</Text>
-        <Text style={styles.value}>{o.fullName || '—'}</Text>
+        <AppText style={styles.label}>Name</AppText>
+        <AppText style={styles.value}>{o.fullName || '—'}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Category</Text>
-        <Text style={styles.value}>{o.talent || '—'}</Text>
+        <AppText style={styles.label}>Category</AppText>
+        <AppText style={styles.value}>{o.talent || '—'}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Location</Text>
-        <Text style={styles.value}>{o.location || '—'}</Text>
+        <AppText style={styles.label}>Location</AppText>
+        <AppText style={styles.value}>{o.location || '—'}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Height</Text>
-        <Text style={styles.value}>{o.height ? `${o.height} cm` : '—'}</Text>
+        <AppText style={styles.label}>Height</AppText>
+        <AppText style={styles.value}>{o.height ? `${o.height} cm` : '—'}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Photos</Text>
-        <Text style={styles.value}>
+        <AppText style={styles.label}>Photos</AppText>
+        <AppText style={styles.value}>
           {o.portfolioImages.length} portfolio, {o.imageUrl ? 1 : 0} avatar
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Avail</Text>
-        <Text style={styles.value}>
+        <AppText style={styles.label}>Avail</AppText>
+        <AppText style={styles.value}>
           {o.availability.length > 0 ? `${o.availability.length} days/week` : '—'}
-        </Text>
+        </AppText>
       </View>
     </View>
   );

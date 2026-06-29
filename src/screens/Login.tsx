@@ -1,5 +1,6 @@
 import {
   Alert,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -15,7 +16,6 @@ import { Fonts } from '../assets/fonts';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 import { stackRoutes } from '../navigation/screenIds';
-import Toast from 'react-native-toast-message';
 import { inputIcons } from '../utils/iconConfig';
 import {
   useLoginUserMutation,
@@ -23,12 +23,13 @@ import {
 } from '../services/authApi';
 import { correctSize } from '../utils';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { NavProp } from '../navigation/navigationTypes';
 import { useDispatch, useSelector } from 'react-redux';
-import { setLogin } from '../redux/reducers/userSlice';
+import { setIsVerify, setLogin } from '../redux/reducers/userSlice';
 import { RootState } from '../redux/stores/store';
 import { setSignupStep } from '../redux/reducers/onboardingSlice';
+import AppText from '../components/common/AppText';
+import { showToast } from '../utils/toast';
 export default function Login() {
   const navigation = useNavigation<any>();
   const [email, setEmail] = useState('');
@@ -49,19 +50,18 @@ export default function Login() {
       if (!resp?.user?.emailVerified) {
         await VerifyEmail(undefined).unwrap();
 
-        Toast.show({
-          type: 'success',
-          text1: 'Verify Your Email',
-          text2: 'OTP has been sent to your mailbox.',
-        });
+       showToast('success',
+          'Verify Your Email',
+           'OTP has been sent to your mailbox.',
+        );
         navigation.navigate(stackRoutes.VerificationOTP, { email: email });
         return;
       }
-      Toast.show({
-        type: 'success',
-        text1: 'Welcome back! 👋',
-        text2: 'You have successfully logged in.',
-      });
+      dispatch(setIsVerify(true))
+      showToast( 'success',
+        'Welcome back! 👋',
+        'You have successfully logged in.',
+      );
 
       setEmail('');
       setPassword('');
@@ -82,11 +82,10 @@ export default function Login() {
       dispatch(setSignupStep(nextStep));
       navigation.navigate(stackRoutes.SignUp);
     } catch (err: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Login Failed',
-        text2: err?.data?.message || err?.error || err.message,
-      });
+      showToast( 'error',
+         'Login Failed',
+         err?.data?.message || err?.error || err.message,
+      );
     }
   };
 
@@ -100,13 +99,15 @@ export default function Login() {
         <ScrollView
           style={styles.logoHeaderContainer}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"  
+          contentContainerStyle={{ flexGrow: 1 }} 
         >
           <View style={styles.body}>
             <LogoHeader showClose={false} />
-            <Text style={styles.mainHeading}>Welcome back</Text>
-            <Text style={styles.subHeading}>
+            <AppText style={styles.mainHeading}>Welcome back</AppText>
+            <AppText style={styles.subHeading}>
               Log in to discover your next role.
-            </Text>
+            </AppText>
 
             {/* Email Input */}
             <CustomInput
@@ -153,7 +154,7 @@ export default function Login() {
               activeOpacity={0.5}
               onPress={() => navigation.navigate(stackRoutes.EmailVerification)}
             >
-              <Text style={styles.forgotPassword}>Forgot Password?</Text>
+              <AppText style={styles.forgotPassword}>Forgot Password?</AppText>
             </TouchableOpacity>
 
             <CustomButton
@@ -167,7 +168,7 @@ export default function Login() {
 
             <View style={styles.lineContainer}>
               <View style={styles.line} />
-              <Text style={styles.orText}>OR</Text>
+              <AppText style={styles.orText}>OR</AppText>
               <View style={styles.line} />
             </View>
 
@@ -204,7 +205,7 @@ export default function Login() {
             textStyle={styles.facebookButtonText}
           /> */}
 
-            <Text style={styles.noAccountText}>Don't have an account?</Text>
+            <AppText style={styles.noAccountText}>Don't have an account?</AppText>
 
             <CustomButton
               title="Sign up"
@@ -217,7 +218,7 @@ export default function Login() {
               style={styles.skipBtn}
               onPress={() => navigation.replace(stackRoutes.TabNavigator)}
             >
-              <Text style={styles.skipText}>Skip For Now</Text>
+              <AppText style={styles.skipText}>Skip For Now</AppText>
             </TouchableOpacity>
           </View>
         </ScrollView>

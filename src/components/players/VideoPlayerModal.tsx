@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import Video from 'react-native-video';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface VideoPlayerModalProps {
   visible: boolean;
@@ -37,7 +38,7 @@ const VideoPlayerModal = ({ visible, videoUri, onClose }: VideoPlayerModalProps)
             onPress={onClose}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Text style={styles.closeBtnText}>✕</Text>
+            <AppText style={styles.closeBtnText}>✕</AppText>
           </TouchableOpacity>
         </View>
       </View>

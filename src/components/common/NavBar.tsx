@@ -6,6 +6,7 @@ import { font } from '../../utils/font';
 import Icons from '../vectorIcons/Icons';
 import { correctSize } from '../../utils';
 import BackIcon from '../../assets/svg/Home/BackIcon';
+import AppText from './AppText';
 
 interface NavBarProps {
   title: string;
@@ -62,9 +63,9 @@ const NavBar = ({
         <View style={styles.placeholder} />
       )}
 
-      <Text style={[styles.title,{color:titleColor??colors.black}]} numberOfLines={1}>
+      <AppText style={[styles.title,{color:titleColor??colors.black}]} numberOfLines={1}>
         {title}
-      </Text>
+      </AppText>
 
       {showRightIcon ? (
         <TouchableOpacity

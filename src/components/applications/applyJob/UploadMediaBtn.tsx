@@ -4,6 +4,7 @@ import UploadIcon from '../../../assets/svg/applications/UploadIcon';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 interface UploadMediaBtnProps {
   onPress?: () => void;
@@ -20,8 +21,8 @@ const UploadMediaBtn = ({ onPress,isLoading }: UploadMediaBtnProps) => {
       <View style={styles.iconContainer}>
         {isLoading?<ActivityIndicator color={colors.primary} size={"small"}/>:<UploadIcon />}
       </View>
-      <Text style={styles.title}>Upload New Work</Text>
-      <Text style={styles.formate}>JPG, PNG or MP4 · Max 50MB</Text>
+      <AppText style={styles.title}>Upload New Work</AppText>
+      <AppText style={styles.formate}>JPG, PNG or MP4 · Max 50MB</AppText>
     </TouchableOpacity>
   );
 };

@@ -17,8 +17,9 @@ import CustomButton from '../../common/CustomButton';
 import { SlideLeftFade } from '../../Animation';
 import { useProfile } from '../../../hooks/useProfile';
 import { useUpdateProfileMutation } from '../../../services/profileAPI';
-import Toast from 'react-native-toast-message';
 import { measurementValidation } from '../../../validations/measurementValidation';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -77,11 +78,11 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
 
   const handleSave = async () => {
     if (experience.trim() && !experienceRegex.test(experience.trim())) {
-      Toast.show({
-        type: 'error',
-        text1: 'Invalid experience format',
-        text2: 'Use formats like: 4, 4 years, 6 months',
-      });
+      showToast(
+        'error',
+        'Invalid experience format',
+       'Use formats like: 4, 4 years, 6 months',
+      );
       return;
     }
     // const isValid = measurementValidation({
@@ -127,18 +128,18 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
     try {
       const res = await updateProfile(payload).unwrap();
       
-      Toast.show({
-        type: 'success',
-        text1: 'Profile updated successfully',
-      });
+      showToast(
+        'success',
+         'Profile updated successfully',
+      );
     } catch (err:any) {
       console.log('error', err);
 
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to update profile',
-        text2: err?.data?.message || 'An error occurred. Please try again.',
-      });
+     showToast(
+        'error',
+         'Failed to update profile',
+        err?.data?.message || 'An error occurred. Please try again.',
+      );
     } finally {
       actionSheetRef.current?.hide();
     }
@@ -195,13 +196,13 @@ const EditActionSheet = ({ actionSheetRef }: Props) => {
         >
           <BackIcon width={16} height={16} color={colors.darkgray_1} />
         </TouchableOpacity>
-        <Text style={styles.title}>Edit Profile</Text>
+        <AppText style={styles.title}>Edit Profile</AppText>
         <TouchableOpacity
           style={[styles.saveBtn, isLoading && styles.disabled]}
           onPress={handleSave}
         >
           <SaveIcon />
-          <Text style={styles.saveBtnText}>Save</Text>
+          <AppText style={styles.saveBtnText}>Save</AppText>
         </TouchableOpacity>
       </View>
 

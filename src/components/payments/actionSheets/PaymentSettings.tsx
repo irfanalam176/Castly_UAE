@@ -28,6 +28,7 @@ import CurrencyRegion from './paymentSettings/CurrencyRegion';
 import PrivacyData from './paymentSettings/PrivacyData';
 import HelpSupport from './paymentSettings/HelpSupport';
 import ReportIssue from './paymentSettings/ReportIssue';
+import AppText from '../../common/AppText';
 
 type ActiveScreen =
   | 'home'
@@ -114,9 +115,9 @@ const PaymentSettings = ({ settingModalRef }: Props) => {
             </TouchableOpacity>
           )}
           <View>
-            <Text style={styles.title}>{SCREEN_TITLES[activeScreen]}</Text>
+            <AppText style={styles.title}>{SCREEN_TITLES[activeScreen]}</AppText>
             {activeScreen === 'home' && (
-              <Text style={styles.smText}>Notifications & preferences</Text>
+              <AppText style={styles.smText}>Notifications & preferences</AppText>
             )}
           </View>
         </View>

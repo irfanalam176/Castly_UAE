@@ -7,6 +7,7 @@ import { Fonts } from '../../../../assets/fonts';
 import CustomButton from '../../../common/CustomButton';
 import DownloadIcon from '../../../../assets/svg/chat/DownloadIcon';
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
+import AppText from '../../../common/AppText';
 
 type Invoice = {
   id: string;
@@ -66,10 +67,10 @@ const TaxInvoices = () => {
       {/* Info Banner */}
       <View style={styles.infoBanner}>
         <InfoIcon/>
-        <Text style={styles.infoBannerText}>
+        <AppText style={styles.infoBannerText}>
           UAE has 0% personal income tax. Castly auto-generates VAT-compliant
           invoices for your records.
-        </Text>
+        </AppText>
       </View>
 
       {/* Invoice List */}
@@ -80,25 +81,25 @@ const TaxInvoices = () => {
             <View key={invoice.id}>
               <View style={styles.invoiceRow}>
                 <View style={styles.invoiceInfo}>
-                  <Text style={styles.jobTitle}>{invoice.jobTitle}</Text>
-                  <Text style={styles.meta}>
+                  <AppText style={styles.jobTitle}>{invoice.jobTitle}</AppText>
+                  <AppText style={styles.meta}>
                     {invoice.brandName} · {invoice.date}
-                  </Text>
-                  <Text style={styles.invoiceNumber}>
+                  </AppText>
+                  <AppText style={styles.invoiceNumber}>
                     {invoice.invoiceNumber}
-                  </Text>
+                  </AppText>
                 </View>
                 <View style={styles.invoiceRight}>
-                  <Text style={styles.amount}>
+                  <AppText style={styles.amount}>
                     AED {invoice.amount.toLocaleString()}
-                  </Text>
+                  </AppText>
                   <TouchableOpacity
                     style={styles.downloadBtn}
                     onPress={() => handleDownload(invoice)}
                     activeOpacity={0.7}
                   >
                     <DownloadIcon width={10} height={10}/>
-                    <Text style={styles.downloadText}>Download PDF</Text>
+                    <AppText style={styles.downloadText}>Download PDF</AppText>
                   </TouchableOpacity>
                 </View>
               </View>

@@ -7,6 +7,7 @@ import { Fonts } from '../../../../assets/fonts';
 import GlobeIcon from '../../../../assets/svg/applications/GlobeIcon';
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
 import CheckIcon from '../../../../assets/svg/applications/CheckIcon';
+import AppText from '../../../common/AppText';
 
 type Currency = {
   id: string;
@@ -32,15 +33,15 @@ const CurrencyRegion = () => {
           <GlobeIcon width={16} height={16} color={colors.primary} />
         </View>
         <View>
-          <Text style={styles.marketTitle}>UAE & GCC Market</Text>
-          <Text style={styles.marketSub}>
+          <AppText style={styles.marketTitle}>UAE & GCC Market</AppText>
+          <AppText style={styles.marketSub}>
             All payouts are processed in AED via MamoPay
-          </Text>
+          </AppText>
         </View>
       </View>
 
       {/* Currency Section */}
-      <Text style={styles.sectionLabel}>CURRENCY</Text>
+      <AppText style={styles.sectionLabel}>CURRENCY</AppText>
 
       <View style={styles.list}>
         {CURRENCIES.map((currency, index) => {
@@ -48,20 +49,20 @@ const CurrencyRegion = () => {
           return (
             <View key={currency.id}>
               <View style={styles.row}>
-                <Text style={styles.flag}>{currency.flag}</Text>
+                <AppText style={styles.flag}>{currency.flag}</AppText>
                 <View style={styles.currencyInfo}>
-                  <Text style={styles.currencyName}>
+                  <AppText style={styles.currencyName}>
                     {currency.name} ({currency.code})
-                  </Text>
+                  </AppText>
                   {!currency.available && (
-                    <Text style={styles.comingSoon}>Coming soon</Text>
+                    <AppText style={styles.comingSoon}>Coming soon</AppText>
                   )}
                 </View>
                 {currency.available ? (
                   <CheckIcon color={colors.darkgray_1}/>
                 ) : (
                   <View style={styles.soonBadge}>
-                    <Text style={styles.soonText}>Soon</Text>
+                    <AppText style={styles.soonText}>Soon</AppText>
                   </View>
                 )}
               </View>
@@ -74,10 +75,10 @@ const CurrencyRegion = () => {
       {/* Info Banner */}
       <View style={styles.infoBanner}>
         <InfoIcon color={colors.darkBrown}/>
-        <Text style={styles.infoBannerText}>
+        <AppText style={styles.infoBannerText}>
           Multi-currency payouts (SAR, QAR) are planned for Q3 2026. Currently
           all payouts are in AED only.
-        </Text>
+        </AppText>
       </View>
     </View>
   );

@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import GearIcon from '../../assets/svg/payments/GearIcon';
 import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface PaymentsHeroProps {
   onSettingPress?: () => void;
@@ -39,8 +40,8 @@ const PaymentsHero = ({
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.label}>Your Castly Wallet</Text>
-          <Text style={styles.title}>Payments & Escrow</Text>
+          <AppText style={styles.label}>Your Castly Wallet</AppText>
+          <AppText style={styles.title}>Payments & Escrow</AppText>
         </View>
         {/* <TouchableOpacity style={styles.iconContainer} onPress={onSettingPress}>
           <GearIcon />
@@ -51,10 +52,10 @@ const PaymentsHero = ({
       <View style={styles.statsRow}>
         {PAYMENT_STATS.map((stat, index) => (
           <View key={stat.label} style={styles.statCard}>
-            <Text style={[styles.statAmount, { color: stat.amountColor }]}>
+            <AppText style={[styles.statAmount, { color: stat.amountColor }]}>
               {stat.amount}
-            </Text>
-            <Text style={styles.statLabel}>{stat.label}</Text>
+            </AppText>
+            <AppText style={styles.statLabel}>{stat.label}</AppText>
           </View>
         ))}
       </View>
@@ -62,11 +63,11 @@ const PaymentsHero = ({
       {/* Withdraw Card */}
       <View style={styles.withdrawCard}>
         <View>
-          <Text style={styles.withdrawLabel}>Available to Withdraw</Text>
-          <Text style={styles.withdrawAmount}>
+          <AppText style={styles.withdrawLabel}>Available to Withdraw</AppText>
+          <AppText style={styles.withdrawAmount}>
             AED {item?.availableBalance}
-          </Text>
-          <Text style={styles.withdrawSub}>Released from completed jobs</Text>
+          </AppText>
+          <AppText style={styles.withdrawSub}>Released from completed jobs</AppText>
         </View>
 
         <TouchableOpacity
@@ -77,7 +78,7 @@ const PaymentsHero = ({
           onPress={onWithdrawPress}
         >
           <CrossArrowIcon width={16} height={16} color={colors.darkgray_1} />
-          <Text style={styles.withdrawBtnText}>Withdraw</Text>
+          <AppText style={styles.withdrawBtnText}>Withdraw</AppText>
         </TouchableOpacity>
       </View>
     </View>

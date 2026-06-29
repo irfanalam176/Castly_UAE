@@ -6,6 +6,7 @@ import SendIcon from '../../assets/svg/applications/SendIcon';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface TimelineCardProps {
   status?: string;
@@ -35,9 +36,9 @@ const TimelineCard = ({ status }: TimelineCardProps) => {
           <View style={[styles.line, { backgroundColor: colors.gray }]} />
         </View>
         <View style={styles.details}>
-          <Text style={styles.mainHeading}>Shortlisted by Brand</Text>
-          <Text style={styles.description}>Your profile matched their requirements perfectly</Text>
-          <Text style={[styles.description, styles.time]}>Today at 10:45 AM</Text>
+          <AppText style={styles.mainHeading}>Shortlisted by Brand</AppText>
+          <AppText style={styles.description}>Your profile matched their requirements perfectly</AppText>
+          <AppText style={[styles.description, styles.time]}>Today at 10:45 AM</AppText>
         </View>
       </View>
 
@@ -50,9 +51,9 @@ const TimelineCard = ({ status }: TimelineCardProps) => {
           <View style={[styles.line, { backgroundColor: colors.gray }]} />
         </View>
         <View style={styles.details}>
-          <Text style={styles.mainHeading}>Profile Reviewed</Text>
-          <Text style={styles.description}>The brand viewed your portfolio</Text>
-          <Text style={[styles.description, styles.time]}>Mar 15 at 2:30 PM</Text>
+          <AppText style={styles.mainHeading}>Profile Reviewed</AppText>
+          <AppText style={styles.description}>The brand viewed your portfolio</AppText>
+          <AppText style={[styles.description, styles.time]}>Mar 15 at 2:30 PM</AppText>
         </View>
       </View>
 
@@ -64,9 +65,9 @@ const TimelineCard = ({ status }: TimelineCardProps) => {
           </View>
         </View>
         <View style={styles.details}>
-          <Text style={styles.mainHeading}>Application Submitted</Text>
-          <Text style={styles.description}>You applied for this role</Text>
-          <Text style={[styles.description, styles.time]}>Mar 15 at 2:30 PM</Text>
+          <AppText style={styles.mainHeading}>Application Submitted</AppText>
+          <AppText style={styles.description}>You applied for this role</AppText>
+          <AppText style={[styles.description, styles.time]}>Mar 15 at 2:30 PM</AppText>
         </View>
       </View>
     </View>

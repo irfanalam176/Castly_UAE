@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
 import ShieldIcon from '../../assets/svg/Home/ShieldIcon';
+import AppText from '../common/AppText';
 
 interface RequirementsCardProps {
     item: any;
@@ -17,7 +18,7 @@ const RequirementsCard = ({ item }: RequirementsCardProps) => {
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.primary }]}>
                     <CheckIcon color={colors.darkgray_1} />
                 </View>
-                <Text style={styles.physicalotherRequirements}>{item}</Text>
+                <AppText style={styles.physicalotherRequirements}>{item}</AppText>
             </View>
         )
     }
@@ -28,7 +29,7 @@ const RequirementsCard = ({ item }: RequirementsCardProps) => {
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.lightBlue_2 }]}>
                     <CheckIcon color={colors.blue_5} />
                 </View>
-                <Text style={styles.physicalotherRequirements}>{item}</Text>
+                <AppText style={styles.physicalotherRequirements}>{item}</AppText>
             </View>
         )
     }
@@ -39,30 +40,30 @@ const RequirementsCard = ({ item }: RequirementsCardProps) => {
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.green_1 }]}>
                     <ShieldIcon />
                 </View>
-                <Text style={styles.physicalotherRequirements}>{item}</Text>
+                <AppText style={styles.physicalotherRequirements}>{item}</AppText>
             </View>
         )
     }
     return (
         <View>
-            <Text style={styles.headingText}>Physical</Text>
+            <AppText style={styles.headingText}>Physical</AppText>
             <View style={styles.physicalContainer}>
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.primary }]}>
                     <CheckIcon color={colors.darkgray_1} />
                 </View>
-                <Text style={styles.physicalotherRequirements}>Height: {item?.requirements?.height} cm</Text>
+                <AppText style={styles.physicalotherRequirements}>Height: {item?.requirements?.height} cm</AppText>
             </View>
             <View style={styles.physicalContainer}>
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.primary }]}>
                     <CheckIcon color={colors.darkgray_1} />
                 </View>
-                <Text style={styles.physicalotherRequirements}>Clothing Size: {item?.requirements?.clothingSize}</Text>
+                <AppText style={styles.physicalotherRequirements}>Clothing Size: {item?.requirements?.clothingSize}</AppText>
             </View>
             <View style={styles.physicalContainer}>
                 <View style={[styles.physicalIconContainer, { backgroundColor: colors.primary }]}>
                     <CheckIcon color={colors.darkgray_1} />
                 </View>
-                <Text style={styles.physicalotherRequirements}>Shoe Size: {item?.requirements?.shoeSize}</Text>
+                <AppText style={styles.physicalotherRequirements}>Shoe Size: {item?.requirements?.shoeSize}</AppText>
             </View>
             <FlatList
                 data={item?.requirements?.other}
@@ -70,14 +71,14 @@ const RequirementsCard = ({ item }: RequirementsCardProps) => {
                 renderItem={renderPhysicalItem}
                 style={styles.list}
             />
-            <Text style={styles.headingText}>Experience</Text>
+            <AppText style={styles.headingText}>Experience</AppText>
             <FlatList
                 data={item?.requirements?.experience}
                 keyExtractor={item?.requirements?.experience?.index}
                 renderItem={renderExperienceItem}
                 style={styles.list}
             />
-            <Text style={styles.headingText}>Documents</Text>
+            <AppText style={styles.headingText}>Documents</AppText>
             <FlatList
                 data={item?.requirements?.documents}
                 keyExtractor={item?.requirements?.documents?.index}

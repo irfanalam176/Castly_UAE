@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 import CrossIcon from '../../vectorIcons/CrossIcon';
 import CustomButton from '../../common/CustomButton';
 import BankIcon from '../../../assets/svg/common/BankIcon';
@@ -23,7 +24,7 @@ import {
   useAddBankMutation,
   useGetUaeBanksQuery,
 } from '../../../services/paymentApi';
-import Toast from 'react-native-toast-message';
+import { showToast } from '../../../utils/toast';
 
 const ACCOUNT_TYPE_OPTIONS = [
   { label: 'Savings', value: 'savings' },
@@ -105,24 +106,24 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
 
     try {
       await addBank(payload).unwrap();
-      Toast.show({
-        type: 'success',
-        text1: 'Bank Account Added Successfully',
-      });
+     showToast(
+        'success',
+        'Bank Account Added Successfully',
+      );
       resetForm();
       onSuccess?.();
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Cannot add bank account',
-      });
+      showToast(
+         'error',
+        e?.data?.message ?? 'Cannot add bank account',
+      );
     }
     addsheetRef.current?.hide();
   };
 
   const renderDropdownItem = (item: { label: string; value: string }) => (
     <View style={styles.dropdownItem}>
-      <Text style={styles.dropdownItemText}>{item.label}</Text>
+      <AppText style={styles.dropdownItemText}>{item.label}</AppText>
     </View>
   );
 
@@ -139,8 +140,8 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Add Bank Account</Text>
-          <Text style={styles.subtitle}>UAE IBAN required for payouts</Text>
+          <AppText style={styles.title}>Add Bank Account</AppText>
+          <AppText style={styles.subtitle}>UAE IBAN required for payouts</AppText>
         </View>
         <TouchableOpacity
           style={styles.closeBtn}
@@ -161,7 +162,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
         ]}
       >
         {/* Bank Name */}
-        <Text style={styles.label}>Bank Name</Text>
+        <AppText style={styles.label}>Bank Name</AppText>
         <Dropdown
           style={styles.dropdown}
           containerStyle={styles.dropdownContainer}
@@ -186,7 +187,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
         />
 
         {/* Account Type */}
-        <Text style={styles.label}>Account Type</Text>
+        <AppText style={styles.label}>Account Type</AppText>
         <Dropdown
           style={styles.dropdown}
           containerStyle={styles.dropdownContainer}
@@ -203,7 +204,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
         />
 
         {/* Account Holder Name */}
-        <Text style={styles.label}>Account Holder Name</Text>
+        <AppText style={styles.label}>Account Holder Name</AppText>
         <TextInput
           style={styles.input}
           placeholder="Sarah Al Mansoori"
@@ -214,7 +215,7 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
         />
 
         {/* IBAN */}
-        <Text style={styles.label}>IBAN</Text>
+        <AppText style={styles.label}>IBAN</AppText>
         <CustomInput
           leftSvgIcon={
             <CreditCardIcon width={16} height={16} color={colors.darkgray_1} />
@@ -231,20 +232,20 @@ const AddAnotherAccountSheet = ({ addsheetRef, onSuccess }: Props) => {
           maxLength={29}
         />
         {ibanError ? (
-          <Text style={styles.ibanError}>{ibanError}</Text>
+          <AppText style={styles.ibanError}>{ibanError}</AppText>
         ) : (
-          <Text style={styles.ibanHint}>
+          <AppText style={styles.ibanHint}>
             23-character UAE IBAN starting with AE
-          </Text>
+          </AppText>
         )}
 
         {/* Security Note */}
         <View style={styles.securityNote}>
-          <Text style={styles.securityIcon}>🔒</Text>
-          <Text style={styles.securityText}>
+          <AppText style={styles.securityIcon}>🔒</AppText>
+          <AppText style={styles.securityText}>
             Your bank details are encrypted and only used for MamoPay payouts.
             Castly never stores your full IBAN in plaintext.
-          </Text>
+          </AppText>
         </View>
 
         {/* Save Button */}

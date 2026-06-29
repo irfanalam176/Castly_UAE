@@ -124,6 +124,7 @@ import { EmojiPopup } from 'react-native-emoji-popup';
 import CrossIcon from '../vectorIcons/CrossIcon';
 import ActionSheet, { ActionSheetRef, ScrollView } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AppText from '../common/AppText';
 type Props = {
   onSend: (text: string) => void;
   onChangeText?: (text: string) => void; // forwarded to ChatScreen for typing emit
@@ -196,12 +197,12 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
     <View style={[styles.container, {
       paddingBottom: insets.bottom
     }]}>
-      <EmojiPopup
+      {/* <EmojiPopup
         onEmojiSelected={handleEmojiSelected}
         closeButton={CloseButton}
       >
         <EmojiIcon />
-      </EmojiPopup>
+      </EmojiPopup> */}
 
       <TextInput
         style={styles.input}
@@ -210,11 +211,13 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
         value={text}
         onChangeText={handleChange}
         multiline
+        allowFontScaling={false}
+  maxFontSizeMultiplier={1}
       />
 
-      <TouchableOpacity style={styles.iconBtn} onPress={openSheet}>
+      {/* <TouchableOpacity style={styles.iconBtn} onPress={openSheet}>
         <ShineIcon color={colors.gray_3} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       {/* TODO: FUTURE IMPLEMENTATION */}
       {/* 
       <TouchableOpacity style={styles.iconBtn}>
@@ -245,7 +248,7 @@ const MessageInput = ({ onSend, onChangeText, disabled }: Props) => {
                 closeSheet();
               }}
             >
-              <Text style={styles.sheetText}>{msg}</Text>
+              <AppText style={styles.sheetText}>{msg}</AppText>
             </TouchableOpacity>
           ))}
         </ScrollView>

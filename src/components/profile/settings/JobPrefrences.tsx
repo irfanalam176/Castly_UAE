@@ -4,6 +4,7 @@ import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import CustomSwitch from '../../common/CustomSwitch';
+import AppText from '../../common/AppText';
 
 type JobKeys = 'openToWork' | 'escrowOnlyJobs' | 'verifiedBrandsOnly';
 
@@ -41,15 +42,15 @@ const JobPrefrences: React.FC<Props> = ({ initialValues, onToggle }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Job Preferences</Text>
+      <AppText style={styles.title}>Job Preferences</AppText>
 
       {data.map((item, index) => {
         const isLast = index === data.length - 1;
         return (
           <View key={item.key} style={[styles.row, isLast && styles.lastRow]}>
             <View>
-              <Text style={styles.heading}>{item.title}</Text>
-              <Text style={styles.description}>{item.desc}</Text>
+              <AppText style={styles.heading}>{item.title}</AppText>
+              <AppText style={styles.description}>{item.desc}</AppText>
             </View>
             <CustomSwitch
               value={settings[item.key]}

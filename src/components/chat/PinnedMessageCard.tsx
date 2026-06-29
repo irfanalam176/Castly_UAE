@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 export interface PinnedMessageCardProps {
   item: {
@@ -24,20 +25,20 @@ const PinnedMessageCard = ({ item, onPress }: PinnedMessageCardProps) => {
     >
       <View style={styles.initialContainer}>
         {item?.unreadCount > 0 && (
-          <Text style={styles.unread}>{item?.unreadCount}</Text>
+          <AppText style={styles.unread}>{item?.unreadCount}</AppText>
         )}
-        <Text style={styles.initial}>{item?.name?.trim()[0]}</Text>
-        {item?.online && <Text style={styles.status}>{item?.online}</Text>}
+        <AppText style={styles.initial}>{item?.name?.trim()[0]}</AppText>
+        {item?.online && <AppText style={styles.status}>{item?.online}</AppText>}
       </View>
 
       <View style={styles.rightContainer}>
         <View style={styles.row}>
-          <Text style={styles.name}>{item?.name}</Text>
-          <Text style={styles.time}>{item?.time}</Text>
+          <AppText style={styles.name}>{item?.name}</AppText>
+          <AppText style={styles.time}>{item?.time}</AppText>
         </View>
-        <Text style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
+        <AppText style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
           {item?.lastMessage}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );

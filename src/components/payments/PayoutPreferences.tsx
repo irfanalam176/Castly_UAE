@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CheveronRight from '../../assets/svg/kyc/CheveronRight';
+import AppText from '../common/AppText';
 type Props = {
   payoutTrigger?: string;
   releaseTimeline?: string;
@@ -30,17 +31,17 @@ const PayoutPreferences = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Payout Preferences</Text>
+      <AppText style={styles.heading}>Payout Preferences</AppText>
       <View style={styles.divider} />
       {PAYOUT_ROWS.map((row, index) => (
         <View key={row.label}>
           <View style={styles.prefRow}>
-            <Text style={styles.prefLabel}>{row.label}</Text>
+            <AppText style={styles.prefLabel}>{row.label}</AppText>
             <TouchableOpacity
               disabled={!row.tappable}
               style={styles.prefValueRow}
             >
-              <Text style={styles.prefValue}>{row.value}</Text>
+              <AppText style={styles.prefValue}>{row.value}</AppText>
               {row.tappable && <CheveronRight />}
             </TouchableOpacity>
           </View>

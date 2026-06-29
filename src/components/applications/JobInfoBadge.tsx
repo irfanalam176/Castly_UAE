@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface JobInfoBadgeProps {
   label?: string;
@@ -22,9 +23,9 @@ const JobInfoBadge = ({
     <>
       <View style={styles.labelContain}>
         {icon}
-        <Text style={styles.label}>{label}</Text>
+        <AppText style={styles.label}>{label}</AppText>
       </View>
-      <Text style={styles.value}>{value}</Text>
+      <AppText style={styles.value}>{value}</AppText>
     </>
   );
 

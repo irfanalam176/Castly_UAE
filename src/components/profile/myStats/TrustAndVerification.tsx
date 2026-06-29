@@ -6,52 +6,53 @@ import { Fonts } from '../../../assets/fonts';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import BlueTick from '../../../assets/svg/Profile/BlueTick';
 import Badge from '../../common/Badge';
+import AppText from '../../common/AppText';
 
 const TrustAndVerification = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <ShieldIcon />
-        <Text style={styles.title}>Trust & Verification</Text>
+        <AppText style={styles.title}>Trust & Verification</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Emirates ID</Text>
+        <AppText style={styles.label}>Emirates ID</AppText>
         <View style={styles.verified}>
           <BlueTick width={12} height={12} color={colors.green_5} />
-          <Text style={styles.verifyText}>Verified</Text>
+          <AppText style={styles.verifyText}>Verified</AppText>
         </View>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>UAE Phone Number</Text>
+        <AppText style={styles.label}>UAE Phone Number</AppText>
            <View style={styles.verified}>
           <BlueTick width={12} height={12} color={colors.green_5} />
-          <Text style={styles.verifyText}>Verified</Text>
+          <AppText style={styles.verifyText}>Verified</AppText>
         </View>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>Castly Identity Check</Text>
+        <AppText style={styles.label}>Castly Identity Check</AppText>
            <View style={styles.verified}>
           <BlueTick width={12} height={12} color={colors.green_5} />
-          <Text style={styles.verifyText}>Verified</Text>
+          <AppText style={styles.verifyText}>Verified</AppText>
         </View>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>Instagram Verified</Text>
+        <AppText style={styles.label}>Instagram Verified</AppText>
            <View style={styles.verified}>
           <BlueTick width={12} height={12} color={colors.green_5} />
-          <Text style={styles.verifyText}>Verified</Text>
+          <AppText style={styles.verifyText}>Verified</AppText>
         </View>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>TikTok Connected</Text>
+        <AppText style={styles.label}>TikTok Connected</AppText>
         <Badge title='Connect' containerStyle={styles.badge} textStyle={styles.badgeText}/>
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>Bank Account Linked</Text>
+        <AppText style={styles.label}>Bank Account Linked</AppText>
            <View style={styles.verified}>
           <BlueTick width={12} height={12} color={colors.green_5} />
-          <Text style={styles.verifyText}>Verified</Text>
+          <AppText style={styles.verifyText}>Verified</AppText>
         </View>
       </View>
     </View>

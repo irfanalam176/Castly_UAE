@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface PaymentFilterProps {
   label?: string;
@@ -17,9 +18,9 @@ const PaymentFilter = ({ label, selected = false, onPress }: PaymentFilterProps)
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
+      <AppText style={[styles.filterText, selected && styles.filterTextSelected]}>
         {label}
-      </Text>
+      </AppText>
     </TouchableOpacity>
   );
 };

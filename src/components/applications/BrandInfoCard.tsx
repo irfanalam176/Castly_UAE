@@ -5,6 +5,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import StarIcon from '../../assets/svg/applications/StarIcon';
 import CustomButton from '../common/CustomButton';
+import AppText from '../common/AppText';
 
 interface BrandInfoCardProps {
   brand?: string;
@@ -31,21 +32,21 @@ const BrandInfoCard = ({
 
   return (
     <View>
-      <Text style={styles.heading}>Brand Information</Text>
+      <AppText style={styles.heading}>Brand Information</AppText>
 
       <View style={styles.header}>
         <View style={styles.initialsContainer}>
-          <Text style={styles.initials}>{initials}</Text>
+          <AppText style={styles.initials}>{initials}</AppText>
         </View>
         <View>
-          <Text style={styles.brand}>{brand}</Text>
+          <AppText style={styles.brand}>{brand}</AppText>
           <View style={styles.row}>
             <View style={styles.rating}>
               <StarIcon color={colors.orange} />
-              <Text style={styles.ratingText}>{rating}</Text>
+              <AppText style={styles.ratingText}>{rating}</AppText>
             </View>
             <View style={styles.dot} />
-            <Text style={styles.locationText}>{bookings} bookings</Text>
+            <AppText style={styles.locationText}>{bookings} bookings</AppText>
           </View>
         </View>
       </View>

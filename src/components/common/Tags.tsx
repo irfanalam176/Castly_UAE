@@ -3,6 +3,7 @@ import React, { PropsWithChildren } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { SvgProps } from 'react-native-svg';
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 type Items = {
   label?: string;
@@ -20,14 +21,14 @@ const Tags = ({ items }: TagProps) => {
   return (
     <View style={[styles.tag, { backgroundColor: items?.bgColor }]}>
       {items?.icon}
-      <Text
+      <AppText
         style={[
           styles.tagText,
           { color: items?.color, marginLeft: items?.icon ? correctSize(6) : 0,fontFamily:items?.fontFamily??Fonts.Inter_SemiBold },
         ]}
       >
         {items?.label}
-      </Text>
+      </AppText>
     </View>
   );
 };

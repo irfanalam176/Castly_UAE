@@ -6,12 +6,14 @@ interface UserState {
   isLogin:boolean;
   accessToken: string | null;
   refreshToken: string | null;
+  isVerify: boolean
 }
 
 const initialState: UserState = {
   isLogin:false,
   accessToken: null,
   refreshToken: null,
+  isVerify: false
 };
 
 const userSlice = createSlice({
@@ -25,10 +27,14 @@ const userSlice = createSlice({
     setAccessToken: (state, action: PayloadAction<string>) => {
       state.accessToken = action.payload;
     },
+     setIsVerify: (state, action: PayloadAction<boolean>) => {
+      state.isVerify = action.payload;
+    },
     logout: (state) => {
       state.accessToken = null;
       state.refreshToken = null; 
       state.isLogin=false
+      state.isVerify = false
     },
     setLogin:(state,action)=>{
       state.isLogin=action.payload
@@ -49,5 +55,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setTokens, setAccessToken, logout,setLogin } = userSlice.actions;
+export const { setTokens, setAccessToken,setIsVerify, logout,setLogin } = userSlice.actions;
 export default userSlice.reducer;

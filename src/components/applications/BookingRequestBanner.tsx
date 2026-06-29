@@ -4,6 +4,7 @@ import ClockFill from '../../assets/svg/applications/ClockFill';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 const BookingRequestBanner = () => {
   return (
@@ -12,8 +13,8 @@ const BookingRequestBanner = () => {
         <ClockFill width={20} height={20} color={colors.white}/>
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.heading}>New Booking Request</Text>
-        <Text style={styles.description}>Review the details below and respond within 24 hours</Text>
+        <AppText style={styles.heading}>New Booking Request</AppText>
+        <AppText style={styles.description}>Review the details below and respond within 24 hours</AppText>
       </View>
     </View>
   );

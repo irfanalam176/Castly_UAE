@@ -3,6 +3,7 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface EditHeaderProps{
     title?:string;
@@ -12,9 +13,9 @@ interface EditHeaderProps{
 const EditHeader = ({title,onEditPress}:EditHeaderProps) => {
   return (
     <View style={styles.editHeader}>
-      <Text style={styles.subHeading}>{title}</Text>
+      <AppText style={styles.subHeading}>{title}</AppText>
       <TouchableOpacity onPress={onEditPress}>
-        <Text style={styles.editText}>Edit</Text>
+        <AppText style={styles.editText}>Edit</AppText>
       </TouchableOpacity>
     </View>
   );

@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CustomButton from '../common/CustomButton';
 import MapIcon from '../../assets/svg/applications/MapIcon';
+import AppText from '../common/AppText';
 
 interface LocationCardProps {
   location?: string;
@@ -31,11 +32,11 @@ const LocationCard = ({
           </View>
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.location}>{location}</Text>
-            {/* <Text style={styles.locationDetail}>{locationDetail}</Text> */}
-            <Text style={styles.locationDetail}>{country}</Text> 
+            <AppText style={styles.location}>{location}</AppText>
+            {/* <AppText style={styles.locationDetail}>{locationDetail}</AppText> */}
+            <AppText style={styles.locationDetail}>{country}</AppText> 
            {parking&&<View style={styles.parkingTextContainer}>
-              <Text style={styles.parkingText}>{parking}</Text>
+              <AppText style={styles.parkingText}>{parking}</AppText>
             </View>}
           </View>
           {/* <View>

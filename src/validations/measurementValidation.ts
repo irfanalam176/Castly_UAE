@@ -1,5 +1,5 @@
 // validations/measurementValidation.ts or add to a separate file
-import Toast from 'react-native-toast-message';
+import { showToast } from '../utils/toast';
 
 const VALID_CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
 export type ClothingSize = typeof VALID_CLOTHING_SIZES[number];
@@ -62,11 +62,10 @@ export const measurementValidation = (data: Step4Data): boolean => {
 
   for (const validation of validations) {
     if (validation.condition) {
-      Toast.show({
-        type: 'error',
-        text1: validation.title,
-        text2: validation.message,
-      });
+      showToast('error',
+        validation.title,
+        validation.message,
+      );
       return false;
     }
   }

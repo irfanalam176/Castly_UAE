@@ -11,6 +11,7 @@ import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import Badge from '../../common/Badge';
+import AppText from '../../common/AppText';
 
 interface AboutMeCardProps{
   bio?:string | null;
@@ -21,16 +22,16 @@ const AboutMeCard = ({onPress,bio,languages}:AboutMeCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
-        <Text style={styles.title}>About Me</Text>
+        <AppText style={styles.title}>About Me</AppText>
         <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
-          <Text style={styles.editText}>Edit</Text>
+          <AppText style={styles.editText}>Edit</AppText>
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.bio}>
+      <AppText style={styles.bio}>
         {bio}
-      </Text>
+      </AppText>
 
       <View style={styles.language}>
        {

@@ -115,13 +115,13 @@
 //   return (
 //     <View style={styles.container}>
 //       <View style={styles.cardHeader}>
-//         <Text style={styles.title}>
+//         <AppText style={styles.title}>
 //           Portfolio ({images.length}/{MAX_PHOTOS})
-//         </Text>
+//         </AppText>
 //         {canAddMore && (
 //           <TouchableOpacity style={styles.addBtn} onPress={handleAdd}>
 //             <PlusIcon width={12} height={12} color={colors.blue_5} />
-//             <Text style={styles.addText}>Add</Text>
+//             <AppText style={styles.addText}>Add</AppText>
 //           </TouchableOpacity>
 //         )}
 //       </View>
@@ -252,7 +252,6 @@ import {
 import { presignAndUpload } from '../../../utils/uploadToS3';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
-import Toast from 'react-native-toast-message';
 import CrossIcon from '../../vectorIcons/CrossIcon';
 import { useProfile } from '../../../hooks/useProfile';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
@@ -264,6 +263,8 @@ import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import AudioPlayerModal from '../../players/AudioPlayerModal';
 import VideoPlayerModal from '../../players/VideoPlayerModal';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 const MAX_MEDIA = 6;
 
 type GalleryMedia = {
@@ -424,19 +425,19 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
         ),
       );
 
-      Toast.show({
-        type: 'success',
-        text1: `${type === 'photo' ? 'Photo' : 'Video'} added to portfolio`,
-      });
+      showToast(
+        'success',
+        `${type === 'photo' ? 'Photo' : 'Video'} added to portfolio`,
+      );
       fetchProfile();
     } catch (err) {
       console.log(`${type} upload error:`, err);
       setMediaItems(prev => prev.filter(item => item.id !== tempId));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: `Could not upload ${type}. Please try again.`,
-      });
+      showToast(
+        'error',
+        'Upload failed',
+        `Could not upload ${type}. Please try again.`,
+      );
     }
   };
 
@@ -459,7 +460,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
       };
     } catch (err: any) {
       if (err?.code === 'CANCELED') return null;
-      Toast.show({ type: 'error', text1: 'Could not select audio file.' });
+      showToast('error', 'Could not select audio file.' );
       return null;
     }
   };
@@ -514,11 +515,11 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
         ),
       );
       if (uploadUri !== file.uri) await RNFS.unlink(uploadUri).catch(() => {});
-      Toast.show({ type: 'success', text1: 'Audio added to portfolio' });
+      showToast( 'success', 'Audio added to portfolio' );
       fetchProfile();
     } catch (err) {
       setMediaItems(prev => prev.filter(i => i.id !== tempId));
-      Toast.show({ type: 'error', text1: 'Could not upload audio.' });
+      showToast( 'error', 'Could not upload audio.' );
     }
   };
 
@@ -544,11 +545,11 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
 
       // For API items, delete from backend
       await deletePortfolioImage({ key: itemToDelete?.key }).unwrap();
-      Toast.show({ type: 'success', text1: 'Removed from portfolio' });
+      showToast( 'success', 'Removed from portfolio' );
       fetchProfile();
     } catch (err) {
       console.log('Delete error:', err);
-      Toast.show({ type: 'error', text1: 'Failed to remove' });
+      showToast( 'error', 'Failed to remove' );
     } finally {
       setDeleteModal(false);
     }
@@ -557,16 +558,16 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
-        <Text style={styles.title}>
+        <AppText style={styles.title}>
           Portfolio ({mediaItems.length}/{MAX_MEDIA})
-        </Text>
+        </AppText>
         {canAddMore && (
           <TouchableOpacity
             style={styles.addBtn}
             onPress={() => actionSheetRef.current?.show()}
           >
             <PlusIcon width={12} height={12} color={colors.blue_5} />
-            <Text style={styles.addText}>Add</Text>
+            <AppText style={styles.addText}>Add</AppText>
           </TouchableOpacity>
         )}
       </View>
@@ -608,7 +609,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
                     setAudioModalVisible(true);
                   }}
                 >
-                  <Text style={{ fontSize: 14 }}>🎵</Text>
+                  <AppText style={{ fontSize: 14 }}>🎵</AppText>
                 </TouchableOpacity>
               </>
             )}
@@ -658,7 +659,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
       >
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
-          <Text style={pickerStyles.title}>Add to Portfolio</Text>
+          <AppText style={pickerStyles.title}>Add to Portfolio</AppText>
 
           <TouchableOpacity
             style={pickerStyles.option}
@@ -668,13 +669,13 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🖼️</Text>
+              <AppText style={pickerStyles.optionEmoji}>🖼️</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Photo</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Photo</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Select from your gallery
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -686,13 +687,13 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎬</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎬</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Video</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Video</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Show your work in motion
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -704,11 +705,11 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎶</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Audio</Text>
-              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
+              <AppText style={pickerStyles.optionLabel}>Audio</AppText>
+              <AppText style={pickerStyles.optionSub}>Upload an audio clip</AppText>
             </View>
           </TouchableOpacity>
         </View>
@@ -737,18 +738,18 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.deleteModalContent}>
-            <Text style={styles.deleteModalTitle}>Remove Media</Text>
-            <Text style={styles.deleteModalMessage}>
+            <AppText style={styles.deleteModalTitle}>Remove Media</AppText>
+            <AppText style={styles.deleteModalMessage}>
               Are you sure you want to remove this{' '}
               {itemToDelete?.isVideo ? 'video' : 'photo'} from your portfolio?
-            </Text>
+            </AppText>
 
             <View style={styles.deleteModalButtons}>
               <TouchableOpacity
                 style={[styles.deleteModalButton, styles.cancelButton]}
                 onPress={() => setDeleteModal(false)}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <AppText style={styles.cancelButtonText}>Cancel</AppText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -759,7 +760,7 @@ const Gallery = ({ portfolioImages }: GalleryProps) => {
                 {isDeleting && (
                   <ActivityIndicator color={colors.white} size={'small'} />
                 )}
-                <Text style={styles.deleteButtonText}>Remove</Text>
+                <AppText style={styles.deleteButtonText}>Remove</AppText>
               </TouchableOpacity>
             </View>
           </View>

@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, StyleSheet, TextStyle, ViewStyle, StyleProp } f
 import React from 'react';
 import { View } from 'moti';
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 type Items = {
   id?: number;
@@ -35,11 +36,11 @@ const FilterBadge = ({
     >
       <View style={styles.badgeContainer}>
         {item?.icon || icon}
-        <Text
+        <AppText
           style={labelStyle}
         >
           {item?.label}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );

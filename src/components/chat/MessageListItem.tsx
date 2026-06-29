@@ -6,6 +6,7 @@ import { Fonts } from '../../assets/fonts';
 import FastImage from 'react-native-fast-image';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import { formatTime } from '../../utils/formatTime';
+import AppText from '../common/AppText';
 
 export interface MessageListItemProps {
   item?: any;
@@ -21,7 +22,7 @@ const MessageListItem = ({ item, onPress }: MessageListItemProps) => {
     >
       <View style={styles.initialContainer}>
         {item?.unreadCount > 0 && (
-          <Text style={styles.unread}>{item?.unreadCount}</Text>
+          <AppText style={styles.unread}>{item?.unreadCount}</AppText>
         )}
         {item?.brand.brandLogoUrl ? (
           <FastImage
@@ -30,21 +31,21 @@ const MessageListItem = ({ item, onPress }: MessageListItemProps) => {
             style={styles.brandLogo}
           />
         ) : (
-          <Text style={styles.initial}>{item?.brand?.brandName.trim()[0]}</Text>
+          <AppText style={styles.initial}>{item?.brand?.brandName.trim()[0]}</AppText>
         )}
-        {item?.online && <Text style={styles.status}>{item?.online}</Text>}
+        {item?.online && <AppText style={styles.status}>{item?.online}</AppText>}
       </View>
 
       <View style={styles.rightContainer}>
         <View style={styles.row}>
-          <Text style={styles.name}>{item?.brand?.brandName}</Text>
-          <Text style={styles.time}>{formatTime(item?.updatedAt)}</Text>
+          <AppText style={styles.name}>{item?.brand?.brandName}</AppText>
+          <AppText style={styles.time}>{formatTime(item?.updatedAt)}</AppText>
         </View>
-        <Text style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
+        <AppText style={styles.lastMessage} ellipsizeMode="tail" numberOfLines={1}>
           {item?.messages.length == 0
             ? 'No Conversation Yet'
             : item?.messages[item?.messages.length-1].text}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );

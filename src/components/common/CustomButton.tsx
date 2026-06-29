@@ -14,6 +14,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
 import RightArrowIcon from '../../assets/svg/common/RightArrowIcon';
+import AppText from './AppText';
 
 const DEBOUNCE_DELAY = 500; // ms — adjust as needed
 
@@ -76,7 +77,7 @@ const CustomButton = ({
       ) : (
         <>
           {renderIcon()}
-          <Text
+          <AppText
             allowFontScaling={false}
             maxFontSizeMultiplier={1}
             style={[
@@ -88,7 +89,7 @@ const CustomButton = ({
             ]}
           >
             {title}
-          </Text>
+          </AppText>
         </>
       )}
 

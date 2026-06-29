@@ -20,7 +20,8 @@ import { RootState } from '../../redux/stores/store';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../utils/permissions';
 import { presignAndUpload } from '../../utils/uploadToS3';
-import Toast from 'react-native-toast-message';
+import AppText from '../../components/common/AppText';
+import { showToast } from '../../utils/toast';
 
 const STAGGER = 150;
 
@@ -62,11 +63,10 @@ const Verify = () => {
     } catch (err) {
       console.log('upload error', err);
 
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'Could not upload ID. Please try again.',
-      });
+      showToast('error',
+        'Upload failed',
+         'Could not upload ID. Please try again.',
+      );
       setIdImageUri(null);
     } finally {
       setUploadingId(false);
@@ -76,8 +76,8 @@ const Verify = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Almost done 🎉</Text>
-        <Text style={styles.subHeading}>Final step — verify & agree.</Text>
+        <AppText style={styles.title}>Almost done 🎉</AppText>
+        <AppText style={styles.subHeading}>Final step — verify & agree.</AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -113,10 +113,10 @@ const Verify = () => {
               <CheckIcon color={colors.white} width={12} height={13} />
             )}
           </View>
-          <Text style={styles.termText}>
+          <AppText style={styles.termText}>
             I agree to Castly's ID Verification consent. My data is encrypted
             and never shared without consent.
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </SlideLeftFade>
 
@@ -131,10 +131,10 @@ const Verify = () => {
               <CheckIcon color={colors.white} width={12} height={13} />
             )}
           </View>
-          <Text style={styles.termText}>
+          <AppText style={styles.termText}>
             I agree to Castly's Terms of Service, Privacy Policy, and Talent
             Code of Conduct.
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </SlideLeftFade>
 

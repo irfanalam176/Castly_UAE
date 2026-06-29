@@ -13,6 +13,7 @@ import BlueTick from '../../../assets/svg/Profile/BlueTick';
 import CustomButton from '../../common/CustomButton';
 import PlusIcon from '../../../assets/svg/common/PlusIcon';
 import { useProfile } from '../../../hooks/useProfile';
+import AppText from '../../common/AppText';
 
 interface SocialMediaCardProps {
   onPress?: () => void;
@@ -72,10 +73,10 @@ const SocialMediaCard = ({ onPress, onAddAccount }: SocialMediaCardProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardHeader}>
-        <Text style={styles.title}>Social Media</Text>
+        <AppText style={styles.title}>Social Media</AppText>
         <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
-          <Text style={styles.editText}>Edit</Text>
+          <AppText style={styles.editText}>Edit</AppText>
         </TouchableOpacity>
       </View>
 
@@ -98,7 +99,7 @@ const SocialMediaCard = ({ onPress, onAddAccount }: SocialMediaCardProps) => {
           >
             <View style={styles.row}>
               <View style={styles.iconContainer}>{icon}</View>
-              <Text style={styles.platformName}>{subtitle}</Text>
+              <AppText style={styles.platformName}>{subtitle}</AppText>
             </View>
             <BlueTick />
           </TouchableOpacity>

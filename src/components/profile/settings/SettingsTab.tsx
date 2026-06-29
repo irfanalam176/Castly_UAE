@@ -18,6 +18,7 @@ import {
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
+import AppText from '../../common/AppText';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import EditActionSheet from '../EditProfile/EditActionSheet';
 import {
@@ -146,7 +147,7 @@ const SettingsTab = () => {
           disabled={isSendingDeleteOtp}
         />
 
-        {/* <Text style={styles.footerText}>Castly Talent v2.4.1</Text> */}
+        {/* <AppText style={styles.footerText}>Castly Talent v2.4.1</AppText> */}
       </SlideLeftFade>
     </View>
   );

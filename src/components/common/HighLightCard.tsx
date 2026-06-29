@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import Icons from '../vectorIcons/Icons';
 import { Fonts } from '../../assets/fonts';
 import CustomButton from './CustomButton';
+import AppText from './AppText';
 
 const HighLightCard = ({
   title,
@@ -61,35 +62,35 @@ const HighLightCard = ({
           />
         </View>
         <View>
-          <Text style={[styles.titleText, { fontSize: titleSize || 14 }]}>
+          <AppText style={[styles.titleText, { fontSize: titleSize || 14 }]}>
             {title}
-          </Text>
+          </AppText>
           <View style={styles.descriptionContainer}>
-            <Text
+            <AppText
               style={[
                 styles.descriptionText,
                 { fontSize: descriptionSize || 12 },
               ]}
             >
               {description}
-            </Text>
+            </AppText>
           </View>
 
-          <Text style={styles.subDescriptionText}>{subDescription}</Text>
+          <AppText style={styles.subDescriptionText}>{subDescription}</AppText>
 
           {!outerChildren && children}
 
           {footer && (
             <View style={styles.footer}>
               <View style={{ flex: 1, alignItems: 'flex-start' }}>
-                <Text
+                <AppText
                   style={[
                     styles.footerLabel,
                     { color: footerLableColor || colors.gray_3 },
                   ]}
                 >
                   {footerLable}
-                </Text>
+                </AppText>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 {footerBtn && (
@@ -120,7 +121,7 @@ const HighLightCard = ({
                       style={styles.status}
                     />
 
-                    <Text style={styles.verifiedText}>Verified</Text>
+                    <AppText style={styles.verifiedText}>Verified</AppText>
                   </View>
                 )}
               </View>

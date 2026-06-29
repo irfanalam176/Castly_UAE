@@ -10,6 +10,7 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../navigation/navigationTypes';
 import { stackRoutes } from '../../navigation/screenIds';
 import { useProfile } from '../../hooks/useProfile';
+import AppText from '../../components/common/AppText';
 const STAGGER = 150;
 
 const StartBrowsing = () => {
@@ -28,16 +29,16 @@ const StartBrowsing = () => {
     <View style={styles.body}>
       {/* 1 — Title */}
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>You're In! 🎉</Text>
+        <AppText style={styles.title}>You're In! 🎉</AppText>
       </SlideLeftFade>
 
       {/* 2 — Welcome Text */}
       <SlideLeftFade delay={STAGGER * 2}>
-        <Text style={styles.mainText}>
+        <AppText style={styles.mainText}>
           Welcome to Castly,{' '}
-          <Text style={styles.bold}>{profile?.name.split(' ')[0]}</Text>. Your
+          <AppText style={styles.bold}>{profile?.name.split(' ')[0]}</AppText>. Your
           profile is live and you're already being matched to campaigns.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       {/* 3 — Talent Info Table */}
@@ -55,9 +56,9 @@ const StartBrowsing = () => {
 
       {/* 5 — Footer */}
       <SlideLeftFade delay={STAGGER * 5}>
-        <Text style={styles.footerText}>
+        <AppText style={styles.footerText}>
           Complete your ID verification to unlock premium listings
-        </Text>
+        </AppText>
       </SlideLeftFade>
     </View>
   );

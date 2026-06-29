@@ -8,6 +8,7 @@ import CheckCircleIcon from '../../assets/svg/common/CheckCircleIcon';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
 import CastlyLogoIcon from '../../assets/svg/common/CastlyLogoIcon';
+import AppText from '../common/AppText';
 
 type PaymentBreakdown = {
   grossPay: number;
@@ -68,7 +69,7 @@ const BookingStatusCard = ({
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <CastlyLogoIcon width={15} height={15} color={colors.primary} />
-          <Text style={styles.headerTitle}>Castly Escrow</Text>
+          <AppText style={styles.headerTitle}>Castly Escrow</AppText>
         </View>
         <Badge
           title="Funds Locked 🔒"
@@ -81,30 +82,30 @@ const BookingStatusCard = ({
 
       {/* Amount Card */}
       <View style={styles.amountCard}>
-        <Text style={styles.securedLabel}>Secured in Escrow</Text>
-        <Text style={styles.amountText}>AED {grossPay.toLocaleString()}</Text>
-        <Text style={styles.amountSubtext}>AED held securely by Castly</Text>
+        <AppText style={styles.securedLabel}>Secured in Escrow</AppText>
+        <AppText style={styles.amountText}>AED {grossPay.toLocaleString()}</AppText>
+        <AppText style={styles.amountSubtext}>AED held securely by Castly</AppText>
       </View>
 
       {/* Pay Breakdown */}
       <View style={styles.breakdown}>
         <View style={styles.row}>
-          <Text style={styles.td}>Gross Pay</Text>
-          <Text style={styles.tdValue}>AED {grossPay.toLocaleString()}</Text>
+          <AppText style={styles.td}>Gross Pay</AppText>
+          <AppText style={styles.tdValue}>AED {grossPay.toLocaleString()}</AppText>
         </View>
         <View style={styles.divider} />
         <View style={styles.row}>
-          <Text style={styles.td}>Castly Fee ({feePercent}%)</Text>
-          <Text style={[styles.tdValue, styles.feeText]}>
+          <AppText style={styles.td}>Castly Fee ({feePercent}%)</AppText>
+          <AppText style={[styles.tdValue, styles.feeText]}>
             -AED {castlyFee.toLocaleString()}
-          </Text>
+          </AppText>
         </View>
         <View style={styles.divider} />
         <View style={styles.row}>
-          <Text style={styles.td}>Your Net Pay</Text>
-          <Text style={[styles.tdValue, styles.netPayText]}>
+          <AppText style={styles.td}>Your Net Pay</AppText>
+          <AppText style={[styles.tdValue, styles.netPayText]}>
             AED {netPay.toLocaleString()}
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -112,17 +113,17 @@ const BookingStatusCard = ({
       {expectedReleaseDate && (
         <View style={styles.dateContainer}>
           <CalendarIcon width={12} height={12} color={colors.darkGreen_6} />
-          <Text style={styles.date}>
+          <AppText style={styles.date}>
             Expected release:{' '}
-            <Text style={styles.dateBold}>
+            <AppText style={styles.dateBold}>
               {formatDate(expectedReleaseDate)}
-            </Text>
-          </Text>
+            </AppText>
+          </AppText>
         </View>
       )}
 
       {/* Escrow Journey */}
-      <Text style={styles.heading}>ESCROW JOURNEY</Text>
+      <AppText style={styles.heading}>ESCROW JOURNEY</AppText>
 
       <View style={styles.timeline}>
         {steps.map((step, index) => {
@@ -159,7 +160,7 @@ const BookingStatusCard = ({
                   />
                 )}
               </View>
-              <Text
+              <AppText
                 style={[
                   styles.stepLabel,
                   step.active && styles.activeStepLabel,
@@ -167,7 +168,7 @@ const BookingStatusCard = ({
                 ]}
               >
                 {step.label}
-              </Text>
+              </AppText>
             </View>
           );
         })}

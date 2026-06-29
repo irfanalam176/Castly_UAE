@@ -7,7 +7,8 @@ import { Fonts } from '../../../../assets/fonts';
 import CustomSwitch from '../../../common/CustomSwitch';
 import CheveronRight from '../../../../assets/svg/kyc/CheveronRight';
 import DownloadIcon from '../../../../assets/svg/chat/DownloadIcon';
-import Toast from 'react-native-toast-message';
+import AppText from '../../../common/AppText';
+import { showToast } from '../../../../utils/toast';
 
 type PrivacySetting = {
   key: string;
@@ -54,8 +55,8 @@ const PrivacyData = () => {
             <View key={item.key}>
               <View style={styles.row}>
                 <View style={styles.rowInfo}>
-                  <Text style={styles.rowLabel}>{item.label}</Text>
-                  <Text style={styles.rowSub}>{item.description}</Text>
+                  <AppText style={styles.rowLabel}>{item.label}</AppText>
+                  <AppText style={styles.rowSub}>{item.description}</AppText>
                 </View>
                 <CustomSwitch
                   value={settings[item.key as keyof typeof settings]}
@@ -73,18 +74,18 @@ const PrivacyData = () => {
         style={styles.actionRow}
         activeOpacity={0.7}
         onPress={() => {
-          Toast.show({
-            type: 'info',
-            text2: 'This service will be available soon'
-          })
+          showToast(
+            'info',
+            'This service will be available soon'
+          )
         }}
       >
         <View style={styles.actionIconBox}>
           <DownloadIcon />
         </View>
         <View style={styles.actionInfo}>
-          <Text style={styles.actionLabel}>Download My Data</Text>
-          <Text style={styles.actionSub}>Export all your Castly data as JSON</Text>
+          <AppText style={styles.actionLabel}>Download My Data</AppText>
+          <AppText style={styles.actionSub}>Export all your Castly data as JSON</AppText>
         </View>
         <CheveronRight />
       </TouchableOpacity>

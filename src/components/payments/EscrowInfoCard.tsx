@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import ShieldIcon from '../../assets/svg/common/ShieldIcon';
+import AppText from '../common/AppText';
 
 const ESCROW_STEPS = [
   { step: 1, label: 'Booked' },
@@ -24,13 +25,13 @@ const EscrowInfoCard = () => {
         </View>
 
         <View style={styles.text}>
-          <Text style={styles.title}>How Castly Escrow Works</Text>
-          <Text style={styles.description}>
+          <AppText style={styles.title}>How Castly Escrow Works</AppText>
+          <AppText style={styles.description}>
             When a brand books you, they deposit your full fee into Castly
             Escrow. Funds are held securely until the shoot completes and both
             parties confirm. You receive net pay (minus 10% Castly fee) within
             14 business days.
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -47,20 +48,20 @@ const EscrowInfoCard = () => {
                     isActive && styles.stepCircleActive,
                   ]}
                 >
-                  <Text
+                  <AppText
                     style={[
                       styles.stepNumber,
                       isActive && styles.stepNumberActive,
                     ]}
                   >
                     {item.step}
-                  </Text>
+                  </AppText>
                 </View>
-                <Text
+                <AppText
                   style={[styles.stepLabel, isActive && styles.stepLabelActive]}
                 >
                   {item.label}
-                </Text>
+                </AppText>
               </View>
             </View>
           );

@@ -23,10 +23,11 @@ import {
 } from '../redux/reducers/forgotPasswordSlice';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
-import Toast from 'react-native-toast-message';
 import { RootState } from '../redux/stores/store';
 import { NavProp } from '../navigation/navigationTypes';
 import { useSendOtpMutation, useVerifyOtpMutation } from '../services/authApi';
+import AppText from '../components/common/AppText';
+import { showToast } from '../utils/toast';
 
 const Otp = () => {
   const navigation = useNavigation<NavProp>();
@@ -86,10 +87,9 @@ const Otp = () => {
       dispatch(setResetTokenReducer(resp.resetToken));
       navigation.navigate(stackRoutes.NewPassword);
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Invalid OTP. Please try again.',
-      });
+      showToast( 'error',
+        e?.data?.message ?? 'Invalid OTP. Please try again.',
+      );
     }
   };
 
@@ -102,12 +102,11 @@ const Otp = () => {
     try {
       await sendOtp({ email }).unwrap();
       setTimer(90);
-      Toast.show({ type: 'success', text1: 'Code resent successfully!' });
+      showToast( 'success', 'Code resent successfully!' );
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Failed to resend code. Please try again.',
-      });
+      showToast('error',
+       e?.data?.message ?? 'Failed to resend code. Please try again.',
+      );
     }
   };
 
@@ -116,11 +115,11 @@ const Otp = () => {
       <ScrollView contentContainerStyle={styles.content}>
         <LogoHeader />
 
-        <Text style={styles.title}>Verify Your Email</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>Verify Your Email</AppText>
+        <AppText style={styles.subtitle}>
           We've sent a 4-digit code to{'\n'} {/* fixed: was "6-digit" */}
-          <Text style={styles.phoneNumber}>{email}</Text>
-        </Text>
+          <AppText style={styles.phoneNumber}>{email}</AppText>
+        </AppText>
 
         {/* OTP Input */}
         <View style={styles.otpContainer}>
@@ -141,6 +140,8 @@ const Otp = () => {
               keyboardType="number-pad"
               maxLength={1}
               selectTextOnFocus
+              allowFontScaling={false}
+  maxFontSizeMultiplier={1}
             />
           ))}
         </View>
@@ -150,26 +151,26 @@ const Otp = () => {
           <View style={styles.timerIcon}>
             <ClockOutlineIcon color={colors.purple} />
           </View>
-          <Text style={styles.timerText}>
+          <AppText style={styles.timerText}>
             Code expires in {formatTime(timer)}
-          </Text>
+          </AppText>
         </View>
 
         {/* Resend Code */}
         <View style={styles.resendContainer}>
-          <Text style={styles.resendLabel}>Didn't receive the code?</Text>
+          <AppText style={styles.resendLabel}>Didn't receive the code?</AppText>
           <TouchableOpacity
             onPress={resendEmail}
             disabled={isResendDisabled || isResending}
           >
-            <Text
+            <AppText
               style={[
                 styles.resendButton,
                 isResendDisabled && styles.resendButtonDisabled, // gray when timer running
               ]}
             >
               {isResending ? 'Resending...' : 'Resend Code'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
 
@@ -185,11 +186,11 @@ const Otp = () => {
             <LockIcon width={15.75} height={18} color={colors.purple} />
           </View>
           <View style={styles.securityTextContainer}>
-            <Text style={styles.securityTitle}>Secure Verification</Text>
-            <Text style={styles.securityDescription}>
+            <AppText style={styles.securityTitle}>Secure Verification</AppText>
+            <AppText style={styles.securityDescription}>
               This code helps us verify your identity and keep your account
               safe. Never share this code with anyone.
-            </Text>
+            </AppText>
           </View>
         </LinearGradient>
 

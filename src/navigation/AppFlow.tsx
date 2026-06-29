@@ -129,16 +129,17 @@ const Stack = createNativeStackNavigator();
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const token = useSelector((s: RootState) => s.user.accessToken);
+  const isVerify = useSelector((s: RootState) => s.user.isVerify);
   const navigation = useNavigation<any>();
   const { authModalVisible, requireAuth, handleLogin, handleSignUp, handleClose } = useAuthGuard();
 
   useEffect(() => {
-    if (!token) {
+    if (!isVerify) {
       requireAuth();
     }
-  }, [token]);
+  }, [isVerify]);
 
-  if (token) return <>{children}</>;
+  if (isVerify) return <>{children}</>;
 
   return (
     <AuthPromptModal

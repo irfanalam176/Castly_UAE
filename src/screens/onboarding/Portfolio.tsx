@@ -277,14 +277,14 @@
 //   return (
 //     <View>
 //       <SlideLeftFade delay={STAGGER * 1}>
-//         <Text style={styles.title}>Show your work</Text>
-//         <Text style={styles.subHeading}>
+//         <AppText style={styles.title}>Show your work</AppText>
+//         <AppText style={styles.subHeading}>
 //           Upload photos and videos to attract more bookings.
-//         </Text>
+//         </AppText>
 //       </SlideLeftFade>
 
 //       <SlideLeftFade delay={STAGGER * 2}>
-//         <Text style={styles.inputLabel}>Profile Photo *</Text>
+//         <AppText style={styles.inputLabel}>Profile Photo *</AppText>
 //         <View style={styles.mainPhotoRow}>
 //           <View>
 //             <CameraButton
@@ -300,19 +300,19 @@
 //             )}
 //           </View>
 //           <View>
-//             <Text style={styles.photoText}>Your main photo</Text>
-//             <Text style={styles.photoTip}>
+//             <AppText style={styles.photoText}>Your main photo</AppText>
+//             <AppText style={styles.photoTip}>
 //               Clear, well-lit face photo {'\n'}No sunglasses or filters
-//             </Text>
+//             </AppText>
 //           </View>
 //         </View>
 //       </SlideLeftFade>
 
 //       <SlideLeftFade delay={STAGGER * 3}>
 //         <View style={styles.row}>
-//           <Text style={styles.inputLabel}>
+//           <AppText style={styles.inputLabel}>
 //             Portfolio ({mediaItems.length}/{MAX_MEDIA})
-//           </Text>
+//           </AppText>
 //           {canAddMore && (
 //             <Pressable
 //               style={styles.addBtn}
@@ -320,7 +320,7 @@
 //               disabled={uploadingIndex !== null}
 //             >
 //               <PlusIcon width={10} height={10} color={colors.blue_5} />
-//               <Text style={styles.addText}>Add Photos / Videos</Text>
+//               <AppText style={styles.addText}>Add Photos / Videos</AppText>
 //             </Pressable>
 //           )}
 //         </View>
@@ -351,11 +351,11 @@
 //       </SlideLeftFade>
 
 //       <SlideLeftFade delay={STAGGER * 5}>
-//         <Text style={styles.banner}>
+//         <AppText style={styles.banner}>
 //           ⚡ Talent with 4+ portfolio items get{' '}
-//           <Text style={styles.boldText}>3× more brand views</Text> in their
+//           <AppText style={styles.boldText}>3× more brand views</AppText> in their
 //           first week.
-//         </Text>
+//         </AppText>
 //       </SlideLeftFade>
 //     </View>
 //   );
@@ -467,6 +467,7 @@ import { pick, types } from '@react-native-documents/picker';
 import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import AudioPlayerModal from '../../components/players/AudioPlayerModal';
+import AppText from '../../components/common/AppText';
 const MAX_MEDIA = 6;
 const STAGGER = 150;
 
@@ -784,14 +785,14 @@ const Portfolio = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Show your work</Text>
-        <Text style={styles.subHeading}>
+        <AppText style={styles.title}>Show your work</AppText>
+        <AppText style={styles.subHeading}>
           Upload photos and videos to attract more bookings.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
-        <Text style={styles.inputLabel}>Profile Photo *</Text>
+        <AppText style={styles.inputLabel}>Profile Photo *</AppText>
         <View style={styles.mainPhotoRow}>
           <View>
             <CameraButton
@@ -807,19 +808,19 @@ const Portfolio = () => {
             )}
           </View>
           <View>
-            <Text style={styles.photoText}>Your main photo</Text>
-            <Text style={styles.photoTip}>
+            <AppText style={styles.photoText}>Your main photo</AppText>
+            <AppText style={styles.photoTip}>
               Clear, well-lit face photo {'\n'}No sunglasses or filters
-            </Text>
+            </AppText>
           </View>
         </View>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.row}>
-          <Text style={styles.inputLabel}>
+          <AppText style={styles.inputLabel}>
             Portfolio ({mediaItems.length}/{MAX_MEDIA})
-          </Text>
+          </AppText>
           {canAddMore && (
             <Pressable
               style={styles.addBtn}
@@ -827,7 +828,7 @@ const Portfolio = () => {
               disabled={uploadingIndex !== null}
             >
               <PlusIcon width={10} height={10} color={colors.blue_5} />
-              <Text style={styles.addText}>Add Photos / Videos</Text>
+              <AppText style={styles.addText}>Add Photos / Videos</AppText>
             </Pressable>
           )}
         </View>
@@ -867,11 +868,11 @@ const Portfolio = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 5}>
-        <Text style={styles.banner}>
+        <AppText style={styles.banner}>
           ⚡ Talent with 4+ portfolio items get{' '}
-          <Text style={styles.boldText}>3× more brand views</Text> in their
+          <AppText style={styles.boldText}>3× more brand views</AppText> in their
           first week.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <ActionSheet
@@ -891,7 +892,7 @@ const Portfolio = () => {
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
 
-          <Text style={pickerStyles.title}>Add to Portfolio</Text>
+          <AppText style={pickerStyles.title}>Add to Portfolio</AppText>
 
           <TouchableOpacity
             style={pickerStyles.option}
@@ -901,14 +902,14 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🖼️</Text>
+              <AppText style={pickerStyles.optionEmoji}>🖼️</AppText>
             </View>
 
             <View>
-              <Text style={pickerStyles.optionLabel}>Photo</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Photo</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Select from your gallery
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -920,14 +921,14 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎬</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎬</AppText>
             </View>
 
             <View>
-              <Text style={pickerStyles.optionLabel}>Video</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Video</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Show your work in motion
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -939,11 +940,11 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎶</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Audio</Text>
-              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
+              <AppText style={pickerStyles.optionLabel}>Audio</AppText>
+              <AppText style={pickerStyles.optionSub}>Upload an audio clip</AppText>
             </View>
           </TouchableOpacity>
         </View>

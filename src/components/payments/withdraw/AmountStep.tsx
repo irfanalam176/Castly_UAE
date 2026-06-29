@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProfile } from '../../../hooks/useProfile';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
+import AppText from '../../common/AppText';
 
 const QUICK_AMOUNTS = ['500', '1K', '2.5K', '5K', 'All'];
 
@@ -76,33 +77,33 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
       ]}
     >
       <View style={styles.balanceCard}>
-        <Text style={styles.balanceLabel}>Available to Withdraw</Text>
-        <Text style={styles.balanceAmount}>
+        <AppText style={styles.balanceLabel}>Available to Withdraw</AppText>
+        <AppText style={styles.balanceAmount}>
           AED {MAX_WITHDRAWAL.toLocaleString()}
-        </Text>
-        <Text style={styles.balanceSub}>Released from completed jobs</Text>
+        </AppText>
+        <AppText style={styles.balanceSub}>Released from completed jobs</AppText>
       </View>
 
       <View style={styles.amountRow}>
-        <Text style={styles.aedLabel}>AED</Text>
-        <Text style={styles.amountText}>{amount || '0'}</Text>
+        <AppText style={styles.aedLabel}>AED</AppText>
+        <AppText style={styles.amountText}>{amount || '0'}</AppText>
       </View>
 
-      {isConfirmed && <Text style={styles.confirmed}>✓ Amount confirmed</Text>}
+      {isConfirmed && <AppText style={styles.confirmed}>✓ Amount confirmed</AppText>}
       {belowMin && (
-        <Text style={styles.errorText}>
+        <AppText style={styles.errorText}>
           Minimum withdrawal is AED {minAmount.toLocaleString()}
-        </Text>
+        </AppText>
       )}
       {/* {exceedsMax && (
-        <Text style={styles.errorText}>
+        <AppText style={styles.errorText}>
           Maximum withdrawal is AED {MAX_WITHDRAWAL.toLocaleString()}
-        </Text>
+        </AppText>
       )}
       {exceedsMax && (
-        <Text style={styles.errorText}>
+        <AppText style={styles.errorText}>
           Exceeds your limit of AED {MAX_WITHDRAWAL.toLocaleString()}
-        </Text>
+        </AppText>
       )} */}
 
       <View style={styles.quickRow}>
@@ -114,11 +115,11 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
               style={[styles.quickBtn, isActive && styles.quickBtnActive]}
               onPress={() => setAmount(value)}
             >
-              <Text
+              <AppText
                 style={[styles.quickText, isActive && styles.quickTextActive]}
               >
                 {label}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           );
         })}
@@ -133,7 +134,7 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
               onPress={() => k && handleKey(k)}
               disabled={k === ''}
             >
-              <Text style={styles.numKeyText}>{k}</Text>
+              <AppText style={styles.numKeyText}>{k}</AppText>
             </TouchableOpacity>
           ),
         )}
@@ -141,11 +142,11 @@ const AmountStep = ({ amount, setAmount, onContinue }: Props) => {
 
       <View style={styles.feeRow}>
         <ShieldIcon color={colors.darkGreen_6} width={13} height={13} />
-        <Text style={styles.feeText}>
-          <Text style={styles.feeBold}>No withdrawal fee.</Text> Castly charges
+        <AppText style={styles.feeText}>
+          <AppText style={styles.feeBold}>No withdrawal fee.</AppText> Castly charges
           0% on fund withdrawals. Your bank may apply standard IBAN transfer
           fees.
-        </Text>
+        </AppText>
       </View>
 
       <CustomButton

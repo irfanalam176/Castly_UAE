@@ -24,6 +24,7 @@ import {
 import { RootState } from '../../redux/stores/store';
 import Geolocation from '@react-native-community/geolocation';
 import { requestLocationPermission } from '../../utils/permissions';
+import AppText from '../../components/common/AppText';
 
 const BIO_MAX_LENGTH = 300;
 const STAGGER = 150;
@@ -123,8 +124,8 @@ const YourStory = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Your story</Text>
-        <Text style={styles.subHeading}>Tell brands who you are.</Text>
+        <AppText style={styles.title}>Your story</AppText>
+        <AppText style={styles.subHeading}>Tell brands who you are.</AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -152,10 +153,10 @@ const YourStory = () => {
       {/* rest unchanged */}
       <SlideLeftFade delay={STAGGER * 3}>
         <View style={styles.row}>
-          <Text style={styles.inputLabel}>Bio *</Text>
-          <Text style={styles.count}>
+          <AppText style={styles.inputLabel}>Bio *</AppText>
+          <AppText style={styles.count}>
             {bio.length}/{BIO_MAX_LENGTH}
-          </Text>
+          </AppText>
         </View>
         <TextInput
           multiline
@@ -168,13 +169,15 @@ const YourStory = () => {
               dispatch(setField({ bio: text }));
           }}
           maxLength={BIO_MAX_LENGTH}
+          allowFontScaling={false}
+  maxFontSizeMultiplier={1}
         />
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 4}>
-        <Text style={styles.inputLabel}>
+        <AppText style={styles.inputLabel}>
           Specialties (select all that apply)
-        </Text>
+        </AppText>
         <View style={styles.badgesContainer}>
           {SPECIALTIES.map(item => {
             const isSelected = specialities.includes(item.label);
@@ -215,7 +218,7 @@ const YourStory = () => {
             style={styles.modalContainer}
             onPress={() => {}}
           >
-            <Text style={styles.modalTitle}>Select Location</Text>
+            <AppText style={styles.modalTitle}>Select Location</AppText>
             <TextInput
               style={styles.searchInput}
               placeholder="Search location…"
@@ -233,7 +236,7 @@ const YourStory = () => {
                   style={styles.locationItem}
                   onPress={() => handleSelectLocation(item)}
                 >
-                  <Text style={styles.locationItemText}>{item}</Text>
+                  <AppText style={styles.locationItemText}>{item}</AppText>
                 </TouchableOpacity>
               )}
               ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -244,17 +247,17 @@ const YourStory = () => {
                     style={styles.locationItem}
                     onPress={() => handleSelectLocation(locationSearch)}
                   >
-                    <Text
+                    <AppText
                       style={[
                         styles.locationItemText,
                         { color: colors.darkgray_1 },
                       ]}
                     >
                       Use "{locationSearch}"
-                    </Text>
+                    </AppText>
                   </TouchableOpacity>
                 ) : (
-                  <Text style={styles.noResults}>No locations found</Text>
+                  <AppText style={styles.noResults}>No locations found</AppText>
                 )
               }
             />

@@ -11,6 +11,7 @@ import { presignAndUpload } from '../../../utils/uploadToS3';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
 import { ROUTES } from '../../../services/routes';
+import AppText from '../../common/AppText';
 
 interface EditBannerProps {
   onKeyChange?: (key: string, localUri: string) => void; 
@@ -76,9 +77,9 @@ const EditBanner = ({ onKeyChange,image }: EditBannerProps) => {
             color={uploading ? colors.gray_3 : colors.white}
           />
         </View>
-        <Text style={styles.editText}>
+        <AppText style={styles.editText}>
           {uploading ? 'Uploading...' : 'Change Cover'}
-        </Text>
+        </AppText>
       </TouchableOpacity>
     </View>
   );

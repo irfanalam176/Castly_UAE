@@ -5,14 +5,15 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import ShieldIcon from '../../assets/svg/applications/ShieldIcon';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 const EarningCard = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.heading}>Your Earnings</Text>
-          <Text style={styles.description}>AED 800</Text>
+          <AppText style={styles.heading}>Your Earnings</AppText>
+          <AppText style={styles.description}>AED 800</AppText>
         </View>
         <View style={styles.iconContainer}>
           <CoinsIcon />
@@ -21,9 +22,9 @@ const EarningCard = () => {
 
       <View style={styles.footer}>
         <ShieldIcon color={colors.white} />
-        <Text style={styles.footerText}>
+        <AppText style={styles.footerText}>
           Secured in escrow • Released after completion
-        </Text>
+        </AppText>
       </View>
     </View>
   );

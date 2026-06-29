@@ -8,6 +8,7 @@ import { SlideLeftFade } from '../../components/Animation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import AppText from '../../components/common/AppText';
 
 const clothSizeList = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const STAGGER = 150;
@@ -20,8 +21,8 @@ const Measurements = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Your measurements</Text>
-        <Text style={styles.subHeading}>Help brands find the perfect fit.</Text>
+        <AppText style={styles.title}>Your measurements</AppText>
+        <AppText style={styles.subHeading}>Help brands find the perfect fit.</AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -118,7 +119,7 @@ const Measurements = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 5}>
-        <Text style={styles.inputLabel}>Clothing Size</Text>
+        <AppText style={styles.inputLabel}>Clothing Size</AppText>
         <View style={styles.sizes}>
           {clothSizeList.map(size => {
             const isActive = clothingSize === size;
@@ -137,7 +138,7 @@ const Measurements = () => {
                   isActive ? [styles.radio, styles.radioActive] : styles.radio
                 }
               >
-                <Text
+                <AppText
                   style={
                     isActive
                       ? [styles.radioText, styles.radioTextActive]
@@ -145,7 +146,7 @@ const Measurements = () => {
                   }
                 >
                   {size}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             );
           })}
@@ -153,10 +154,10 @@ const Measurements = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 6}>
-        <Text style={styles.banner}>
+        <AppText style={styles.banner}>
           💡 Accurate measurements increase your match score by up to 40% and
           help brands find you faster.
-        </Text>
+        </AppText>
       </SlideLeftFade>
     </View>
   );

@@ -3,6 +3,7 @@ import React from 'react'
 import { correctSize } from '../../utils'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
+import AppText from '../common/AppText'
 
 interface DayRadioProps {
   style?: StyleProp<ViewStyle>;
@@ -18,7 +19,7 @@ const DayRadio = ({ style, day, onPress, isActive }: DayRadioProps) => {
       style={[styles.radio, isActive && styles.radioActive, style]}
       onPress={onPress}
     >
-      <Text style={isActive ? [styles.day, styles.dayActive] : styles.day}>{day}</Text>
+      <AppText style={isActive ? [styles.day, styles.dayActive] : styles.day}>{day}</AppText>
       <View style={isActive ? [styles.dot, styles.dotActive] : styles.dot} />
     </TouchableOpacity>
   )

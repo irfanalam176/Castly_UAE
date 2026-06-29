@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 interface WorkSampleCardProps {
   count?: number;
@@ -18,16 +19,16 @@ const WorkSampleCard = ({ count = 0 }: WorkSampleCardProps) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Select Work Samples</Text>
+      <AppText style={styles.title}>Select Work Samples</AppText>
 
-      <Text style={styles.limit}>
+      <AppText style={styles.limit}>
         Choose up to 4 pieces most relevant to this shoot.
-      </Text>
+      </AppText>
 
       <View style={styles.countRow}>
-        <Text style={styles.count}>
+        <AppText style={styles.count}>
           {safeCount} / {MAX} selected
-        </Text>
+        </AppText>
 
         <View style={styles.progressBar}>
           <View

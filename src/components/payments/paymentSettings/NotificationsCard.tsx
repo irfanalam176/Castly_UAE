@@ -4,6 +4,7 @@ import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
 import CustomSwitch from '../../common/CustomSwitch';
+import AppText from '../../common/AppText';
 
 type NotificationItem = {
   key: string
@@ -27,7 +28,7 @@ const NOTIFICATION_SETTINGS: NotificationItem[] = [
 const NotificationsCard = ({ settings, onToggle }: Props) => {
   return (
     <View>
-      <Text style={styles.sectionLabel}>NOTIFICATIONS</Text>
+      <AppText style={styles.sectionLabel}>NOTIFICATIONS</AppText>
       <View style={styles.card}>
         {NOTIFICATION_SETTINGS.map((item, index) => {
           const isLast = index === NOTIFICATION_SETTINGS.length - 1
@@ -35,8 +36,8 @@ const NotificationsCard = ({ settings, onToggle }: Props) => {
             <View key={item.key}>
               <View style={styles.row}>
                 <View style={styles.rowInfo}>
-                  <Text style={styles.rowLabel}>{item.label}</Text>
-                  <Text style={styles.rowDescription}>{item.description}</Text>
+                  <AppText style={styles.rowLabel}>{item.label}</AppText>
+                  <AppText style={styles.rowDescription}>{item.description}</AppText>
                 </View>
                 <CustomSwitch
                   value={settings[item.key]}

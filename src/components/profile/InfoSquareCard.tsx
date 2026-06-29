@@ -3,6 +3,7 @@ import React from 'react'
 import { correctSize } from '../../utils'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
+import AppText from '../common/AppText'
 
 
 
@@ -16,9 +17,9 @@ interface InfoSquareCardProps {
 const InfoSquareCard = ({ icon, label, value, bgColor }: InfoSquareCardProps) => {
   return (
     <View style={[style.card, { backgroundColor: bgColor || colors.lightBlue_2 }]}>
-      <Text style={style.icon}>{icon}</Text>
-      <Text style={style.value}>{value}</Text>
-      <Text style={style.label}>{label}</Text>
+      <AppText style={style.icon}>{icon}</AppText>
+      <AppText style={style.value}>{value}</AppText>
+      <AppText style={style.label}>{label}</AppText>
     </View>
   )
 }

@@ -5,6 +5,7 @@ import SearchIcon from '../../assets/svg/common/SearchIcon';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface MessagesHeaderProps{
     unread?:number,
@@ -14,8 +15,8 @@ interface MessagesHeaderProps{
 const MessagesHeader = ({unread,onSearch}:MessagesHeaderProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Messages</Text>
-      <Text style={styles.unread}>{unread} unread</Text>
+      <AppText style={styles.title}>Messages</AppText>
+      <AppText style={styles.unread}>{unread} unread</AppText>
 
       <CustomInput
         leftSvgIcon={<SearchIcon />}

@@ -37,9 +37,8 @@ import {
   useGetAllJobsQuery,
   useGetTalentStatesQuery,
 } from '../../../services/applicationApi';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../../../navigation/screenIds';
-import Toast from 'react-native-toast-message';
 import JobCardSkeleton from '../../../components/shimmers/JobCardSkeleton';
 import { HomeNavProp } from '../../../navigation/navigationTypes';
 import { useProfile } from '../../../hooks/useProfile';
@@ -62,6 +61,9 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
 import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import AuthPromptModal from '../../../components/auth/AuthPromptModal';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
+import { useGetBlockedBrandsQuery } from '../../../services/messageApi';
 
 const Home = () => {
   const navigation = useNavigation<HomeNavProp>();
@@ -75,6 +77,7 @@ const Home = () => {
   const filterSheetRef = useRef<ActionSheetRef>(null);
   const reportSheetRef = useRef<ActionSheetRef>(null);
   const [reportJob, setReportJob] = useState<ReportJobData | null>(null);
+  const [blockedBrandIds, setBlockedBrandIds] = useState<string[]>([]);
 
   // Fade-in guard: hides initial layout passes (safe-area inset arrival,
   // async data fill, animation entrance) so the user never sees a jittery frame.
@@ -130,6 +133,7 @@ const Home = () => {
 
   const [bookMarkJob] = useBookMarkJobMutation();
   const [deleteBookMarkJob] = useDeleteBookMarkJobMutation();
+    const {data: blockedBrands, refetch: refetchBlockedBrands } = useGetBlockedBrandsQuery({})
 
   // ─── Profile ─────────────────────────────────────────────────────────────────
   const { profile } = useProfile();
@@ -147,7 +151,18 @@ const Home = () => {
   const userName = useMemo(() => profile?.name?.split(' ')[0] || '', [profile]);
 
   // ─── Derived ─────────────────────────────────────────────────────────────────
-  const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
+  // const horizontalJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
+   const filteredJobs = useMemo(() => {
+    if (!jobs.length) return [];
+    if (blockedBrandIds.length === 0) return jobs;
+    
+    return jobs.filter((job) => {
+      const jobBrandId = job?.brand?.id;
+      return !blockedBrandIds.includes(jobBrandId);
+    });
+  }, [jobs, blockedBrandIds]);
+
+  const horizontalJobs = useMemo(() => filteredJobs.slice(0, 10), [filteredJobs]);
   const hasMore = useMemo(
     () => (jobResponse?.data?.length ?? 0) >= 10,
     [jobResponse],
@@ -211,18 +226,23 @@ const Home = () => {
           ),
         );
       } catch {
-        Toast.show({
-          type: 'error',
-          text1: isBookmarked
+        showToast('error',
+          isBookmarked
             ? 'Something went wrong while removing your bookmark.'
             : 'Something went wrong while saving your bookmark.',
-        });
+        );
       }
     },
     [jobs, bookMarkJob, deleteBookMarkJob],
   );
 
   // ─── Effects ─────────────────────────────────────────────────────────────────
+    useFocusEffect(
+    useCallback(() => {
+      refetchBlockedBrands();
+    }, [refetchBlockedBrands])
+  );
+
   useEffect(() => {
     if (announcement?.announcementBanner) setAnnouncementVisible(true);
   }, [announcement]);
@@ -240,20 +260,25 @@ const Home = () => {
   useEffect(() => {
     if (isError) {
       const msg = (error as any)?.data?.message;
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to load jobs',
-        text2:
+      showToast( 'error',
+        'Failed to load jobs',
           (Array.isArray(msg) ? msg[0] : msg) ??
           'Please check your connection and try again.',
-      });
+      );
     }
   }, [isError]);
 
   useEffect(() => {
     if (talentError && profile?.email)
-      Toast.show({ type: 'error', text1: 'Failed to load profile stats' });
+      showToast('error', 'Failed to load profile stats' );
   }, [talentError, profile?.email]);
+
+     useEffect(() => {
+    if (blockedBrands && Array.isArray(blockedBrands)) {
+      const blockedIds = blockedBrands.map((item: any) => item.brand?.id).filter(Boolean);
+      setBlockedBrandIds(blockedIds);
+    }
+  }, [blockedBrands]);
 
   // ─── Render helpers ───────────────────────────────────────────────────────────
   const verticalSkeleton = useMemo(
@@ -307,10 +332,10 @@ const Home = () => {
   const ListHeader = useMemo(
     () => (
       <View style={styles.listHeader}>
-        <Text style={styles.listHeaderText}>Recommended for You</Text>
-        <Text style={[styles.listHeaderSubText, { color: colors.gray_3 }]}>
+        <AppText style={styles.listHeaderText}>Recommended for You</AppText>
+        <AppText style={[styles.listHeaderSubText, { color: colors.gray_3 }]}>
           {jobResponse?.data.length} Jobs
-        </Text>
+        </AppText>
       </View>
     ),
     [],
@@ -329,7 +354,7 @@ const Home = () => {
             textStyle={styles.buttonText}
           />
         ): jobs.length > 0 ? (
-        <Text style={styles.noMoreText}>No more jobs</Text>
+        <AppText style={styles.noMoreText}>No more jobs</AppText>
       ) : null}
       </View>
     ),
@@ -416,13 +441,13 @@ const Home = () => {
             {/* ── Hot Picks ── */}
             <View style={styles.hotPickJobs}>
               <View style={styles.hotPickListHeader}>
-                <Text style={styles.listHeaderText}>Hot Picks</Text>
+                <AppText style={styles.listHeaderText}>Hot Picks</AppText>
                 <TouchableOpacity
                   onPress={() => {
                     navigation.navigate(stackRoutes.HotPicks);
                   }}
                 >
-                  <Text style={styles.listHeaderSubText}>See all</Text>
+                  <AppText style={styles.listHeaderSubText}>See all</AppText>
                 </TouchableOpacity>
               </View>
               {showSkeleton ? (
@@ -459,14 +484,14 @@ const Home = () => {
                 <View style={styles.listContent}>{verticalSkeleton}</View>
               ) : (
                 <FlatList
-                  data={jobs}
+                  data={filteredJobs}
                   keyExtractor={keyExtractor}
                   renderItem={renderItem}
                   ListHeaderComponent={() => ListHeader}
                   ListFooterComponent={() => ListFooter}
                   ListEmptyComponent={
                     <View style={styles.emptyContainer}>
-                      <Text style={styles.emptyTitle}>Currently no jobs available please come back later</Text>
+                      <AppText style={styles.emptyTitle}>Currently no jobs available please come back later</AppText>
                     </View>
                   }
                   showsVerticalScrollIndicator={false}

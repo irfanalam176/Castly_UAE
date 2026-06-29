@@ -15,6 +15,7 @@ import EmailIcon from '../../../../assets/svg/common/EmailIcon';
 import PhoneIcon from '../../../../assets/svg/common/PhoneIcon';
 import FileIcon from '../../../../assets/svg/common/FileIcon';
 import CheveronDown from '../../../../assets/svg/kyc/CheveronDown';
+import AppText from '../../../common/AppText';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -116,14 +117,14 @@ const FAQAccordion = ({ item }: { item: FAQItem }) => {
         onPress={toggle}
         activeOpacity={0.7}
       >
-        <Text style={faqStyles.question}>{item.question}</Text>
+        <AppText style={faqStyles.question}>{item.question}</AppText>
         <Animated.View style={animatedStyle}>
           <CheveronDown color={colors.gray_3} />
         </Animated.View>
       </TouchableOpacity>
 
       <Collapsible collapsed={collapsed}>
-        <Text style={faqStyles.answer}>{item.answer}</Text>
+        <AppText style={faqStyles.answer}>{item.answer}</AppText>
       </Collapsible>
     </View>
   );
@@ -177,14 +178,14 @@ const HelpSupport = () => {
             >
               {card.icon}
             </View>
-            <Text style={styles.contactLabel}>{card.label}</Text>
-            <Text style={styles.contactSub}>{card.sub}</Text>
+            <AppText style={styles.contactLabel}>{card.label}</AppText>
+            <AppText style={styles.contactSub}>{card.sub}</AppText>
           </TouchableOpacity>
         ))}
       </View>
 
       {/* FAQ Section */}
-      <Text style={styles.sectionLabel}>FAQ</Text>
+      <AppText style={styles.sectionLabel}>FAQ</AppText>
 
       <View style={styles.faqCard}>
         {FAQ_ITEMS.map(item => (

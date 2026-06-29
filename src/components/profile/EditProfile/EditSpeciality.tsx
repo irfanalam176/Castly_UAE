@@ -12,6 +12,7 @@ import { Fonts } from '../../../assets/fonts';
 import Badge from '../../common/Badge';
 import PlusIcon from '../../../assets/svg/common/PlusIcon';
 import CrossIcon from '../../vectorIcons/CrossIcon';
+import AppText from '../../common/AppText';
 
 const ALL_SPECIALTIES = [
   'Editorial',
@@ -98,14 +99,14 @@ const EditSpeciality = ({
       {/* SPECIALTIES */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Specialties</Text>
+          <AppText style={styles.sectionTitle}>Specialties</AppText>
           <TouchableOpacity
             onPress={toggleSpeciality}
             style={styles.editButton}
           >
-            <Text style={styles.editButtonTextBlue}>
+            <AppText style={styles.editButtonTextBlue}>
               {isEditSpeciality ? 'Done' : 'Edit'}
-            </Text>
+            </AppText>
             <Animated.View style={specialityAnim}>
               <ChevronDownIcon />
             </Animated.View>
@@ -154,11 +155,11 @@ const EditSpeciality = ({
       {/* LANGUAGES */}
       <View style={styles.languageSection}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Languages</Text>
+          <AppText style={styles.sectionTitle}>Languages</AppText>
           <TouchableOpacity onPress={toggleLang} style={styles.editButton}>
-            <Text style={styles.editButtonTextGreen}>
+            <AppText style={styles.editButtonTextGreen}>
               {isEditLang ? 'Done' : 'Edit'}
-            </Text>
+            </AppText>
             <Animated.View style={langAnim}>
               <ChevronDownIcon color={colors.green_5} />
             </Animated.View>

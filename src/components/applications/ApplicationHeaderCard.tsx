@@ -9,6 +9,7 @@ import { SlideLeftFade } from '../Animation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROUTES } from '../../services/routes';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
+import AppText from '../common/AppText';
 
 interface ApplicationHeaderCardProps {
   item: any;
@@ -104,9 +105,9 @@ const ApplicationHeaderCard = ({
             <View style={styles.tagsRow}>
               {/* {item.matchScore && ( */}
               <View style={[styles.tag, { backgroundColor: colors.primary }]}>
-                <Text style={styles.matchScoreText}>
+                <AppText style={styles.matchScoreText}>
                   {item?.matchPct || '0'}% Match
-                </Text>
+                </AppText>
               </View>
               {/* )} */}
               {/* {item.isVerified && ( */}
@@ -114,13 +115,13 @@ const ApplicationHeaderCard = ({
                 <View
                   style={[styles.tag, { backgroundColor: colors.green_rgb }]}
                 >
-                  <Text style={styles.tagText}>Open</Text>
+                  <AppText style={styles.tagText}>Open</AppText>
                 </View>
               ):(
                 <View
                   style={[styles.tag, { backgroundColor: colors.red }]}
                 >
-                  <Text style={styles.tagText}>Closed</Text>
+                  <AppText style={styles.tagText}>Closed</AppText>
                 </View>
               )
             }
@@ -136,7 +137,7 @@ const ApplicationHeaderCard = ({
                   },
                 ]}
               >
-                <Text style={styles.tagText}>Photo Shoot</Text>
+                <AppText style={styles.tagText}>Photo Shoot</AppText>
               </View> */}
               {item?.tag && (
                 <View
@@ -162,7 +163,7 @@ const ApplicationHeaderCard = ({
                       item?.tag === 'Premium' ? colors.blue_6 : colors.red_2
                     }
                   />
-                  <Text
+                  <AppText
                     style={
                       item?.tag === 'Premium'
                         ? styles.premiumTagText
@@ -171,11 +172,11 @@ const ApplicationHeaderCard = ({
                   >
                     {' '}
                     {item?.tag}
-                  </Text>
+                  </AppText>
                 </View>
               )}
             </View>
-            <Text style={styles.jobTitle}>{item?.title}</Text>
+            <AppText style={styles.jobTitle}>{item?.title}</AppText>
           </View>
         </SlideLeftFade>
       </View>

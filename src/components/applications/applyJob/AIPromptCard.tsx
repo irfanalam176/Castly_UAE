@@ -5,6 +5,7 @@ import { Fonts } from '../../../assets/fonts';
 import ShineIcon from '../../../assets/svg/Profile/ShineIcon';
 import { correctSize } from '../../../utils';
 import ChevronRight from '../../../assets/svg/common/ChevronRight';
+import AppText from '../../common/AppText';
 
 const AIPromptCard = () => {
     const propmts = [
@@ -16,13 +17,13 @@ const AIPromptCard = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <ShineIcon width={11} height={11} color={colors.orange_4} />
-        <Text style={styles.title}>AI Writing Prompts</Text>
+        <AppText style={styles.title}>AI Writing Prompts</AppText>
       </View>
 
      {
         propmts.map((prompt, index) => (
             <TouchableOpacity key={index} style={styles.promptBtn} activeOpacity={0.7}>
-                <Text style={styles.prompt}>{prompt}</Text>
+                <AppText style={styles.prompt}>{prompt}</AppText>
                 <ChevronRight width={12} height={12} color={colors.gray_5}/>
             </TouchableOpacity>
         ))  

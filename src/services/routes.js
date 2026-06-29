@@ -61,6 +61,8 @@ export const ROUTES = {
   messages_unread: 'messages/unread',
   messages_conversations: 'messages/conversations',
   messages_send: 'messages',
+  block_brand: 'messages/block',
+  blocked_brands:'messages/blocked-brands',
 
   // ─── Payments ────────────────────────────────────────────────────────────────
   talent_wallet: 'payments/talent/wallet',

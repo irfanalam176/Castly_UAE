@@ -3,6 +3,7 @@ import React from 'react'
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface ProvidedCardProps{
     icon?:React.ReactNode;
@@ -13,9 +14,9 @@ const ProvidedCard = ({icon,text,bgColor}:ProvidedCardProps) => {
   return (
     <View style={[styles.container,{backgroundColor:bgColor}]}>
       {icon}
-      <Text style={styles.text}>
+      <AppText style={styles.text}>
             {text}
-      </Text>
+      </AppText>
 
     </View>
   )

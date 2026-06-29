@@ -28,6 +28,7 @@ import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import FlagIcon from '../../assets/svg/kyc/FlagIcon';
+import AppText from '../common/AppText';
 
 interface JobCardProps {
   item: any;
@@ -69,7 +70,7 @@ const HorizontalJobCard = ({
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
       <View style={styles.listContainer}>
-        <Text style={styles.itemText}>{item}</Text>
+        <AppText style={styles.itemText}>{item}</AppText>
       </View>
       // <JobCard
       //   item={item}
@@ -107,9 +108,9 @@ const HorizontalJobCard = ({
                   <View
                     style={[styles.tag, { backgroundColor: colors.black_rgb }]}
                   >
-                    <Text style={styles.matchScoreText}>
+                    <AppText style={styles.matchScoreText}>
                       {item.matchPct || '0'}% Match
-                    </Text>
+                    </AppText>
                   </View>
                   {/* )} */}
                 </View>
@@ -157,7 +158,7 @@ const HorizontalJobCard = ({
                   size={14}
                   color={item.tag === 'Premium' ? colors.blue_6 : colors.red_2}
                 />
-                <Text style={styles.urgentTagText}> Urgent</Text>
+                <AppText style={styles.urgentTagText}> Urgent</AppText>
               </View>
             )}
           </View>
@@ -174,16 +175,16 @@ const HorizontalJobCard = ({
               {item.logo ? (
                 <FastImage source={{ uri: item.logo }} style={styles.logo} />
               ) : (
-                <Text style={styles.logoInitial}>
+                <AppText style={styles.logoInitial}>
                   {item?.brand?.brandName[0] || '...'}
-                </Text>
+                </AppText>
               )}
             </View>
 
             <View style={styles.titleContainer}>
-              <Text style={styles.companyName}>
+              <AppText style={styles.companyName}>
                 {item?.brand?.brandName || '...'}
-              </Text>
+              </AppText>
               {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
@@ -191,30 +192,30 @@ const HorizontalJobCard = ({
                     size={12}
                     color={colors.yellow}
                   />
-                  <Text style={styles.ratingText}> {item.rating || 5}</Text>
-                  <Text style={styles.reviewsText}>
+                  <AppText style={styles.ratingText}> {item.rating || 5}</AppText>
+                  <AppText style={styles.reviewsText}>
                     {' '}
                     ({item.reviews || 0} reviews)
-                  </Text>
+                  </AppText>
                 </View> */}
             </View>
           </View>
-          <Text style={styles.jobTitle}>{item.title}</Text>
+          <AppText style={styles.jobTitle}>{item.title}</AppText>
           {/* Fee's and Time left to apply */}
           <View style={styles.feeAndTimeLeft}>
             <View>
-              <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-              <Text style={styles.perDayText}>
+              <AppText style={styles.fee}>{`AED ${item.totalBudget}`}</AppText>
+              <AppText style={styles.perDayText}>
                 {item?.rateType == 'HOURLY'
                   ? item?.hourlyRate
                   : item?.dailyRate}{' '}
                 / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
-              </Text>
-              <Text style={styles.perDayText}>
+              </AppText>
+              <AppText style={styles.perDayText}>
                 {getDaysLeft(item?.deadline) > 0
                   ? `${getDaysLeft(item?.deadline)} days left to apply`
                   : 'Job Expired'}
-              </Text>
+              </AppText>
               {/* //AED ${perDay} */}
             </View>
             <View>
@@ -241,7 +242,7 @@ const HorizontalJobCard = ({
           activeOpacity={0.7}
         >
           <FlagIcon width={12} height={12} color={colors.gray_3} />
-          <Text style={styles.reportButtonText}>Report this Job</Text>
+          <AppText style={styles.reportButtonText}>Report this Job</AppText>
         </TouchableOpacity>
       ) : null}
       {/* </TouchableOpacity> */}

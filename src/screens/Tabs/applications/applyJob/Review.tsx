@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/stores/store';
 import { SlideLeftFade } from '../../../../components/Animation';
 import UserIcon from '../../../../assets/svg/common/UserIcon';
+import AppText from '../../../../components/common/AppText';
 
 const Review = ({ id }: { id: string }) => {
   const { data: progress } = useSelector(
@@ -48,10 +49,10 @@ const Review = ({ id }: { id: string }) => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Review Application</Text>
-        <Text style={styles.subHeading}>
+        <AppText style={styles.title}>Review Application</AppText>
+        <AppText style={styles.subHeading}>
           Double-check everything before you submit.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -110,13 +111,13 @@ const Review = ({ id }: { id: string }) => {
       </SlideLeftFade>
       <SlideLeftFade delay={STAGGER * 8}>
         <View style={styles.termsContainer}>
-          <Text style={styles.terms}>
+          <AppText style={styles.terms}>
             By submitting, you agree to Castly's{" "}
-            <Text style={styles.termsLink} onPress={() => {}}>
+            <AppText style={styles.termsLink} onPress={() => {}}>
               Terms of Service
-            </Text>{" "}
+            </AppText>{" "}
             and confirm your application information is accurate.
-          </Text>
+          </AppText>
         </View>
       </SlideLeftFade>
     </View>

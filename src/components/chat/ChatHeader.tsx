@@ -1,5 +1,5 @@
 // ChatHeader.tsx
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
@@ -10,6 +10,8 @@ import Badge from '../common/Badge';
 import DotIcon from '../../assets/svg/common/DotIcon';
 import FastImage from 'react-native-fast-image';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
+import AppText from '../common/AppText';
+import { MenuView } from '@react-native-menu/menu';
 
 type Props = {
   name: string;
@@ -17,12 +19,25 @@ type Props = {
   status?: string;
   brandLogo?: string | null;
   onBack?: () => void;
-  onMore?: () => void;
+  onMore?: (event: { nativeEvent: { event: string } }) => void; 
+  isBlocked?: boolean;  
 };
 
-const ChatHeader = ({ name, subtitle, status, onBack, onMore, brandLogo }: Props) => {
+const ChatHeader = ({ name, subtitle, status, onBack, onMore,isBlocked = false, brandLogo }: Props) => {
   const navigation = useNavigation();
 
+  const menuActions = [
+    {
+      id: 'block',
+      title: isBlocked ? 'Unblock' : 'Block',
+      attributes: {
+        destructive: !isBlocked, // Only destructive (red) for Block, not for Unblock
+      },
+      image: Platform.select({
+        android: isBlocked ? 'ic_menu_edit' : 'ic_menu_delete',
+      }),
+    },
+  ];
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -42,12 +57,12 @@ const ChatHeader = ({ name, subtitle, status, onBack, onMore, brandLogo }: Props
         />
       </View> :
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+          <AppText style={styles.avatarText}>{name.charAt(0).toUpperCase()}</AppText>
         </View>}
 
       <View style={styles.info}>
-        <Text style={styles.name}>{name}</Text>
-        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        <AppText style={styles.name}>{name}</AppText>
+        {subtitle && <AppText style={styles.subtitle}>{subtitle}</AppText>}
       </View>
 
       {status && (
@@ -60,8 +75,19 @@ const ChatHeader = ({ name, subtitle, status, onBack, onMore, brandLogo }: Props
       )}
       {/* TODO: FUTURE IMPLEMENTATION */}
       {/* <TouchableOpacity style={styles.moreBtn} onPress={onMore}>
-        <Text style={styles.moreDots}>⋮</Text>
+        <AppText style={styles.moreDots}>⋮</AppText>
       </TouchableOpacity> */}
+
+      <MenuView
+        onPressAction={onMore}
+        actions={menuActions}
+        shouldOpenOnLongPress={false}
+        themeVariant={Platform.OS === 'ios' ? undefined : 'light'}
+      >
+        <View style={styles.moreBtn}>
+          <AppText style={styles.moreDots}>⋮</AppText>
+        </View>
+      </MenuView>
     </View>
   );
 };

@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import LinearGradient from 'react-native-linear-gradient';
 import InfoIcon from '../../assets/svg/Home/InfoIcon';
+import AppText from '../common/AppText';
 
 interface PaymentCardProps {
   title?: string;
@@ -32,33 +33,33 @@ const PaymentCard = ({ item }: Payment) => {
           <ShieldIcon color={colors.white} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.heading}>{item?.title}</Text>
-          <Text style={styles.description}>{item?.description}</Text>
+          <AppText style={styles.heading}>{item?.title}</AppText>
+          <AppText style={styles.description}>{item?.description}</AppText>
         </View>
       </View>
 
       {/* table */}
       <View style={styles.table}>
         <View style={styles.row}>
-          <Text style={styles.label}>Base Payment</Text>
-          <Text style={styles.value}>AED {item.basePayment}</Text>
+          <AppText style={styles.label}>Base Payment</AppText>
+          <AppText style={styles.value}>AED {item.basePayment}</AppText>
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.label}>Platform Fee (5%)</Text>
-          <Text style={styles.value}>AED {item.tax}</Text>
+          <AppText style={styles.label}>Platform Fee (5%)</AppText>
+          <AppText style={styles.value}>AED {item.tax}</AppText>
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.labelTotal}>You'll Receive</Text>
-          <Text style={styles.valueTotal}>AED {item.totalRecieve}</Text>
+          <AppText style={styles.labelTotal}>You'll Receive</AppText>
+          <AppText style={styles.valueTotal}>AED {item.totalRecieve}</AppText>
         </View>
       </View>
       {/* table */}
 
       <View style={styles.footer}>
         <InfoIcon />
-        <Text style={styles.infoText}>{item.info}</Text>
+        <AppText style={styles.infoText}>{item.info}</AppText>
       </View>
     </LinearGradient>
   );

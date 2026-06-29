@@ -180,8 +180,8 @@
 //   return (
 //     <View>
 //       <SlideLeftFade delay={STAGGER * 1}>
-//         <Text style={styles.title}>Select Portfolio Samples</Text>
-//         <Text style={styles.subHeading}>Showcase your most relevant work.</Text>
+//         <AppText style={styles.title}>Select Portfolio Samples</AppText>
+//         <AppText style={styles.subHeading}>Showcase your most relevant work.</AppText>
 //       </SlideLeftFade>
 
 //       <SlideLeftFade delay={STAGGER * 2}>
@@ -324,7 +324,6 @@ import {
   removeSelection,
   resetPortfolio,
 } from '../../../../redux/reducers/portfolioSlice';
-import Toast from 'react-native-toast-message';
 import { SlideLeftFade } from '../../../../components/Animation';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import Video from 'react-native-video';
@@ -338,6 +337,8 @@ import ForwardIcon from '../../../../assets/svg/common/ForwardIcon';
 import BackwardIcon from '../../../../assets/svg/common/BackwardIcon';
 import VideoPlayerModal from '../../../../components/players/VideoPlayerModal';
 import AudioPlayerModal from '../../../../components/players/AudioPlayerModal';
+import AppText from '../../../../components/common/AppText';
+import { showToast } from '../../../../utils/toast';
 const MAX_SELECTED = 4;
 const STAGGER = 150;
 
@@ -535,11 +536,10 @@ const Portfolio = () => {
     } catch (err) {
       console.log('Portfolio photo upload error:', err);
       setLocalImages(prev => prev.filter(img => img.id !== tempId));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'Could not upload image. Please try again.',
-      });
+      showToast( 'error',
+        'Upload failed',
+       'Could not upload image. Please try again.',
+      );
     } finally {
       setUploadingId(null);
     }
@@ -600,11 +600,10 @@ const Portfolio = () => {
         return null;
       }
       console.log('Audio picker error:', err);
-      Toast.show({
-        type: 'error',
-        text1: 'Selection failed',
-        text2: 'Could not select audio file. Please try again.',
-      });
+      showToast( 'error',
+       'Selection failed',
+        'Could not select audio file. Please try again.',
+      );
       return null;
     }
   };
@@ -670,11 +669,10 @@ const Portfolio = () => {
     } catch (err) {
       console.log('Portfolio audio upload error:', err);
       setLocalImages(prev => prev.filter(img => img.id !== tempId));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'Could not upload audio. Please try again.',
-      });
+      showToast('error',
+        'Upload failed',
+         'Could not upload audio. Please try again.',
+      );
     } finally {
       setUploadingId(null);
     }
@@ -701,11 +699,10 @@ const Portfolio = () => {
     const audioSound = new Sound(playableUri, '', error => {
       if (error) {
         console.log('Failed to load audio', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Playback failed',
-          text2: 'Could not load audio file',
-        });
+        showToast( 'error',
+           'Playback failed',
+           'Could not load audio file',
+        );
         return;
       }
 
@@ -807,11 +804,10 @@ const Portfolio = () => {
       const fileSizeMB = fileInfo.size / (1024 * 1024);
       if (fileSizeMB > 50) {
         setLocalImages(prev => prev.filter(img => img.id !== tempId));
-        Toast.show({
-          type: 'error',
-          text1: 'Video too large',
-          text2: 'Please select a video under 50MB.',
-        });
+        showToast( 'error',
+          'Video too large',
+          'Please select a video under 50MB.',
+        );
         return;
       }
 
@@ -848,11 +844,10 @@ const Portfolio = () => {
     } catch (err) {
       console.log('Portfolio video upload error:', err);
       setLocalImages(prev => prev.filter(img => img.id !== tempId));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'Could not upload video. Please try again.',
-      });
+      showToast( 'error',
+        'Upload failed',
+       'Could not upload video. Please try again.',
+      );
     } finally {
       setUploadingId(null);
     }
@@ -871,8 +866,8 @@ const Portfolio = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Select Portfolio Samples</Text>
-        <Text style={styles.subHeading}>Showcase your most relevant work.</Text>
+        <AppText style={styles.title}>Select Portfolio Samples</AppText>
+        <AppText style={styles.subHeading}>Showcase your most relevant work.</AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -946,7 +941,7 @@ const Portfolio = () => {
                         setAudioModalVisible(true);
                       }}
                     >
-                      <Text style={styles.audioIcon}>🎵</Text>
+                      <AppText style={styles.audioIcon}>🎵</AppText>
                     </TouchableOpacity>
                   </>
                 )}
@@ -981,7 +976,7 @@ const Portfolio = () => {
         <View style={pickerStyles.sheet}>
           <View style={pickerStyles.handle} />
 
-          <Text style={pickerStyles.title}>Add to Portfolio</Text>
+          <AppText style={pickerStyles.title}>Add to Portfolio</AppText>
 
           <TouchableOpacity
             style={pickerStyles.option}
@@ -991,13 +986,13 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🖼️</Text>
+              <AppText style={pickerStyles.optionEmoji}>🖼️</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Photo</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Photo</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Select from your gallery
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -1009,13 +1004,13 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎬</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎬</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Video</Text>
-              <Text style={pickerStyles.optionSub}>
+              <AppText style={pickerStyles.optionLabel}>Video</AppText>
+              <AppText style={pickerStyles.optionSub}>
                 Show your work in motion
-              </Text>
+              </AppText>
             </View>
           </TouchableOpacity>
 
@@ -1027,11 +1022,11 @@ const Portfolio = () => {
             }}
           >
             <View style={pickerStyles.optionIcon}>
-              <Text style={pickerStyles.optionEmoji}>🎶</Text>
+              <AppText style={pickerStyles.optionEmoji}>🎶</AppText>
             </View>
             <View>
-              <Text style={pickerStyles.optionLabel}>Audio</Text>
-              <Text style={pickerStyles.optionSub}>Upload an audio clip</Text>
+              <AppText style={pickerStyles.optionLabel}>Audio</AppText>
+              <AppText style={pickerStyles.optionSub}>Upload an audio clip</AppText>
             </View>
           </TouchableOpacity>
         </View>

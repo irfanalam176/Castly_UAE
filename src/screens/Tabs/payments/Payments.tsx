@@ -13,7 +13,7 @@ import PaymentSettings from '../../../components/payments/actionSheets/PaymentSe
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import WithdrawSheet from '../../../components/payments/withdraw/WithdrawSheet';
 import { useGetWalletQuery } from '../../../services/paymentApi';
-import Toast from 'react-native-toast-message';
+import { showToast } from '../../../utils/toast';
 
 const filters = ['Overview', 'Escrow', 'History', 'Payout'];
 
@@ -53,10 +53,9 @@ const Payments = () => {
   }
   function handleWithdarw() {
     if (walletData?.availableBalance === 0) {
-      Toast.show({
-        type: 'info',
-        text1: 'You have insufficient balance to withdraw',
-      });
+      showToast( 'info',
+       'You have insufficient balance to withdraw',
+      );
       return;
     }
     withdrawRef.current?.show();

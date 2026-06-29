@@ -6,6 +6,7 @@ import { correctSize } from '../../../utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { setMessage } from '../../../redux/reducers/messageSlice';
 import { RootState } from '../../../redux/stores/store';
+import AppText from '../../common/AppText';
 
 const MAX = 400;
 
@@ -27,10 +28,10 @@ const MessageCard = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Message to {jobData?.brand.brandName}</Text>
-        <Text style={styles.description}>
+        <AppText style={styles.title}>Message to {jobData?.brand.brandName}</AppText>
+        <AppText style={styles.description}>
           This message goes directly to the brand's casting team.
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.inputSection}>
@@ -44,10 +45,12 @@ const MessageCard = () => {
             if (text.length <= MAX) dispatch(setMessage(text));
           }}
           maxLength={MAX}
+          allowFontScaling={false}
+  maxFontSizeMultiplier={1}
         />
 
         <View style={styles.countRow}>
-          <Text style={styles.count}>{message.length} / {MAX}</Text>
+          <AppText style={styles.count}>{message.length} / {MAX}</AppText>
 
           <View style={styles.progressBar}>
             <View style={[styles.progress, { width: `${progress * 100}%` }]} />

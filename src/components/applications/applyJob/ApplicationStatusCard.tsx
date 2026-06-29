@@ -4,6 +4,7 @@ import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 type StatusStep = {
   label: string;
@@ -28,7 +29,7 @@ const ApplicationStatusCard = ({
 }: ApplicationStatusCardProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Application Status</Text>
+      <AppText style={styles.title}>Application Status</AppText>
 
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1;
@@ -52,15 +53,15 @@ const ApplicationStatusCard = ({
 
             {/* Text column */}
             <View style={styles.textColumn}>
-              <Text
+              <AppText
                 style={[
                   styles.statusText,
                   !step.completed && styles.statusTextPending,
                 ]}>
                 {step.label}
-              </Text>
+              </AppText>
               {/* {step.time ? (
-                <Text style={styles.statusTime}>{step.time}</Text>
+                <AppText style={styles.statusTime}>{step.time}</AppText>
               ) : null} */}
             </View>
           </View>

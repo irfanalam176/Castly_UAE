@@ -27,6 +27,7 @@ import { AppStackParamList } from './src/navigation/navigationTypes';
 import { messageApi, useMessagesInboxQuery } from './src/services/messageApi';
 import { useConfigQuery } from './src/services/publicPlateformApi';
 import { setConfig } from './src/redux/reducers/configSlice';
+import { toastConfig } from './src/components/common/AppToast';
 const hasDraft = (onboarding: RootState['onboarding']): boolean => {
   // Step is past 1, or any meaningful field has been filled in
   if (onboarding.currentStep > 1) return true;
@@ -169,7 +170,7 @@ const App = () => {
             {__DEV__ ? <StatsCard /> : null}
             <AppContent />
           </Provider>
-          <Toast />
+          <Toast config={toastConfig} />
         </GestureHandlerRootView>
       </SafeAreaProvider>
     </KeyboardProvider>

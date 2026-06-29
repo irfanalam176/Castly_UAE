@@ -58,7 +58,7 @@
                 value2={'AED 3,500'}
               />
             </HighLightCard>
-            <Text style={styles.dateText}>Yesterday</Text>
+            <AppText style={styles.dateText}>Yesterday</AppText>
             <HighLightCard
               title={'Payment Released'}
               description={`AED 2,800 has been released to your account for "Fashion Show Model"`}
@@ -150,7 +150,7 @@
               footerBtnText={'View Job'}
               footerBtnTextColor={colors.darkgray}
             />
-            <Text style={styles.dateText}>Earlier This Week</Text>
+            <AppText style={styles.dateText}>Earlier This Week</AppText>
             <HighLightCard
               title={'Profile Boost Available'}
               description={`Boost your profile to appear in top search results for 7 days`}
@@ -204,6 +204,7 @@ import { correctSize } from '../utils';
 import { AnimatedWrapper } from '../components/Animation';
 import { useGetAllNotificationsQuery } from '../services/notificationsApi';
 import { formatTime } from '../utils/formatTime';
+import AppText from '../components/common/AppText';
 
 const PAGE_LIMIT = 20;
 
@@ -310,7 +311,7 @@ const Notifications = () => {
         ListEmptyComponent={
           !isLoading ? (
             <View style={styles.centered}>
-              <Text style={styles.emptyText}>No notifications yet</Text>
+              <AppText style={styles.emptyText}>No notifications yet</AppText>
             </View>
           ) : null
         }

@@ -11,6 +11,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
 import LockIcon from '../../assets/svg/common/LockIcon';
+import AppText from '../common/AppText';
 
 interface AuthPromptModalProps {
   visible: boolean;
@@ -37,23 +38,23 @@ const AuthPromptModal: React.FC<AuthPromptModalProps> = ({
             <LockIcon width={20} height={20} />
           </View>
 
-          <Text style={styles.title}>Sign in Required</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>Sign in Required</AppText>
+          <AppText style={styles.subtitle}>
             Create an account or sign in to access this feature and start
             getting booked.
-          </Text>
+          </AppText>
 
           <TouchableOpacity
             style={styles.loginBtn}
             activeOpacity={0.8}
             onPress={onLogin}
           >
-            <Text style={styles.loginBtnText}>Sign In</Text>
+            <AppText style={styles.loginBtnText}>Sign In</AppText>
           </TouchableOpacity>
 
 
           <TouchableOpacity onPress={onClose} hitSlop={8}>
-            <Text style={styles.cancelText}>Maybe Later</Text>
+            <AppText style={styles.cancelText}>Maybe Later</AppText>
           </TouchableOpacity>
         </Pressable>
       </Pressable>

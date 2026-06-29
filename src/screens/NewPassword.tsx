@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, StyleSheet, Platform } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Platform, KeyboardAvoidingView } from 'react-native';
 import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import LogoHeader from '../components/common/LogoHeader';
@@ -9,16 +9,16 @@ import { Fonts } from '../assets/fonts';
 import CustomInput from '../components/common/CustomInput';
 import CheckIcon from '../assets/svg/applications/CheckIcon';
 import CrossIcon from '../components/vectorIcons/CrossIcon';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import CustomButton from '../components/common/CustomButton';
 import NoticeCard from '../components/auth/NoticeCard';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
-import Toast from 'react-native-toast-message';
 import { RootState } from '../redux/stores/store';
 import { NavProp } from '../navigation/navigationTypes';
 import { useResetPasswordMutation } from '../services/authApi';
+import AppText from '../components/common/AppText';
+import { showToast } from '../utils/toast';
 
 const NewPassword = () => {
   const [newPassword, setNewPassword] = useState('');
@@ -92,10 +92,9 @@ const NewPassword = () => {
 
       navigation.navigate(stackRoutes.PasswordReset);
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Something went wrong. Please try again.',
-      });
+      showToast('error',
+        e?.data?.message ?? 'Something went wrong. Please try again.',
+      );
     }
   };
 
@@ -117,10 +116,10 @@ const NewPassword = () => {
             <LockIcon width={17.5} height={20} color={colors.purple} />
           </View>
 
-          <Text style={styles.title}>{'Create New\nPassword'}</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>{'Create New\nPassword'}</AppText>
+          <AppText style={styles.subtitle}>
             Enter a new password for your account. Make sure it's strong and secure.
-          </Text>
+          </AppText>
 
           {/* New Password */}
           <CustomInput
@@ -145,7 +144,7 @@ const NewPassword = () => {
           />
           {/* fixed: conditionally render instead of always reserving space */}
           {!!passwordError && (
-            <Text style={styles.errorText}>{passwordError}</Text>
+            <AppText style={styles.errorText}>{passwordError}</AppText>
           )}
 
           {/* Confirm Password */}
@@ -170,11 +169,11 @@ const NewPassword = () => {
             placeholderTextColor={colors.gray_2}
           />
           {!!confirmPasswordError && (
-            <Text style={styles.errorText}>{confirmPasswordError}</Text>
+            <AppText style={styles.errorText}>{confirmPasswordError}</AppText>
           )}
 
           <View style={styles.requirementsContainer}>
-            <Text style={styles.requirementText}>Password Requirements:</Text>
+            <AppText style={styles.requirementText}>Password Requirements:</AppText>
             {validationChecks.map(item => (
               <View key={item.id} style={styles.row}>
                 {item.valid ? (
@@ -182,7 +181,7 @@ const NewPassword = () => {
                 ) : (
                   <CrossIcon width={9} height={12} fillColor={colors.gray_5} />
                 )}
-                <Text style={styles.checkLabel}>{item.label}</Text>
+                <AppText style={styles.checkLabel}>{item.label}</AppText>
               </View>
             ))}
           </View>

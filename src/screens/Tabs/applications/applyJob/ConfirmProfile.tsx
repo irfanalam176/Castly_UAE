@@ -7,16 +7,17 @@ import ProfileCard from '../../../../components/applications/applyJob/ProfileCar
 import ShineIcon from '../../../../assets/svg/Profile/ShineIcon';
 import ApplicationsDetail from '../../../../components/applications/applyJob/ApplicationDetails';
 import { SlideLeftFade } from '../../../../components/Animation';
+import AppText from '../../../../components/common/AppText';
 
 const ConfirmProfile = () => {
   const STAGGER = 150;
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Confirm Your Profile</Text>
-        <Text style={styles.subHeading}>
+        <AppText style={styles.title}>Confirm Your Profile</AppText>
+        <AppText style={styles.subHeading}>
           Make sure your details match the job requirements.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -29,10 +30,10 @@ const ConfirmProfile = () => {
       {/* <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.infoCard}>
           <ShineIcon color={colors.orange_4} />
-          <Text style={styles.infoText}>
+          <AppText style={styles.infoText}>
             Your measurements match Nike's requirements (Height: 175–185 cm,
             Size: S/M). You're a great physical fit for this role.
-          </Text>
+          </AppText>
         </View>
       </SlideLeftFade> */}
     </View>

@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { font } from '../../utils/font';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface ActionBoxProps {
     label: string;
@@ -47,7 +48,7 @@ const ActionBox = ({
                         {icon}
                         {badge ? (
                             <View style={styles.badge}>
-                                <Text style={styles.badgeText}>{badge.toString()}</Text>
+                                <AppText style={styles.badgeText}>{badge.toString()}</AppText>
                             </View>
                         ) : null}
                     </LinearGradient>
@@ -56,12 +57,12 @@ const ActionBox = ({
                         {icon}
                         {badge ? (
                             <View style={styles.badge}>
-                                <Text style={styles.badgeText}>{badge.toString()}</Text>
+                                <AppText style={styles.badgeText}>{badge.toString()}</AppText>
                             </View>
                         ) : null}
                     </View>
                 )}
-                <Text style={styles.label}>{label}</Text>
+                <AppText style={styles.label}>{label}</AppText>
             </TouchableOpacity>
         </MotiView>
     );

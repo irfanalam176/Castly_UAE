@@ -3,6 +3,7 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 
 interface BookingCardHeadersProps{
@@ -17,7 +18,7 @@ const BookingCardHeaders = ({title,icon,color}:BookingCardHeadersProps) => {
         <View style={styles.iconContainer}>
             {icon}
         </View>
-      <Text style={[styles.heading,{color:color??colors.darkgray_1}]}>{title}</Text>
+      <AppText style={[styles.heading,{color:color??colors.darkgray_1}]}>{title}</AppText>
     </View>
   );
 };

@@ -9,6 +9,7 @@ import { useGetMontlyEarningQuery, useGetWalletQuery } from '../../../services/p
 import PaymentEmptyScreenIcon from '../../../assets/svg/emptyScreen/paymentEmptyScreenIcon';
 import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
+import AppText from '../../../components/common/AppText';
 
 interface PaymentOverviewProps {
   refreshKey?: number; // Optional prop to trigger refresh
@@ -33,9 +34,9 @@ const PaymentOverview = ({ refreshKey }: PaymentOverviewProps) => {
         : <View
           style={styles.emptyContainer} >
           <PaymentEmptyScreenIcon />
-          <Text style={styles.emptyText} >
+          <AppText style={styles.emptyText} >
             No Data Available
-          </Text>
+          </AppText>
         </View>}
 
 

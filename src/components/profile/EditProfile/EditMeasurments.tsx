@@ -4,6 +4,7 @@ import RulerIcon from '../../../assets/svg/Profile/RulerIcon';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
+import AppText from '../../common/AppText';
 
 type Props = {
   height: string; setHeight: (v: string) => void;
@@ -56,7 +57,7 @@ const EditMeasurments = (props: Props) => {
     <View>
       <View style={styles.header}>
         <RulerIcon />
-        <Text style={styles.title}>Measurements</Text>
+        <AppText style={styles.title}>Measurements</AppText>
       </View>
 
       {rows.map((row, rowIndex) => (
@@ -64,7 +65,7 @@ const EditMeasurments = (props: Props) => {
           {row.map(field => (
             <View key={field.key} style={styles.col}>
               <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>{field.label}</Text>
+                <AppText style={styles.inputLabel}>{field.label}</AppText>
                 <TextInput
                   style={styles.inputStyle}
                   placeholder={field.placeholder}
@@ -72,6 +73,8 @@ const EditMeasurments = (props: Props) => {
                   value={props[field.key] as string}
                   onChangeText={v => (props[setterMap[field.key]] as (v: string) => void)(v)}
                   keyboardType={field.keyboardType} 
+                  allowFontScaling={false}
+  maxFontSizeMultiplier={1}
                 />
               </View>
             </View>

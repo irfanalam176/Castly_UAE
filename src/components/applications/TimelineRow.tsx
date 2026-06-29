@@ -7,6 +7,7 @@ import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import DotIcon from '../../assets/svg/applications/DotIcon';
 import CheckCircleIcon from '../../assets/svg/applications/CheckCircleIcon';
 import CalendarCheckIcon from '../vectorIcons/CalendarCheckIcon';
+import AppText from '../common/AppText';
 
 interface TimelineRowProps {
   status?: string;
@@ -31,12 +32,12 @@ const TimelineRow = ({ status }: TimelineRowProps) => {
         <View style={[styles.iconContainer, { backgroundColor: getBg(isApplied) }]}>
           <CheckIcon width={12.25} height={14} color={getColor(isApplied)} />
         </View>
-        <Text style={[styles.title, { fontFamily: getFont(isApplied), color: getTxtColor(isApplied) }]}>
+        <AppText style={[styles.title, { fontFamily: getFont(isApplied), color: getTxtColor(isApplied) }]}>
           Applied
-        </Text>
-        <Text style={[styles.time, { color: getTxtColor(isApplied) }]}>
+        </AppText>
+        <AppText style={[styles.time, { color: getTxtColor(isApplied) }]}>
           {isApplied ? 'Mar 15' : 'Pending'}
-        </Text>
+        </AppText>
       </View>
 
       {/* Step 2 - Shortlisted */}
@@ -44,12 +45,12 @@ const TimelineRow = ({ status }: TimelineRowProps) => {
         <View style={[styles.iconContainer, { backgroundColor: getBg(isShortlisted) }]}>
           <DotIcon color={getColor(isShortlisted)} />
         </View>
-        <Text style={[styles.title, { fontFamily: getFont(isShortlisted), color: getTxtColor(isShortlisted) }]}>
+        <AppText style={[styles.title, { fontFamily: getFont(isShortlisted), color: getTxtColor(isShortlisted) }]}>
           Shortlisted
-        </Text>
-        <Text style={[styles.time, { color: getTxtColor(isShortlisted) }]}>
+        </AppText>
+        <AppText style={[styles.time, { color: getTxtColor(isShortlisted) }]}>
           {isShortlisted ? 'Today' : 'Pending'}
-        </Text>
+        </AppText>
       </View>
 
       {/* Step 3 - Booked (INTERVIEWED) */}
@@ -57,12 +58,12 @@ const TimelineRow = ({ status }: TimelineRowProps) => {
         <View style={[styles.iconContainer, { backgroundColor: getBg(isInterviewed) }]}>
           <CalendarCheckIcon width={12.25} height={14} fillColor={getColor(isInterviewed)} />
         </View>
-        <Text style={[styles.title, { fontFamily: getFont(isInterviewed), color: getTxtColor(isInterviewed) }]}>
+        <AppText style={[styles.title, { fontFamily: getFont(isInterviewed), color: getTxtColor(isInterviewed) }]}>
           Booked
-        </Text>
-        <Text style={[styles.time, { color: getTxtColor(isInterviewed) }]}>
+        </AppText>
+        <AppText style={[styles.time, { color: getTxtColor(isInterviewed) }]}>
           {isInterviewed ? 'Today' : 'Pending'}
-        </Text>
+        </AppText>
       </View>
 
       {/* Step 4 - Completed (HIRED) */}
@@ -70,12 +71,12 @@ const TimelineRow = ({ status }: TimelineRowProps) => {
         <View style={[styles.iconContainer, { backgroundColor: getBg(isHired) }]}>
           <CheckCircleIcon width={18} height={14} color={getColor(isHired)} />
         </View>
-        <Text style={[styles.title, { fontFamily: getFont(isHired), color: getTxtColor(isHired) }]}>
+        <AppText style={[styles.title, { fontFamily: getFont(isHired), color: getTxtColor(isHired) }]}>
           Completed
-        </Text>
-        <Text style={[styles.time, { color: getTxtColor(isHired) }]}>
+        </AppText>
+        <AppText style={[styles.time, { color: getTxtColor(isHired) }]}>
           {isHired ? 'Today' : 'Pending'}
-        </Text>
+        </AppText>
       </View>
 
       <View style={styles.line} />

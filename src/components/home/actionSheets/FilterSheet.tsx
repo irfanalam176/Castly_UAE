@@ -21,6 +21,7 @@ import CustomSwitch from '../../common/CustomSwitch';
 import FilterBadge from '../../common/FilterBadge';
 import CheveronDown from '../../../assets/svg/kyc/CheveronDown';
 import { useGetCategoriesQuery } from '../../../services/signupApi';
+import AppText from '../../common/AppText';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -156,8 +157,8 @@ const SectionHeader = ({
     onPress={onToggle}
     activeOpacity={0.7}
   >
-    <Text style={sectionStyles.title}>{title}</Text>
-    <Text style={sectionStyles.chevron}>
+    <AppText style={sectionStyles.title}>{title}</AppText>
+    <AppText style={sectionStyles.chevron}>
       {expanded ? (
         <CheveronDown
           style={{ transform: [{ rotate: '180deg' }] }}
@@ -166,7 +167,7 @@ const SectionHeader = ({
       ) : (
         <CheveronDown color={colors.black} />
       )}
-    </Text>
+    </AppText>
   </TouchableOpacity>
 );
 
@@ -276,7 +277,7 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Filters</Text>
+        <AppText style={styles.headerTitle}>Filters</AppText>
         <TouchableOpacity
           style={styles.closeBtn}
           onPress={() => sheetRef.current?.hide()}
@@ -321,8 +322,8 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
                   activeOpacity={0.7}
                 >
                   <View style={styles.radioInfo}>
-                    <Text style={styles.radioLabel}>{opt.label}</Text>
-                    <Text style={styles.radioSub}>{opt.sub}</Text>
+                    <AppText style={styles.radioLabel}>{opt.label}</AppText>
+                    <AppText style={styles.radioSub}>{opt.sub}</AppText>
                   </View>
                   <View
                     style={[styles.radio, isSelected && styles.radioActive]}
@@ -357,21 +358,21 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
             </View>
             <View style={styles.payMinMax}>
               <View>
-                <Text style={styles.payMinMaxLabel}>MIN</Text>
-                <Text style={styles.payMinMaxValue}>
+                <AppText style={styles.payMinMaxLabel}>MIN</AppText>
+                <AppText style={styles.payMinMaxValue}>
                   {selectedRange?.min != null
                     ? selectedRange.min.toLocaleString()
                     : 'Any'}
-                </Text>
+                </AppText>
               </View>
-              <Text style={styles.payTo}>to</Text>
+              <AppText style={styles.payTo}>to</AppText>
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.payMinMaxLabel}>MAX</Text>
-                <Text style={styles.payMinMaxValue}>
+                <AppText style={styles.payMinMaxLabel}>MAX</AppText>
+                <AppText style={styles.payMinMaxValue}>
                   {selectedRange?.max != null
                     ? selectedRange.max.toLocaleString()
                     : 'Any'}
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
@@ -451,10 +452,10 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
             {/* urgent (was escrowOnly) */}
             <View style={styles.switchRow}>
               <View style={styles.switchInfo}>
-                <Text style={styles.switchLabel}>Urgent Jobs Only</Text>
-                <Text style={styles.switchSub}>
+                <AppText style={styles.switchLabel}>Urgent Jobs Only</AppText>
+                <AppText style={styles.switchSub}>
                   Only show jobs marked as urgent by the brand
-                </Text>
+                </AppText>
               </View>
               <CustomSwitch
                 value={filters.urgent}
@@ -466,10 +467,10 @@ const FilterSheet = ({ sheetRef, onApply }: Props) => {
             <View style={styles.divider} />
             <View style={styles.switchRow}>
               <View style={styles.switchInfo}>
-                <Text style={styles.switchLabel}>Verified Brands Only</Text>
-                <Text style={styles.switchSub}>
+                <AppText style={styles.switchLabel}>Verified Brands Only</AppText>
+                <AppText style={styles.switchSub}>
                   Filter to Castly-verified brand accounts
-                </Text>
+                </AppText>
               </View>
               <CustomSwitch
                 value={filters.verifiedOnly}

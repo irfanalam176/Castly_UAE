@@ -7,6 +7,7 @@ import EditIcon from '../../../assets/svg/common/EditIcon';
 import ChevronRight from '../../../assets/svg/common/ChevronRight';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import BadgeIcon from '../../../assets/svg/Profile/BadgeIcon';
+import AppText from '../../common/AppText';
 
 interface AccountCardProp{
   onEdit?:()=>void
@@ -14,7 +15,7 @@ interface AccountCardProp{
 const AccountCard = ({onEdit}:AccountCardProp) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Account</Text>
+      <AppText style={styles.title}>Account</AppText>
 
       <TouchableOpacity activeOpacity={0.7} style={styles.action} onPress={onEdit}>
         <View style={styles.row}>
@@ -22,8 +23,8 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
             <EditIcon color={colors.darkgray_1} width={15} height={15} />
           </View>
           <View>
-            <Text style={styles.heading}>Edit Profile</Text>
-            <Text style={styles.description}>Name, bio, contact</Text>
+            <AppText style={styles.heading}>Edit Profile</AppText>
+            <AppText style={styles.description}>Name, bio, contact</AppText>
           </View>
         </View>
         <ChevronRight />
@@ -35,8 +36,8 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
             <ShieldIcon/>
           </View>
           <View>
-            <Text style={styles.heading}>Privacy Settings</Text>
-            <Text style={styles.description}>Who can see your profile</Text>
+            <AppText style={styles.heading}>Privacy Settings</AppText>
+            <AppText style={styles.description}>Who can see your profile</AppText>
           </View>
         </View>
         <ChevronRight />
@@ -48,8 +49,8 @@ const AccountCard = ({onEdit}:AccountCardProp) => {
             <BadgeIcon/>
           </View>
           <View>
-            <Text style={styles.heading}>Help & Support</Text>
-            <Text style={styles.description}>FAQ, dispute centre</Text>
+            <AppText style={styles.heading}>Help & Support</AppText>
+            <AppText style={styles.description}>FAQ, dispute centre</AppText>
           </View>
         </View>
         <ChevronRight />

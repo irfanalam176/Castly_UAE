@@ -14,6 +14,7 @@ import { useDispatch } from 'react-redux';
 import { setEmailReducer } from '../redux/reducers/forgotPasswordSlice';
 import { NavProp } from '../navigation/navigationTypes';
 import { useSendOtpMutation } from '../services/authApi';
+import AppText from '../components/common/AppText';
 
 const EmailVerification = () => {
   const navigation = useNavigation<NavProp>();
@@ -66,11 +67,11 @@ const EmailVerification = () => {
         <View style={styles.content}>
           <LogoHeader />
 
-          <Text style={styles.title}>Forgot Password?</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>Forgot Password?</AppText>
+          <AppText style={styles.subtitle}>
             No worries! Enter your email address and we'll send you 4 digit
             verification code.
-          </Text>
+          </AppText>
 
           <CustomInput
             label="Email Address"
@@ -88,7 +89,7 @@ const EmailVerification = () => {
           />
 
           {emailError && isEmailTouched ? (
-            <Text style={styles.errorText}>{emailError}</Text>
+            <AppText style={styles.errorText}>{emailError}</AppText>
           ) : null}
 
           <CustomButton
@@ -101,10 +102,10 @@ const EmailVerification = () => {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Remember your password?</Text>
-          <Text style={styles.backBtn} onPress={() => navigation.goBack()}>
+          <AppText style={styles.footerText}>Remember your password?</AppText>
+          <AppText style={styles.backBtn} onPress={() => navigation.goBack()}>
             Back to Login
-          </Text>
+          </AppText>
         </View>
       </ScrollView>
     </ScreenWrapper>

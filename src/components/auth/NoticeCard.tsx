@@ -5,18 +5,19 @@ import { Fonts } from '../../assets/fonts';
 import { blue } from 'react-native-reanimated/lib/typescript/Colors';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 const NoticeCard = () => {
   return (
     <View style={styles.notice}>
       <View style={styles.row}>
         <ShieldIcon color={colors.blue_3} />
-        <Text style={styles.title}>Security Notice</Text>
+        <AppText style={styles.title}>Security Notice</AppText>
       </View>
-      <Text style={styles.description}>
+      <AppText style={styles.description}>
         After updating your password, you'll be logged out of all other devices
         for security.
-      </Text>
+      </AppText>
     </View>
   );
 };

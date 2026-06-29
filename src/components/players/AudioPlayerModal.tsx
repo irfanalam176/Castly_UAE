@@ -16,6 +16,7 @@ import PlayIcon from '../../assets/svg/common/PlayIcon';
 import PauseIcon from '../../assets/svg/common/PauseIcon';
 import ForwardIcon from '../../assets/svg/common/ForwardIcon';
 import BackwardIcon from '../../assets/svg/common/BackwardIcon';
+import AppText from '../common/AppText';
 
 interface AudioPlayerModalProps {
   visible: boolean;
@@ -169,15 +170,15 @@ const AudioPlayerModal = ({ visible, audioUri, onClose }: AudioPlayerModalProps)
       <View style={styles.modalBackdrop}>
         <View style={styles.audioModalContent}>
           <View style={styles.audioPlayerContainer}>
-            <Text style={styles.audioTitle}>Now Playing</Text>
+            <AppText style={styles.audioTitle}>Now Playing</AppText>
 
             <View style={styles.audioIconLarge}>
-              <Text style={styles.audioIconLargeText}>🎵</Text>
+              <AppText style={styles.audioIconLargeText}>🎵</AppText>
             </View>
 
             <View style={styles.timeContainer}>
-              <Text style={styles.timeText}>{formatTime(audioCurrentTime)}</Text>
-              <Text style={styles.timeText}>{formatTime(audioDuration)}</Text>
+              <AppText style={styles.timeText}>{formatTime(audioCurrentTime)}</AppText>
+              <AppText style={styles.timeText}>{formatTime(audioDuration)}</AppText>
             </View>
 
             <View style={styles.progressBarContainer}>
@@ -224,7 +225,7 @@ const AudioPlayerModal = ({ visible, audioUri, onClose }: AudioPlayerModalProps)
             </View>
 
             <TouchableOpacity style={styles.audioCloseBtn} onPress={handleClose}>
-              <Text style={styles.closeBtnText}>✕</Text>
+              <AppText style={styles.closeBtnText}>✕</AppText>
             </TouchableOpacity>
           </View>
         </View>

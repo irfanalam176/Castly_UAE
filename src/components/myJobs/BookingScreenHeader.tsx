@@ -6,6 +6,7 @@ import { colors } from '../../utils/colors';
 import Badge from '../common/Badge';
 import { correctSize } from '../../utils';
 import DotIcon from '../../assets/svg/common/DotIcon';
+import AppText from '../common/AppText';
 
 interface HeaderProps {
   title?: string;
@@ -57,7 +58,7 @@ const BookingScreenHeader = ({
           </TouchableOpacity>
 
           <View style={styles.textContainer}>
-            <Text style={styles.title}>Booking Details</Text>
+            <AppText style={styles.title}>Booking Details</AppText>
           </View>
         </View>
 

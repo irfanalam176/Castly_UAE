@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors'
 import StarIcon from '../../assets/svg/applications/StarIcon'
 import { correctSize } from '../../utils'
 import LinearGradient from 'react-native-linear-gradient'
+import AppText from '../common/AppText'
 
 interface MatchScoreCardProps{
     percentage?:number|string
@@ -21,8 +22,8 @@ const MatchScoreCard = ({percentage}:MatchScoreCardProps) => {
         <StarIcon color={colors.black}/>
     </View>
       <View>
-        <Text style={styles.title}>{percentage}% Match Score</Text>
-      <Text style={styles.description}>Your profile is perfect for this role!</Text>
+        <AppText style={styles.title}>{percentage}% Match Score</AppText>
+      <AppText style={styles.description}>Your profile is perfect for this role!</AppText>
       </View>
     </LinearGradient>
   )

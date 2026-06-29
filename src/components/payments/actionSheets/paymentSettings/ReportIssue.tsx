@@ -1,13 +1,13 @@
 // ReportIssue.tsx
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Platform, KeyboardAvoidingView } from 'react-native';
 import { correctSize } from '../../../../utils';
 import { colors } from '../../../../utils/colors';
 import { Fonts } from '../../../../assets/fonts';
 import FilterBadge from '../../../common/FilterBadge';
 import CustomButton from '../../../common/CustomButton';
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import AppText from '../../../common/AppText';
 
 const ISSUE_CATEGORIES = [
   'Payment Issue',
@@ -27,14 +27,14 @@ const ReportIssue = () => {
   const isValid = selectedCategory && description.trim().length > 0;
 
   return (
-     <KeyboardAvoidingView 
+     <KeyboardAvoidingView
        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
   keyboardVerticalOffset={80} 
   style={{ flex:1 }}
       >
     <View style={styles.wrapper}>
       {/* Issue Category */}
-      <Text style={styles.label}>Issue Category</Text>
+      <AppText style={styles.label}>Issue Category</AppText>
       <View style={styles.chipRow}>
         {ISSUE_CATEGORIES.map(cat => (
           <FilterBadge
@@ -61,7 +61,7 @@ const ReportIssue = () => {
       </View>
 
       {/* Description */}
-      <Text style={styles.label}>Description</Text>
+      <AppText style={styles.label}>Description</AppText>
      
         <TextInput
           style={styles.input}
@@ -74,19 +74,21 @@ const ReportIssue = () => {
             if (text.length <= MAX_LENGTH) setDescription(text);
           }}
           textAlignVertical="top"
+          allowFontScaling={false}
+  maxFontSizeMultiplier={1}
         />
     
-      <Text style={styles.charCount}>
+      <AppText style={styles.charCount}>
         {description.length}/{MAX_LENGTH}
-      </Text>
+      </AppText>
 
       {/* Info Banner */}
       <View style={styles.infoBanner}>
         <InfoIcon color={colors.darkBrown} />
-        <Text style={styles.infoBannerText}>
+        <AppText style={styles.infoBannerText}>
           For urgent payment issues, please also contact us via WhatsApp for
           faster resolution.
-        </Text>
+        </AppText>
       </View>
 
       {/* Submit Button */}

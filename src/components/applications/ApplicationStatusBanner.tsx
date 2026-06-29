@@ -4,6 +4,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 const ApplicationStatusBanner = () => {
   return (
@@ -12,11 +13,11 @@ const ApplicationStatusBanner = () => {
         <CheckIcon color={colors.green} width={21} height={24} />
       </View>
 
-      <Text style={styles.title}>You're Shortlisted! 🎉</Text>
-      <Text style={styles.descripton}>
+      <AppText style={styles.title}>You're Shortlisted! 🎉</AppText>
+      <AppText style={styles.descripton}>
         Great news! The brand loved your profile and wants to move forward with
         you for this role.
-      </Text>
+      </AppText>
 
       <View style={styles.circleRight} />
       <View style={styles.circleLeft} />

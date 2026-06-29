@@ -4,6 +4,7 @@ import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import CustomSwitch from '../../common/CustomSwitch';
+import AppText from '../../common/AppText';
 
 type NotifKeys =
   | 'applicationUpdates'
@@ -56,15 +57,15 @@ const NotificationsCard: React.FC<Props> = ({ initialValues, onToggle }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Notifications</Text>
+      <AppText style={styles.title}>Notifications</AppText>
       {data.map((item, index) => (
         <View
           key={item.key}
           style={[styles.row, index === data.length - 1 && styles.lastRow]}
         >
           <View>
-            <Text style={styles.heading}>{item.title}</Text>
-            <Text style={styles.description}>{item.desc}</Text>
+            <AppText style={styles.heading}>{item.title}</AppText>
+            <AppText style={styles.description}>{item.desc}</AppText>
           </View>
           <CustomSwitch
             value={settings[item.key]}

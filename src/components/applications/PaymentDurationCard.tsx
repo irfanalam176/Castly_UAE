@@ -8,6 +8,7 @@ import AlertIcon from '../../assets/svg/applications/AlertIcon';
 import ClockOutlineIcon from '../../assets/svg/applications/ClockOutlineIcon';
 import { formatDate } from '../../utils/formatDate';
 import { formatTime } from '../../utils/formatTime';
+import AppText from '../common/AppText';
 
 interface PaymentDurationCardProps {
   item: any;
@@ -20,58 +21,58 @@ const PaymentDurationCard = ({ item }: PaymentDurationCardProps) => {
         <View
           style={[styles.subContainer, { backgroundColor: colors.primary }]}
         >
-          <Text style={styles.title}>Total Pay</Text>
-          <Text style={[styles.detailText, { color: colors.darkgray_1 }]}>
+          <AppText style={styles.title}>Total Pay</AppText>
+          <AppText style={[styles.detailText, { color: colors.darkgray_1 }]}>
             AED {item?.totalBudget}
-          </Text>
-          <Text style={styles.bottomText}>
+          </AppText>
+          <AppText style={styles.bottomText}>
             {' '}
             {item?.rateType == 'HOURLY'
               ? item?.hourlyRate
               : item?.dailyRate} / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
-          </Text>
+          </AppText>
         </View>
         <View
           style={[styles.subContainer, { backgroundColor: colors.lightBlue_2 }]}
         >
-          <Text style={styles.title}>Duration</Text>
-          <Text style={[styles.detailText, { color: colors.blue_5 }]}>
+          <AppText style={styles.title}>Duration</AppText>
+          <AppText style={[styles.detailText, { color: colors.blue_5 }]}>
             {item?.shootDays} Days
-          </Text>
-          <Text style={styles.bottomText} numberOfLines={1}>
+          </AppText>
+          <AppText style={styles.bottomText} numberOfLines={1}>
             {formatDate(item?.endDate)}
-          </Text>
+          </AppText>
         </View>
         <View
           style={[styles.subContainer, { backgroundColor: colors.green_1 }]}
         >
-          <Text style={styles.title}>Spots Left</Text>
-          <Text style={[styles.detailText, { color: colors.green_5 }]}>
+          <AppText style={styles.title}>Spots Left</AppText>
+          <AppText style={[styles.detailText, { color: colors.green_5 }]}>
             {item?.availableSpots} of {item?.totalSpots}
-          </Text>
-          <Text style={styles.bottomText}>{item?.bookedSpots} taken</Text>
+          </AppText>
+          <AppText style={styles.bottomText}>{item?.bookedSpots} taken</AppText>
         </View>
       </View>
       <View style={styles.applicantAndDeadline}>
         <View style={styles.applicantAndDeadlineSub}>
           <UserIcon />
-          <Text style={styles.applicationText}>
+          <AppText style={styles.applicationText}>
             {item?._count?.applications} applicants
-          </Text>
+          </AppText>
         </View>
         <View style={styles.applicantAndDeadlineSub}>
           <View style={styles.line} />
           <AlertIcon />
-          <Text style={styles.applicationText}>
+          <AppText style={styles.applicationText}>
             Deadline: {formatDate(item?.deadline)}
-          </Text>
+          </AppText>
         </View>
         <View style={styles.applicantAndDeadlineSub}>
           <View style={styles.line} />
           <ClockOutlineIcon />
-          <Text style={styles.applicationText}>
+          <AppText style={styles.applicationText}>
             {formatTime(item?.createdAt)}
-          </Text>
+          </AppText>
         </View>
       </View>
     </View>

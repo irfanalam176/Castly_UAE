@@ -5,9 +5,9 @@ import {
   useNavigationContainerRef,
 } from '@react-navigation/native';
 import MainNavigator from './MainNavigator';
-import Toast from 'react-native-toast-message';
 import { linkingConfig } from './linkingConfig';
 import { stackRoutes } from './screenIds';
+import { showToast } from '../utils/toast';
 
 type Props = {
   onReady?: () => void;
@@ -68,12 +68,10 @@ const RootNavigator = ({
       }
 
       setLastBackPress(now);
-      Toast.show({
-        type: 'info',
-        text1: 'Press back again to quit',
-        position: 'top',
-        visibilityTime: 2000,
-      });
+      showToast(
+        'info',
+         'Press back again to quit',
+      );
       return true;
     };
 

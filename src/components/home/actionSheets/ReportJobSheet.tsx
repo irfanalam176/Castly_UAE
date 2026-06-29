@@ -12,7 +12,6 @@ import ActionSheet, {
   ScrollView,
 } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
@@ -26,6 +25,8 @@ import {
   ReportJobResponse,
   useReportJobMutation,
 } from '../../../services/applicationApi';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 export type ReportJobData = {
   id: string;
@@ -140,13 +141,12 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
     } catch (error: unknown) {
       const message = (error as { data?: { message?: string | string[] } })?.data
         ?.message;
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to submit report',
-        text2:
+      showToast(
+         'error',
+        'Failed to submit report',
           (Array.isArray(message) ? message[0] : message) ??
           'Please try again.',
-      });
+      );
     }
   }, [details, isLoading, job?.id, reportJob, selectedId]);
 
@@ -177,8 +177,8 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
             <FlagIcon width={16} height={16} color={colors.orange_2} />
           </View>
           <View>
-            <Text style={styles.title}>Report Job</Text>
-            <Text style={styles.subtitle}>We'll review within 24 hours</Text>
+            <AppText style={styles.title}>Report Job</AppText>
+            <AppText style={styles.subtitle}>We'll review within 24 hours</AppText>
           </View>
         </View>
         <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
@@ -198,19 +198,19 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
               <View style={styles.jobCard}>
                 <WarningIcons width={13} height={13} color={colors.orange_2} />
                 <View style={styles.jobCardText}>
-                  <Text style={styles.jobTitle} numberOfLines={2}>
+                  <AppText style={styles.jobTitle} numberOfLines={2}>
                     {job.title}
-                  </Text>
+                  </AppText>
                   {job.brandName ? (
-                    <Text style={styles.jobBrand}>{job.brandName}</Text>
+                    <AppText style={styles.jobBrand}>{job.brandName}</AppText>
                   ) : null}
                 </View>
               </View>
             )}
 
-            <Text style={styles.sectionLabel}>
-              Reason for reporting <Text style={styles.required}>*</Text>
-            </Text>
+            <AppText style={styles.sectionLabel}>
+              Reason for reporting <AppText style={styles.required}>*</AppText>
+            </AppText>
 
             <View style={styles.optionsList}>
               {REPORT_REASONS.map(option => {
@@ -225,15 +225,15 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
                     onPress={() => setSelectedId(option.id)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.optionEmoji}>{option.emoji}</Text>
-                    <Text
+                    <AppText style={styles.optionEmoji}>{option.emoji}</AppText>
+                    <AppText
                       style={[
                         styles.optionLabel,
                         isSelected && styles.optionLabelSelected,
                       ]}
                     >
                       {option.label}
-                    </Text>
+                    </AppText>
                     {isSelected && (
                       <View style={styles.checkCircle}>
                         <Icons
@@ -249,10 +249,10 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
               })}
             </View>
 
-            <Text style={styles.sectionLabel}>
+            <AppText style={styles.sectionLabel}>
               Additional details{' '}
-              <Text style={styles.optional}>(optional)</Text>
-            </Text>
+              <AppText style={styles.optional}>(optional)</AppText>
+            </AppText>
 
             <TextInput
               style={styles.textInput}
@@ -264,17 +264,17 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
               onChangeText={setDetails}
               textAlignVertical="top"
             />
-            <Text style={styles.charCount}>
+            <AppText style={styles.charCount}>
               {details.length}/{MAX_DETAILS_LENGTH}
-            </Text>
+            </AppText>
 
             <View style={styles.anonymousNote}>
-              <Text style={styles.anonymousEmoji}>🔒</Text>
-              <Text style={styles.anonymousText}>
+              <AppText style={styles.anonymousEmoji}>🔒</AppText>
+              <AppText style={styles.anonymousText}>
                 Your report is{' '}
-                <Text style={styles.anonymousBold}>anonymous</Text>. The brand
+                <AppText style={styles.anonymousBold}>anonymous</AppText>. The brand
                 will not know you reported this listing.
-              </Text>
+              </AppText>
             </View>
           </ScrollView>
 
@@ -300,14 +300,14 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
                 height={16}
                 color={isSubmitEnabled ? colors.white : colors.gray_3}
               />
-              <Text
+              <AppText
                 style={[
                   styles.submitBtnText,
                   !isSubmitEnabled && styles.submitBtnTextDisabled,
                 ]}
               >
                 {isLoading ? 'Submitting...' : 'Submit Report'}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </>
@@ -325,17 +325,17 @@ const ReportJobSheet = ({ sheetRef, job, onClose }: Props) => {
               </View>
             </View>
 
-            <Text style={styles.successTitle}>Report Submitted</Text>
-            <Text style={styles.successMessage}>
+            <AppText style={styles.successTitle}>Report Submitted</AppText>
+            <AppText style={styles.successMessage}>
               Thank you for helping keep Castly safe. Our team will review this
               listing within 24 hours.
-            </Text>
+            </AppText>
 
             <View style={styles.referenceBox}>
-              <Text style={styles.referenceCode}>
+              <AppText style={styles.referenceCode}>
                 Reference: {referenceCode}
-              </Text>
-              <Text style={styles.referenceHint}>Keep this for your records</Text>
+              </AppText>
+              <AppText style={styles.referenceHint}>Keep this for your records</AppText>
             </View>
           </View>
 

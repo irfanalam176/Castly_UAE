@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CheveronRight from '../../assets/svg/kyc/CheveronRight';
+import AppText from '../common/AppText';
 
 type AccountItem = {
   key: string
@@ -21,7 +22,7 @@ type Props = {
 const AccountCard = ({ items }: Props) => {
   return (
     <View>
-      <Text style={styles.sectionLabel}>ACCOUNT</Text>
+      <AppText style={styles.sectionLabel}>ACCOUNT</AppText>
       <View style={styles.card}>
         {items?.map((item, index) => {
           const isLast = index === items.length - 1
@@ -29,13 +30,13 @@ const AccountCard = ({ items }: Props) => {
             <View key={item.key}>
               <TouchableOpacity style={styles.row} onPress={item.onPress} activeOpacity={0.6}>
                 <View style={styles.iconBox}>
-                  <Text style={styles.icon}>{item.icon}</Text>
+                  <AppText style={styles.icon}>{item.icon}</AppText>
                 </View>
                 <View style={styles.info}>
-                  <Text style={styles.label}>{item.label}</Text>
-                  <Text style={styles.description}>{item.description}</Text>
+                  <AppText style={styles.label}>{item.label}</AppText>
+                  <AppText style={styles.description}>{item.description}</AppText>
                 </View>
-                <Text style={styles.chevron}><CheveronRight/></Text>
+                <AppText style={styles.chevron}><CheveronRight/></AppText>
               </TouchableOpacity>
               {!isLast && <View style={styles.divider} />}
             </View>

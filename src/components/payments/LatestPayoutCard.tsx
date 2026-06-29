@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CrossDownArrowIcon from '../../assets/svg/payments/CrossDownArrowIcon';
+import AppText from '../common/AppText';
 
 type RecentPayment = {
   id: string;
@@ -56,7 +57,7 @@ const LatestPayoutCard = ({ item }: Props) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Latest Payout</Text>
+      <AppText style={styles.heading}>Latest Payout</AppText>
 
       <View style={styles.row}>
         {/* Icon */}
@@ -66,17 +67,17 @@ const LatestPayoutCard = ({ item }: Props) => {
 
         {/* Job Info */}
         <View style={styles.info}>
-          <Text style={styles.jobTitle}>{jobTitle}</Text>
-          <Text style={styles.meta}>
+          <AppText style={styles.jobTitle}>{jobTitle}</AppText>
+          <AppText style={styles.meta}>
             {brandName} · {formattedDate}
-          </Text>
-          <Text style={styles.meta}>Paid to ···· {maskedAccount}</Text>
+          </AppText>
+          <AppText style={styles.meta}>Paid to ···· {maskedAccount}</AppText>
         </View>
 
         {/* Amount */}
         <View style={styles.amountContainer}>
-          <Text style={styles.amount}>+AED {netAmount.toLocaleString()}</Text>
-          <Text style={styles.feeLabel}>after {feePercent}% fee</Text>
+          <AppText style={styles.amount}>+AED {netAmount.toLocaleString()}</AppText>
+          <AppText style={styles.feeLabel}>after {feePercent}% fee</AppText>
         </View>
       </View>
     </View>

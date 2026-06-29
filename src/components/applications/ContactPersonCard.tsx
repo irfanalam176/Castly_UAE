@@ -8,6 +8,7 @@ import CustomButton from '../common/CustomButton';
 import PhoneIcon from '../../assets/svg/applications/PhoneIcon';
 import ChatOutlined from '../../assets/svg/applications/ChatOutlined';
 import FastImage from 'react-native-fast-image';
+import AppText from '../common/AppText';
 
 interface ContactPersonCardProps{
     image?:string ,
@@ -23,8 +24,8 @@ const ContactPersonCard = ({image,name,role,onCall,onMessage}:ContactPersonCardP
       <View style={styles.header}>
         <FastImage source={image?{uri:image}:images.user} style={styles.image} />
         <View>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.role}>{role}</Text>
+          <AppText style={styles.name}>{name}</AppText>
+          <AppText style={styles.role}>{role}</AppText>
         </View>
       </View>
 

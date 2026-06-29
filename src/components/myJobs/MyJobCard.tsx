@@ -9,6 +9,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import FlashIconFill from '../../assets/svg/Profile/FlashIconFill';
 import ShieldIcon from '../../assets/svg/common/ShieldIcon';
+import AppText from '../common/AppText';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -165,10 +166,10 @@ const MyJobCard = ({ item, onPress }: MyJobCardProps) => {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.initial}>{getBrandInitial(brand.brandName)}</Text>
+        <AppText style={styles.initial}>{getBrandInitial(brand.brandName)}</AppText>
         <View style={styles.jobInfo}>
-          <Text style={styles.title} numberOfLines={2}>{job.title}</Text>
-          <Text style={styles.brand}>{brand.brandName}</Text>
+          <AppText style={styles.title} numberOfLines={2}>{job.title}</AppText>
+          <AppText style={styles.brand}>{brand.brandName}</AppText>
         </View>
         <Badge
           leftIcon={<DotIcon width={6} height={6} color={config.dotColor} />}
@@ -182,11 +183,11 @@ const MyJobCard = ({ item, onPress }: MyJobCardProps) => {
       <View style={styles.jobTime}>
         <View style={styles.row}>
           <CalendarIcon />
-          <Text style={styles.infoText}>{formatDateRange(job.startDate, job.endDate)}</Text>
+          <AppText style={styles.infoText}>{formatDateRange(job.startDate, job.endDate)}</AppText>
         </View>
         <View style={styles.row}>
           <MapPin />
-          <Text style={styles.infoText}>{job.location}</Text>
+          <AppText style={styles.infoText}>{job.location}</AppText>
         </View>
       </View>
 
@@ -209,8 +210,8 @@ const MyJobCard = ({ item, onPress }: MyJobCardProps) => {
         </View>
 
         <View>
-          <Text style={styles.amount}>{formatCurrency(netPay)}</Text>
-          <Text style={styles.smText}>net pay</Text>
+          <AppText style={styles.amount}>{formatCurrency(netPay)}</AppText>
+          <AppText style={styles.smText}>net pay</AppText>
         </View>
       </View>
 
@@ -218,13 +219,13 @@ const MyJobCard = ({ item, onPress }: MyJobCardProps) => {
       {showBanner && (
         <View style={[styles.banner, { backgroundColor: bannerBg }]}>
           <FlashIconFill />
-          <Text style={[styles.bannerText, { color: bannerTextColor }]}>
+          <AppText style={[styles.bannerText, { color: bannerTextColor }]}>
             {bannerMessage}
-          </Text>
+          </AppText>
         </View>
       )}
 
-      <Text style={styles.smText}>{formatAppliedAt(appliedAt, updatedAt)}</Text>
+      <AppText style={styles.smText}>{formatAppliedAt(appliedAt, updatedAt)}</AppText>
     </TouchableOpacity>
   );
 };

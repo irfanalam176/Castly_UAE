@@ -5,6 +5,7 @@ import { correctSize } from '../../../../utils';
 import { colors } from '../../../../utils/colors';
 import { Fonts } from '../../../../assets/fonts';
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
+import AppText from '../../../common/AppText';
 
 type DisputeStatus = 'resolved' | 'pending' | 'rejected';
 
@@ -47,28 +48,28 @@ const DisputeHistory = () => {
             {/* Card Header */}
             <View style={styles.cardHeader}>
               <View style={styles.cardHeaderLeft}>
-                <Text style={styles.jobTitle}>{dispute.jobTitle}</Text>
-                <Text style={styles.meta}>
+                <AppText style={styles.jobTitle}>{dispute.jobTitle}</AppText>
+                <AppText style={styles.meta}>
                   {dispute.brandName} · {dispute.date}
-                </Text>
+                </AppText>
               </View>
-              <Text style={[styles.statusBadge, { color: statusConfig.color }]}>
+              <AppText style={[styles.statusBadge, { color: statusConfig.color }]}>
                 {statusConfig.label}
-              </Text>
+              </AppText>
             </View>
 
 
             {/* Details */}
             <View style={styles.detailsCard}>
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Reason</Text>
-                <Text style={styles.detailValue}>{dispute.reason}</Text>
+                <AppText style={styles.detailLabel}>Reason</AppText>
+                <AppText style={styles.detailValue}>{dispute.reason}</AppText>
               </View>
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Outcome</Text>
-                <Text style={[styles.detailValue, { color: colors.green_5 }]}>
+                <AppText style={styles.detailLabel}>Outcome</AppText>
+                <AppText style={[styles.detailValue, { color: colors.green_5 }]}>
                   {dispute.outcome}
-                </Text>
+                </AppText>
               </View>
             </View>
           </View>
@@ -78,12 +79,12 @@ const DisputeHistory = () => {
       {/* Info Banner */}
       <View style={styles.infoBanner}>
         <InfoIcon color={colors.darkgray_1}/>
-        <Text style={styles.infoBannerText}>
+        <AppText style={styles.infoBannerText}>
           Disputes must be filed within{' '}
-          <Text style={styles.infoBannerBold}>72 hours</Text> of shoot
+          <AppText style={styles.infoBannerBold}>72 hours</AppText> of shoot
           completion. Castly's Trust & Safety team reviews all disputes within 3
           business days.
-        </Text>
+        </AppText>
       </View>
     </View>
   )

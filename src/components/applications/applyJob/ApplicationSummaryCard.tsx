@@ -4,6 +4,7 @@ import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import ShineIcon from '../../../assets/svg/Profile/ShineIcon';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 interface ApplicationSummaryCardProps {
   jobTitle?: string;
@@ -23,24 +24,24 @@ const ApplicationSummaryCard = ({
     <View style={styles.container}>
       <View style={styles.header}>
         <ShineIcon width={13} height={13} color={colors.primary} />
-        <Text style={styles.title}>Application Summary</Text>
+        <AppText style={styles.title}>Application Summary</AppText>
       </View>
 
-      {jobTitle ? <Text style={styles.jobTitle}>{jobTitle}</Text> : null}
-      {companyInfo ? <Text style={styles.companyInfo}>{companyInfo}</Text> : null}
+      {jobTitle ? <AppText style={styles.jobTitle}>{jobTitle}</AppText> : null}
+      {companyInfo ? <AppText style={styles.companyInfo}>{companyInfo}</AppText> : null}
 
       <View style={styles.footer}>
-        {price ? <Text style={styles.price}>{price}</Text> : null}
+        {price ? <AppText style={styles.price}>{price}</AppText> : null}
         {daysConfirmed ? (
           <>
-            <Text style={styles.footerText}>·</Text>
-            <Text style={styles.footerText}>{daysConfirmed}</Text>
+            <AppText style={styles.footerText}>·</AppText>
+            <AppText style={styles.footerText}>{daysConfirmed}</AppText>
           </>
         ) : null}
         {samples ? (
           <>
-            <Text style={styles.footerText}>·</Text>
-            <Text style={styles.footerText}>{samples}</Text>
+            <AppText style={styles.footerText}>·</AppText>
+            <AppText style={styles.footerText}>{samples}</AppText>
           </>
         ) : null}
       </View>

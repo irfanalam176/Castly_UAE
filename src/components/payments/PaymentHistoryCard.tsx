@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import CrossDownArrowIcon from '../../assets/svg/payments/CrossDownArrowIcon'
 import CrossArrowIcon from '../../assets/svg/payments/CrossArrowIcon'
+import AppText from '../common/AppText'
 
 type PaymentItem = {
   id: string
@@ -33,8 +34,8 @@ const PaymentHistoryCard = ({ payments, total }: Props) => {
     <View>
       <View style={styles.card}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Payment History</Text>
-          <Text style={styles.totalText}>AED {total.toLocaleString()} total</Text>
+          <AppText style={styles.sectionTitle}>Payment History</AppText>
+          <AppText style={styles.totalText}>AED {total.toLocaleString()} total</AppText>
         </View>
 
         {payments.map((item, index) => {
@@ -55,11 +56,11 @@ const PaymentHistoryCard = ({ payments, total }: Props) => {
 
                 {/* Info */}
                 <View style={styles.info}>
-                  <Text style={styles.jobTitle} numberOfLines={1}>
+                  <AppText style={styles.jobTitle} numberOfLines={1}>
                     {item.jobTitle}
-                  </Text>
+                  </AppText>
                   <View style={styles.paidRow}>
-                    <Text style={[
+                    <AppText style={[
                       styles.paidText,
                       {
                         color: isRelease ? colors.green_5 : colors.red,
@@ -67,17 +68,17 @@ const PaymentHistoryCard = ({ payments, total }: Props) => {
                       }
                     ]}>
                       {isRelease ? '✓ Paid' : 'Deposit'} {formatPaidDate(item.paidDate)}
-                    </Text>
+                    </AppText>
                   </View>
                 </View>
 
                 {/* Amount */}
                 <View style={styles.amountContainer}>
-                  <Text style={[styles.amount, { color: isRelease ? colors.green_5 : colors.red }]}>
+                  <AppText style={[styles.amount, { color: isRelease ? colors.green_5 : colors.red }]}>
                     {isRelease ? '+' : '~'}AED {item.netPay.toLocaleString()}
-                  </Text>
+                  </AppText>
                   {item.fee > 0 && (
-                    <Text style={styles.feeText}>-AED {item.fee} fee</Text>
+                    <AppText style={styles.feeText}>-AED {item.fee} fee</AppText>
                   )}
                 </View>
               </View>

@@ -18,7 +18,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/stores/store';
 import { useProfile } from '../../../../hooks/useProfile';
 import { setConfirmProfileField } from '../../../../redux/reducers/confirmProfileSlice';
-import Toast from 'react-native-toast-message';
 import {
   useSaveApplicationProfileMutation,
   useSaveApplicationAvailabilityMutation,
@@ -32,6 +31,8 @@ import { Fonts } from '../../../../assets/fonts';
 import { jobIdCreator } from '../../../../utils/jobIdCreator';
 import { validateConfirmProfile } from './applyJobStepsValidation';
 import { measurementValidation } from '../../../../validations/measurementValidation';
+import AppText from '../../../../components/common/AppText';
+import { showToast } from '../../../../utils/toast';
 
 const STEPS = [
   { title: 'Profile' },
@@ -42,10 +43,10 @@ const STEPS = [
 ];
 
 const showSuccess = (message: string) =>
-  Toast.show({ type: 'success', text1: 'Success', text2: message });
+ showToast('success', 'Success', message );
 
 const showError = (message: string) =>
-  Toast.show({ type: 'error', text1: 'Error', text2: message });
+  showToast( 'error', 'Error', message );
 
 const ApplyJobScreen = () => {
   const route = useRoute<any>();
@@ -300,9 +301,9 @@ const ApplyJobScreen = () => {
         disabled={isLoading || !isStepValid()}
       />
       {currentStep == 1 && !days.every(d => d.confirmed) && (
-        <Text style={styles.requiredDays}>
+        <AppText style={styles.requiredDays}>
           ⚠ All {days.length} days are required for this job
-        </Text>
+        </AppText>
       )}
     </ScreenWrapper>
   );

@@ -7,6 +7,7 @@ import { colors } from '../../../utils/colors';
 import CustomInput from '../../common/CustomInput';
 import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon';
 import LinearGradient from 'react-native-linear-gradient'; // or 'expo-linear-gradient'
+import AppText from '../../common/AppText';
 
 // Social media gradient configs
 const PLATFORM_GRADIENTS: Record<string, { icon: string[]; card: string[] }> = {
@@ -81,22 +82,22 @@ const AddSocialMediaCard = ({
         </LinearGradient>
 
         <View>
-          <Text style={styles.handle}>{handle}</Text>
+          <AppText style={styles.handle}>{handle}</AppText>
           <View style={styles.row}>
             {showVerified ? (
               <>
                 <View style={styles.verified}>
                   <ShieldIcon width={11} height={11} />
-                  <Text style={styles.verifiedText}>Verified</Text>
+                  <AppText style={styles.verifiedText}>Verified</AppText>
                 </View>
                 {showFollowers && (
-                  <Text style={styles.followers}>
+                  <AppText style={styles.followers}>
                     · {followers} follower{Number(followers) !== 1 ? 's' : ''}
-                  </Text>
+                  </AppText>
                 )}
               </>
             ) : (
-              <Text style={styles.notConnected}>Not connected</Text>
+              <AppText style={styles.notConnected}>Not connected</AppText>
             )}
           </View>
         </View>

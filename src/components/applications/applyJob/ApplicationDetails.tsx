@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../redux/stores/store';
 import { setConfirmProfileField } from '../../../redux/reducers/confirmProfileSlice';
 import { useProfile } from '../../../hooks/useProfile';
+import AppText from '../../common/AppText';
 
 type NumericField = 'height' | 'weight' | 'bust' | 'waist' | 'hips' | 'shoeSize';
 type StringField = 'phoneNumber' | 'email' | 'clothingSize';
@@ -85,7 +86,7 @@ const getDisplayValue = (key: FieldKey): string => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Application Details</Text>
+      <AppText style={styles.title}>Application Details</AppText>
 
       {fields.map((field, index) => (
         <View
@@ -94,7 +95,7 @@ const getDisplayValue = (key: FieldKey): string => {
         >
           {field.icon}
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{field.label}</Text>
+            <AppText style={styles.label}>{field.label}</AppText>
             <TextInput
               placeholder={field.placeholder}
               placeholderTextColor={colors.gray_5}
@@ -102,6 +103,8 @@ const getDisplayValue = (key: FieldKey): string => {
               keyboardType={field.numeric ? 'numeric' : 'default'}
               value={getDisplayValue(field.key)}
               onChangeText={v => handleChange(field.key, v)}
+              allowFontScaling={false}
+  maxFontSizeMultiplier={1}
             />
           </View>
         </View>
