@@ -5,6 +5,7 @@ import { colors } from "../../utils/colors";
 import { correctSize } from "../../utils";
 import StockArrow from "../../assets/svg/payments/StockArrow";
 import { Fonts } from "../../assets/fonts";
+import AppText from "../common/AppText";
 
 interface ColumnChartProps {
   month?: string;
@@ -31,16 +32,16 @@ const ColumnChart = ({item}:Item) => {
     <View style={styles.container}>
      <View style={styles.header}>
       <View >
-       <Text style={styles.title}>
+       <AppText style={styles.title}>
         Monthly Earnings
-      </Text>
-      <Text style={styles.subHeading}>
+      </AppText>
+      <AppText style={styles.subHeading}>
         Net payout after Castly fees
-      </Text>
+      </AppText>
      </View>
      {/* <View style={styles.row}>
       <StockArrow/>
-      <Text style={styles.calcuation}>+35% Dec</Text>
+      <AppText style={styles.calcuation}>+35% Dec</AppText>
      </View> */}
      </View>
       <BarChart

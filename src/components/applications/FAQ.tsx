@@ -9,6 +9,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated'
+import AppText from '../common/AppText'
 
 interface FAQProps {
   question: string
@@ -46,7 +47,7 @@ const animatedStyle = useAnimatedStyle(() => {
   return (
     <View>
       <TouchableOpacity style={styles.faqBtn} onPress={toggle} activeOpacity={0.7}>
-        <Text style={styles.question}>{question}</Text>
+        <AppText style={styles.question}>{question}</AppText>
 
         <Animated.View style={rotateStyle}>
           <ChevronDownIcon
@@ -58,7 +59,7 @@ const animatedStyle = useAnimatedStyle(() => {
       </TouchableOpacity>
 
       <Animated.View style={[styles.answerContainer, animatedStyle]}>
-        <Text style={styles.answer}>{answer}</Text>
+        <AppText style={styles.answer}>{answer}</AppText>
       </Animated.View>
     </View>
   )

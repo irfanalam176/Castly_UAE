@@ -3,35 +3,36 @@ import React from 'react'
 import { colors } from '../../../utils/colors'
 import { correctSize } from '../../../utils'
 import { Fonts } from '../../../assets/fonts'
+import AppText from '../../common/AppText'
 
 const BookingStatCard = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Booking Statistics</Text>
+      <AppText style={styles.title}>Booking Statistics</AppText>
 
       <View style={styles.row}>
-            <Text style={styles.label}>Total Jobs Applied</Text>
-            <Text style={styles.value}>0</Text>
+            <AppText style={styles.label}>Total Jobs Applied</AppText>
+            <AppText style={styles.value}>0</AppText>
       </View>
       <View style={styles.row}>
-            <Text style={styles.label}>Jobs Completed</Text>
-            <Text style={styles.value}>0</Text>
+            <AppText style={styles.label}>Jobs Completed</AppText>
+            <AppText style={styles.value}>0</AppText>
       </View>
       <View style={styles.row}>
-            <Text style={styles.label}>Application Rate</Text>
-            <Text style={styles.value}>0%</Text>
+            <AppText style={styles.label}>Application Rate</AppText>
+            <AppText style={styles.value}>0%</AppText>
       </View>
       <View style={styles.row}>
-            <Text style={styles.label}>Avg Match Score</Text>
-            <Text style={styles.value}>0%</Text>
+            <AppText style={styles.label}>Avg Match Score</AppText>
+            <AppText style={styles.value}>0%</AppText>
       </View>
       <View style={styles.row}>
-            <Text style={styles.label}>Rehire Rate</Text>
-            <Text style={styles.value}>0%</Text>
+            <AppText style={styles.label}>Rehire Rate</AppText>
+            <AppText style={styles.value}>0%</AppText>
       </View>
       <View style={styles.row}>
-            <Text style={styles.label}>Avg Day Rate</Text>
-            <Text style={styles.value}>AED 0</Text>
+            <AppText style={styles.label}>Avg Day Rate</AppText>
+            <AppText style={styles.value}>AED 0</AppText>
       </View>
     </View>
   )

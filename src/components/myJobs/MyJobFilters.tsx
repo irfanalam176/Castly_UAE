@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface MyJobFiltersProps {
   label?: string;
@@ -18,13 +19,13 @@ const MyJobFilters = ({ label, count, selected = false, onPress }: MyJobFiltersP
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
+      <AppText style={[styles.filterText, selected && styles.filterTextSelected]}>
         {label}
-      </Text>
+      </AppText>
       <View style={[styles.filterCount, selected && styles.filterCountSelected]}>
-        <Text style={[styles.filterCountText, selected && styles.filterCountTextSelected]}>
+        <AppText style={[styles.filterCountText, selected && styles.filterCountTextSelected]}>
           {count}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );

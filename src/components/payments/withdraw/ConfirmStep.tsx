@@ -8,6 +8,7 @@ import { BankAccount } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
 import InfoIcon from '../../../assets/svg/common/InfoIcon';
+import AppText from '../../common/AppText';
 
 const TIMELINE_STEPS = [
   { label: 'Withdrawal requested', sub: 'Today', done: true },
@@ -35,9 +36,9 @@ const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
         { paddingBottom: correctSize(20) + bottomInset },
       ]}
     >
-      <Text style={styles.withdrawingLabel}>Withdrawing</Text>
-      <Text style={styles.amount}>AED {Number(amount).toLocaleString()}</Text>
-      <Text style={styles.noFees}>✓ No fees · You receive the full amount</Text>
+      <AppText style={styles.withdrawingLabel}>Withdrawing</AppText>
+      <AppText style={styles.amount}>AED {Number(amount).toLocaleString()}</AppText>
+      <AppText style={styles.noFees}>✓ No fees · You receive the full amount</AppText>
 
       <View style={styles.breakdownCard}>
         {[
@@ -65,10 +66,10 @@ const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
         ].map((row, i, arr) => (
           <View key={row.label}>
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>{row.label}</Text>
-              <Text style={[styles.rowValue, { color: row.color }]}>
+              <AppText style={styles.rowLabel}>{row.label}</AppText>
+              <AppText style={[styles.rowValue, { color: row.color }]}>
                 {row.value}
-              </Text>
+              </AppText>
             </View>
             {i < arr.length - 1 && <View style={styles.divider} />}
           </View>
@@ -76,7 +77,7 @@ const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
       </View>
 
       <View style={styles.timelineCard}>
-        <Text style={styles.timelineHeading}>TRANSFER TIMELINE</Text>
+        <AppText style={styles.timelineHeading}>TRANSFER TIMELINE</AppText>
         {TIMELINE_STEPS.map((step, index) => {
           const isLast = index === TIMELINE_STEPS.length - 1;
           return (
@@ -100,8 +101,8 @@ const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
                 )}
               </View>
               <View style={styles.timelineInfo}>
-                <Text style={styles.timelineLabel}>{step.label}</Text>
-                <Text style={styles.timelineSub}>{step.sub}</Text>
+                <AppText style={styles.timelineLabel}>{step.label}</AppText>
+                <AppText style={styles.timelineSub}>{step.sub}</AppText>
               </View>
             </View>
           );
@@ -110,10 +111,10 @@ const ConfirmStep = ({ amount, account, isLoading, onConfirm }: Props) => {
 
       <View style={styles.warning}>
         <InfoIcon color={colors.orange_4} />
-        <Text style={styles.warningText}>
+        <AppText style={styles.warningText}>
           Once submitted, withdrawals cannot be reversed. Ensure your bank
           details are correct before confirming.
-        </Text>
+        </AppText>
       </View>
 
       <CustomButton

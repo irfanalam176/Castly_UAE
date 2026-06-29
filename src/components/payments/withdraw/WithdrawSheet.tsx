@@ -20,7 +20,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackIcon from '../../../assets/svg/Home/BackIcon';
 import { useProfile } from '../../../hooks/useProfile';
 import { useWithdrawAmmountMutation } from '../../../services/paymentApi';
-import Toast from 'react-native-toast-message';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 type Props = {
   sheetRef: React.RefObject<ActionSheetRef | null>;
@@ -110,11 +111,11 @@ const WithdrawSheet = ({ sheetRef }: Props) => {
       setStep('success');
     } catch (e: any) {
       console.error('Withdrawal failed:', e);
-      Toast.show({
-        type: 'error',
-        text1: 'Withdrawal Failed',
-        text2: e?.data?.message || 'An error occurred while processing your withdrawal.',
-      })
+      showToast(
+         'error',
+        'Withdrawal Failed',
+         e?.data?.message || 'An error occurred while processing your withdrawal.',
+      )
     }
   };
 
@@ -131,7 +132,7 @@ const WithdrawSheet = ({ sheetRef }: Props) => {
       ]}
     >
       <View style={{ zIndex: 99 }}>
-        <Toast />
+        {/* <Toast /> */}
       </View>
       <View style={styles.header}>
         {showBack ? (
@@ -143,7 +144,7 @@ const WithdrawSheet = ({ sheetRef }: Props) => {
         )}
         {step !== 'success' && (
           <View style={styles.headerCenter}>
-            <Text style={styles.headerTitle}>{STEP_TITLES[step]}</Text>
+            <AppText style={styles.headerTitle}>{STEP_TITLES[step]}</AppText>
             <StepDots step={step} />
           </View>
         )}

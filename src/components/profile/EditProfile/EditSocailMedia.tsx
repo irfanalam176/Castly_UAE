@@ -5,6 +5,7 @@ import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import CustomInput from '../../common/CustomInput';
 import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon';
+import AppText from '../../common/AppText';
 
 type Props = {
   instagramHandle: string; setInstagramHandle: (v: string) => void;
@@ -30,7 +31,7 @@ const EditSocialMedia = (props: Props) => {
 
   return (
     <View>
-      <Text style={styles.title}>Social Media</Text>
+      <AppText style={styles.title}>Social Media</AppText>
       {visiblePlatforms.map(({ label, valueKey, setter }) => (
         <CustomInput
           key={valueKey}

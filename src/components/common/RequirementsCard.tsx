@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import InfoIcon from '../../assets/svg/Home/InfoIcon';
 import CheckIcon from '../../assets/svg/Home/CheckIcon';
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 interface RequirementItem {
   id?: string | number;
@@ -66,7 +67,7 @@ const RequirementsCard = ({
       {title && (
         <View style={styles.row}>
           <InfoIcon color={iconColor} />
-          <Text style={styles.title}>{title}</Text>
+          <AppText style={styles.title}>{title}</AppText>
         </View>
       )}
 
@@ -80,7 +81,7 @@ const RequirementsCard = ({
           >
             {listIcon??<CheckIcon color={iconColor} />}
           </View>
-          <Text style={styles.value}>{item?.label}</Text>
+          <AppText style={styles.value}>{item?.label}</AppText>
         </View>
       ))}
     </View>

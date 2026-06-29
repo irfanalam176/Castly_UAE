@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CreditCardIcon from '../../assets/svg/payments/CreditCardIcon';
+import AppText from '../common/AppText';
 
 interface LinkedBankAccountProps {
   accounts?: any[];
@@ -21,7 +22,7 @@ const LinkedBankAccount = ({
   return (
     <View style={styles.container}>
       {isLoading && <ActivityIndicator color={colors.primary} size={"small"}/>}
-      <Text style={styles.heading}>Linked Bank Account</Text>
+      <AppText style={styles.heading}>Linked Bank Account</AppText>
       <View style={styles.divider} />
 
       {accounts.map((account, index) => (
@@ -32,25 +33,25 @@ const LinkedBankAccount = ({
             </View>
             <View style={styles.accountInfo}>
               <View style={styles.nameRow}>
-                <Text style={styles.bankName}>{account.bankName}</Text>
+                <AppText style={styles.bankName}>{account.bankName}</AppText>
                 {account.isDefault && (
                   <View style={styles.defaultBadge}>
-                    <Text style={styles.defaultText}>DEFAULT</Text>
+                    <AppText style={styles.defaultText}>DEFAULT</AppText>
                   </View>
                 )}
               </View>
-              <Text style={styles.iban}>IBAN: {account.ibanMasked}</Text>
-              <Text style={styles.added}>
+              <AppText style={styles.iban}>IBAN: {account.ibanMasked}</AppText>
+              <AppText style={styles.added}>
                 Added{' '}
                 {new Date(account.createdAt).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',
                 })}
-              </Text>
+              </AppText>
             </View>
             <TouchableOpacity onPress={() => onChange?.(account)}>
-              <Text style={styles.changeText}>Change</Text>
+              <AppText style={styles.changeText}>Change</AppText>
             </TouchableOpacity>
           </View>
           {index < accounts.length - 1 && <View style={styles.divider} />}
@@ -59,7 +60,7 @@ const LinkedBankAccount = ({
 
       <View style={styles.divider} />
       <TouchableOpacity style={styles.addRow} onPress={onAddAccount}>
-        <Text style={styles.addText}>+ Add Another Account</Text>
+        <AppText style={styles.addText}>+ Add Another Account</AppText>
       </TouchableOpacity>
     </View>
   );

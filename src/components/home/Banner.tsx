@@ -7,6 +7,7 @@ import CustomButton from '../common/CustomButton';
 import HelpDotted from '../vectorIcons/HelpDotted';
 import { correctSize } from '../../utils';
 import JobMatchIcon from '../../assets/svg/Home/JobMatchIcon';
+import AppText from '../common/AppText';
 
 interface BannerProps{
   totalMatchingJobs?:number | string
@@ -19,10 +20,10 @@ const Banner = ({totalMatchingJobs}:BannerProps) => {
       </View>
 
       <View style={styles.badge}>
-        <Text style={styles.title}>{totalMatchingJobs || 0} jobs match your profile</Text>
-        <Text style={styles.descripton}>
+        <AppText style={styles.title}>{totalMatchingJobs || 0} jobs match your profile</AppText>
+        <AppText style={styles.descripton}>
           Based on your skills, experience & past bookings
-        </Text>
+        </AppText>
       </View>
       {/* <View style={styles.buttonContainer}>
         <CustomButton

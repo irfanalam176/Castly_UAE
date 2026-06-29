@@ -18,6 +18,7 @@ import {
 import { formatTime } from '../../../../utils/formatTime';
 import { SlideLeftFade } from '../../../../components/Animation';
 import { formatDate } from '../../../../utils/formatDate';
+import AppText from '../../../../components/common/AppText';
 
 const Availability = () => {
   const dispatch = useDispatch();
@@ -44,20 +45,20 @@ const Availability = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Confirm Availability</Text>
-        <Text style={styles.subHeading}>
+        <AppText style={styles.title}>Confirm Availability</AppText>
+        <AppText style={styles.subHeading}>
           Confirm you are available for all shoot days.
-        </Text>
+        </AppText>
       </SlideLeftFade>
       
       <SlideLeftFade delay={STAGGER * 2}>
         <View style={styles.infoCard}>
           <InfoIcon />
-          <Text style={styles.infoText}>
+          <AppText style={styles.infoText}>
             This job requires availability for
-            <Text style={styles.boldText}> {days.length}</Text> days. Please
+            <AppText style={styles.boldText}> {days.length}</AppText> days. Please
             confirm you are free for each day below.
-          </Text>
+          </AppText>
         </View>
       </SlideLeftFade>
       <View style={{ marginTop: correctSize(16) }}>
@@ -83,10 +84,10 @@ const Availability = () => {
 
       <SlideLeftFade delay={STAGGER * 4}>
         <View style={styles.locationCard}>
-          <Text style={styles.locationTitle}>Location</Text>
+          <AppText style={styles.locationTitle}>Location</AppText>
           <View style={styles.locationRow}>
             <MapPin color={colors.red} />
-            <Text style={styles.location}>{jobLocation}</Text>
+            <AppText style={styles.location}>{jobLocation}</AppText>
           </View>
         </View>
       </SlideLeftFade>

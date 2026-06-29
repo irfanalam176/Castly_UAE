@@ -3,6 +3,7 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 interface FileCardProps {
   name?: string;
@@ -52,8 +53,8 @@ const FileCard = ({
       </View>
 
       <View style={{ flex: 1 }}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.size}>{size} MB</Text>
+        <AppText style={styles.name}>{name}</AppText>
+        <AppText style={styles.size}>{size} MB</AppText>
       </View>
 
       <TouchableOpacity

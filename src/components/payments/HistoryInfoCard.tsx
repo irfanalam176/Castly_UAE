@@ -4,16 +4,17 @@ import InfoIcon from '../../assets/svg/common/InfoIcon';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 const HistoryInfoCard = () => {
   return (
     <View style={styles.card}>
       <InfoIcon color={colors.gray_3} />
-      <Text style={styles.text}>
-        Castly charges a <Text style={styles.bold}>10% platform fee</Text> on each completed booking. This covers
+      <AppText style={styles.text}>
+        Castly charges a <AppText style={styles.bold}>10% platform fee</AppText> on each completed booking. This covers
         escrow protection, dispute resolution, AI matching, and Castly's Trust &
         Safety team.
-      </Text>
+      </AppText>
     </View>
   );
 };

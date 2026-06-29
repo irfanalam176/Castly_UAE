@@ -3,6 +3,7 @@ import React, { ReactNode } from 'react'
 import { correctSize } from '../../utils'
 import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
+import AppText from '../common/AppText'
 
 interface ApplicationInfoCardProps {
     heading: string;
@@ -12,7 +13,7 @@ interface ApplicationInfoCardProps {
 const ApplicationInfoCard = ({ heading, children }: ApplicationInfoCardProps) => {
     return (
         <View style={styles.container}>
-            <Text style={styles.headingText}>{heading}</Text>
+            <AppText style={styles.headingText}>{heading}</AppText>
             <View>{children}</View>
         </View>
     )

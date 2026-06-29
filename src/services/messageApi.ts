@@ -86,6 +86,7 @@ export type ChatResponse = {
   conversation: {
     id: string;
     brand: {
+      id: string;
       brandName: string;
       brandLogoUrl: string | null;
     };
@@ -201,6 +202,27 @@ export const messageApi = createApi({
       query: () => ({ url: ROUTES.messages_unread }),
       providesTags: ['Inbox'],
     }),
+
+      blockBrand: builder.mutation({
+      query: payload => ({
+        url: ROUTES.block_brand,
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Inbox'],
+    }),
+
+    unblockBrand: builder.mutation({
+      query: ({blockedUserId}) => ({
+        url:  `${ROUTES.block_brand}/${blockedUserId}`,
+        method: 'DELETE',
+      }),
+    }),
+
+  getBlockedBrands: builder.query({
+      query: () => ({ url: ROUTES.blocked_brands }),
+      providesTags: ['Inbox'],
+    }),
   }),
 });
 
@@ -211,4 +233,7 @@ export const {
   useMarkReadMutation,
   useMessageSendMutation,
   useGetUnreadCountQuery,
+  useBlockBrandMutation,
+  useUnblockBrandMutation,
+  useGetBlockedBrandsQuery
 } = messageApi;

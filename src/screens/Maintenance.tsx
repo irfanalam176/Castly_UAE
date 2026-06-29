@@ -11,6 +11,7 @@ import { stackRoutes } from '../navigation/screenIds';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NavProp } from '../navigation/navigationTypes';
 import CustomButton from '../components/common/CustomButton';
+import AppText from '../components/common/AppText';
 
 const Maintenance = () => {
   const navigation = useNavigation<NavProp>();
@@ -39,11 +40,11 @@ const Maintenance = () => {
           />
         </View>
 
-        <Text style={styles.title}>Under maintenance</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>Under maintenance</AppText>
+        <AppText style={styles.subtitle}>
           We're making some improvements to give you a better experience. We'll
           be back up shortly. Thank you for your patience.
-        </Text>
+        </AppText>
 
         <CustomButton
           title="Exit App"

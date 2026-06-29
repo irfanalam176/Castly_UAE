@@ -11,6 +11,7 @@ import MoneyIcon from '../../../assets/svg/common/MoneyIcon';
 import { useProfile } from '../../../hooks/useProfile';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import AddAnotherAccountSheet from '../actionSheets/AddAnotherAccountSheet';
+import AppText from '../../common/AppText';
 
 type Props = {
   amount: string;
@@ -55,13 +56,13 @@ const AccountStep = ({
         onSuccess={() => fetchProfile()}
       />
 
-      <Text style={styles.sending}>
+      <AppText style={styles.sending}>
         Sending{' '}
-        <Text style={styles.sendingAmount}>
+        <AppText style={styles.sendingAmount}>
           AED {Number(amount).toLocaleString()}
-        </Text>{' '}
+        </AppText>{' '}
         to:
-      </Text>
+      </AppText>
 
       {bankAccounts.map(acc => {
         const isSelected = selectedId === acc.id;
@@ -81,9 +82,9 @@ const AccountStep = ({
               <BankIcon color={isSelected ? colors.primary : ''} />
             </View>
             <View style={styles.accountInfo}>
-              <Text style={styles.bankName}>{acc.bankName}</Text>
-              <Text style={styles.accountSub}>{acc.accountHolderName}</Text>
-              <Text style={styles.iban}>{acc.iban}</Text>
+              <AppText style={styles.bankName}>{acc.bankName}</AppText>
+              <AppText style={styles.accountSub}>{acc.accountHolderName}</AppText>
+              <AppText style={styles.iban}>{acc.iban}</AppText>
             </View>
             <View style={[styles.radio, isSelected && styles.radioActive]}>
               {isSelected && <View style={styles.radioInner} />}
@@ -98,11 +99,11 @@ const AccountStep = ({
         onPress={() => addSheetRef.current?.show()}
       >
         <View style={styles.addIcon}>
-          <Text style={styles.addPlus}>+</Text>
+          <AppText style={styles.addPlus}>+</AppText>
         </View>
         <View>
-          <Text style={styles.addLabel}>Add New Bank Account</Text>
-          <Text style={styles.addSub}>UAE IBAN · Verified in 1–2 days</Text>
+          <AppText style={styles.addLabel}>Add New Bank Account</AppText>
+          <AppText style={styles.addSub}>UAE IBAN · Verified in 1–2 days</AppText>
         </View>
       </TouchableOpacity>
 
@@ -110,8 +111,8 @@ const AccountStep = ({
         {infoCardList.map(row => (
           <View key={row.label} style={styles.infoRow}>
             <View style={styles.infoIconWrapper}>{row.icon}</View>
-            <Text style={styles.infoLabel}>{row.label}</Text>
-            <Text style={styles.infoValue}>{row.value}</Text>
+            <AppText style={styles.infoLabel}>{row.label}</AppText>
+            <AppText style={styles.infoValue}>{row.value}</AppText>
           </View>
         ))}
       </View>

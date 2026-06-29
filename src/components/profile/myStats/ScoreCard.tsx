@@ -5,30 +5,31 @@ import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import HikeArrowIcon from '../../../assets/svg/Profile/HikeArrowIcon';
+import AppText from '../../common/AppText';
 
 const ScoreCard = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <FlashIcon color={colors.primary} />
-        <Text style={styles.title}>Castly Talent Score</Text>
+        <AppText style={styles.title}>Castly Talent Score</AppText>
       </View>
 
       <View style={styles.scoreRow}>
-        <Text style={styles.score}>0</Text>
+        <AppText style={styles.score}>0</AppText>
         <View>
-          <Text style={styles.muteText}>out of 100</Text>
+          <AppText style={styles.muteText}>out of 100</AppText>
           <View style={styles.row}>
             <HikeArrowIcon />
-            <Text style={styles.hikeText}>Top 0% of models</Text>
+            <AppText style={styles.hikeText}>Top 0% of models</AppText>
           </View>
         </View>
       </View>
 
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
-          <Text style={styles.indicatorTitle}>Response Rate</Text>
-          <Text style={styles.indicatorResult}>0%</Text>
+          <AppText style={styles.indicatorTitle}>Response Rate</AppText>
+          <AppText style={styles.indicatorResult}>0%</AppText>
         </View>
         <View style={styles.indicator}>
           <View style={[styles.progress, { width: '0%' }]} />
@@ -37,10 +38,10 @@ const ScoreCard = () => {
 
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
-          <Text style={styles.indicatorTitle}>Completion Rate</Text>
-          <Text style={[styles.indicatorResult, { color: colors.darkGreen_6 }]}>
+          <AppText style={styles.indicatorTitle}>Completion Rate</AppText>
+          <AppText style={[styles.indicatorResult, { color: colors.darkGreen_6 }]}>
             0%
-          </Text>
+          </AppText>
         </View>
         <View style={styles.indicator}>
           <View
@@ -54,8 +55,8 @@ const ScoreCard = () => {
 
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
-          <Text style={styles.indicatorTitle}>Profile Quality</Text>
-          <Text style={[styles.indicatorResult,{color:colors.blue_9}]}>0%</Text>
+          <AppText style={styles.indicatorTitle}>Profile Quality</AppText>
+          <AppText style={[styles.indicatorResult,{color:colors.blue_9}]}>0%</AppText>
         </View>
         <View style={styles.indicator}>
           <View style={[styles.progress, { width: '0%',backgroundColor:colors.blue_9 }]} />
@@ -64,8 +65,8 @@ const ScoreCard = () => {
 
       <View style={styles.rateBar}>
         <View style={styles.indicatorRow}>
-          <Text style={styles.indicatorTitle}>Brand Ratings</Text>
-          <Text style={[styles.indicatorResult,{color:colors.purple_6}]}>0%</Text>
+          <AppText style={styles.indicatorTitle}>Brand Ratings</AppText>
+          <AppText style={[styles.indicatorResult,{color:colors.purple_6}]}>0%</AppText>
         </View>
         <View style={styles.indicator}>
           <View style={[styles.progress, { width: '0%',backgroundColor:colors.purple_6 }]} />

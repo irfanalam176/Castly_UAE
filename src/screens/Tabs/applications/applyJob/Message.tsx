@@ -6,16 +6,17 @@ import { correctSize } from '../../../../utils';
 import MessageCard from '../../../../components/applications/applyJob/MessageCard';
 import AIPromptCard from '../../../../components/applications/applyJob/AIPromptCard';
 import { SlideLeftFade } from '../../../../components/Animation';
+import AppText from '../../../../components/common/AppText';
 
 const Message = () => {
   const STAGGER = 150
   return (
     <View>
      <SlideLeftFade delay={STAGGER * 1}>
-       <Text style={styles.title}>Write a Message</Text>
-      <Text style={styles.subHeading}>
+       <AppText style={styles.title}>Write a Message</AppText>
+      <AppText style={styles.subHeading}>
         Stand out with a personal note to the brand.
-      </Text>
+      </AppText>
      </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER*2}>

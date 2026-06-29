@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import CalendarIcon from '../../assets/svg/common/CalendarIcon'
 import { formatDate } from '../../utils/formatDate'
+import AppText from '../common/AppText'
 
 type Hold = {
        escrowId?: string,
@@ -28,52 +29,52 @@ type Props = {
 const ActiveHolds = ({ holds }: Props) => {
   return (
     <View>
-      <Text style={styles.sectionTitle}>Active Holds</Text>
+      <AppText style={styles.sectionTitle}>Active Holds</AppText>
 
 
           <View  style={styles.card}>
             {/* Job Header */}
             <View style={styles.cardHeader}>
               <View style={styles.cardHeaderLeft}>
-                <Text style={styles.jobTitle}>{holds?.jobTitle}</Text>
-                <Text style={styles.jobMeta}>
+                <AppText style={styles.jobTitle}>{holds?.jobTitle}</AppText>
+                <AppText style={styles.jobMeta}>
                   {holds?.brandName} · {holds?.shootWindow}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>Funds Locked 🔒</Text>
+                <AppText style={styles.badgeText}>Funds Locked 🔒</AppText>
               </View>
             </View>
 
             {/* Breakdown */}
             <View style={styles.breakdown}>
               <View style={styles.breakdownRow}>
-                <Text style={styles.breakdownLabel}>Gross Escrow</Text>
-                <Text style={styles.breakdownValue}>
+                <AppText style={styles.breakdownLabel}>Gross Escrow</AppText>
+                <AppText style={styles.breakdownValue}>
                   AED {holds?.grossEscrow}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.breakdownRow}>
-                <Text style={styles.breakdownLabel}>Castly Fee ({holds?.castlyFee}%)</Text>
-                <Text style={[styles.breakdownValue, styles.feeText]}>
+                <AppText style={styles.breakdownLabel}>Castly Fee ({holds?.castlyFee}%)</AppText>
+                <AppText style={[styles.breakdownValue, styles.feeText]}>
                   -AED {holds?.castlyFee}
-                </Text>
+                </AppText>
               </View>
               <View style={styles.divider} />
               <View style={styles.breakdownRow}>
-                <Text style={styles.netLabel}>You'll Receive</Text>
-                <Text style={styles.netValue}>
+                <AppText style={styles.netLabel}>You'll Receive</AppText>
+                <AppText style={styles.netValue}>
                   AED {holds?.youReceive}
-                </Text>
+                </AppText>
               </View>
             </View>
 
             {/* Expected Date */}
             <View style={styles.expectedRow}>
               <CalendarIcon width={13} height={13} color={colors.green_5} />
-              <Text style={styles.expectedText}>
+              <AppText style={styles.expectedText}>
                 Expected: {formatDate(holds?.expectedReleaseAt)}
-              </Text>
+              </AppText>
             </View>
           </View>
     </View>

@@ -14,6 +14,7 @@ import BookMarkIconFill from '../../assets/svg/applications/BookMarkIconFill';
 import { correctSize } from '../../utils';
 import { formatDate } from '../../utils/formatDate';
 import { formatTime } from '../../utils/formatTime';
+import AppText from '../common/AppText';
 
 
 interface ApplicationCardProps {
@@ -67,20 +68,20 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.title}>{item?.project?.title || "N/A"}</Text>
+      <AppText style={styles.title}>{item?.project?.title || "N/A"}</AppText>
       <View style={styles.infoRow}>
         <BuildingIcon />
-        <Text style={styles.infoText}>{item?.project?.user?.companyName || "N/A"}</Text>
+        <AppText style={styles.infoText}>{item?.project?.user?.companyName || "N/A"}</AppText>
       </View>
 
       <View style={styles.infoContainer}>
         <View style={styles.infoRow}>
           <PinIcon />
-          <Text style={styles.infoText}>{item.project?.specifyLocation || "N/A"}</Text>
+          <AppText style={styles.infoText}>{item.project?.specifyLocation || "N/A"}</AppText>
         </View>
         <View style={styles.infoRow}>
           <CalendarIcon />
-          <Text style={styles.infoText}>{formatDate(item?.createdAt)}</Text>
+          <AppText style={styles.infoText}>{formatDate(item?.createdAt)}</AppText>
         </View>
       </View>
 
@@ -88,12 +89,12 @@ const ApplicationCard = ({ item,onPress }: ApplicationCardProps) => {
 
       <View style={styles.table}>
         <View>
-          <Text style={styles.label}>Payment</Text>
-          <Text style={styles.price}>{item?.currency} {item?.expectedRate}</Text>
+          <AppText style={styles.label}>Payment</AppText>
+          <AppText style={styles.price}>{item?.currency} {item?.expectedRate}</AppText>
         </View>
         <View>
-          <Text style={styles.label}>Applied</Text>
-          <Text style={styles.time}>{formatTime(item?.createdAt)}</Text>
+          <AppText style={styles.label}>Applied</AppText>
+          <AppText style={styles.time}>{formatTime(item?.createdAt)}</AppText>
         </View>
       </View>
 

@@ -14,6 +14,7 @@ import { correctSize } from '../../utils';
 import PlusIcon from '../../assets/svg/common/PlusIcon';
 import PlayIcon from '../../assets/svg/common/PlayIcon';
 import VideoPlayerModal from '../players/VideoPlayerModal';
+import AppText from '../common/AppText';
 
 interface AddButtonProps {
   uri?: string | null;
@@ -65,7 +66,7 @@ const AddButton = ({
               onPress={onAudioPress}
               activeOpacity={0.8}
             >
-              <Text style={{ fontSize: 20 }}>🎵</Text>
+              <AppText style={{ fontSize: 20 }}>🎵</AppText>
             </TouchableOpacity>
           )}
 
@@ -74,7 +75,7 @@ const AddButton = ({
             onPress={onRemove}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <Text style={styles.removeBtnText}>✕</Text>
+            <AppText style={styles.removeBtnText}>✕</AppText>
           </TouchableOpacity>
         </View>
 
@@ -96,7 +97,7 @@ const AddButton = ({
       onPress={onPress}
     >
       <PlusIcon width={12} height={12} color={colors.gray_3} />
-      <Text style={styles.text}>Add</Text>
+      <AppText style={styles.text}>Add</AppText>
     </TouchableOpacity>
   );
 };

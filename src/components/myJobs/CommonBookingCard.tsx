@@ -6,6 +6,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
+import AppText from '../common/AppText'
 
 type Perk = {
   label: string
@@ -48,17 +49,17 @@ const CommonBookingCard = ({
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.leftContainer}>
-          <Text style={styles.heading}>{title}</Text>
-          <Text style={styles.company}>
+          <AppText style={styles.heading}>{title}</AppText>
+          <AppText style={styles.company}>
             {brandName}
             {jobCategory ? ` · ${jobCategory}` : ''}
-          </Text>
+          </AppText>
         </View>
         <View style={styles.rightContainer}>
-          <Text style={styles.heading}>{rateLabel.split('/')[0]}</Text>
-          <Text style={styles.rateType}>
+          <AppText style={styles.heading}>{rateLabel.split('/')[0]}</AppText>
+          <AppText style={styles.rateType}>
             {rateLabel.includes('/') ? `per ${rateLabel.split('/')[1]}` : ''}
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -66,17 +67,17 @@ const CommonBookingCard = ({
       <View>
         <View style={styles.row}>
           <CalendarIcon width={12} height={12} color={colors.gray_3} />
-          <Text style={styles.listItem}>{formatDateRange(startDate, endDate)}</Text>
+          <AppText style={styles.listItem}>{formatDateRange(startDate, endDate)}</AppText>
         </View>
         <View style={styles.row}>
           <MapPin width={12} height={12} color={colors.gray_3} />
-          <Text style={styles.listItem}>{location}</Text>
+          <AppText style={styles.listItem}>{location}</AppText>
         </View>
         <View style={styles.row}>
           <ClockIcon width={12} height={12} color={colors.gray_3} />
-          <Text style={styles.listItem}>
+          <AppText style={styles.listItem}>
             {shootDays} {shootDays === 1 ? 'shoot day' : 'shoot days'}
-          </Text>
+          </AppText>
         </View>
       </View>
 

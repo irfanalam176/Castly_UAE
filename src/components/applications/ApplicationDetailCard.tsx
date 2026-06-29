@@ -13,6 +13,7 @@ import InstaIcon from '../../assets/svg/applications/InstaIcon';
 import CustomButton from '../common/CustomButton';
 import FastImage from 'react-native-fast-image';
 import { ROUTES } from '../../services/routes';
+import AppText from '../common/AppText';
 
 interface ApplicationDetailCardProps {
   item: any;
@@ -50,17 +51,17 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
                 resizeMode={FastImage.resizeMode.cover}
               />
             ) : (
-              <Text style={styles.logoInitial}>
+              <AppText style={styles.logoInitial}>
                 {item?.brand?.brandName[0] || '...'}
-              </Text>
+              </AppText>
             )}
           </View>
 
           <View style={styles.titleContainer}>
             <View style={styles.titleSubContainer}>
-              <Text style={styles.companyName}>
+              <AppText style={styles.companyName}>
                 {item?.brand?.brandName || '...'}
-              </Text>
+              </AppText>
               <Icons
                 family={'FontAwesome6'}
                 name={'circle-check'}
@@ -68,9 +69,9 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
                 color={colors.blue_7}
               />
             </View>
-            <Text style={styles.jobTitle}>
+            <AppText style={styles.jobTitle}>
               {item?.brand?.brandIndustry || '...'}
-            </Text>
+            </AppText>
             <View style={styles.starsContainer}>{renderStars()}</View>
             {/* <StarIcon />
                         <StarOutlineIcon /> */}
@@ -87,16 +88,16 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
       <View style={styles.socialDetailContainer}>
         <View style={styles.socialDetail}>
           <AwardIcon />
-          <Text style={styles.socialText}>
+          <AppText style={styles.socialText}>
             {item?.brand?.totalJobsPosted} jobs posted
-          </Text>
+          </AppText>
         </View>
         <Pressable
           style={styles.socialDetail}
           onPress={() => Linking.openURL(item?.brand?.brandWebsite)}
         >
           <GlobeIcon />
-          <Text style={styles.socialText}>{item?.brand?.brandWebsite}</Text>
+          <AppText style={styles.socialText}>{item?.brand?.brandWebsite}</AppText>
         </Pressable>
         <Pressable
           style={styles.socialDetail}
@@ -107,7 +108,7 @@ const ApplicationDetailCard = ({ item }: ApplicationDetailCardProps) => {
           }
         >
           <InstaIcon />
-          <Text style={styles.socialText}>{item?.brand?.instagramHandle}</Text>
+          <AppText style={styles.socialText}>{item?.brand?.instagramHandle}</AppText>
         </Pressable>
       </View>
     </View>

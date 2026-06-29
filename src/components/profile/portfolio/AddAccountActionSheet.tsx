@@ -16,9 +16,10 @@ import RedditIcon from '../../../assets/svg/socialIcons/RedditIcon';
 import { SlideLeftFade } from '../../Animation';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import { useAddSocialMediaMutation } from '../../../services/profileAPI';
-import Toast from 'react-native-toast-message';
 import { useProfile } from '../../../hooks/useProfile';
 import { validateSocialHandles } from '../../../utils/validateSocialHandles';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -93,17 +94,17 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
 
     try {
       await addSocialMedia(payload).unwrap();
-      Toast.show({
-        type: 'success',
-        text1: 'Success',
-        text2: 'Social media updated successfully.',
-      });
+      showToast(
+        'success',
+        'Success',
+        'Social media updated successfully.',
+      );
       setHandles({});
       fetchProfile();
     } catch (error: any) {
       const errMsg =
         error?.data?.message ?? 'Something went wrong. Please try again.';
-      Toast.show({ type: 'error', text1: 'Error', text2: errMsg });
+      showToast( 'error', 'Error', errMsg );
     } finally {
       actionSheetRef.current?.hide();
     }
@@ -122,14 +123,14 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
       gestureEnabled={false}
     >
       <View style={styles.toastWrapper}>
-        <Toast />
+        {/* <Toast /> */}
       </View>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Social Media</Text>
-          <Text style={styles.smText}>
+          <AppText style={styles.title}>Social Media</AppText>
+          <AppText style={styles.smText}>
             Connect your accounts to boost visibility
-          </Text>
+          </AppText>
         </View>
         <TouchableOpacity
           style={styles.iconContainer}
@@ -161,17 +162,17 @@ const AddAccountActionSheet = ({ actionSheetRef }: Props) => {
             <View style={styles.infoBanner}>
               <View style={styles.titleRow}>
                 <ShieldIcon width={14} height={14} />
-                <Text style={styles.infoTitle}>Why connect social media?</Text>
+                <AppText style={styles.infoTitle}>Why connect social media?</AppText>
               </View>
-              <Text style={styles.points}>
+              <AppText style={styles.points}>
                 · Brands can verify your reach and audience
-              </Text>
-              <Text style={styles.points}>
+              </AppText>
+              <AppText style={styles.points}>
                 · Get matched to influencer-based campaigns
-              </Text>
-              <Text style={styles.points}>
+              </AppText>
+              <AppText style={styles.points}>
                 · Higher profile visibility in search
-              </Text>
+              </AppText>
             </View>
           </SlideLeftFade>
         </View>

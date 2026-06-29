@@ -9,6 +9,7 @@ import ClockIcon from '../../assets/svg/Home/ClockIcon';
 import HelpDotted from '../vectorIcons/HelpDotted';
 import ClockOutlineIcon from '../../assets/svg/applications/ClockOutlineIcon';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface EventDetailProps {
   label?: string;
@@ -47,9 +48,9 @@ const EventDetail = ({ label, detail, time, id }: EventDetailProps) => {
     <View style={styles.container}>
       <View style={[styles.iconContainer,{backgroundColor:iconBg}]}>{Icon}</View>
       <View style={styles.textContainer}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.detail}>{detail}</Text>
-        <Text style={styles.time}>{time}</Text>
+        <AppText style={styles.label}>{label}</AppText>
+        <AppText style={styles.detail}>{detail}</AppText>
+        <AppText style={styles.time}>{time}</AppText>
       </View>
     </View>
   );

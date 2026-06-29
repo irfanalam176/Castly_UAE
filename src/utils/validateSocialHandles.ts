@@ -1,4 +1,4 @@
-import Toast from 'react-native-toast-message';
+import { showToast } from './toast';
 
 type SocialPlatform = 'instagram' | 'tiktok' | 'pinterest' | 'twitter' | 'reddit';
 type SocialHandles = Partial<Record<SocialPlatform, string>>;
@@ -22,11 +22,10 @@ export const validateSocialHandles = (handles: SocialHandles): boolean => {
     const label = PLATFORM_LABELS[platform];
 
     if (!HANDLE_REGEX.test(trimmed)) {
-      Toast.show({
-        type: 'info',
-        text1: 'Invalid Handle',
-        text2: `Please enter a valid ${label} handle (e.g. yourusername).`,
-      });
+      showToast('info',
+        'Invalid Handle',
+         `Please enter a valid ${label} handle (e.g. yourusername).`,
+      );
       return false;
     }
   }

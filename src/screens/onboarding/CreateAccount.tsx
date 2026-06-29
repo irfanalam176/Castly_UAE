@@ -18,6 +18,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setField } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
 import DatePicker from 'react-native-date-picker';
+import AppText from '../../components/common/AppText';
+import CheckIcon from '../../assets/svg/Home/CheckIcon';
+import SimpleCheckIcon from '../../assets/svg/Home/SimpleCheckIcon';
 // Phone number temporarily disabled for App Store review (Guideline 5.1.1(v))
 /* const COUNTRY_CODES = [
   { code: '+971', flag: '🇦🇪', country: 'UAE' },
@@ -33,8 +36,12 @@ import DatePicker from 'react-native-date-picker';
 ]; */
 
 const STAGGER = 150;
+interface CreateAccountProps {
+  termsAgreed?: boolean;
+  setTermsAgreed: (value: boolean) => void;
+}
 
-const CreateAccount = () => {
+const CreateAccount = ({ termsAgreed, setTermsAgreed }: CreateAccountProps) => {
   const dispatch = useDispatch();
   const { fullName, email, password, dob } = useSelector(
     (state: RootState) => state.onboarding,
@@ -68,10 +75,10 @@ const CreateAccount = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Let's start with you</Text>
-        <Text style={styles.subHeading}>
+        <AppText style={styles.title}>Let's start with you</AppText>
+        <AppText style={styles.subHeading}>
           Create your Castly talent profile.
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
@@ -101,22 +108,22 @@ const CreateAccount = () => {
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 3}>
-        <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
+        <AppText style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
           Date of Birth (optional)
-        </Text>
+        </AppText>
         <TouchableOpacity
           style={[styles.inputContainer, styles.dobButton]}
           onPress={() => setShowDatePicker(true)}
           activeOpacity={0.7}
         >
-          <Text
+          <AppText
             style={[
               styles.inputStyle,
               { color: dob ? colors.darkgray_1 : colors.gray_3 },
             ]}
           >
             {dob ? formatDate(dob) : 'DD MMM YYYY'}
-          </Text>
+          </AppText>
         </TouchableOpacity>
 
         <DatePicker
@@ -137,18 +144,18 @@ const CreateAccount = () => {
 
       {/* Phone number temporarily disabled for App Store review (Guideline 5.1.1(v))
       <SlideLeftFade delay={STAGGER * 4}>
-        <Text style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
+        <AppText style={[styles.inputLabel, { marginBottom: correctSize(5) }]}>
           Phone Number *
-        </Text>
+        </AppText>
         <View style={styles.phoneWrapper}>
           <TouchableOpacity
             style={styles.countrySelector}
             onPress={() => setShowCountryModal(true)}
             activeOpacity={0.7}
           >
-            <Text style={styles.flagText}>{selectedCountry.flag}</Text>
-            <Text style={styles.codeText}>{selectedCountry.code}</Text>
-            <Text style={styles.chevron}>▾</Text>
+            <AppText style={styles.flagText}>{selectedCountry.flag}</AppText>
+            <AppText style={styles.codeText}>{selectedCountry.code}</AppText>
+            <AppText style={styles.chevron}>▾</AppText>
           </TouchableOpacity>
 
           <View style={styles.phoneInputWrapper}>
@@ -185,49 +192,71 @@ const CreateAccount = () => {
         <View style={styles.validationRow}>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.minLength && styles.barMet]} />
-            <Text
+            <AppText
               style={[
                 styles.validationText,
                 rules.minLength && styles.validationTextMet,
               ]}
             >
               8+ chars
-            </Text>
+            </AppText>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasUppercase && styles.barMet]} />
-            <Text
+            <AppText
               style={[
                 styles.validationText,
                 rules.hasUppercase && styles.validationTextMet,
               ]}
             >
               Uppercase
-            </Text>
+            </AppText>
           </View>
           <View style={styles.indicator}>
             <View style={[styles.bar, rules.hasNumber && styles.barMet]} />
-            <Text
+            <AppText
               style={[
                 styles.validationText,
                 rules.hasNumber && styles.validationTextMet,
               ]}
             >
               Number
-            </Text>
+            </AppText>
           </View>
         </View>
       </SlideLeftFade>
 
-      <Text style={styles.privacyText}>
-        By continuing, you agree to Castly's Terms of Service and{" "}
-        <Text
+ <SlideLeftFade delay={STAGGER * 7}>
+  <View style={styles.checkboxContainer}>
+      <TouchableOpacity    
+        onPress={() => setTermsAgreed(!termsAgreed)}
+        activeOpacity={0.7}
+        style={{alignSelf:'flex-start'}}
+      >
+        <View style={[
+          styles.checkbox,
+          termsAgreed && styles.checkboxChecked
+        ]}>
+          {termsAgreed && (
+            <SimpleCheckIcon color={colors.primary} />
+          )}
+        </View>
+        </TouchableOpacity>
+      <AppText style={styles.privacyText}>
+        By continuing, you agree to Castly's{' '} 
+        <AppText style={styles.underLine} 
+        onPress={() => Linking.openURL('https://castly.co/terms')}
+        >
+        Terms of Service</AppText > and{' '}
+        <AppText
           style={styles.underLine}
           onPress={() => Linking.openURL('https://castly.co/privacy')}
         >
           Privacy Policy
-        </Text>
-      </Text>
+        </AppText>
+      </AppText>
+      </View>
+    </SlideLeftFade> 
 
       {/* Country code picker — temporarily disabled with phone number for App Store review
       <Modal visible={showCountryModal} transparent animationType="fade">
@@ -237,7 +266,7 @@ const CreateAccount = () => {
           onPress={() => setShowCountryModal(false)}
         >
           <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>Select Country Code</Text>
+            <AppText style={styles.modalTitle}>Select Country Code</AppText>
             <FlatList
               data={COUNTRY_CODES}
               keyExtractor={item => item.code}
@@ -252,9 +281,9 @@ const CreateAccount = () => {
                     setShowCountryModal(false);
                   }}
                 >
-                  <Text style={styles.flagText}>{item.flag}</Text>
-                  <Text style={styles.countryName}>{item.country}</Text>
-                  <Text style={styles.countryCode}>{item.code}</Text>
+                  <AppText style={styles.flagText}>{item.flag}</AppText>
+                  <AppText style={styles.countryName}>{item.country}</AppText>
+                  <AppText style={styles.countryCode}>{item.code}</AppText>
                 </TouchableOpacity>
               )}
             />
@@ -396,10 +425,28 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.Inter_Regular,
     color: colors.gray_1,
     lineHeight: correctSize(20),
-    marginTop: correctSize(10),
   },
   underLine: {
     textDecorationLine: 'underline',
     textDecorationStyle: 'solid',
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: correctSize(10),
+  },
+  checkbox: {
+    width: correctSize(20),
+    height: correctSize(20),
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: colors.gray_4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: correctSize(6),
+  },
+  checkboxChecked: {
+    backgroundColor: colors.white,
+    borderColor: colors.primary,
   },
 });

@@ -5,6 +5,7 @@ import { colors } from '../../../../utils/colors';
 import { Fonts } from '../../../../assets/fonts';
 import ClockIcon from '../../../../assets/svg/Home/ClockIcon';
 import InfoIcon from '../../../../assets/svg/common/InfoIcon';
+import AppText from '../../../common/AppText';
 
 type TimelineStep = {
   day: string;
@@ -57,10 +58,10 @@ const PayoutSchedule = () => {
       <View style={styles.infoBanner}>
         <ClockIcon width={15} height={15} color={colors.green_5}/>
         <View style={styles.infoBannerContent}>
-          <Text style={styles.infoBannerTitle}>Up to 14 business days</Text>
-          <Text style={styles.infoBannerSub}>
+          <AppText style={styles.infoBannerTitle}>Up to 14 business days</AppText>
+          <AppText style={styles.infoBannerSub}>
             Most payouts reach your bank within 3–5 days. 14 days is the maximum SLA.
-          </Text>
+          </AppText>
         </View>
       </View>
 
@@ -73,9 +74,9 @@ const PayoutSchedule = () => {
               <View style={styles.timelineLeft}>
                 <View style={[styles.stepCircle, step.completed && styles.stepCircleCompleted]}>
                   {step.completed ? (
-                    <Text style={styles.checkmark}>✓</Text>
+                    <AppText style={styles.checkmark}>✓</AppText>
                   ) : (
-                    <Text style={styles.stepNumber}>{step.stepNumber}</Text>
+                    <AppText style={styles.stepNumber}>{step.stepNumber}</AppText>
                   )}
                 </View>
                 {!isLast && (
@@ -83,9 +84,9 @@ const PayoutSchedule = () => {
                 )}
               </View>
               <View style={styles.timelineContent}>
-                <Text style={styles.dayLabel}>{step.day}</Text>
-                <Text style={styles.stepTitle}>{step.title}</Text>
-                <Text style={styles.stepDescription}>{step.description}</Text>
+                <AppText style={styles.dayLabel}>{step.day}</AppText>
+                <AppText style={styles.stepTitle}>{step.title}</AppText>
+                <AppText style={styles.stepDescription}>{step.description}</AppText>
               </View>
             </View>
           )
@@ -95,10 +96,10 @@ const PayoutSchedule = () => {
       {/* Warning Note */}
       <View style={styles.warningBanner}>
         <InfoIcon color={colors.darkBrown}/>
-        <Text style={styles.warningText}>
+        <AppText style={styles.warningText}>
           Public holidays and weekends in the UAE may extend processing times.
           Castly is not responsible for banking delays beyond our control.
-        </Text>
+        </AppText>
       </View>
     </View>
   )

@@ -92,7 +92,7 @@
 //           {/* Badge on icon */}
 //           {!!badge && badge > 0 && (
 //             <View style={styles.badge}>
-//               <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
+//               <AppText style={styles.badgeText}>{badge > 99 ? '99+' : badge}</AppText>
 //             </View>
 //           )}
 //         </Animated.View>
@@ -335,6 +335,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../redux/stores/store';
 import { useAuthGuard } from '../hooks/useAuthGuard';
 import AuthPromptModal from '../components/auth/AuthPromptModal';
+import AppText from '../components/common/AppText';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -399,7 +400,7 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
           {children}
           {!!badge && badge > 0 && (
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
+              <AppText style={styles.badgeText}>{badge > 99 ? '99+' : badge}</AppText>
             </View>
           )}
         </Animated.View>
@@ -410,6 +411,7 @@ const AnimatedTabButton: React.FC<AnimatedTabButtonProps> = ({
             { color: colors.darkgray },
             animatedLabelStyle,
           ]}
+          allowFontScaling={false} maxFontSizeMultiplier={1}
         >
           {label}
         </Animated.Text>

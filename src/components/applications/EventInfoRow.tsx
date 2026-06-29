@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, TextProps, TextStyle } from 'react-native';
 import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface VerificationCardProps {
   title?: string;
@@ -40,8 +41,8 @@ const EventInfoRow = ({
         {icon}
       </View>
       <View style={{flex:1}}>
-        <Text style={[styles.title,titleStyle]}>{title}</Text>
-        <Text style={[styles.description,descriptionStyle]}>{description}</Text>
+        <AppText style={[styles.title,titleStyle]}>{title}</AppText>
+        <AppText style={[styles.description,descriptionStyle]}>{description}</AppText>
       </View>
     </View>
   );

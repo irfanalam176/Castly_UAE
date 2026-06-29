@@ -19,6 +19,7 @@ import { stackRoutes } from '../../../../navigation/screenIds';
 import { SlideLeftFade } from '../../../../components/Animation';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/stores/store';
+import AppText from '../../../../components/common/AppText';
 
 type StatusStep = {
   label: string;
@@ -78,12 +79,12 @@ const ApplicationSubmit = () => {
             </View>
           </SlideLeftFade>
           <SlideLeftFade delay={STAGGER * 2}>
-            <Text style={styles.title}>Application Submitted!</Text>
-            <Text style={styles.description}>
+            <AppText style={styles.title}>Application Submitted!</AppText>
+            <AppText style={styles.description}>
               Your application to{' '}
-              <Text style={styles.companyName}>{jobData?.brand?.brandName}</Text> has been
+              <AppText style={styles.companyName}>{jobData?.brand?.brandName}</AppText> has been
               sent to the casting team.
-            </Text>
+            </AppText>
           </SlideLeftFade>
         </View>
         <SlideLeftFade delay={STAGGER * 3}>

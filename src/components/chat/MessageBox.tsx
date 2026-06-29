@@ -9,6 +9,7 @@ import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import CheckIcon from '../../assets/svg/applications/CheckIcon';
 import { getChatDateLable } from '../../utils/getChatDateLable';
 import { useRelativeTime } from '../../utils/useRelativeTime';
+import AppText from '../common/AppText';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
  
@@ -52,12 +53,12 @@ const shouldShowDateLabel = (current: Message, prev?: Message): boolean => {
 
 const TimeLabel = ({ createdAt }: { createdAt: string }) => {
   const time = useRelativeTime(createdAt);
-  return <Text style={styles.time}>{time}</Text>;
+  return <AppText style={styles.time}>{time}</AppText>;
 };
 
 const DateLabel = ({ createdAt }: { createdAt: string }) => {
   const label = useRelativeTime(createdAt, 3600000); // re-check every hour
-  return <Text style={styles.dateLabel}>{getChatDateLable(createdAt)}</Text>;
+  return <AppText style={styles.dateLabel}>{getChatDateLable(createdAt)}</AppText>;
 };
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
@@ -81,7 +82,7 @@ const Avatar = ({
   }
   return (
     <View style={[styles.avatar, isMine && styles.avatarMine]}>
-      <Text style={styles.avatarText}>{initials}</Text>
+      <AppText style={styles.avatarText}>{initials}</AppText>
     </View>
   );
 };
@@ -130,11 +131,11 @@ const MessageBox = ({ item, prevItem, senderInfo }: Props) => {
               isMine ? styles.bubbleMine : styles.bubbleOther,
             ]}
           >
-            <Text
+            <AppText
               style={[styles.messageText, isMine && styles.messageTextMine]}
             >
               {item.text}
-            </Text>
+            </AppText>
           </View>
 
           <View style={[styles.timeRow, isMine && styles.timeRowMine]}>

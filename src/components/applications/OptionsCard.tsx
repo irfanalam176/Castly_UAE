@@ -4,6 +4,7 @@ import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { Switch } from 'react-native-switch';
+import AppText from '../common/AppText';
 
 interface OptionsProps {
   id?: number;
@@ -24,12 +25,12 @@ const OptionsCard = ({
   return (
     <View style={styles.container}>
       <View style={styles.titleHeader}>
-        <Text style={styles.heading}>{title}</Text>
+        <AppText style={styles.heading}>{title}</AppText>
       </View>
 
       {options?.map(item => (
         <View style={styles.row} key={item.id}>
-          <Text style={styles.label}>{item.label}</Text>
+          <AppText style={styles.label}>{item.label}</AppText>
 
           <Switch
             value={!!values[item.id!]}

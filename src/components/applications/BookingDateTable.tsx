@@ -3,6 +3,7 @@ import React from 'react'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
 import { Fonts } from '../../assets/fonts'
+import AppText from '../common/AppText'
 
 
 interface BookingDateTableProps{
@@ -16,18 +17,18 @@ const BookingDateTable = ({date,time,duration}:BookingDateTableProps) => {
     <View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Shoot Date</Text>
-        <Text style={styles.value}>{date}</Text>
+        <AppText style={styles.label}>Shoot Date</AppText>
+        <AppText style={styles.value}>{date}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Time Slot</Text>
-        <Text style={styles.value}>{time}</Text>
+        <AppText style={styles.label}>Time Slot</AppText>
+        <AppText style={styles.value}>{time}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Duration</Text>
-        <Text style={styles.value}>{duration}</Text>
+        <AppText style={styles.label}>Duration</AppText>
+        <AppText style={styles.value}>{duration}</AppText>
       </View>
 
     </View>

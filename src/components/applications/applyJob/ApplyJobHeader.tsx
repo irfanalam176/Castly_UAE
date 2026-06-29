@@ -6,6 +6,7 @@ import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import Badge from '../../common/Badge';
 import FlashIconFill from '../../../assets/svg/Profile/FlashIconFill';
+import AppText from '../../common/AppText';
 
 interface HeaderProps {
   step?: number;
@@ -27,8 +28,8 @@ const ApplyJobHeader = ({ step = 1, title, onBack,jobId,matchPercent }: HeaderPr
   </TouchableOpacity>
 
   <View style={styles.textContainer}>
-    <Text style={styles.title}>Apply for Job</Text>
-    <Text style={styles.jobId} numberOfLines={1} ellipsizeMode='tail'>Job ID: {jobId}</Text>
+    <AppText style={styles.title}>Apply for Job</AppText>
+    <AppText style={styles.jobId} numberOfLines={1} ellipsizeMode='tail'>Job ID: {jobId}</AppText>
   </View>
 </View>
 
@@ -43,10 +44,10 @@ const ApplyJobHeader = ({ step = 1, title, onBack,jobId,matchPercent }: HeaderPr
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.stepCount}>
+        <AppText style={styles.stepCount}>
           Step {step} of {indicators.length}
-        </Text>
-        <Text style={styles.nextStep}>{title}</Text>
+        </AppText>
+        <AppText style={styles.nextStep}>{title}</AppText>
       </View>
 
       <View style={styles.indicatorsRow}>

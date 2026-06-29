@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import BriefCaseIcon from '../vectorIcons/BriefCaseIcon';
 import LinearGradient from 'react-native-linear-gradient';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface JobHeaderProps {
   title?: string;
@@ -29,17 +30,17 @@ const JobHeader = ({
           colors={gradientColors}
           style={styles.jobIconContainer}
         >
-          {icon??brand?<Text style={styles.initials}>{brand?.trim()[0]}</Text>:""}
+          {icon??brand?<AppText style={styles.initials}>{brand?.trim()[0]}</AppText>:""}
         </LinearGradient>
       ) : (
         <View style={styles.jobIconContainer}>
-          {icon??brand?<Text style={styles.initials}>{brand?.trim()[0]}</Text>:""}
+          {icon??brand?<AppText style={styles.initials}>{brand?.trim()[0]}</AppText>:""}
         </View>
       )}
 
       <View style={{flex:1}}>
-        <Text style={styles.jobHeading}>{title}</Text>
-        <Text style={styles.industryText}>{brand}</Text>
+        <AppText style={styles.jobHeading}>{title}</AppText>
+        <AppText style={styles.industryText}>{brand}</AppText>
         {children}
       </View>
     </View>

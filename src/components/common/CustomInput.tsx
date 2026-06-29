@@ -16,6 +16,7 @@ import { Fonts } from '../../assets/fonts';
 import { GlobalStyles } from '../../utils/globalStyles';
 import { correctSize } from '../../utils';
 import FastImage,{ImageStyle as FastImageStyle} from 'react-native-fast-image';
+import AppText from './AppText';
 
 interface IconProps {
   family?: string;
@@ -122,17 +123,17 @@ const CustomInput: React.FC<CustomInputProps> = ({
   return (
     <View style={[styles.container, containerStyle]}>
       {label && (
-        <Text style={[styles.label, labelStyle]}>
+        <AppText style={[styles.label, labelStyle]}>
           {label.split('*')[0]}
-          {label.includes('*') && <Text>*</Text>}
-        </Text>
+          {label.includes('*') && <AppText>*</AppText>}
+        </AppText>
       )}
 
       <View style={[styles.inputContainer, inputContainerStyle, isFocused && styles.inputFocused]}>
         {leftSvgIcon && (
           <View style={[styles.leftIconContainer, leftIconContainerStyle]}>
             {leftSvgIcon}
-            {leftText && <Text style={styles.leftText}>{leftText}</Text>}
+            {leftText && <AppText style={styles.leftText}>{leftText}</AppText>}
           </View>
         )}
 
@@ -174,6 +175,8 @@ const CustomInput: React.FC<CustomInputProps> = ({
           maxLength={maxLength}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
+          allowFontScaling={false}
+  maxFontSizeMultiplier={1}
           {...props}
         />
 
@@ -181,7 +184,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
       </View>
 
       {errorMessage && (
-        <Text style={[styles.errorText, errorStyle]}>{errorMessage}</Text>
+        <AppText style={[styles.errorText, errorStyle]} maxFontSizeMultiplier={1}>{errorMessage}</AppText>
       )}
     </View>
   );

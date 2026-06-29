@@ -6,11 +6,12 @@ import { stackRoutes } from '../navigation/screenIds';
 
 export function useAuthGuard() {
   const token = useSelector((s: RootState) => s.user.accessToken);
+  const isVerify = useSelector((s: RootState) => s.user.isVerify);
   const navigation = useNavigation<any>();
   const [authModalVisible, setAuthModalVisible] = useState(false);
 
   function requireAuth(action?: () => void) {
-    if (!token) {
+    if (!isVerify) {
       setAuthModalVisible(true);
       return false;
     }

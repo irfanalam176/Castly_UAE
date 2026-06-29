@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
-import Toast from 'react-native-toast-message';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
@@ -16,6 +15,8 @@ import {
   useSendDeleteAccountOtpMutation,
   useVerifyDeleteAccountOtpMutation,
 } from '../../../services/authApi';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -78,12 +79,11 @@ const DeleteAccountSheet = ({ actionSheetRef, email, onDeleted }: Props) => {
     try {
       await sendOtp({ email }).unwrap();
       setTimer(RESEND_SECONDS);
-      Toast.show({ type: 'success', text1: 'Code resent successfully!' });
+      showToast( 'success', 'Code resent successfully!' );
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Failed to resend code. Please try again.',
-      });
+     showToast( 'error',
+        e?.data?.message ?? 'Failed to resend code. Please try again.',
+      );
     }
   };
 
@@ -95,10 +95,9 @@ const DeleteAccountSheet = ({ actionSheetRef, email, onDeleted }: Props) => {
       actionSheetRef.current?.hide();
       onDeleted();
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Invalid OTP. Please try again.',
-      });
+      showToast('error',
+        e?.data?.message ?? 'Invalid OTP. Please try again.',
+      );
     }
   };
 
@@ -114,11 +113,11 @@ const DeleteAccountSheet = ({ actionSheetRef, email, onDeleted }: Props) => {
       }}
     >
       <View style={styles.body}>
-        <Text style={styles.title}>Confirm Account Deletion</Text>
-        <Text style={styles.subtitle}>
+        <AppText style={styles.title}>Confirm Account Deletion</AppText>
+        <AppText style={styles.subtitle}>
           We sent a 4-digit code to{'\n'}
-          <Text style={styles.email}>{email}</Text>
-        </Text>
+          <AppText style={styles.email}>{email}</AppText>
+        </AppText>
 
         <View style={styles.otpContainer}>
           {otp.map((digit, index) => (
@@ -134,35 +133,37 @@ const DeleteAccountSheet = ({ actionSheetRef, email, onDeleted }: Props) => {
               keyboardType="number-pad"
               maxLength={1}
               selectTextOnFocus
+              allowFontScaling={false}
+  maxFontSizeMultiplier={1}
             />
           ))}
         </View>
 
-        <Text style={styles.timerText}>
+        <AppText style={styles.timerText}>
           Code expires in {formatTime(timer)}
-        </Text>
+        </AppText>
 
         <View style={styles.resendRow}>
-          <Text style={styles.resendLabel}>Didn't receive the code?</Text>
+          <AppText style={styles.resendLabel}>Didn't receive the code?</AppText>
           <TouchableOpacity
             onPress={handleResend}
             disabled={isResendDisabled || isResending}
           >
-            <Text
+            <AppText
               style={[
                 styles.resendBtn,
                 (isResendDisabled || isResending) && styles.resendBtnDisabled,
               ]}
             >
               {isResending ? 'Resending...' : 'Resend Code'}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.warning}>
+        <AppText style={styles.warning}>
           This will permanently delete your Castly account and all your data.
           This action cannot be undone.
-        </Text>
+        </AppText>
 
         <CustomButton
           title="Delete Account"

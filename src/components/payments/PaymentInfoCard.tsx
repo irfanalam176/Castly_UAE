@@ -3,6 +3,7 @@ import React from 'react'
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface PaymentInfoCardProps{
     icon?:string;
@@ -13,9 +14,9 @@ interface PaymentInfoCardProps{
 const PaymentInfoCard = ({title,icon,lable,bgColor}:PaymentInfoCardProps) => {
   return (
     <View style={[styles.card,{backgroundColor:bgColor}]}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={styles.amount}>{title}</Text>
-      <Text style={styles.label}>{lable}</Text>
+      <AppText style={styles.icon}>{icon}</AppText>
+      <AppText style={styles.amount}>{title}</AppText>
+      <AppText style={styles.label}>{lable}</AppText>
     </View>
   )
 }

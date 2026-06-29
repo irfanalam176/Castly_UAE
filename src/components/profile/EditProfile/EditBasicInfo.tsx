@@ -7,6 +7,7 @@ import { correctSize } from '../../../utils';
 import AtTheRateIcon from '../../../assets/svg/Profile/AtTheRateIcon';
 import { useGetCategoriesQuery } from '../../../services/signupApi';
 import { Dropdown } from 'react-native-element-dropdown';
+import AppText from '../../common/AppText';
 
 type Props = {
   name: string;
@@ -74,7 +75,7 @@ const EditBasicInfo = ({
 
   return (
     <View>
-      <Text style={styles.title}>Basic Info</Text>
+      <AppText style={styles.title}>Basic Info</AppText>
       <CustomInput
         label="Full Name"
         value={name}
@@ -108,13 +109,13 @@ const EditBasicInfo = ({
         placeholderTextColor={colors.gray_7}
         maxLength={MAX_BIO}
       />
-      <Text style={styles.countText}>
+      <AppText style={styles.countText}>
         {bio.length}/{MAX_BIO}
-      </Text>
+      </AppText>
 
       <View style={styles.groupInputs}>
         <View style={styles.groupInput}>
-          <Text style={styles.inputLabel}>CATEGORY</Text>
+          <AppText style={styles.inputLabel}>CATEGORY</AppText>
           <Dropdown
             style={styles.dropdown}
             containerStyle={styles.dropdownContainer}

@@ -3,23 +3,24 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 const DateCard = () => {
   return (
     <View style={styles.container}>
       <View style={styles.column}>
-        <Text style={styles.label}>Date</Text>
-        <Text style={styles.value}>Today, Dec 15</Text>
+        <AppText style={styles.label}>Date</AppText>
+        <AppText style={styles.value}>Today, Dec 15</AppText>
       </View>
 
       <View style={styles.column}>
-        <Text style={styles.label}>Date</Text>
-        <Text style={[styles.value]}>2:00 PM - 6:00 PM</Text>
+        <AppText style={styles.label}>Date</AppText>
+        <AppText style={[styles.value]}>2:00 PM - 6:00 PM</AppText>
       </View>
 
       <View style={styles.column}>
-        <Text style={styles.label}>Payment</Text>
-        <Text style={[styles.value, styles.amount]}>AED 800</Text>
+        <AppText style={styles.label}>Payment</AppText>
+        <AppText style={[styles.value, styles.amount]}>AED 800</AppText>
       </View>
     </View>
   );

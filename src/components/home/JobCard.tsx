@@ -28,6 +28,7 @@ import { getDaysLeft } from '../../utils/getDaysLeft';
 import { ROUTES } from '../../services/routes';
 import { imageUrlFormate } from '../../utils/imageUrlFormate';
 import FlagIcon from '../../assets/svg/kyc/FlagIcon';
+import AppText from '../common/AppText';
 
 interface JobCardProps {
   item: any;
@@ -71,7 +72,7 @@ const JobCard = ({
   const renderItem = useCallback(
     ({ item, index }: { item: any; index: number }) => (
       <View style={styles.listContainer}>
-        <Text style={styles.itemText}>{item}</Text>
+        <AppText style={styles.itemText}>{item}</AppText>
       </View>
       // <JobCard
       //   item={item}
@@ -110,9 +111,9 @@ const JobCard = ({
                   <View
                     style={[styles.tag, { backgroundColor: colors.black_rgb }]}
                   >
-                    <Text style={styles.matchScoreText}>
+                    <AppText style={styles.matchScoreText}>
                       {item.matchPct || '0'}% Match
-                    </Text>
+                    </AppText>
                   </View>
                   {/* )} */}
                   {item.verifiedOnly&& (
@@ -128,7 +129,7 @@ const JobCard = ({
                         size={14}
                         color={colors.green}
                       />
-                      <Text style={styles.verifiedText}> Verified</Text>
+                      <AppText style={styles.verifiedText}> Verified</AppText>
                     </View>
                   )}
                   {item.urgent && (
@@ -151,7 +152,7 @@ const JobCard = ({
                           item.tag === 'Premium' ? colors.blue_6 : colors.red_2
                         }
                       />
-                      <Text style={styles.urgentTagText}> Urgent</Text>
+                      <AppText style={styles.urgentTagText}> Urgent</AppText>
                     </View>
                   )}
                 </View>
@@ -190,17 +191,17 @@ const JobCard = ({
                       style={styles.logo}
                     />
                   ) : (
-                    <Text style={styles.logoInitial}>
+                    <AppText style={styles.logoInitial}>
                       {item?.brand?.brandName[0] || '...'}
-                    </Text>
+                    </AppText>
                   )}
                 </View>
 
                 <View style={styles.titleContainer}>
-                  <Text style={styles.companyName}>
+                  <AppText style={styles.companyName}>
                     {item?.brand?.brandName || '...'}
-                  </Text>
-                  <Text style={styles.jobTitle}>{item.title}</Text>
+                  </AppText>
+                  <AppText style={styles.jobTitle}>{item.title}</AppText>
                   {/* <View style={styles.ratingRow}>
                   <Icons
                     family="FontAwesome"
@@ -208,11 +209,11 @@ const JobCard = ({
                     size={12}
                     color={colors.yellow}
                   />
-                  <Text style={styles.ratingText}> {item.rating || 5}</Text>
-                  <Text style={styles.reviewsText}>
+                  <AppText style={styles.ratingText}> {item.rating || 5}</AppText>
+                  <AppText style={styles.reviewsText}>
                     {' '}
                     ({item.reviews || 0} reviews)
-                  </Text>
+                  </AppText>
                 </View> */}
                 </View>
               </View>
@@ -231,7 +232,7 @@ const JobCard = ({
                 size={16}
                 color={colors.gray_1}
               /> */}
-                <Text style={styles.infoText}>{item.location || 'N/A'}</Text>
+                <AppText style={styles.infoText}>{item.location || 'N/A'}</AppText>
               </View>
               <View style={[styles.infoRow, { marginLeft: correctSize(16) }]}>
                 {/* <Icons
@@ -241,9 +242,9 @@ const JobCard = ({
                 color={colors.gray_1}
               /> */}
                 <CalendarIcon />
-                <Text style={styles.infoText}>
+                <AppText style={styles.infoText}>
                   {formatDateRange(item.startDate, item.endDate)}
-                </Text>
+                </AppText>
               </View>
             </View>
             <View style={styles.infoRow}>
@@ -254,9 +255,9 @@ const JobCard = ({
               color={colors.gray_1}
             /> */}
               <UserIcon />
-              <Text style={styles.infoText}>
+              <AppText style={styles.infoText}>
                 {`${item.spotsAvailable} spots left`}
-              </Text>
+              </AppText>
             </View>
           </View>
 
@@ -266,28 +267,28 @@ const JobCard = ({
           {/* Fee's and Time left to apply */}
           <View style={styles.feeAndTimeLeft}>
             <View>
-              <Text style={styles.fee}>{`AED ${item.totalBudget}`}</Text>
-              <Text style={styles.perDayText}>
+              <AppText style={styles.fee}>{`AED ${item.totalBudget}`}</AppText>
+              <AppText style={styles.perDayText}>
                 {item?.rateType == 'HOURLY'
                   ? item?.hourlyRate
                   : item?.dailyRate}{' '}
                 / {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
                 {' . '}
                 {item?.shootDays}d
-              </Text>
+              </AppText>
             </View>
             <View>
               <View style={styles.direction}>
                 <ClockIcon />
-                <Text style={styles.daysLeftText}>
+                <AppText style={styles.daysLeftText}>
                   {getDaysLeft(item?.deadline) > 0
                     ? `${getDaysLeft(item?.deadline)} days left to apply`
                     : 'Job Expired'}
-                </Text>
+                </AppText>
               </View>
-              <View style={styles.direction}>
+              <View style={[styles.direction,{marginTop: correctSize(5)}]}>
                 <ShieldIcon />
-                <Text style={styles.escrowText}>Escrow Protected</Text>
+                <AppText style={styles.escrowText}>Escrow Protected</AppText>
               </View>
             </View>
           </View>
@@ -337,7 +338,7 @@ const JobCard = ({
           activeOpacity={0.7}
         >
           <FlagIcon width={16} height={16} color={colors.gray_3} />
-          <Text style={styles.reportButtonText}>Report this Job</Text>
+          <AppText style={styles.reportButtonText}>Report this Job</AppText>
         </TouchableOpacity>
       ) : null}
       {/* </TouchableOpacity> */}

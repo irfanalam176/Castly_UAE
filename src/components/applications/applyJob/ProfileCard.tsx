@@ -14,8 +14,9 @@ import { setConfirmProfileField } from '../../../redux/reducers/confirmProfileSl
 import { launchImageLibrary } from 'react-native-image-picker';
 import { requestPhotoLibraryPermission } from '../../../utils/permissions';
 import { presignAndUpload } from '../../../utils/uploadToS3';
-import Toast from 'react-native-toast-message';
 import { ROUTES } from '../../../services/routes';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 const ProfileCard = () => {
   const dispatch = useDispatch();
@@ -74,7 +75,7 @@ const avatarSource = localUri
       dispatch(setConfirmProfileField({ avatarUrl: key }));
     } catch (err) {
       setLocalUri(null);
-      Toast.show({ type: 'error', text1: 'Upload failed', text2: 'Please try again.' });
+      showToast('error', 'Upload failed', 'Please try again.');
     } finally {
       setUploading(false);
     }
@@ -98,12 +99,12 @@ const avatarSource = localUri
         </TouchableOpacity>
 
         <View style={styles.personalInfo}>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.handle}>@{handle}</Text>
+          <AppText style={styles.name}>{name}</AppText>
+          <AppText style={styles.handle}>@{handle}</AppText>
           <View style={styles.ratingRow}>
             <StartIcon color={colors.primary} />
-            <Text style={styles.rating}>{rating}</Text>
-            <Text style={styles.review}>({reviewCount} reviews)</Text>
+            <AppText style={styles.rating}>{rating}</AppText>
+            <AppText style={styles.review}>({reviewCount} reviews)</AppText>
           </View>
         </View>
 

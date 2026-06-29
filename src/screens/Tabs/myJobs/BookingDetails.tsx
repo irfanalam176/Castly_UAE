@@ -24,10 +24,11 @@ import BookingDetailSkeleton from '../../../components/shimmers/BookingDetailSke
 import ReportIssueSheet from './ReportIssueSheet';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useStartConversationMutation } from '../../../services/messageApi';
-import Toast from 'react-native-toast-message';
 import { useProfile } from '../../../hooks/useProfile';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { NavProp } from '../../../navigation/navigationTypes';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
 
 type RouteType = {
   BookingDetails: {
@@ -63,26 +64,23 @@ const BookingDetails = () => {
     } catch (err: any) {
       console.log(err);
 
-      Toast.show({
-        type: 'error',
-        text1: 'Faild to create conversation',
-      });
+      showToast('error',
+       'Faild to create conversation',
+      );
     }
   }
 
   async function handleCompleteJob() {
     try {
       await completeJob({ applicationId: data?.applicationId }).unwrap();
-      Toast.show({
-        type: 'success',
-        text1: 'Job marked as complete',
-      });
+      showToast( 'success',
+       'Job marked as complete',
+      );
     } catch (err: any) {
       console.log(err);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to complete job',
-      });
+     showToast( 'error',
+         'Failed to complete job',
+      );
     }
   }
 
@@ -94,7 +92,7 @@ const BookingDetails = () => {
     return (
       <ScreenWrapper backgroundColor={colors.lightBlue_5}>
         <View style={styles.centered}>
-          <Text style={styles.errorText}>Unable to load booking details.</Text>
+          <AppText style={styles.errorText}>Unable to load booking details.</AppText>
         </View>
       </ScreenWrapper>
     );
@@ -155,10 +153,10 @@ const BookingDetails = () => {
 
         {isShortlisted && (
           <View style={styles.shortlistCard}>
-            <Text style={styles.shortlistTitle}>📌 Note</Text>
-            <Text style={styles.shortlistDescription}>
+            <AppText style={styles.shortlistTitle}>📌 Note</AppText>
+            <AppText style={styles.shortlistDescription}>
               Brand shortlisted you! Check your messages.
-            </Text>
+            </AppText>
           </View>
         )}
       </ScrollView>
@@ -166,9 +164,9 @@ const BookingDetails = () => {
       <View style={styles.footer}>
         {isShortlisted && (
           <>
-            <Text style={styles.shortlistedFooterText}>
+            <AppText style={styles.shortlistedFooterText}>
               ⭐ Brand is considering you! Check your messages.
-            </Text>
+            </AppText>
             <CustomButton
               icon={<ChatIcon color={colors.darkgray_1} />}
               title="Message Brand"

@@ -20,6 +20,7 @@ import StarIcon from '../../assets/svg/Home/StarIcon';
 import CheckIcon from '../../assets/svg/Home/CheckIcon';
 import TrendingIcon from '../../assets/svg/Home/TrendingIcon';
 import CrossIcon from '../vectorIcons/CrossIcon';
+import AppText from '../common/AppText';
 
 interface HomeHeaderProps {
   userName: string;
@@ -59,9 +60,9 @@ const HomeHeader = ({
       <View style={styles.topBar}>
         {/* Greeting Section */}
         <View style={styles.greetingContainer}>
-          <Text style={styles.locationText}>{location ?? ''}</Text>
-          <Text style={styles.greetingText}>Discover Jobs</Text>
-          {/* <Text style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</Text> */}
+          <AppText style={styles.locationText}>{location ?? ''}</AppText>
+          <AppText style={styles.greetingText}>Discover Jobs</AppText>
+          {/* <AppText style={styles.subGreetingText}>{`${userName} brand shortlisted you`}</AppText> */}
         </View>
         {/* <FastImage source={images.logo} style={styles.logo} resizeMode={FastImage.resizeMode.contain} /> */}
 
@@ -124,27 +125,27 @@ const HomeHeader = ({
       <View style={styles.jobInfo}>
         <View style={styles.appliedContainer}>
           <BriefCaseIcon />
-          <Text style={styles.jobInfoText}>
+          <AppText style={styles.jobInfoText}>
             {states?.totalApplied || 0} Applied
-          </Text>
+          </AppText>
         </View>
         <View style={styles.appliedContainer}>
           <StarIcon />
-          <Text style={styles.jobInfoText}>
+          <AppText style={styles.jobInfoText}>
             {states?.totalShortlisted || 0} Shortlisted
-          </Text>
+          </AppText>
         </View>
         <View style={styles.appliedContainer}>
           <CheckIcon />
-          <Text style={styles.jobInfoText}>
+          <AppText style={styles.jobInfoText}>
             {states?.totalBooked || 0} Booked
-          </Text>
+          </AppText>
         </View>
         <View style={styles.appliedContainer}>
           <TrendingIcon />
-          <Text style={styles.jobInfoText}>
+          <AppText style={styles.jobInfoText}>
             {states?.totalLiveJobs || 0} Live Jobs
-          </Text>
+          </AppText>
         </View>
       </View>
     </View>

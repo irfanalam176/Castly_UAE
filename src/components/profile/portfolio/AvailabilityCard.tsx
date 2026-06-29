@@ -6,7 +6,8 @@ import { Fonts } from '../../../assets/fonts';
 import { colors } from '../../../utils/colors';
 import DayRadio from '../../onboarding/DayRadio';
 import { useAddAvailabilityMutation } from '../../../services/profileAPI';
-import Toast from 'react-native-toast-message';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
@@ -33,7 +34,7 @@ const AvailabilityCard = ({ availableDays }: Props) => {
       console.log("Avail", err);
       
       setSelectedDays(selectedDays);
-      Toast.show({ type: 'error', text1: 'Failed to update availability' });
+     showToast( 'error', 'Failed to update availability' );
     }
   };
 
@@ -41,7 +42,7 @@ const AvailabilityCard = ({ availableDays }: Props) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <FlashIcon />
-        <Text style={styles.title}>Weekly Availability</Text>
+        <AppText style={styles.title}>Weekly Availability</AppText>
       </View>
 
       <View style={styles.dayRow}>
@@ -55,10 +56,10 @@ const AvailabilityCard = ({ availableDays }: Props) => {
         ))}
       </View>
 
-      <Text style={styles.summary}>
+      <AppText style={styles.summary}>
         {selectedDays.length} day{selectedDays.length !== 1 ? 's' : ''} / week
         available
-      </Text>
+      </AppText>
     </View>
   );
 };

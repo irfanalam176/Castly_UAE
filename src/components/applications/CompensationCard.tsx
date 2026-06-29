@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface CompensationCardProps {
   item: any;
@@ -12,10 +13,10 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
   return (
     <View>
       <View style={styles.container}>
-        <Text style={styles.compensationTypeText}>
+        <AppText style={styles.compensationTypeText}>
           {item?.rateType == 'HOURLY' ? 'Hourly' : 'Daily'} Rate
-        </Text>
-        <Text
+        </AppText>
+        <AppText
           style={[
             styles.dailyRateText,
             {
@@ -27,11 +28,11 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
         >
           {item?.rateType == 'HOURLY' ? item?.hourlyRate : item?.dailyRate} /{' '}
           {item?.rateType == 'HOURLY' ? 'hour' : 'day'}
-        </Text>
+        </AppText>
       </View>
       <View style={styles.container}>
-        <Text style={styles.compensationTypeText}>Total Days</Text>
-        <Text
+        <AppText style={styles.compensationTypeText}>Total Days</AppText>
+        <AppText
           style={[
             styles.dailyRateText,
             {
@@ -42,11 +43,11 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
           ]}
         >
           {item?.shootDays} Days
-        </Text>
+        </AppText>
       </View>
       <View style={styles.container}>
-        <Text style={styles.compensationTypeText}>Base Pay</Text>
-        <Text
+        <AppText style={styles.compensationTypeText}>Base Pay</AppText>
+        <AppText
           style={[
             styles.dailyRateText,
             {
@@ -57,15 +58,15 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
           ]}
         >
           AED {item?.totalBudget}
-        </Text>
+        </AppText>
       </View>
       {/* <View style={styles.container}>
-                <Text style={styles.compensationTypeText}>Bonus</Text>
-                <Text style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Medium, fontSize: 13, color: colors.darkgray_1 }]}>{item?.bonus || 0}</Text>
+                <AppText style={styles.compensationTypeText}>Bonus</AppText>
+                <AppText style={[styles.dailyRateText, { fontFamily: Fonts.Inter_Medium, fontSize: 13, color: colors.darkgray_1 }]}>{item?.bonus || 0}</AppText>
             </View> */}
       <View style={styles.container}>
-        <Text style={styles.compensationTypeText}>Payment Terms</Text>
-        <Text
+        <AppText style={styles.compensationTypeText}>Payment Terms</AppText>
+        <AppText
           style={[
             styles.dailyRateText,
             {
@@ -76,7 +77,7 @@ const CompensationCard = ({ item }: CompensationCardProps) => {
           ]}
         >
           {item?.paymentTerms}
-        </Text>
+        </AppText>
       </View>
     </View>
   );

@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../../utils';
 import { colors } from '../../../utils/colors';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 interface CompanyInfoCardProps {
   initial?: string;
@@ -22,16 +23,16 @@ const CompanyInfoCard = ({
     <View style={styles.companyInfoCard}>
       <View style={styles.leftSide}>
         <View style={styles.initialContainer}>
-          <Text style={styles.initial}>{initial}</Text>
+          <AppText style={styles.initial}>{initial}</AppText>
         </View>
         <View style={styles.textContainer}>
-          {jobTitle ? <Text style={styles.jobTitle}>{jobTitle}</Text> : null}
-          {companyName ? <Text style={styles.companyName}>{companyName}</Text> : null}
+          {jobTitle ? <AppText style={styles.jobTitle}>{jobTitle}</AppText> : null}
+          {companyName ? <AppText style={styles.companyName}>{companyName}</AppText> : null}
         </View>
       </View>
       <View>
-        {salary ? <Text style={styles.salary}>{salary}</Text> : null}
-        {time ? <Text style={styles.time}>{time}</Text> : null}
+        {salary ? <AppText style={styles.salary}>{salary}</AppText> : null}
+        {time ? <AppText style={styles.time}>{time}</AppText> : null}
       </View>
     </View>
   );

@@ -4,6 +4,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface DataList {
   id?: number;
@@ -25,31 +26,31 @@ const StepsCard = ({ data }: StepsCardProps) => {
     >
       {data?.map(item => (
         <View style={styles.row} key={item.id}>
-          <Text
+          <AppText
             style={[
               styles.stepNumber,
               { backgroundColor: item.id == 1 ? colors.gray_1 : colors.gray_5 },
             ]}
           >
             {item?.id}
-          </Text>
+          </AppText>
           <View style={styles.detail}>
-            <Text
+            <AppText
               style={[
                 styles.title,
                 { color: item.id == 1 ? colors.darkgray_1 : colors.gray_1 },
               ]}
             >
               {item?.title}
-            </Text>
-            <Text
+            </AppText>
+            <AppText
               style={[
                 styles.description,
                 { color: item.id == 1 ? colors.gray_1 : colors.gray_4 },
               ]}
             >
               {item?.description}
-            </Text>
+            </AppText>
           </View>
         </View>
       ))}

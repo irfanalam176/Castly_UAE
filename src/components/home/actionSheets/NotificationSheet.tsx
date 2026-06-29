@@ -36,7 +36,8 @@ import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import CheckCircleIcon from '../../../assets/svg/common/CheckCircleIcon';
 import BellIcon from '../../../assets/svg/common/BellIcon';
 import { formatTime } from '../../../utils/formatTime';
-import Toast from 'react-native-toast-message';
+import AppText from '../../common/AppText';
+import { showToast } from '../../../utils/toast';
 
 const { height } = Dimensions.get('window');
 
@@ -161,11 +162,11 @@ const NotificationModal = ({ visible, onClose }: Props) => {
       await deleteNotification(id).unwrap();
     } catch (error) {
       console.error('Error deleting notification:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to delete notification',
-        text2: 'Please try again later.',
-      });
+      showToast(
+         'error',
+         'Failed to delete notification',
+        'Please try again later.',
+      );
       setDismissed(prev => {
         const newSet = new Set(prev);
         newSet.delete(id);
@@ -185,11 +186,11 @@ const NotificationModal = ({ visible, onClose }: Props) => {
   } catch (error) {
     console.error('Error deleting all notifications:', error);
 
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to clear notifications',
-      text2: 'Please try again later.',
-    });
+    showToast(
+      'error',
+       'Failed to clear notifications',
+       'Please try again later.',
+    );
 
     setDismissed(previousDismissed);
   }
@@ -200,11 +201,11 @@ const NotificationModal = ({ visible, onClose }: Props) => {
       await readNotification(id).unwrap();
     } catch (error) {
       console.error('Error reading notification:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to read notification',
-        text2: 'Please try again later.',
-      });
+      showToast(
+       'error',
+        'Failed to read notification',
+         'Please try again later.',
+      );
     }
   };
   const handleReadAll = async () => {
@@ -212,11 +213,11 @@ const NotificationModal = ({ visible, onClose }: Props) => {
       await readAllNotification(undefined).unwrap();
     } catch (error) {
       console.error('Error reading all notifications:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to read notifications',
-        text2: 'Please try again later.',
-      });
+     showToast(
+         'error',
+        'Failed to read notifications',
+        'Please try again later.',
+      );
     }
   };
 
@@ -245,12 +246,12 @@ const NotificationModal = ({ visible, onClose }: Props) => {
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <BellIcon width={18} height={18}/>
-            <Text style={styles.headerTitle}>Notifications</Text>
+            <AppText style={styles.headerTitle}>Notifications</AppText>
             </View>
 
             <View style={styles.headerRight}>
               <TouchableOpacity onPress={handleReadAll}>
-                <Text style={styles.markAllRead}>Mark all Read</Text>
+                <AppText style={styles.markAllRead}>Mark all Read</AppText>
               </TouchableOpacity>
               <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
                 <CrossIcon
@@ -278,8 +279,8 @@ const NotificationModal = ({ visible, onClose }: Props) => {
             ) : notifications.length === 0 ? (
               <View style={styles.emptyState}>
                 <BellIcon width={40} height={40} color={colors.gray_5}/>
-                <Text style={styles.emptyTitle}>All caught up!</Text>
-                <Text style={styles.emptyText}>No notifications yet</Text>
+                <AppText style={styles.emptyTitle}>All caught up!</AppText>
+                <AppText style={styles.emptyText}>No notifications yet</AppText>
               </View>
             ) : (
               notifications.map((item: ApiNotification) => {
@@ -305,7 +306,7 @@ const NotificationModal = ({ visible, onClose }: Props) => {
             )}  
           </ScrollView>
           <TouchableOpacity onPress={handleDeleteAll} activeOpacity={0.7}>
-            <Text style={styles.clearAll}>Clear All Notifications</Text>
+            <AppText style={styles.clearAll}>Clear All Notifications</AppText>
           </TouchableOpacity>
         </Animated.View>
       </GestureDetector>

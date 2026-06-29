@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors'
 import { Fonts } from '../../assets/fonts'
 import { correctSize } from '../../utils'
 import { maskIBAN } from '../../utils/maskIBAN'
+import AppText from './AppText'
 
 type BankDetailsCardProps={
   title?:string,
@@ -24,8 +25,8 @@ const BankDetailsCard = ({title,description}:BankDetailsCardProps) => {
                 />
               </View>
               <View>
-                <Text style={styles.bankName}>{title}</Text>
-                <Text style={styles.accountNumber}>{maskIBAN(description)}</Text>
+                <AppText style={styles.bankName}>{title}</AppText>
+                <AppText style={styles.accountNumber}>{maskIBAN(description)}</AppText>
                 </View>
               </View>
 

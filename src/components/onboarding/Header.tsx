@@ -7,6 +7,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { useNavigation } from '@react-navigation/native';
+import AppText from '../common/AppText';
 
 interface HeaderProps {
   step?: number;
@@ -28,14 +29,14 @@ const Header = ({ step = 1, title, onBack }: HeaderProps) => {
           resizeMode={FastImage.resizeMode.contain}
           style={styles.logo}
         />
-        <Text style={styles.title}>Create Account</Text>
+        <AppText style={styles.title}>Create Account</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.stepCount}>
+        <AppText style={styles.stepCount}>
           Step {step} of {indicators.length}
-        </Text>
-        <Text style={styles.nextStep}>{title}</Text>
+        </AppText>
+        <AppText style={styles.nextStep}>{title}</AppText>
       </View>
 
       <View style={styles.indicatorsRow}>

@@ -26,6 +26,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface OverlayModalProps {
   visible: boolean;
@@ -58,7 +59,7 @@ const OverlayModal: React.FC<OverlayModalProps> = ({
               <TouchableOpacity
                 onPress={closeOverlay}
                 style={styles.closeButton}>
-                <Text style={styles.closeButtonText}>Close</Text>
+                <AppText style={styles.closeButtonText}>Close</AppText>
               </TouchableOpacity>
             </View>
           </TouchableWithoutFeedback>

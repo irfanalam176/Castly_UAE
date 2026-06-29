@@ -4,6 +4,7 @@ import CameraIcon from '../../assets/svg/common/CameraIcon'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils'
+import AppText from '../common/AppText'
 
 interface CameraButtonProps {
   uri?: string | null
@@ -19,7 +20,7 @@ const CameraButton = ({ uri, onPress }: CameraButtonProps) => {
       ) : (
         <>
           <CameraIcon />
-          <Text style={styles.text}>Tap to add</Text>
+          <AppText style={styles.text}>Tap to add</AppText>
         </>
       )}
     </TouchableOpacity>

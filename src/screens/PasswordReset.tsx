@@ -10,6 +10,7 @@ import CustomButton from '../components/common/CustomButton'
 import { useNavigation } from '@react-navigation/native'
 import { stackRoutes } from '../navigation/screenIds'
 import { NavProp } from '../navigation/navigationTypes'
+import AppText from '../components/common/AppText'
 
 const PasswordReset = () => {
     const navigation = useNavigation<NavProp>()
@@ -26,10 +27,10 @@ const PasswordReset = () => {
             <CheckIcon width={26.25} height={30} color={colors.green}/>
         </View>
 
-         <Text style={styles.title}>Password Reset</Text>
-                  <Text style={styles.subtitle}>
+         <AppText style={styles.title}>Password Reset</AppText>
+                  <AppText style={styles.subtitle}>
                    Your password has been successfully reset. You can now log in with your new password.
-                  </Text>
+                  </AppText>
 
                   <CustomButton
                   title='Continue to Login'

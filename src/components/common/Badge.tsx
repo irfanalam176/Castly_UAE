@@ -3,6 +3,7 @@ import React from 'react'
 import { Fonts } from '../../assets/fonts'
 import { colors } from '../../utils/colors'
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 export interface BadgeProps {
   title: string;
@@ -16,9 +17,9 @@ export default function Badge({ title, containerStyle, textStyle,leftIcon,rightI
   return (
     <View style={[styles.container, containerStyle]}>
       {leftIcon}
-      <Text style={[styles.text, textStyle]}>
+      <AppText style={[styles.text, textStyle]}>
         {title}
-      </Text>
+      </AppText>
       {rightIcon}
     </View>
   )

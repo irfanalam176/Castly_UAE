@@ -12,6 +12,7 @@ import Badge from '../common/Badge';
 import InfoSquareCard from './InfoSquareCard';
 import CameraIcon from '../../assets/svg/common/CameraIcon';
 import { ROUTES } from '../../services/routes';
+import AppText from '../common/AppText';
 
 interface UserInfoProps {
   name?: string;
@@ -67,14 +68,14 @@ const UserInfo: React.FC<UserInfoProps> = ({
 
       {/* Name */}
       <View style={styles.nameRow}>
-        <Text style={styles.name}>{name}</Text>
+        <AppText style={styles.name}>{name}</AppText>
         <BlueTick />
       </View>
 
       {/* Role */}
-      <Text style={styles.talent}>
+      <AppText style={styles.talent}>
         {role} · {username}
-      </Text>
+      </AppText>
 
       {/* Rating */}
       <View style={styles.ratingRow}>
@@ -86,19 +87,19 @@ const UserInfo: React.FC<UserInfoProps> = ({
             />
           ))}
         </View>
-        <Text style={styles.rating}>{rating}</Text>
-        <Text style={styles.reviews}>({reviews} reviews)</Text>
+        <AppText style={styles.rating}>{rating}</AppText>
+        <AppText style={styles.reviews}>({reviews} reviews)</AppText>
       </View>
 
       {/* Location & Social */}
       <View style={styles.personalRow}>
         <View style={styles.socialRow}>
           <MapPin />
-          <Text style={styles.socailText}>{location}</Text>
+          <AppText style={styles.socailText}>{location}</AppText>
         </View>
         <View style={styles.socialRow}>
           <InstagramIcon />
-          <Text style={styles.socailText}>{followers}</Text>
+          <AppText style={styles.socailText}>{followers}</AppText>
         </View>
       </View>
 

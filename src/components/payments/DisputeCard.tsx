@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import InfoIcon from '../../assets/svg/common/InfoIcon';
 import CustomButton from '../common/CustomButton';
+import AppText from '../common/AppText';
 
 type Props = {
   onOpenDispute: () => void;
@@ -16,14 +17,14 @@ const DisputeCard = ({ onOpenDispute }: Props) => {
       {/* Header */}
       <View style={styles.header}>
         <InfoIcon color={colors.red_3} width={14} height={14} />
-        <Text style={styles.title}>Issue with a Booking?</Text>
+        <AppText style={styles.title}>Issue with a Booking?</AppText>
       </View>
 
       {/* Description */}
-      <Text style={styles.description}>
+      <AppText style={styles.description}>
         If the brand cancels, doesn't pay, or something goes wrong, Castly's
         dispute team will investigate and protect your funds. For any query please contact hi@castly.co.
-      </Text>
+      </AppText>
 
       {/* Button */}
       {/* <CustomButton disabled={true} title='Open a Dispute' style={styles.button} textStyle={styles.buttonText} /> */}

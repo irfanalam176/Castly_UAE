@@ -26,6 +26,7 @@ import { SlideUpFade } from '../components/Animation';
 import { useDispatch } from 'react-redux';
 import { resetOnboarding } from '../redux/reducers/onboardingSlice';
 import FastImage from 'react-native-fast-image';
+import AppText from '../components/common/AppText';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -38,6 +39,10 @@ export default function WelcomeScreen() {
 
     dispatch(resetOnboarding());
     navigation.navigate(stackRoutes.SignUp)
+  }
+
+  function openTerms(){
+    Linking.openURL('https://castly.co/terms')
   }
 
   function openPrivacyPolicy(){
@@ -58,7 +63,7 @@ export default function WelcomeScreen() {
         resizeMode="cover"
       >
         <TouchableOpacity onPress={() => navigation.navigate(stackRoutes.TabNavigator)} style={styles.skipBtn} hitSlop={10}>
-              <Text style={styles.skip}>Skip</Text>
+              <AppText style={styles.skip}>Skip</AppText>
             </TouchableOpacity>
         <ScrollView
           contentContainerStyle={[styles.scroll]}
@@ -76,19 +81,19 @@ export default function WelcomeScreen() {
 
           {/* 1 — Headline */}
           <SlideUpFade delay={STAGGER * 2}>
-            <Text style={styles.headline}>
+            <AppText style={styles.headline}>
               Your next shoot {'\n'}
-              <Text style={styles.headlineAccent}>starts here.</Text>
-            </Text>
+              <AppText style={styles.headlineAccent}>starts here.</AppText>
+            </AppText>
           </SlideUpFade>
      
 
           {/* 2 — Body */}
           <SlideUpFade delay={STAGGER * 3}>
-            <Text style={styles.body}>
+            <AppText style={styles.body}>
               Join 12,000+ verified talent across the UAE & GCC booking premium
               brand campaigns.
-            </Text>
+            </AppText>
           </SlideUpFade>
 
           {/* 3 — CTA Button */}
@@ -99,8 +104,8 @@ export default function WelcomeScreen() {
               onPress={() => goToOnoboardint()}
             >
               <View style={styles.ctaTextWrap}>
-                <Text style={styles.ctaTitle}>Create a Talent Account</Text>
-                <Text style={styles.ctaSub}>Join as talent, get booked</Text>
+                <AppText style={styles.ctaTitle}>Create a Talent Account</AppText>
+                <AppText style={styles.ctaSub}>Join as talent, get booked</AppText>
               </View>
               <View style={styles.ctaIconPlaceholder}>
                 <RightArrowIcon />
@@ -111,24 +116,24 @@ export default function WelcomeScreen() {
           {/* 4 — Sign In Row */}
           <SlideUpFade delay={STAGGER * 5}>
             <View style={styles.signInRow}>
-              <Text style={styles.signInPrompt}>Already have an account? </Text>
+              <AppText style={styles.signInPrompt}>Already have an account? </AppText>
               <Pressable
                 style={({ pressed }) => [pressed && { opacity: 0.7 }]}
                 hitSlop={10}
                 onPress={() => navigation.navigate(stackRoutes.Login)}
               >
-                <Text style={styles.signInLink}>Sign In</Text>
+                <AppText style={styles.signInLink}>Sign In</AppText>
               </Pressable>
             </View>
           </SlideUpFade>
 
           {/* 5 — Legal */}
           <SlideUpFade delay={STAGGER * 6}>
-            <Text style={styles.legal}>
+            <AppText style={styles.legal}>
               By continuing, you agree to Castly's{' '}
-              <Text style={styles.terms} onPress={openPrivacyPolicy}>Terms of Service </Text > and{' '}
-              <Text style={styles.terms} onPress={openPrivacyPolicy}>Privacy Policy</Text>
-            </Text>
+              <AppText style={styles.terms} onPress={openTerms}>Terms of Service </AppText > and{' '}
+              <AppText style={styles.terms} onPress={openPrivacyPolicy}>Privacy Policy</AppText>
+            </AppText>
           </SlideUpFade>
 
         </ScrollView>

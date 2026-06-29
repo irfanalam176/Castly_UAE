@@ -4,6 +4,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import FilterIcon from '../../assets/svg/applications/FilterIcon';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface ApplicationHeaderProps{
   onRightPress?:()=>void
@@ -12,8 +13,8 @@ const ApplicationHeader = ({onRightPress}:ApplicationHeaderProps) => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={styles.title}>My Applications</Text>
-      <Text style={styles.description}>Track your casting opportunities</Text>
+        <AppText style={styles.title}>My Applications</AppText>
+      <AppText style={styles.description}>Track your casting opportunities</AppText>
       </View>
 
         <TouchableOpacity

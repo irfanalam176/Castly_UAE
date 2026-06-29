@@ -5,6 +5,7 @@ import { correctSize } from '../../../utils';
 import Badge from '../../common/Badge';
 import { Fonts } from '../../../assets/fonts';
 import CheckIcon from '../../../assets/svg/applications/CheckIcon';
+import AppText from '../../common/AppText';
 
 interface Props {
   checked: boolean;
@@ -26,9 +27,9 @@ const AvailabilityCard = ({ checked, onPress, day, time, badge,duration }: Props
       onPress={onPress}
     >
       <View>
-        <Text style={styles.day}>{day}</Text>
+        <AppText style={styles.day}>{day}</AppText>
 
-        <Text style={styles.time}>🕐 {time} {duration}</Text>
+        <AppText style={styles.time}>🕐 {time} {duration}</AppText>
 
         <Badge
           title={badge}

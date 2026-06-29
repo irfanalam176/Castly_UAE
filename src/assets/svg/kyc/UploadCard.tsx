@@ -4,6 +4,7 @@ import { colors } from '../../../utils/colors'
 import { correctSize } from '../../../utils'
 import { Fonts } from '../../fonts'
 import CameraIcon from '../applications/CameraIcon'
+import AppText from '../../../components/common/AppText'
 
 interface UploadCardProps {
     title?:string;
@@ -19,12 +20,12 @@ const UploadCard = ({title, description, icon, buttonText, onPress}:UploadCardPr
         {icon}
       </View>
 
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+      <AppText style={styles.title} >{title}</AppText>
+      <AppText style={styles.description}>{description}</AppText>
 
       <TouchableOpacity style={styles.button} activeOpacity={0.8} onPress={onPress}>
         <CameraIcon width={16} height={14} color={colors.white}/>
-        <Text style={styles.buttonText}>{buttonText || "Upload Photo"}</Text>
+        <AppText style={styles.buttonText}>{buttonText || "Upload Photo"}</AppText>
       </TouchableOpacity>
     </View>
   )

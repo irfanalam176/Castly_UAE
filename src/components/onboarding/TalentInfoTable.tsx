@@ -5,6 +5,7 @@ import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { useSelector } from 'react-redux';
 import { selectProfile } from '../../redux/reducers/profileSlice';
+import AppText from '../common/AppText';
 
 
 const TalentInfoTable = () => {
@@ -13,23 +14,23 @@ const TalentInfoTable = () => {
     <View style={styles.container}>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Talent Name</Text>
-        <Text style={styles.value}>{profile?.name}</Text>
+        <AppText style={styles.label}>Talent Name</AppText>
+        <AppText style={styles.value}>{profile?.name}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Category</Text>
-        <Text style={styles.value}>{profile?.category}</Text>
+        <AppText style={styles.label}>Category</AppText>
+        <AppText style={styles.value}>{profile?.category}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Location</Text>
-        <Text style={styles.value}>{profile?.location}</Text>
+        <AppText style={styles.label}>Location</AppText>
+        <AppText style={styles.value}>{profile?.location}</AppText>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.label}>Profile Status</Text>
-        <Text style={styles.value}>{profile?.castlyVerified ? 'Live · Being matched now ⚡' : 'Not verified'}</Text>
+        <AppText style={styles.label}>Profile Status</AppText>
+        <AppText style={styles.value}>{profile?.castlyVerified ? 'Live · Being matched now ⚡' : 'Not verified'}</AppText>
       </View>
 
     </View>

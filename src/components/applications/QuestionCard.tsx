@@ -4,6 +4,7 @@ import ChatRoundIcon from '../../assets/svg/applications/ChatRoundIcon';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface QuestionCard{
     onPress?:()=>void
@@ -17,13 +18,13 @@ const QuestionCard = ({onPress}:QuestionCard) => {
           <ChatRoundIcon />
         </View>
         <View>
-          <Text style={styles.title}>Have questions?</Text>
-          <Text style={styles.description}>Message the brand directly</Text>
+          <AppText style={styles.title}>Have questions?</AppText>
+          <AppText style={styles.description}>Message the brand directly</AppText>
         </View>
       </View>
 
       <TouchableOpacity style={styles.button} onPress={onPress}>
-        <Text style={styles.btnText}>Chat</Text>
+        <AppText style={styles.btnText}>Chat</AppText>
       </TouchableOpacity>
     </View>
   );

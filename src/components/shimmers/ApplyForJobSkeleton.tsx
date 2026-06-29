@@ -220,7 +220,7 @@ const ApplyForJobSkeleton = () => {
 
         {/* Cover Letter */}
         <ShimmerBox width={120} height={16} borderRadius={6} style={{ marginVertical: 16 }} />
-        <TextAreaSkeleton />
+        <AppTextAreaSkeleton />
 
         {/* Portfolio Link */}
         <ShimmerBox width={160} height={16} borderRadius={6} style={{ marginVertical: 16 }} />

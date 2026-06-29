@@ -9,6 +9,7 @@ import {
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface AnnouncementModalProps {
   visible: boolean;
@@ -31,14 +32,14 @@ const AnnouncementModal = ({ visible, message, onClose }: AnnouncementModalProps
       >
         <TouchableOpacity style={styles.sheet} activeOpacity={1} onPress={() => {}}>
           <View style={styles.iconWrapper}>
-            <Text style={styles.icon}>📢</Text>
+            <AppText style={styles.icon}>📢</AppText>
           </View>
 
-          <Text style={styles.title}>Announcement</Text>
-          <Text style={styles.message}>{message}</Text>
+          <AppText style={styles.title}>Announcement</AppText>
+          <AppText style={styles.message}>{message}</AppText>
 
           <TouchableOpacity style={styles.button} onPress={onClose} activeOpacity={0.85}>
-            <Text style={styles.buttonText}>Got it</Text>
+            <AppText style={styles.buttonText}>Got it</AppText>
           </TouchableOpacity>
         </TouchableOpacity>
       </TouchableOpacity>

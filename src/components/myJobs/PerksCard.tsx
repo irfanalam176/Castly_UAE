@@ -5,6 +5,7 @@ import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import Badge from '../common/Badge';
 import CheckCircleIcon from '../../assets/svg/common/CheckCircleIcon';
+import AppText from '../common/AppText';
 
 interface PerksCardProps {
   perks: string[];
@@ -12,7 +13,7 @@ interface PerksCardProps {
 const PerksCard = ({ perks }: PerksCardProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Included Perks</Text>
+      <AppText style={styles.heading}>Included Perks</AppText>
 
       <View style={styles.row}>
         {perks?.map((item, key) => (

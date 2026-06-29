@@ -3,6 +3,7 @@ import React from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 export interface BadgeProps {
   bgColor?: string;
@@ -24,7 +25,7 @@ export default function SquareBadge({
   return (
     <View style={[styles.container, { backgroundColor: bgColor }]}>
       {icon}
-      <Text
+      <AppText
         style={{
           fontSize: titleSize || 12,
           fontFamily: titleFamily || Fonts.Inter_Regular,
@@ -33,7 +34,7 @@ export default function SquareBadge({
         }}
       >
         {title}
-      </Text>
+      </AppText>
     </View>
   );
 }

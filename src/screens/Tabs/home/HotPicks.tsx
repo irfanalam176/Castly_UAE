@@ -29,10 +29,11 @@ import ReportJobSheet, {
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { stackRoutes } from '../../../navigation/screenIds';
 import { shareJobLink } from '../../../utils/shareJobLink';
-import Toast from 'react-native-toast-message';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { useAuthGuard } from '../../../hooks/useAuthGuard';
 import AuthPromptModal from '../../../components/auth/AuthPromptModal';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
 
 const HotPicks = () => {
   const navigation = useNavigation<NavProp>();
@@ -68,11 +69,10 @@ const HotPicks = () => {
 
   useEffect(() => {
     if (isError) {
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to load hot picks',
-        text2: 'Please check your connection and try again.',
-      });
+      showToast( 'error',
+        'Failed to load hot picks',
+        'Please check your connection and try again.',
+      );
     }
   }, [isError]);
 
@@ -116,12 +116,11 @@ const HotPicks = () => {
           ),
         );
       } catch {
-        Toast.show({
-          type: 'error',
-          text1: isBookmarked
+       showToast('error',
+       isBookmarked
             ? 'Something went wrong while removing your bookmark.'
             : 'Something went wrong while saving your bookmark.',
-        });
+        );
       }
     },
     [jobs, bookMarkJob, deleteBookMarkJob],
@@ -173,16 +172,16 @@ const HotPicks = () => {
         </TouchableOpacity>
 
         <View>
-          <Text style={styles.heading}>🔥 Hot Picks</Text>
-          <Text style={styles.description}>
+          <AppText style={styles.heading}>🔥 Hot Picks</AppText>
+          <AppText style={styles.description}>
             {isLoading ? '...' : `${jobs.length} high-match jobs for you`}
-          </Text>
+          </AppText>
         </View>
       </View>
 
       {/* Sort info */}
       <View style={styles.infoHeader}>
-        <Text style={styles.sortByText}>Sorted by:</Text>
+        <AppText style={styles.sortByText}>Sorted by:</AppText>
         <Badge
           title=" Match %"
           leftIcon={<ShineIcon width={9} height={9} color={colors.primary} />}
@@ -211,9 +210,9 @@ const HotPicks = () => {
             />
           }
           ListEmptyComponent={
-            <Text style={styles.emptyText}>
+            <AppText style={styles.emptyText}>
               No hot picks available right now.
-            </Text>
+            </AppText>
           }
         />
       )}

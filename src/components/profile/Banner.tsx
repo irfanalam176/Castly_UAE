@@ -7,6 +7,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { ROUTES } from '../../services/routes';
+import AppText from '../common/AppText';
 interface BannerProps{
   onEdit?:()=>void
   image?:string | null
@@ -21,7 +22,7 @@ const Banner = ({onEdit,image}:BannerProps) => {
         />
         <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
           <EditIcon/>
-          <Text style={styles.editBtnText}>Edit Profile</Text>
+          <AppText style={styles.editBtnText}>Edit Profile</AppText>
         </TouchableOpacity>
       </View>
   )

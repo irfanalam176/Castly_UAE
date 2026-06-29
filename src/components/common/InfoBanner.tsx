@@ -8,6 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 import { DimensionValue } from 'react-native';
 import { correctSize } from '../../utils';
+import AppText from './AppText';
 
 export interface InfoBannerProps {
   /* Icon container */
@@ -85,9 +86,9 @@ export default function InfoBanner({
     return (
       <View style={styles.item}>
         <Icons name="check" family="Feather" size={20} color={colors.gray_1} />
-        <Text style={styles.pointText}>
+        <AppText style={styles.pointText}>
           {item.label}
-        </Text>
+        </AppText>
       </View>
     )
   }
@@ -136,7 +137,7 @@ export default function InfoBanner({
       </View>
       <View style={styles.rightSideContainer}>
         {heading && (
-          <Text
+          <AppText
             style={[
               styles.headingText,
               {
@@ -147,10 +148,10 @@ export default function InfoBanner({
             ]}
           >
             {heading}
-          </Text>
+          </AppText>
         )}
         {description &&
-          <Text
+          <AppText
             style={[
               styles.descriptionText,
               {
@@ -161,7 +162,7 @@ export default function InfoBanner({
             ]}
           >
             {description}
-          </Text>
+          </AppText>
         }
         {points &&
           <FlatList

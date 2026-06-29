@@ -4,6 +4,7 @@ import BuildingIcon from '../../assets/svg/applications/BuildingIcon';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 interface MessageCardProp{
     message?:string
@@ -18,16 +19,16 @@ const MessageCard = ({message}:MessageCardProp) => {
       </View>
 
       <View>
-        <Text style={styles.title}>Message from Brand</Text>
-      <Text style={styles.description}>Luxury Fashion House Dubai</Text>
+        <AppText style={styles.title}>Message from Brand</AppText>
+      <AppText style={styles.description}>Luxury Fashion House Dubai</AppText>
       </View>
      </View>
 
 
       <View style={styles.messageContainer}>
-        <Text style={styles.message}>
+        <AppText style={styles.message}>
           {message}
-        </Text>
+        </AppText>
       </View>
     </View>
   );

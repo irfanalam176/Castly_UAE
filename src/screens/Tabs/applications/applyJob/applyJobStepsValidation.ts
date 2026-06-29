@@ -1,7 +1,7 @@
-import Toast from 'react-native-toast-message';
+import { showToast } from "../../../../utils/toast";
 
 const showError = (message: string) =>
-  Toast.show({ type: 'error', text1: 'Error', text2: message });
+ showToast( 'error', 'Error', message );
 
 export const validateConfirmProfile = (confirmProfile: any): boolean => {
   if (!confirmProfile.avatarUrl?.trim()) {

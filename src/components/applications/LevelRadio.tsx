@@ -3,6 +3,7 @@ import React from 'react';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
+import AppText from '../common/AppText';
 
 interface LevelRadioProps {
   label?: string;
@@ -19,14 +20,14 @@ const LevelRadio = ({ label, onPress, isActive }: LevelRadioProps) => {
       ]}
       onPress={onPress}
     >
-      <Text
+      <AppText
         style={[
           styles.radioText,
           { color: isActive ? colors.black : colors.darkgray },
         ]}
       >
         {label}
-      </Text>
+      </AppText>
     </TouchableOpacity>
   );
 };

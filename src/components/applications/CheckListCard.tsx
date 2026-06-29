@@ -4,6 +4,7 @@ import CheckCircleIcon from '../../assets/svg/common/CheckCircleIcon';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface CheckListCardProps {
   title?: string;
@@ -16,16 +17,16 @@ const CheckListCard = ({ title, icon, list, bgColor }: CheckListCardProps) => {
     <View style={styles.container}>
       <View style={[styles.header, { backgroundColor: bgColor }]}>
         {icon}
-        <Text style={styles.title}>{title}</Text>
+        <AppText style={styles.title}>{title}</AppText>
       </View>
 
       <View style={styles.body}>
         {list?.map((item, index) => (
           <View key={index} style={styles.listItemContainer}>
             <CheckCircleIcon />
-            <Text key={index} style={styles.listItem}>
+            <AppText key={index} style={styles.listItem}>
               {item}
-            </Text>
+            </AppText>
           </View>
         ))}
       </View>

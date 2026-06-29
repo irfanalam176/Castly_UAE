@@ -3,6 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 export type Tab = 'Portfolio' | 'My Stats' | 'Settings';
 
@@ -24,9 +25,9 @@ const ProfileTabs = ({ activeTab, onTabChange }: ProfileTabsProps) => {
             style={[styles.tab, isActive && styles.tabActive]}
             onPress={() => onTabChange(tab)}
           >
-            <Text style={[styles.tabText, isActive && styles.activeTabText]}>
+            <AppText style={[styles.tabText, isActive && styles.activeTabText]}>
               {tab}
-            </Text>
+            </AppText>
           </Pressable>
         );
       })}

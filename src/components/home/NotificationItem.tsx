@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CrossIcon from '../vectorIcons/CrossIcon';
+import AppText from '../common/AppText';
 
 type Notification = {
   id: string;
@@ -39,9 +40,9 @@ const NotificationItem = ({
     </View>
 
     <View style={itemStyles.content}>
-      <Text style={itemStyles.title}>{item.title}</Text>
-      <Text style={itemStyles.description}>{item.description}</Text>
-      <Text style={itemStyles.time}>{item.time}</Text>
+      <AppText style={itemStyles.title}>{item.title}</AppText>
+      <AppText style={itemStyles.description}>{item.description}</AppText>
+      <AppText style={itemStyles.time}>{item.time}</AppText>
     </View>
 
     <TouchableOpacity

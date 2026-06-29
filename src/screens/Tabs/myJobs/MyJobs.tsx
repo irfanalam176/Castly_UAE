@@ -19,6 +19,7 @@ import { MyJobsSkeletonList } from '../../../components/shimmers/MyJobCardSkelet
 import { useNavigation } from '@react-navigation/native';
 import { NavProp } from '../../../navigation/navigationTypes';
 import { stackRoutes } from '../../../navigation/screenIds';
+import AppText from '../../../components/common/AppText';
 
 type ApiStatus =
   | 'ALL'
@@ -79,11 +80,11 @@ const MyJobs = () => {
   return (
     <ScreenWrapper>
       <View style={styles.header}>
-        <Text style={styles.title}>My Jobs</Text>
-        <Text style={styles.totalApplications}>
+        <AppText style={styles.title}>My Jobs</AppText>
+        <AppText style={styles.totalApplications}>
           {totalApplications} application{totalApplications !== 1 ? 's' : ''}{' '}
           total
-        </Text>
+        </AppText>
 
         <ScrollView
           contentContainerStyle={styles.filters}
@@ -117,11 +118,11 @@ const MyJobs = () => {
         {isLoading || refreshing? (
           <MyJobsSkeletonList count={3} />
         ) : isError ? (
-          <Text style={styles.emptyText}>
+          <AppText style={styles.emptyText}>
             Something went wrong. Please try again.
-          </Text>
+          </AppText>
         ) : items.length === 0 ? (
-          <Text style={styles.emptyText}>No jobs found for this filter.</Text>
+          <AppText style={styles.emptyText}>No jobs found for this filter.</AppText>
         ) : (
           items.map(item => (
             <View key={item.applicationId} style={styles.cardWrapper}>

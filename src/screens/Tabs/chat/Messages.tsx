@@ -15,8 +15,9 @@ import {
   useMarkReadMutation,
   useMessagesInboxQuery,
 } from '../../../services/messageApi';
-import Toast from 'react-native-toast-message';
 import MessagesSkeleton from '../../../components/shimmers/MessagesSkeleton';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
 
 const Messages = () => {
   const navigation = useNavigation<NavProp>();
@@ -39,10 +40,9 @@ const Messages = () => {
     : data;
 
   if (messagesError) {
-    Toast.show({
-      type: 'error',
-      text1: 'Failed to fetch messages.',
-    });
+    showToast( 'error',
+      'Failed to fetch messages.',
+    );
   }
 
   function openChat(item: any) {
@@ -62,7 +62,7 @@ const Messages = () => {
 
   const ListHeader = () => (
     <View>
-      <Text style={styles.title}>All Messages</Text>
+      <AppText style={styles.title}>All Messages</AppText>
       <View style={styles.listContainerTop} />
     </View>
   );

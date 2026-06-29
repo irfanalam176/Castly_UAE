@@ -20,7 +20,6 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { stackRoutes } from '../navigation/screenIds';
-import Toast from 'react-native-toast-message';
 import { NavProp } from '../navigation/navigationTypes';
 import {
   useVerifyEmailMutation,
@@ -33,7 +32,9 @@ import {
   completeOnboarding,
   resetOnboarding,
 } from '../redux/reducers/onboardingSlice';
-import { setLogin } from '../redux/reducers/userSlice';
+import { setIsVerify, setLogin, setTokens } from '../redux/reducers/userSlice';
+import AppText from '../components/common/AppText';
+import { showToast } from '../utils/toast';
 
 const VerificationOTP = () => {
   const navigation = useNavigation<NavProp>();
@@ -91,6 +92,9 @@ const VerificationOTP = () => {
     try {
       Keyboard.dismiss();
       const resp = await verifyEmailOtp({ otpCode: code }).unwrap();
+      if(resp.email){
+        dispatch(setIsVerify(true))
+      }
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
@@ -100,10 +104,9 @@ const VerificationOTP = () => {
     } catch (e: any) {
       setIsInvalid(true);
       resetOtp();
-      Toast.show({
-        type: 'error',
-        text1: e?.data?.message ?? 'Invalid OTP. Please try again.',
-      });
+      showToast('error',
+        e?.data?.message ?? 'Invalid OTP. Please try again.',
+      );
     }
   };
 
@@ -112,12 +115,10 @@ const VerificationOTP = () => {
       await VerifyEmail(undefined).unwrap();
       setTimer(90);
     } catch (e: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Email Verification Failed',
-        text2:
+     showToast( 'error',
+        'Email Verification Failed',
           e?.data?.message ?? 'Unable to resend OTP. Please try again later.',
-      });
+      );
     }
   };
 
@@ -130,14 +131,14 @@ const VerificationOTP = () => {
             onPress={() => navigation.goBack()}
           >
             <BackIcon color={colors.white_rgb7} height={15} />
-            <Text style={styles.backText}>Back</Text>
+            <AppText style={styles.backText}>Back</AppText>
           </TouchableOpacity>
 
-          <Text style={styles.title}>Check Your Email</Text>
-          <Text style={styles.subtitle}>
+          <AppText style={styles.title}>Check Your Email</AppText>
+          <AppText style={styles.subtitle}>
             We've sent a 4-digit code to{'\n'}
-            <Text style={styles.emailText}>{email}</Text>
-          </Text>
+            <AppText style={styles.emailText}>{email}</AppText>
+          </AppText>
 
           <View style={styles.otpContainer}>
             {otp.map((digit, index) => (
@@ -157,6 +158,8 @@ const VerificationOTP = () => {
                 keyboardType="number-pad"
                 maxLength={1}
                 selectTextOnFocus
+                allowFontScaling={false}
+  maxFontSizeMultiplier={1}
               />
             ))}
           </View>
@@ -164,19 +167,19 @@ const VerificationOTP = () => {
           {isLoading && (
             <View style={styles.loader}>
               <ActivityIndicator size="small" color={colors.white_rgb7} />
-              <Text style={styles.loaderText}>Verifying...</Text>
+              <AppText style={styles.loaderText}>Verifying...</AppText>
             </View>
           )}
 
           <View style={styles.resendContainer}>
-            <Text style={styles.resendLabel}>Didn't receive the code?</Text>
+            <AppText style={styles.resendLabel}>Didn't receive the code?</AppText>
             <TouchableOpacity
               onPress={resendEmail}
               disabled={resendOtpLoading || timer > 0}
               style={styles.resendBtn}
             >
               <RecycleIcon />
-              <Text
+              <AppText
                 style={[
                   styles.resendButton,
                   (resendOtpLoading || timer > 0) &&
@@ -188,22 +191,22 @@ const VerificationOTP = () => {
                   : timer > 0
                   ? `Resend in ${formatTimer(timer)}`
                   : 'Resend Code'}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
 
           <View style={styles.securityContainer}>
             <ShieldIcon color={colors.primary} />
-            <Text style={styles.securityDescription}>
+            <AppText style={styles.securityDescription}>
               For your security, this code expires in 10 minutes. Never share
               this code with anyone.
-            </Text>
+            </AppText>
           </View>
         </View>
 
-        <Text style={styles.support}>
-          Having trouble? <Text style={styles.highlight}>Contact Support</Text>
-        </Text>
+        {/* <AppText style={styles.support}>
+          Having trouble? <AppText style={styles.highlight}>Contact Support</AppText>
+        </AppText> */}
       </ScrollView>
     </ScreenWrapper>
   );

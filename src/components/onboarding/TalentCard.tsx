@@ -7,6 +7,7 @@ import { Fonts } from '../../assets/fonts';
 import FastImage from 'react-native-fast-image';
 import { ROUTES } from '../../services/routes';
 import ProfileImagePlaceholder from '../../assets/svg/portfolio/profileImagePlaceholder';
+import AppText from '../common/AppText';
 
 interface TalentCardProps {
   title?: string;
@@ -35,9 +36,9 @@ const TalentCard = ({ title, image, selected, onPress }: TalentCardProps) => {
           <ProfileImagePlaceholder fill={selected ? colors.primary : colors.gray_1} />
         </View>
       }
-      <Text style={[styles.title, selected && styles.titleSelected]}>
+      <AppText style={[styles.title, selected && styles.titleSelected]}>
         {title}
-      </Text>
+      </AppText>
 
       {selected && (
         <View style={styles.iconContainer}>

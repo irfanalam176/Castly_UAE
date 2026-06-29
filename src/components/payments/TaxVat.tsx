@@ -4,6 +4,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import CustomButton from '../../components/common/CustomButton';
+import AppText from '../common/AppText';
 
 type Props = {
   title?: string;
@@ -14,11 +15,11 @@ type Props = {
 const TaxVat = ({ title, description, onDownload }: Props) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>{title ?? 'Tax & VAT'}</Text>
-      <Text style={styles.description}>
+      <AppText style={styles.heading}>{title ?? 'Tax & VAT'}</AppText>
+      <AppText style={styles.description}>
         {description ??
           'Castly handles VAT compliance on your behalf for UAE shoots.'}
-      </Text>
+      </AppText>
       {/* <CustomButton
         title="Download Tax Invoices"
         style={styles.downloadBtn}

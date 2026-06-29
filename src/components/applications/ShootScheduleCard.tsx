@@ -5,6 +5,7 @@ import { correctSize } from '../../utils';
 import { colors } from '../../utils/colors';
 import { Fonts } from '../../assets/fonts';
 import ClockOutlineIcon from '../../assets/svg/applications/ClockOutlineIcon';
+import AppText from '../common/AppText';
 
 interface ShootScheduleCardProps {
     item: any;
@@ -24,13 +25,13 @@ const ShootScheduleCard = ({ item }: ShootScheduleCardProps) => {
                     )}
                 </View>
                 <View style={styles.scheduleContainer}>
-                    <Text style={styles.shootDate}>Day {item?.day} - {item?.Date}</Text>
+                    <AppText style={styles.shootDate}>Day {item?.day} - {item?.Date}</AppText>
                     <View style={styles.direction}>
                         <ClockOutlineIcon />
-                        <Text style={styles.shootTime}>{item?.startTime} AM - {item?.endTime} PM</Text>
+                        <AppText style={styles.shootTime}>{item?.startTime} AM - {item?.endTime} PM</AppText>
                     </View>
                     <View style={styles.shootTypeContainer}>
-                        <Text style={styles.shootType}>{item?.shootType}</Text>
+                        <AppText style={styles.shootType}>{item?.shootType}</AppText>
                     </View>
                 </View>
             </View>

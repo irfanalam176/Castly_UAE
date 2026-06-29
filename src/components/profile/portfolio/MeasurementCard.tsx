@@ -5,6 +5,7 @@ import EditIcon from '../../../assets/svg/common/EditIcon';
 import { colors } from '../../../utils/colors';
 import { correctSize } from '../../../utils';
 import { Fonts } from '../../../assets/fonts';
+import AppText from '../../common/AppText';
 
 interface MeasurementCardProps {
   onPress?: () => void;
@@ -55,11 +56,11 @@ const MeasurementCard = ({
       <View style={styles.cardHeader}>
         <View style={styles.titleRow}>
           <RulerIcon />
-          <Text style={styles.title}>Measurements</Text>
+          <AppText style={styles.title}>Measurements</AppText>
         </View>
         <TouchableOpacity style={styles.editBtn} onPress={onPress}>
           <EditIcon color={colors.blue_5} />
-          <Text style={styles.editText}>Edit</Text>
+          <AppText style={styles.editText}>Edit</AppText>
         </TouchableOpacity>
       </View>
 
@@ -77,8 +78,8 @@ const MeasurementCard = ({
                   key={colIndex}
                   style={[styles.cell, colIndex === 0 && styles.cellBorder]}
                 >
-                  <Text style={styles.cellLabel}>{item.label}</Text>
-                  <Text style={styles.cellValue}>{item.value}</Text>
+                  <AppText style={styles.cellLabel}>{item.label}</AppText>
+                  <AppText style={styles.cellValue}>{item.value}</AppText>
                 </View>
               ))}
             </View>

@@ -11,6 +11,7 @@ import {
   toggleAvailabilityDay,
 } from '../../redux/reducers/onboardingSlice';
 import { RootState } from '../../redux/stores/store';
+import AppText from '../../components/common/AppText';
 
 const daysList = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const shootDurationOptions = [
@@ -30,12 +31,12 @@ const Availability = () => {
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
-        <Text style={styles.title}>Your availability</Text>
-        <Text style={styles.subHeading}>When are you available to shoot?</Text>
+        <AppText style={styles.title}>Your availability</AppText>
+        <AppText style={styles.subHeading}>When are you available to shoot?</AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 2}>
-        <Text style={styles.inputLabel}>Available Days</Text>
+        <AppText style={styles.inputLabel}>Available Days</AppText>
         <View style={styles.dayRow}>
           {daysList.map(item => (
             <DayRadio
@@ -46,14 +47,14 @@ const Availability = () => {
             />
           ))}
         </View>
-        <Text style={styles.perWeek}>
+        <AppText style={styles.perWeek}>
           {availability.length} day{availability.length !== 1 ? 's' : ''} / week
           selected
-        </Text>
+        </AppText>
       </SlideLeftFade>
 
       <SlideLeftFade delay={STAGGER * 3}>
-        <Text style={styles.inputLabel}>Shoot Duration Preference</Text>
+        <AppText style={styles.inputLabel}>Shoot Duration Preference</AppText>
       </SlideLeftFade>
 
       {shootDurationOptions.map((item, index) => {
@@ -73,7 +74,7 @@ const Availability = () => {
                 isActive ? [styles.radio, styles.radioActive] : styles.radio
               }
             >
-              <Text
+              <AppText
                 style={
                   isActive
                     ? [styles.radioText, styles.radioTextActive]
@@ -81,16 +82,16 @@ const Availability = () => {
                 }
               >
                 {item.label}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </SlideLeftFade>
         );
       })}
 
       <SlideLeftFade delay={STAGGER * 8}>
-        <Text style={[styles.inputLabel, styles.noticeLabel]}>
+        <AppText style={[styles.inputLabel, styles.noticeLabel]}>
           Notice Required
-        </Text>
+        </AppText>
         <View style={styles.noticeGrid}>
           {notice.map(item => {
             const isActive = noticeRequired === item;
@@ -107,7 +108,7 @@ const Availability = () => {
                     : styles.noticeRadio
                 }
               >
-                <Text
+                <AppText
                   style={
                     isActive
                       ? [styles.radioText, styles.radioTextActive]
@@ -115,7 +116,7 @@ const Availability = () => {
                   }
                 >
                   {item}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             );
           })}

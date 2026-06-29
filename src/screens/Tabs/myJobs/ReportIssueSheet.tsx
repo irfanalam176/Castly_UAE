@@ -18,7 +18,8 @@ import WarningIcons from '../../../assets/svg/common/WarningIcons';
 import CustomButton from '../../../components/common/CustomButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReportIssueMutation } from '../../../services/applicationApi';
-import Toast from 'react-native-toast-message';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
 
 interface Props {
   actionSheetRef: React.RefObject<ActionSheetRef | null>;
@@ -62,13 +63,6 @@ const ISSUE_OPTIONS = [
   { id: 'other', emoji: '❓', label: 'Other issue', issueType: 'OTHER' },
 ];
 
-const showToast = (message: string,type:string) => {
- Toast.show({
-    type:type,
-    text1:message
- })
-};
-
 const ReportIssueSheet = ({
   actionSheetRef,
   jobTitle,
@@ -98,12 +92,12 @@ const ReportIssueSheet = ({
       
       await reportIssue(payload).unwrap();
 
-      showToast('Your dispute has been submitted successfully.',"success");
+      showToast("success",'Your dispute has been submitted successfully.');
       actionSheetRef.current?.hide();
     } catch(e) {
         console.log("Submit error",e);
         
-      showToast('Failed to submit dispute. Please try again.',"error");
+      showToast("error",'Failed to submit dispute. Please try again.');
       actionSheetRef.current?.hide();
     }
   };
@@ -124,10 +118,10 @@ const ReportIssueSheet = ({
             <WarningIcons width={17} height={17} />
           </View>
           <View>
-            <Text style={styles.title}>Report an Issue</Text>
-            <Text style={styles.subtitle}>
+            <AppText style={styles.title}>Report an Issue</AppText>
+            <AppText style={styles.subtitle}>
               Castly will investigate within 24h
-            </Text>
+            </AppText>
           </View>
         </View>
         <TouchableOpacity
@@ -150,21 +144,21 @@ const ReportIssueSheet = ({
           <View style={styles.jobCard}>
             <WarningIcons width={14} height={14} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.jobTitle} numberOfLines={1}>
+              <AppText style={styles.jobTitle} numberOfLines={1}>
                 {jobTitle}
-              </Text>
-              <Text style={styles.jobMeta}>
+              </AppText>
+              <AppText style={styles.jobMeta}>
                 {brandName}
                 {escrowAmount
                   ? ` · AED ${escrowAmount.toLocaleString()} in escrow`
                   : ''}
-              </Text>
+              </AppText>
             </View>
           </View>
         )}
 
         {/* Issue Options */}
-        <Text style={styles.sectionLabel}>What happened? *</Text>
+        <AppText style={styles.sectionLabel}>What happened? *</AppText>
         <View style={styles.optionsList}>
           {ISSUE_OPTIONS.map(option => {
             const isSelected = selectedId === option.id;
@@ -178,23 +172,23 @@ const ReportIssueSheet = ({
                 onPress={() => setSelectedId(option.id)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.optionEmoji}>{option.emoji}</Text>
-                <Text
+                <AppText style={styles.optionEmoji}>{option.emoji}</AppText>
+                <AppText
                   style={[
                     styles.optionLabel,
                     isSelected && styles.optionLabelSelected,
                   ]}
                 >
                   {option.label}
-                </Text>
-                {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                </AppText>
+                {isSelected && <AppText style={styles.checkmark}>✓</AppText>}
               </TouchableOpacity>
             );
           })}
         </View>
 
         {/* Additional Details */}
-        <Text style={styles.sectionLabel}>Additional Details</Text>
+        <AppText style={styles.sectionLabel}>Additional Details</AppText>
         <TextInput
           style={styles.textInput}
           placeholder="Describe what happened in as much detail as possible"
@@ -202,6 +196,8 @@ const ReportIssueSheet = ({
           multiline
           value={details}
           onChangeText={setDetails}
+          allowFontScaling={false}
+  maxFontSizeMultiplier={1}
         />
       </ScrollView>
 

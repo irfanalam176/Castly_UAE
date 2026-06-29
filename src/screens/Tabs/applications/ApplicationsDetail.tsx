@@ -37,9 +37,10 @@ import { useDispatch } from 'react-redux';
 import { setJobData } from '../../../redux/reducers/JobDataSlice';
 import ApplicationsDetailSkeleton from '../../../components/shimmers/ApplicationsDetailSkeleton';
 import { shareJobLink } from '../../../utils/shareJobLink';
-import Toast from 'react-native-toast-message';
 import { useProfile } from '../../../hooks/useProfile';
 import { useStartConversationMutation } from '../../../services/messageApi';
+import AppText from '../../../components/common/AppText';
+import { showToast } from '../../../utils/toast';
 
 interface ApplicationsDetailScreenProps {
   route: any;
@@ -77,11 +78,10 @@ export default function ApplicationsDetail({
 
   useEffect(() => {
     if (isError) {
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to load jobs Details',
-        text2: 'Please check your connection and try again.',
-      });
+      showToast( 'error',
+         'Failed to load jobs Details',
+        'Please check your connection and try again.',
+      );
     }
   }, [isError]);
 
@@ -111,11 +111,10 @@ export default function ApplicationsDetail({
     } catch (err: any) {
       console.log(err);
 
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to create conversation',
-        text2: err?.data?.message || 'Please try again later.',
-      });
+      showToast('error',
+         'Failed to create conversation',
+         err?.data?.message || 'Please try again later.',
+      );
     }
   }
   return (
@@ -183,9 +182,9 @@ export default function ApplicationsDetail({
         <SlideLeftFade delay={STAGGER * 7}>
           <ApplicationInfoCard heading="About This Job">
             <View>
-              <Text style={styles.jobDescription}>
+              <AppText style={styles.jobDescription}>
                 {data?.description || ''}
-              </Text>
+              </AppText>
             </View>
           </ApplicationInfoCard>
         </SlideLeftFade>
@@ -235,15 +234,15 @@ export default function ApplicationsDetail({
           <ApplicationInfoCard heading={`Perks & Benefits`}>
             <View style={styles.benifits}>
               <HeartIcon />
-              <Text style={styles.benifitsText}>
+              <AppText style={styles.benifitsText}>
                 Nike gear gifted after the shoot (worth AED 800+)
-              </Text>
+              </AppText>
             </View>
             <View style={styles.benifits}>
               <HeartIcon />
-              <Text style={styles.benifitsText}>
+              <AppText style={styles.benifitsText}>
                 Nike gear gifted after the shoot (worth AED 800+)
-              </Text>
+              </AppText>
             </View>
           </ApplicationInfoCard>
         </SlideLeftFade> */}
@@ -259,7 +258,7 @@ export default function ApplicationsDetail({
               answer="Yes one representative is welcome and sit all the time"
             />
           </ApplicationInfoCard>
-          <Text style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</Text>
+          <AppText style={styles.jobIdText}>Job ID: JP-2024-1182 · 312 views</AppText>
         </SlideLeftFade> */}
       </ScrollView>
 

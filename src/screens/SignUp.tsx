@@ -5,16 +5,17 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import ScreenWrapper from '../components/layout/ScreenWrapper';
 import Header from '../components/onboarding/Header';
 import CreateAccount from './onboarding/CreateAccount';
 import { correctSize } from '../utils';
 import CustomButton from '../components/common/CustomButton';
+import AppText from '../components/common/AppText';
 import { Fonts } from '../assets/fonts';
 import { colors } from '../utils/colors';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Talent from './onboarding/Talent';
 import YourStory from './onboarding/YourStory';
 import Measurements from './onboarding/Measurements';
@@ -30,7 +31,6 @@ import {
   resetOnboarding,
   setSignupStep,
 } from '../redux/reducers/onboardingSlice';
-import Toast from 'react-native-toast-message';
 import {
   useSignUpStep1Mutation,
   useSignUpStep2Mutation,
@@ -42,6 +42,7 @@ import {
 } from '../services/signupApi';
 import { measurementValidation } from '../validations/measurementValidation';
 import { useVerifyEmailMutation } from '../services/authApi';
+import { showToast } from '../utils/toast';
 
 const STEPS = [
   { title: 'Your Info' },
@@ -53,28 +54,8 @@ const STEPS = [
   { title: 'Verify' },
 ];
 
-const renderStep = (step: number) => {
-  switch (step) {
-    case 1:
-      return <CreateAccount />;
-    case 2:
-      return <Talent />;
-    case 3:
-      return <YourStory />;
-    case 4:
-      return <Measurements />;
-    case 5:
-      return <Availability />;
-    case 6:
-      return <Portfolio />;
-    case 7:
-      return <Verify />;
-    default:
-      return null;
-  }
-};
-
 const SignUp = () => {
+   const [termsAgreed, setTermsAgreed] = useState(false);
   const navigation = useNavigation<NavProp>();
   const dispatch = useDispatch();
   const [VerifyEmail, { isLoading: otpLoading }] = useVerifyEmailMutation();
@@ -100,6 +81,28 @@ const SignUp = () => {
     loading7 ||
     otpLoading;
 
+    const renderStep = (step: number) => {
+  switch (step) {
+    case 1:
+      return <CreateAccount termsAgreed={termsAgreed} 
+          setTermsAgreed={setTermsAgreed} />;
+    case 2:
+      return <Talent />;
+    case 3:
+      return <YourStory />;
+    case 4:
+      return <Measurements />;
+    case 5:
+      return <Availability />;
+    case 6:
+      return <Portfolio />;
+    case 7:
+      return <Verify />;
+    default:
+      return null;
+  }
+};
+
   const isStepValid = (): boolean => {
     switch (currentStep) {
       case 1: {
@@ -109,7 +112,8 @@ const SignUp = () => {
           emailRegex.test(o.email.trim()) &&
           o.password.length >= 8 &&
           /[A-Z]/.test(o.password) &&
-          /[0-9]/.test(o.password) 
+          /[0-9]/.test(o.password) &&
+          termsAgreed
           // o.dob.trim().length > 0
         );
       }
@@ -218,11 +222,10 @@ const SignUp = () => {
       }
       return true;
     } catch (error: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong',
-        text2: error?.data?.message?.toString() ?? 'Please try again.',
-      });
+     showToast('error',
+        'Something went wrong',
+         error?.data?.message?.toString() ?? 'Please try again.',
+      );
       return false;
     }
   };
@@ -248,18 +251,18 @@ const SignUp = () => {
       // After step 1 API succeeds, send OTP and go to verification
       try {
         await VerifyEmail(undefined).unwrap();
-        Toast.show({
-          type: 'success',
-          text1: 'OTP Sent',
-          text2: 'Check your email for the code.',
-        });
+        dispatch(resetOnboarding());
+        setTermsAgreed(false)
+        showToast( 'success',
+           'OTP Sent',
+           'Check your email for the code.',
+        );
         navigation.navigate(stackRoutes.VerificationOTP, { email: o.email });
       } catch (e: any) {
-        Toast.show({
-          type: 'error',
-          text1: 'Email Verification Failed',
-          text2: e?.data?.message ?? 'Please try again.',
-        });
+        showToast('error',
+           'Email Verification Failed',
+           e?.data?.message ?? 'Please try again.',
+        );
       }
       return; // don't proceed to step 2 yet
     }
@@ -269,11 +272,10 @@ const SignUp = () => {
     } else {
       // Step 7 was the last — sign up complete
       dispatch(resetOnboarding());
-      Toast.show({
-        type: 'success',
-        text1: 'Welcome to Castly! 🎉',
-        text2: 'Your profile has been created successfully.',
-      });
+     showToast('success',
+         'Welcome to Castly! 🎉',
+         'Your profile has been created successfully.',
+      );
       navigation.navigate(stackRoutes.StartBrowsing);
     }
   };
@@ -342,7 +344,7 @@ const SignUp = () => {
 
             {/* {currentStep !== totalSteps && currentStep !== 1 && (
               <TouchableOpacity onPress={handleContinue}>
-                <Text style={styles.skipText}>Skip for now →</Text>
+                <AppText style={styles.skipText}>Skip for now →</AppText>
               </TouchableOpacity>
             )} */}
           </View>

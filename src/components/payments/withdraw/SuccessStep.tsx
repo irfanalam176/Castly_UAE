@@ -20,6 +20,7 @@ import ClockIcon from '../../../assets/svg/Home/ClockIcon';
 import BankIcon from '../../../assets/svg/common/BankIcon';
 import ShieldIcon from '../../../assets/svg/common/ShieldIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AppText from '../../common/AppText';
 
 type Props = {
   amount: string;
@@ -74,20 +75,20 @@ const SuccessStep = ({
       <View style={styles.successCircle}>
         <CheckIcon width={30} height={30} />
       </View>
-      <Text style={styles.title}>Withdrawal Submitted!</Text>
-      <Text style={styles.amount}>AED {Number(amount).toLocaleString()}</Text>
-      <Text style={styles.destination}>
+      <AppText style={styles.title}>Withdrawal Submitted!</AppText>
+      <AppText style={styles.amount}>AED {Number(amount).toLocaleString()}</AppText>
+      <AppText style={styles.destination}>
         → {account?.bankName} ···· {account?.iban.slice(-4)}
-      </Text>
+      </AppText>
 
       <View style={styles.txRow}>
         <View>
-          <Text style={styles.txLabel}>Transaction ID</Text>
-          <Text style={styles.txId}>{transactionId}</Text>
+          <AppText style={styles.txLabel}>Transaction ID</AppText>
+          <AppText style={styles.txId}>{transactionId}</AppText>
         </View>
         <TouchableOpacity style={styles.copyBtn} onPress={handleCopy}>
           <CopyIcon />
-          <Text style={styles.copyText}>Copy</Text>
+          <AppText style={styles.copyText}>Copy</AppText>
         </TouchableOpacity>
       </View>
       <View style={styles.txCard}>
@@ -100,17 +101,17 @@ const SuccessStep = ({
             ]}
           >
             <View style={styles.infoIcon}>{row.icon}</View>
-            <Text style={styles.infoLabel}>{row.label}</Text>
-            <Text style={styles.infoValue}>{row.value}</Text>
+            <AppText style={styles.infoLabel}>{row.label}</AppText>
+            <AppText style={styles.infoValue}>{row.value}</AppText>
           </View>
         ))}
       </View>
 
       <View style={styles.balanceRow}>
-        <Text style={styles.balanceLabel}>Remaining balance</Text>
-        <Text style={styles.balanceValue}>
+        <AppText style={styles.balanceLabel}>Remaining balance</AppText>
+        <AppText style={styles.balanceValue}>
           AED {remainingBalance.toLocaleString()}
-        </Text>
+        </AppText>
       </View>
 
       <CustomButton

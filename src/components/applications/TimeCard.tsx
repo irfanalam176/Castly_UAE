@@ -3,6 +3,7 @@ import React from 'react';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
+import AppText from '../common/AppText';
 
 interface TimeCardProps{
     label?:number | string;
@@ -12,8 +13,8 @@ interface TimeCardProps{
 const TimeCard = ({label,unit}:TimeCardProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.unit}>{unit}</Text>
+      <AppText style={styles.label}>{label}</AppText>
+      <AppText style={styles.unit}>{unit}</AppText>
     </View>
   );
 };

@@ -14,6 +14,7 @@ import Draggable from 'react-native-draggable'
 import { colors } from '../../utils/colors';
 import OverlayModal from './overlayModal';
 import { correctSize } from '../../utils';
+import AppText from '../common/AppText';
 
 
 
@@ -58,16 +59,16 @@ export const StatsCard: IReactFC<StatsCardProps> = () => {
             style={styles.container}
             onPress={() => setNetworkLoggerVisible(true)}>
             <View style={{ height: 'auto' }}>
-              <Text style={styles.text}>
+              <AppText style={styles.text}>
                 Build: {version ?? '-'}
-              </Text>
-              <Text style={styles.text}>
+              </AppText>
+              <AppText style={styles.text}>
                 Branch: {branch ?? '-'}
-              </Text>
-              {/* <Text style={styles.text}>Commit: {commit}</Text> */}
-              <Text style={styles.text}>
+              </AppText>
+              {/* <AppText style={styles.text}>Commit: {commit}</AppText> */}
+              <AppText style={styles.text}>
                 Environment: {envir ?? '-'}
-              </Text>
+              </AppText>
             </View>
           </Pressable>
         </Draggable>
@@ -78,9 +79,9 @@ export const StatsCard: IReactFC<StatsCardProps> = () => {
         customStyle={{ height: '100%' }}>
         <View style={styles.main}>
           <View style={styles.headerContainer}>
-            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.black }}>
+            <AppText style={{ fontSize: 16, fontWeight: '600', color: colors.black }}>
               Network Logger
-            </Text>
+            </AppText>
           </View>
           <NetworkLogger />
         </View>

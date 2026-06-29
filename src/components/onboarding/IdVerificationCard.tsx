@@ -5,6 +5,7 @@ import { correctSize } from '../../utils';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import FastImage from 'react-native-fast-image';
+import AppText from '../common/AppText';
 
 interface IdVerificationCardProps {
   onUpload?: () => void;
@@ -17,12 +18,12 @@ const IdVerificationCard = ({ onUpload, uploading, imageUri }: IdVerificationCar
     <View style={styles.container}>
       <ShieldIcon />
       <View style={styles.content}>
-        <Text style={styles.title}>ID Verification</Text>
-        <Text style={styles.mainText}>
+        <AppText style={styles.title}>ID Verification</AppText>
+        <AppText style={styles.mainText}>
           Upload your Emirates ID or Passport to get a Castly Verified badge.
           Verified talent receive{' '}
-          <Text style={styles.bold}>2X more bookings.</Text>
-        </Text>
+          <AppText style={styles.bold}>2X more bookings.</AppText>
+        </AppText>
 
         {/* Show uploaded image preview */}
         {imageUri && (
@@ -36,12 +37,12 @@ const IdVerificationCard = ({ onUpload, uploading, imageUri }: IdVerificationCar
         {uploading ? (
           <View style={styles.uploadingRow}>
             <ActivityIndicator size="small" color={colors.blue_7} />
-            <Text style={styles.uploadingText}>Uploading...</Text>
+            <AppText style={styles.uploadingText}>Uploading...</AppText>
           </View>
         ) : (
-          <Text style={styles.uploadId} onPress={onUpload}>
+          <AppText style={styles.uploadId} onPress={onUpload}>
             {imageUri ? '✓ ID Uploaded — tap to change' : 'Upload ID'}
-          </Text>
+          </AppText>
         )}
       </View>
     </View>
