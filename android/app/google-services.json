@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "148844304798",
+    "project_id": "castly-production",
+    "storage_bucket": "castly-production.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:148844304798:android:83ca0c3e735fb5dacd5e8f",
+        "android_client_info": {
+          "package_name": "com.castly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0zswhbej0kLHCc_vuUFrMbtxu7lSe_FQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

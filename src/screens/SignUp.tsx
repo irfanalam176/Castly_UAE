@@ -104,6 +104,7 @@ const SignUp = () => {
 };
 
   const isStepValid = (): boolean => {
+    
     switch (currentStep) {
       case 1: {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -144,7 +145,7 @@ const SignUp = () => {
       case 6:
         return o.imageUrl !== null && o.portfolioImages.length > 0;
       case 7:
-        return o.idVerified && o.termsAgreed;
+        return o.idVerified && o.termsAgreed && o.emiratesId !== null;
       default:
         return true;
     }

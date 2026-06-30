@@ -14,6 +14,8 @@ interface IdVerificationCardProps {
 }
 
 const IdVerificationCard = ({ onUpload, uploading, imageUri }: IdVerificationCardProps) => {
+  console.log("image url ==", imageUri);
+  
   return (
     <View style={styles.container}>
       <ShieldIcon />

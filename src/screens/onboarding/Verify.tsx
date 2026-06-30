@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Fonts } from '../../assets/fonts';
 import { colors } from '../../utils/colors';
 import { correctSize } from '../../utils';
@@ -22,6 +22,7 @@ import { requestPhotoLibraryPermission } from '../../utils/permissions';
 import { presignAndUpload } from '../../utils/uploadToS3';
 import AppText from '../../components/common/AppText';
 import { showToast } from '../../utils/toast';
+import { ROUTES } from '../../services/routes';
 
 const STAGGER = 150;
 
@@ -31,7 +32,8 @@ const Verify = () => {
     (state: RootState) => state.onboarding,
   );
   const accessToken = useSelector((state: RootState) => state.user.accessToken);
-
+  const emirateIdSaved = useSelector((state:RootState)=>state.onboarding.emiratesId)
+  
   const [idImageUri, setIdImageUri] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState(false);
 
@@ -73,6 +75,11 @@ const Verify = () => {
     }
   };
 
+  useEffect(() => {
+  if (emirateIdSaved) {
+    setIdImageUri(`${ROUTES.MEDIA_URL}${emirateIdSaved}`);
+  }
+}, [emirateIdSaved]);
   return (
     <View>
       <SlideLeftFade delay={STAGGER * 1}>
