@@ -1,6 +1,6 @@
 
-const BASE_URL = 'https://uat-api.castly.co/v1';
-const SOCKET_URL = 'https://uat-api.castly.co';
+const BASE_URL = 'https://api.castly.co/v1';
+const SOCKET_URL = 'https://api.castly.co';
 
 const MEDIA_URL = 'https://castly.s3.ap-south-1.amazonaws.com/'
 
